@@ -499,7 +499,7 @@
     });
     return out;
   }
-  var KARTENART_DE = { regulaer: "Lebensmittelkarte", stoerung: "Zusatz Trinkwasser" };
+  var KARTENART_DE = { regulaer: "Lebensmittelkarte", stoerung: "Zusatzkarte Trinkwasser" };
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Demo: Abgleich nur auf diesem Gerät";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -550,6 +550,7 @@
     }).join("");
   }
   /* Abholungen einer Karte in der laufenden Woche: Retail-Abgleich (dieses Gerät) und, wo vorhanden, Ereignislog */
+  function pkBasis(id) { var m = /^(FA-PK-\d{8}-\d{6})/.exec(String(id || "")); return m ? m[1] : String(id || ""); } /* ohne Prüfziffer */
   function abholungenKarte(k) {
     var gid = k.gutschein.gutschein_id, pk = k.karte.papierkarte_id, liste = [], storno = {};
     log().forEach(function (ev) {
@@ -558,9 +559,24 @@
       if (ev.typ === "REDEMPTION_REVERSED" && ev.payload) storno[ev.payload.buchung_id] = true;
     });
     liste = liste.filter(function (x) { return !storno[x.buchung_id]; });
-    /* Zuordnung über Gutschein, Kartennummer oder Haushalt (Retail/Customer führen Meier unter dem Gutschein des gemeinsamen Logs);
-       es zählen nur die Waren dieser Karte */
-    retailAusgaben().forEach(function (x) { if (x.gutschein_id === gid || (pk && x.papierkarte_id === pk) || (x.haushalt_id && x.haushalt_id === k.gutschein.haushalt_id)) liste.push(x); });
+    /* Zuordnung je Karte (Lebensmittelkarte bzw. Zusatzkarte Trinkwasser getrennt), wie in der Customer App (public-17):
+       1. Nennt der Eintrag Gutschein oder Karte (papierkarte_id, alias_von) einer Karte dieses Haushalts, gehört er genau zu dieser Karte.
+       2. Nennt er keine bekannte Karte des Haushalts (z. B. Gutschein mit der Haushaltsnummer FA-V-…-000123), entscheidet der Haushalt
+          zusammen mit der Ware: nur Trinkwasser gehört zur Zusatzkarte, alles andere zur Lebensmittelkarte.
+       So ändert eine Trinkwasser-Einlösung nie „Es bleibt noch“ oder „alles abgeholt“ der Lebensmittelkarte und umgekehrt. */
+    var wasserKarte = (k.gutschein.positionen || []).some(function (p) { return p.artikel_id === "water"; });
+    var hhKarten = HH[k.gutschein.haushalt_id] ? kartenHH(HH[k.gutschein.haushalt_id]) : [];
+    function nennt(x, kk) {
+      var karten = [x.papierkarte_id, x.alias_von].filter(Boolean).map(pkBasis);
+      return !!((x.gutschein_id && kk.gutschein && x.gutschein_id === kk.gutschein.gutschein_id) || (kk.karte && karten.indexOf(pkBasis(kk.karte.papierkarte_id)) !== -1));
+    }
+    retailAusgaben().forEach(function (x) {
+      if (nennt(x, k)) { liste.push(x); return; }
+      if (hhKarten.some(function (kk) { return kk !== k && kk.art !== k.art && nennt(x, kk); })) return; /* gehört zur anderen Karte des Haushalts */
+      var pos = x.positionen || [], nurWasser = pos.length > 0 && pos.every(function (q) { return q.artikel_id === "water"; });
+      if (nurWasser !== wasserKarte) return;
+      if (x.haushalt_id && x.haushalt_id === k.gutschein.haushalt_id) liste.push(x);
+    });
     var summe = {}, letzte = null;
     liste.forEach(function (x) {
       x.positionen.forEach(function (q) { summe[q.artikel_id] = Math.round(((summe[q.artikel_id] || 0) + Number(q.menge)) * 1000) / 1000; });
@@ -842,7 +858,7 @@
     var zusatz = k.art === "stoerung", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      vermerk: zusatz ? "Zusatz Trinkwasser" : "", gueltigHinweis: zusatz ? "nur solange die Versorgungsstörung andauert" : "",
+      titel: zusatz ? "Zusatzkarte Trinkwasser" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "nur solange die Versorgungsstörung andauert" : "",
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"

@@ -7,7 +7,7 @@
 const pw = require('playwright'); const fs = require('fs'); const { spawn } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'server';
 const modus = process.argv[5] || 'lokal'; const retailSelbst = process.argv.includes('--retail-schreibt-selbst');
-const SERVER = 'https://128-140-40-181.sslip.io'; const LOKAL = 'http://127.0.0.1:8799'; const KEY = 'foodallo.abgleich.retail.v1';
+const SERVER = 'https://128-140-40-181.sslip.io'; const PORT = String(20000 + (process.pid % 20000)); const LOKAL = 'http://127.0.0.1:' + PORT; /* eigener Port je Lauf, keine Kollision mit anderen Tests */ const KEY = 'foodallo.abgleich.retail.v1';
 if (modus === 'live' && process.env.FA_LIVE_SCHREIBEN !== '1') { console.error('Modus live schreibt auf den Demo-Server und ist gesperrt (nur mit FA_LIVE_SCHREIBEN=1 und Freigabe von David). Bitte lokal laufen lassen.'); process.exit(2); }
 const ziel = modus === 'live' ? SERVER : LOKAL; const ORIGIN = 'https://foodallo.github.io';
 fs.mkdirSync(out, { recursive: true }); let fail = 0; const res = []; const protokoll = [];
@@ -30,7 +30,7 @@ async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Aufrufe an den D
   let srv = null;
   if (modus === 'lokal') {
     const db = `/tmp/fa-abgleich-test-${process.pid}.sqlite`;
-    srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: '8799' }, stdio: 'ignore' });
+    srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: PORT }, stdio: 'ignore' });
     await new Promise(r => setTimeout(r, 1200));
   }
   const vorher = (await api('GET', '/v1/status')).json; ok('Server erreichbar (/v1/status)', vorher.schema === 'foodallo.abgleich.retail', JSON.stringify(vorher));

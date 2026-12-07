@@ -45,8 +45,8 @@ Ergänzt `ABGLEICH-RETAIL-DESKTOP.md`: gleiches Format, keine neuen Felder. Der 
   Einträge aus Server und eigenem Browser werden über `ereignis_id` zusammengeführt.
   Kopfzeile (`#kopf-abgleich`): „Abgleich: verbunden · zuletzt HH:MM:SS Uhr“, „Abgleich: offline, nur dieser Browser“ (Server nicht
   erreichbar oder Gerät ohne Netz, Rückfall im selben Browser) oder „Abgleich: Fehler (HTTP 500), neuer Versuch folgt“.
-  Aktiv auf `https://foodallo.github.io` (andere Herkunft, CORS) und auf `https://128-140-40-181.sslip.io/` (gleicher Ursprung, relative
+  Aktiv auf `https://foodallo.github.io` (andere Herkunft, CORS) und auf jedem anderen Host, der die Desktopversion ausliefert (Demo-Server selbst, z. B. `https://demo.foodallo.com`, auch unter `/de/` oder `/en/`, sowie sslip.io; gleicher Ursprung, relative
   Adresse `/v1/…`).
 - **Customer App** (liest, optional): Abholungen der eigenen Karte über `GET /v1/ereignisse` anzeigen.
-- Nur auf `https://foodallo.github.io` und `https://128-140-40-181.sslip.io` aktiv. Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
+- Aktiv auf `https://foodallo.github.io` und auf jedem anderen ausliefernden Host (gleicher Ursprung). Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
   `foodallo.abgleich.server.test` = `1`.

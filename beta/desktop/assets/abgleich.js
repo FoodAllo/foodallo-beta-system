@@ -14,12 +14,19 @@
      Fokus, online und beim Sichtbarwerden des Tabs; bei verstecktem Tab ruht die Abfrage. Zustand: verbunden, offline (Server
      nicht erreichbar oder Gerät ohne Netz: Rückfall im selben Browser) oder fehler (Server antwortet unbrauchbar).
      Server- und Browser-Einträge werden über ereignis_id zusammengeführt. */
-  var SERVER = "https://128-140-40-181.sslip.io/v1", TAKT = 12000, ZEITLIMIT = 8000, EIGENER_HOST = "https://128-140-40-181.sslip.io";
-  /* Zwei Orte: auf https://foodallo.github.io (andere Herkunft, CORS) und auf dem Demo-Server selbst (gleicher Ursprung, relative Adresse) */
-  try { if (global.location.origin === EIGENER_HOST) SERVER = "/v1"; } catch (e) { /* Standardadresse */ }
+  /* Orte: auf https://foodallo.github.io (andere Herkunft, CORS) über die Adresse des Demo-Servers; auf jedem anderen Host, der die
+     Desktopversion ausliefert (Demo-Server selbst, z. B. https://demo.foodallo.com, auch unter /de/ oder /en/, sowie sslip.io), über die
+     relative Adresse /v1/… (gleicher Ursprung). Lokale Tests (localhost, 127.0.0.1, ::1, Datei) nur mit dem Testschalter. */
+  var SERVER = "https://128-140-40-181.sslip.io/v1", TAKT = 12000, ZEITLIMIT = 8000;
+  var GITHUB = false, LOKAL = true;
+  try {
+    GITHUB = global.location.origin === "https://foodallo.github.io";
+    LOKAL = !/^https?:$/.test(global.location.protocol) || /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|0\.0\.0\.0)$/.test(global.location.hostname);
+    if (!GITHUB && !LOKAL) SERVER = "/v1";
+  } catch (e) { /* Standardadresse */ }
   var srv = { aktiv: false, zustand: "aus", verbunden: false, stand: 0, anzahl: 0, liste: [], laeuft: false, beiNeu: [], beiStatus: [], zuletzt: 0, fehler: "", versuche: 0 };
   try {
-    srv.aktiv = global.location.origin === "https://foodallo.github.io" || global.location.origin === EIGENER_HOST || global.localStorage.getItem("foodallo.abgleich.server.test") === "1";
+    srv.aktiv = GITHUB || !LOKAL || global.localStorage.getItem("foodallo.abgleich.server.test") === "1";
     var t = parseInt(global.localStorage.getItem("foodallo.abgleich.server.takt") || "", 10);
     if (srv.aktiv && global.localStorage.getItem("foodallo.abgleich.server.test") === "1" && t >= 500) TAKT = t; /* nur für Tests */
   } catch (e) { srv.aktiv = false; }
@@ -95,7 +102,7 @@
   }
   /* Anzeige des Abgleichzustands (ohne Neuaufbau der Ansicht): fn({ zustand, zuletzt, geaendert }) */
   function beobachteStatus(fn) { srv.beiStatus.push(fn); fn({ zustand: srv.zustand, vorher: srv.zustand, zuletzt: srv.zuletzt, geaendert: true }); }
-  function server() { return { ort: SERVER.charAt(0) === "/" ? "gleicher Ursprung" : "github.io", aktiv: srv.aktiv, zustand: srv.zustand, verbunden: srv.verbunden, stand: srv.stand, anzahl: srv.liste.length, zuletzt: srv.zuletzt, fehler: srv.fehler, takt: TAKT, versuche: srv.versuche, url: SERVER.charAt(0) === "/" ? EIGENER_HOST + SERVER : SERVER }; }
+  function server() { return { ort: SERVER.charAt(0) === "/" ? "gleicher Ursprung" : "github.io", aktiv: srv.aktiv, zustand: srv.zustand, verbunden: srv.verbunden, stand: srv.stand, anzahl: srv.liste.length, zuletzt: srv.zuletzt, fehler: srv.fehler, takt: TAKT, versuche: srv.versuche, url: SERVER.charAt(0) === "/" ? global.location.origin + SERVER : SERVER }; }
   serverHolen();
   global.FOODALLO_ABGLEICH = { SCHLUESSEL: SCHLUESSEL, lies: lies, beobachte: beobachte, beobachteStatus: beobachteStatus, server: server, holen: serverHolen };
 })(window);

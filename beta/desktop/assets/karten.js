@@ -143,7 +143,7 @@
       '<div class="wasserzeichen" aria-hidden="true">BETA</div>' +
       '<div class="karten-kopf">' +
         '<img class="karten-logo" src="' + escapeHtml(logo) + '" alt="FoodAllo">' +
-        (opts.vermerk ? '<div class="karten-titel"><h1>Lebensmittelkarte <span class="karten-vermerk">' + escapeHtml(opts.vermerk) + "</span></h1>" : '<div class="karten-titel"><h1>Lebensmittelkarte</h1>') +
+        (opts.titel ? '<div class="karten-titel"><h1>' + escapeHtml(opts.titel) + "</h1>" : opts.vermerk ? '<div class="karten-titel"><h1>Lebensmittelkarte <span class="karten-vermerk">' + escapeHtml(opts.vermerk) + "</span></h1>" : '<div class="karten-titel"><h1>Lebensmittelkarte</h1>') +
         '<div class="klein-druck">Musterstadt · Pass- und Meldebehörde</div></div>' +
       "</div>" +
       '<div class="karten-meta">' +

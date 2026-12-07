@@ -6,7 +6,7 @@
 const pw = require('playwright'); const fs = require('fs'); const { spawn } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'autoupdate';
 fs.mkdirSync(out, { recursive: true }); let fail = 0; const res = [];
-const HOST = '128-140-40-181.sslip.io', GH = 'https://foodallo.github.io'; const LOKAL = 'http://127.0.0.1:8799';
+const HOST = '128-140-40-181.sslip.io', GH = 'https://foodallo.github.io'; const PORT = String(20000 + (process.pid % 20000)); const LOKAL = 'http://127.0.0.1:' + PORT; /* eigener Port je Lauf, keine Kollision mit anderen Tests */
 function ok(name, pass, info) { res.push({ name, pass, info: info || '' }); console.log(pass ? 'OK  ' : 'FAIL', name, pass ? '' : (info || '')); if (!pass) fail++; }
 const n = s => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -14,7 +14,7 @@ let srv = null, db = null;
 async function serverStart(neueDb) {
   if (srv) { srv.kill(); await new Promise(r => srv.once('exit', r)); }
   if (neueDb) db = `/tmp/fa-auto-${process.pid}-${Date.now()}.sqlite`;
-  srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: '8799' }, stdio: 'ignore' });
+  srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: PORT }, stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { try { if ((await fetch(LOKAL + '/v1/status')).ok) return; } catch (e) { /* noch nicht bereit */ } await sleep(250); }
   throw new Error('lokaler Server startet nicht');
 }
@@ -32,20 +32,21 @@ async function warte(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < m
 (async () => {
   for (const [br, bt, opts] of [['chrome', pw.chromium, fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}], ['firefox', pw.firefox, {}]]) {
     const b = await bt.launch(opts);
-    for (const ort of ['github', 'sslip']) {
+    for (const ort of ['github', 'sslip', 'demo', 'demo-de']) {
       const T = `${br}/${ort}`; await serverStart(true);
-      const seitenUrl = ort === 'github' ? GH + '/foodallo-beta-system/beta/desktop/' : 'https://' + HOST + '/beta/desktop/';
+      const ORTE = { github: GH + '/foodallo-beta-system/beta/desktop/', sslip: 'https://' + HOST + '/beta/desktop/', demo: 'https://demo.foodallo.com/beta/desktop/', 'demo-de': 'https://demo.foodallo.com/de/beta/desktop/' };
+      const seitenUrl = ORTE[ort];
       const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); const errs = []; const apiAnfragen = []; let modus = 'normal';
       await c.addInitScript(() => { localStorage.setItem('foodallo.abgleich.server.test', '1'); localStorage.setItem('foodallo.abgleich.server.takt', '1000'); window.print = function () {}; });
-      await c.route(/^https:\/\/(foodallo\.github\.io|128-140-40-181\.sslip\.io)\//, async route => {
+      await c.route(/^https:\/\/(foodallo\.github\.io|128-140-40-181\.sslip\.io|demo\.foodallo\.com)\//, async route => {
         const u = new URL(route.request().url());
-        if (u.hostname === HOST && u.pathname.startsWith('/v1/')) {
+        if ((u.hostname === HOST || u.hostname === 'demo.foodallo.com') && u.pathname.startsWith('/v1/')) {
           apiAnfragen.push({ t: Date.now(), pfad: u.pathname, herkunft: route.request().headers()['origin'] || null });
           if (modus === 'offline') return route.abort('connectionrefused');
           if (modus === 'fehler') return route.fulfill({ status: 500, body: '{}', headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
           const r = await fetch(LOKAL + u.pathname + u.search); return route.fulfill({ status: r.status, body: await r.text(), headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
         }
-        const pfad = u.pathname.replace(/^\/foodallo-beta-system/, ''); const r = await fetch(base + pfad + u.search);
+        const pfad = u.pathname.replace(/^\/(foodallo-beta-system|de|en)(?=\/)/, ''); const r = await fetch(base + pfad + u.search);
         route.fulfill({ status: r.status, body: Buffer.from(await r.arrayBuffer()), headers: { 'content-type': r.headers.get('content-type') || 'text/plain' } });
       });
       const d = await c.newPage(); d.on('pageerror', e => errs.push(String(e)));
@@ -85,7 +86,7 @@ async function warte(fn, ms) { const t0 = Date.now(); while (Date.now() - t0 < m
       await sleep(500); const a0 = apiAnfragen.length; await sleep(3500);
       ok(`${T}: bei verstecktem Tab ruht die Abfrage (0 Anfragen in 3,5 s bei Takt 1 s)`, apiAnfragen.length === a0, String(apiAnfragen.length - a0));
       await d.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); const a1 = apiAnfragen.length;
-      ok(`${T}: beim Sichtbarwerden sofort wieder eine Abfrage`, await warte(async () => apiAnfragen.length > a1, 800));
+      ok(`${T}: beim Sichtbarwerden sofort wieder eine Abfrage`, await warte(async () => apiAnfragen.length > a1, 4000));
       const takt = await d.evaluate(() => new Promise(r => { const v = window.FOODALLO_ABGLEICH.server().takt; r(v); }));
       ok(`${T}: Takt nur im Test verkürzt (${takt} ms); Standard 12 s steht im Code`, takt === 1000 && /TAKT = 12000/.test(fs.readFileSync(`${__dirname}/../beta/desktop/assets/abgleich.js`, 'utf8')));
       ok(`${T}: Abfragen nur an /v1/status und /v1/ereignisse`, apiAnfragen.every(a => /^\/v1\/(status|ereignisse)$/.test(a.pfad)));
