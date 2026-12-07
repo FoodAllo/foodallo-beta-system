@@ -29,6 +29,15 @@
     function passt(x) {
       if (!x || !ziel || !ziel.haushaltId || x.haushalt_id !== ziel.haushaltId) return false;
       if (x.rezept_id) return false;
+      var endung = function (e) { var g = String(x.gutschein_id || ""); return g.indexOf(gutPraefix) === 0 && g.slice(-e.length) === e; };
+      var aufKarte = ziel.papierkarteIds && ziel.papierkarteIds.length && (ziel.papierkarteIds.indexOf(x.papierkarte_id) >= 0 || ziel.papierkarteIds.indexOf(x.alias_von) >= 0);
+      if (ziel.artikelNur) {
+        /* Zusatzkarte Trinkwasser: nur Einträge dieser Karte (gescannte papierkarte_id oder Gutschein -000227), keine Zuordnung über den Haushalt allein */
+        if (!aufKarte && !(ziel.gutscheinEndungen && ziel.gutscheinEndungen.some(endung))) return false;
+      } else {
+        if ((ziel.ohnePapierkarteIds && (ziel.ohnePapierkarteIds.indexOf(x.papierkarte_id) >= 0 || ziel.ohnePapierkarteIds.indexOf(x.alias_von) >= 0)) ||
+            (ziel.ohneGutscheinEndungen && ziel.ohneGutscheinEndungen.some(endung))) return false;   /* reguläre Karte: Einträge der Zusatzkarte zählen dort nicht */
+      }
       if (ziel.papierkarteIds && ziel.papierkarteIds.length && x.papierkarte_id && ziel.papierkarteIds.indexOf(x.papierkarte_id) < 0
           && ziel.papierkarteIds.indexOf(x.alias_von) < 0) return false;
       return x.periode_id === perId || String(x.gutschein_id || "").indexOf(gutPraefix) === 0;
@@ -43,7 +52,8 @@
     ausgaben.forEach(function (x) {
       if (x.buchung_id && storniert[x.buchung_id]) return;
       (x.positionen || []).forEach(function (p) {
-        if (!p || p.artikel_id === "water" || p.artikel_id === "insulin") return;
+        if (!p || p.artikel_id === "insulin") return;
+        if (ziel.artikelNur ? ziel.artikelNur.indexOf(p.artikel_id) < 0 : p.artikel_id === "water") return;
         summe[p.artikel_id] = Math.round(((summe[p.artikel_id] || 0) + Number(p.menge || 0)) * 1000) / 1000;
       });
     });

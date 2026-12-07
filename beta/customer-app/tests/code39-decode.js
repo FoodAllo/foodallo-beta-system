@@ -17,10 +17,13 @@ fs.mkdirSync(aus, { recursive: true });
 let fehler = 0;
 const KARTEN = {
   becker: { pfad: "/beta/customer-app/#lebensmittelkarte", knopf: null, nummer: "FA-PK-14729140-900001-77", code: "FAPK1472914090000177" },
-  meier: { pfad: "/beta/customer-app/", knopf: "#btn-besucher-meier", nummer: "FA-PK-14729140-000123-07", code: "FAPK1472914000012307" }
+  meier: { pfad: "/beta/customer-app/", knopf: "#btn-besucher-meier", nummer: "FA-PK-14729140-000123-07", code: "FAPK1472914000012307" },
+  // Zusatzkarte Trinkwasser von Familie Meier (zweite Karte auf der Seite, Nr. 000068-75)
+  "meier-zusatz": { pfad: "/beta/customer-app/", knopf: "#btn-besucher-meier", nummer: "FA-PK-14729140-000068-75", code: "FAPK1472914000006875", nth: 1 }
 };
 const KARTE = KARTEN[process.env.KARTE || "becker"];
 if (!KARTE) throw new Error("KARTE unbekannt: " + process.env.KARTE);
+const N = KARTE.nth || 0;
 function fail(t) { console.log("FAIL " + t); fehler++; }
 
 const FAELLE = [];
@@ -49,11 +52,11 @@ for (const zoom of (schnell ? [0.8] : [0.8, 1, 1.25])) {
       await p.goto(basis + KARTE.pfad, { waitUntil: "load" });
       if (KARTE.knopf) { await p.waitForLoadState("networkidle").catch(() => {}); await p.waitForSelector(KARTE.knopf, { timeout: 20000 }); await p.click(KARTE.knopf); }
       await p.waitForSelector(".lk-strichcode-platz .karte-strichcode[data-geraetepx]", { timeout: 20000 });
-      await p.$eval(".lk-code", e => e.scrollIntoView({ block: "center" }));
+      await p.locator(".lk-code").nth(N).evaluate(e => e.scrollIntoView({ block: "center" }));
       await p.waitForTimeout(250);
       const k = `${name}-${f.tag}`;
       // ---- inline
-      const inl = await p.$eval(".karte-strichcode", s => {
+      const inl = await p.locator(".karte-strichcode").nth(N).evaluate(s => {
         const r = s.getBoundingClientRect(), vw = document.documentElement.clientWidth;
         const platz = s.parentNode.getBoundingClientRect(), karte = s.closest(".lk-code").getBoundingClientRect();
         const kcs = getComputedStyle(s.closest(".lk-code")), bl = parseFloat(kcs.borderLeftWidth) || 0, br = parseFloat(kcs.borderRightWidth) || 0;
@@ -77,7 +80,7 @@ for (const zoom of (schnell ? [0.8] : [0.8, 1, 1.25])) {
       if (f.inlineLesen || (!f.zoom && f.vp.width >= 768)) bilder.push(inlBild); else bilderInfo.push(inlBild);
       pixel.push({ bild: inlBild, rect: [inl.l, inl.t, inl.r, inl.b], dpr: f.dpr, achse: "x", n: inl.n === "eingepasst" ? 0 : Number(inl.n), modul_geraet: inl.modul * f.dpr, name: k + " inline" });
       // ---- Groß-Anzeige
-      await p.click("button.lk-gross-knopf");
+      await p.locator("button.lk-gross-knopf").nth(N).click();
       await p.waitForSelector("#lk-gross .lk-gross-code", { timeout: 5000 });
       await p.waitForTimeout(200);
       const gr = await p.$eval("#lk-gross .lk-gross-code", s => {
@@ -95,7 +98,7 @@ for (const zoom of (schnell ? [0.8] : [0.8, 1, 1.25])) {
       if (f.telefon && !(laenge >= 560)) fail(`${k} groß: Länge ${laenge} < 560`);
       if (!(hoehe >= 60)) fail(`${k} groß: Höhe ${hoehe} < 60`);
       if (gr.nummer !== KARTE.nummer) fail(`${k} groß: Nummer ${gr.nummer}`);
-      const platzCode = await p.$eval(".lk-strichcode-platz", e => e.getAttribute("data-code"));
+      const platzCode = await p.locator(".lk-strichcode-platz").nth(N).evaluate(e => e.getAttribute("data-code"));
       if (platzCode !== KARTE.code) fail(`${k}: Strichcode-Inhalt ${platzCode} ≠ ${KARTE.code}`);
       const grBild = path.join(aus, `code39-${k}-gross.png`);
       await p.screenshot({ path: grBild });

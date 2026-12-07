@@ -675,6 +675,10 @@
       if (gutschein.kanal === "papier") {
         html += UI.renderPapierhinweis(gutschein);
       }
+      if (mitKarte && karte && karte.zusatz_papierkarte_id && gutscheinAnlass(gutschein) === "stoerung" && DemoKarte) {
+        html += renderZusatzkarte(karte, gutschein, periode);
+        return;
+      }
       var stoOpts = { ereignisse: state.ereignisse || [], now: jetzt, zeit: jetzt };
       html += UI.renderEinGutschein(gutschein, Object.assign({}, ctxBasis, {
         verfallen: V.stoerungsgutscheinVerfallen(gutschein, stoOpts),
@@ -723,7 +727,21 @@
   /* Abholungen vom Demo-Server (nur Lesen) und aus dem Abgleich im selben Browser für die Karte in der laufenden Woche. */
   function externFuer(karte, periode) {
     var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
-    return Abgleich.abgeholt(liste, { haushaltId: karte.haushalt_id, papierkarteIds: [karte.papierkarte_id], periodeYmd: periode.start_ymd });
+    return Abgleich.abgeholt(liste, {
+      haushaltId: karte.haushalt_id, papierkarteIds: [karte.papierkarte_id], periodeYmd: periode.start_ymd,
+      ohnePapierkarteIds: karte.zusatz_papierkarte_id ? [karte.zusatz_papierkarte_id] : null,
+      ohneGutscheinEndungen: karte.zusatz_gutschein_id_vorlage ? [karte.zusatz_gutschein_id_vorlage.split("-").pop()] : null
+    });
+  }
+
+  /* Abholungen der Zusatzkarte Trinkwasser (nur Wasser), Zuordnung über die gescannte Karte oder den Gutschein -000227. */
+  function externZusatz(karte, periode) {
+    var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
+    return Abgleich.abgeholt(liste, {
+      haushaltId: karte.haushalt_id, papierkarteIds: [karte.zusatz_papierkarte_id], artikelNur: ["water"],
+      gutscheinEndungen: karte.zusatz_gutschein_id_vorlage ? [karte.zusatz_gutschein_id_vorlage.split("-").pop()] : null,
+      periodeYmd: periode.start_ymd
+    });
   }
 
   /* Gesamtstand der angezeigten Karte (Server, Browser): ändert er sich, wird die Karte neu gezeichnet. */
@@ -736,7 +754,10 @@
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
-      if (k) return Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
+      if (k) {
+        var reg = Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
+        return k.zusatz_papierkarte_id ? { regulaer: reg, zusatz: externZusatz(k, periode) } : reg;
+      }
     }
     return null;
   }
@@ -782,7 +803,39 @@
       positionen: pos,
       lokal: Abgleich.groesser(retailLokalFuer(karte.haushalt_id, periode), externFuer(karte, periode)),
       abgeholtHinweis: "„Bereits abgeholt“ zeigt die Abholungen im gemeinsamen Datenbestand und die in diesem Browser in der Retail App gebuchten.",
-      trinkwasserHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einem zusätzlichen Gutschein.",
+      trinkwasserHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einer zusätzlichen Karte.",
+      schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
+    });
+  }
+
+  /* Zusatzkarte Trinkwasser von Familie Meier: eigene Karte im gleichen Layout wie die Lebensmittelkarte (Entscheidung David, 07.12.2026).
+     Kartennummer und Strichcode aus dem gemeinsamen Datensatz (zusatz_papierkarte_id), Menge 56 Liter für 4 Personen (2 Liter je Person und Tag). */
+  function renderZusatzkarte(karte, gutschein, periode) {
+    var n = (karte.personen || []).length;
+    var menge = 0;
+    (gutschein.positionen || []).forEach(function (p) { if (p.artikel_id === "water") menge = Math.max(menge, Number(p.zugeteilt_max || 0)); });
+    if (!(menge > 0) && n) menge = Math.round(2 * 7 * n * 1000) / 1000;
+    var personen = (karte.personen || []).map(function (p) {
+      var reg = findPerson(p.person_id);
+      return { person_id: p.person_id, vornamen: p.vornamen || (reg && reg.vornamen) || "", familienname: p.familienname || karte.familie };
+    });
+    var demo = Object.assign({}, karte, { personen: personen, papierkarte_id: karte.zusatz_papierkarte_id });
+    var stoOpts = { ereignisse: state.ereignisse || [], now: new Date(), zeit: new Date() };
+    var verfallen = V.stoerungsgutscheinVerfallen(gutschein, stoOpts);
+    return DemoKarte.render({
+      demo: demo,
+      artikel: state.artikel,
+      periode: periode,
+      UI: UI,
+      zusatzkarte: true,
+      idSuffix: "-zusatz",
+      titel: "Zusatzkarte Trinkwasser",
+      statusText: verfallen ? "Verfallen" : null,
+      positionen: [{ artikel_id: "water", bezeichnung: "Trinkwasser", einheit: "L", je_person: n ? Math.round(menge / n * 1000) / 1000 : menge, zugeteilt_max: menge, eingeloest: 0 }],
+      lokal: externZusatz(karte, periode),
+      abgeholtHinweis: "„Bereits abgeholt“ zeigt die Abholungen auf diese Zusatzkarte im gemeinsamen Datenbestand und die in diesem Browser in der Retail App gebuchten.",
+      mengenHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), für den ganzen Haushalt auf dieser Zusatzkarte." +
+        (verfallen ? " Die Versorgungsstörung ist beendet, deshalb gilt diese Zusatzkarte nicht mehr." : ""),
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
     });
   }

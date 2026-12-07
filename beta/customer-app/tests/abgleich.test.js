@@ -41,6 +41,28 @@ ok("Eintrag ohne ereignis_id und Null-Werte werden ignoriert", gl(A.abgeholt([nu
 ok("Rundung ohne Gleitkommafehler", gl(A.abgeholt([ev("ausgabe", { positionen: [{ artikel_id: "oil", menge: 0.35 }] }), ev("ausgabe", { positionen: [{ artikel_id: "oil", menge: 0.7 }] })], ziel), { oil: 1.05 }));
 ok("groesser: je Artikel der größere Wert, keine Summe", gl(A.groesser({ rice: 2, oil: 1 }, { rice: 4, wheat_flour: 3 }), { rice: 4, oil: 1, wheat_flour: 3 }));
 
+// Zusatzkarte Trinkwasser (Meier, Karte 000068, Gutschein -000227)
+const zReg = Object.assign({}, ziel, { ohnePapierkarteIds: ["FA-PK-14729140-000068"], ohneGutscheinEndungen: ["000227"] });
+const zZus = { haushaltId: "FA-HH-14729140-000123", papierkarteIds: ["FA-PK-14729140-000068"], gutscheinEndungen: ["000227"], artikelNur: ["water"], periodeYmd: "20261207" };
+const w1 = ev("ausgabe", { papierkarte_id: "FA-PK-14729140-000068", gutschein_id: "FA-V-20261207-000227", positionen: [{ artikel_id: "water", menge: 20, einheit: "L" }] });
+ok("Zusatzkarte: Trinkwasser-Abholung zählt auf der Zusatzkarte", gl(A.abgeholt([w1], zZus), { water: 20 }));
+ok("Zusatzkarte: Trinkwasser-Abholung zählt nicht auf der regulären Karte", gl(A.abgeholt([w1], zReg), {}));
+const w2 = ev("ausgabe", { papierkarte_id: null, gutschein_id: "FA-V-20261207-000227", positionen: [{ artikel_id: "water", menge: 36, einheit: "L" }] });
+ok("Zusatzkarte: Zuordnung über Gutschein -000227 ohne Kartennummer", gl(A.abgeholt([w2], zZus), { water: 36 }));
+ok("Zusatzkarte: Summe 56 Liter", gl(A.abgeholt([w1, w2], zZus), { water: 56 }));
+ok("regulär: Eintrag -000227 ohne Kartennummer zählt nicht", gl(A.abgeholt([w2], zReg), {}));
+const w3 = ev("ausgabe", { papierkarte_id: "FA-PK-14729140-000068", gutschein_id: "FA-V-20261207-000227", positionen: [{ artikel_id: "wheat_flour", menge: 2 }, { artikel_id: "water", menge: 5 }] });
+ok("Zusatzkarte: nur Wasser zählt, Mehl nicht", gl(A.abgeholt([w3], zZus), { water: 5 }));
+const w4 = ev("ausgabe", { papierkarte_id: "FA-PK-14729140-000123", gutschein_id: "FA-V-20261207-000229" });
+ok("Zusatzkarte: reguläre Einlösung des Haushalts zählt dort nicht", gl(A.abgeholt([w4], zZus), {}));
+ok("regulär: reguläre Einlösung zählt weiter", gl(A.abgeholt([w4], zReg), { wheat_flour: 2 }));
+const w5 = ev("storno", { papierkarte_id: "FA-PK-14729140-000068", gutschein_id: "FA-V-20261207-000227", buchung_id: w1.buchung_id, storno_von: w1.buchung_id, positionen: [{ artikel_id: "water", menge: 20 }] });
+ok("Zusatzkarte: Storno hebt die Trinkwasser-Abholung auf", gl(A.abgeholt([w1, w5], zZus), {}));
+const w6 = ev("ausgabe", { papierkarte_id: "FA-PK-14729140-000068", gutschein_id: "FA-V-20261130-000227", periode_id: "FA-PER-20261130", positionen: [{ artikel_id: "water", menge: 20 }] });
+ok("Zusatzkarte: andere Woche zählt nicht", gl(A.abgeholt([w6], zZus), {}));
+const w7 = ev("ausgabe", { haushalt_id: "FA-HH-14729140-000999", papierkarte_id: "FA-PK-14729140-000069", gutschein_id: "FA-V-20261207-000228", positionen: [{ artikel_id: "water", menge: 20 }] });
+ok("Zusatzkarte: fremder Haushalt (Schulze) zählt nicht", gl(A.abgeholt([w7], zZus), {}));
+
 // Server-Leser mit Attrappe
 function attrappe(origin, flag, antworten) {
   const aufrufe = [], h = { focus: [], vis: [] };

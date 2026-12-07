@@ -321,12 +321,13 @@
     };
     var dat = function (iso) { return UI ? UI.formatDateDe(iso) : iso; };
 
-    var html = '<section class="card lebensmittelkarte" aria-labelledby="lk-titel">';
+    var suffix = opts.idSuffix || "";
+    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
     html += '<header class="lk-kopf">';
-    html += '<h2 id="lk-titel">Lebensmittelkarte <span class="lk-vermerk">Demonstration</span></h2>';
+    html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "Lebensmittelkarte") + ' <span class="lk-vermerk">Demonstration</span></h2>';
     html += '<p class="lk-amt">Musterstadt · Pass- und Meldebehörde</p>';
     html += "</header>";
-    html += '<p class="lk-status">Status: <span class="pill status-gueltig">Gültig</span>' +
+    html += '<p class="lk-status">Status: ' + (opts.statusText ? '<span class="pill status-gueltig">' + esc(opts.statusText) + "</span>" : '<span class="pill status-gueltig">Gültig</span>') +
       (alles ? ' <span class="pill status-ausgeschoepft">Alles abgeholt</span>' : (irgendwas ? ' <span class="pill status-teilweise_eingeloest">Teilweise abgeholt</span>' : "")) + "</p>";
     html += '<p class="lk-gueltig">Gültig diese Woche: Montag, ' + esc(dat(periode.start_iso_date)) +
       " bis Sonntag, " + esc(dat(periode.ende_iso_date)) + ".</p>";
@@ -364,8 +365,9 @@
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
     });
     html += "</tbody></table>";
-    html += '<p class="hint">Die Mengen gelten für den ganzen Haushalt und je Woche, zum Beispiel eine Rolle Toilettenpapier je Person. ' +
-      esc(opts.trinkwasserHinweis || "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einer zusätzlichen Karte.") + "</p>";
+    html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
+      '<p class="hint">Die Mengen gelten für den ganzen Haushalt und je Woche, zum Beispiel eine Rolle Toilettenpapier je Person. ' +
+      esc(opts.trinkwasserHinweis || "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einer zusätzlichen Karte.") + "</p>");
     html += "<p>So nutzen Sie die Karte: Zeigen Sie die Karte im Geschäft vor. Das Geschäft scannt den Strichcode oder tippt die Kartennummer ein.</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration. Abholungen auf diese Karte bucht die Retail App nur auf dem jeweiligen Gerät, nicht im gemeinsamen Datenbestand.") + "</p>";
     html += "</section>";

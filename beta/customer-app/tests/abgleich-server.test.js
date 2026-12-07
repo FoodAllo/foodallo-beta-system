@@ -77,6 +77,33 @@ const mehl = async p => ((await rest(p)).find(r => r.artikel === "Weizenmehl") |
       ok(tag + "Neuladen ohne Server: wie bisher", (await mehl(p)) === k.mehl, await mehl(p));
       await c.close();
     }
+    // Zusatzkarte Trinkwasser (Meier): Server liefert eine Trinkwasser-Abholung der Zusatzkarte 000068
+    {
+      const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE" });
+      await c.addInitScript(() => { try { localStorage.setItem("foodallo.abgleich.server.test", "1"); } catch (e) {} });
+      const server = { liste: [] };
+      await c.route(SERVER + "**", route => {
+        const seit = Number(new URL(route.request().url()).searchParams.get("seit") || 0);
+        return route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" },
+          body: JSON.stringify({ schema: "foodallo.abgleich.retail", version: 1, stand: server.liste.length, weitere: false, ereignisse: server.liste.slice(seit) }) });
+      });
+      const p = await c.newPage(); const errs = []; p.on("pageerror", e => errs.push(String(e)));
+      await p.goto(base + "/beta/customer-app/", { waitUntil: "networkidle" });
+      await p.click("#btn-besucher-meier"); await p.waitForSelector(".lk-zusatzkarte"); await p.waitForTimeout(600);
+      const restZ = () => p.evaluate(() => { const t = document.querySelector(".lk-zusatzkarte .lk-tabelle tbody tr"); const d = [...t.querySelectorAll("td")]; return d[d.length - 1].innerText.replace(/\u00a0/g, " ").trim(); });
+      const restR = () => p.evaluate(() => { const t = document.querySelector(".lebensmittelkarte:not(.lk-zusatzkarte) .lk-tabelle tbody tr"); const d = [...t.querySelectorAll("td")]; return d[d.length - 1].innerText.replace(/\u00a0/g, " ").trim(); });
+      ok(bn + " zusatz: zwei Karten, Zusatzkarte 000068-75 mit 56 Liter", (await p.$$eval(".lebensmittelkarte", x => x.length)) === 2 && /000068-75/.test(await p.innerText(".lk-zusatzkarte")) && (await restZ()) === "56 Liter", await restZ());
+      const w = ereignis({ hh: "FA-HH-14729140-000123", pk: "FA-PK-14729140-000068", gut: "FA-V-" + YMD + "-000227" }, "ausgabe", { positionen: [{ artikel_id: "water", menge: 20, einheit: "L" }] });
+      server.liste.push(w);
+      await p.waitForFunction(() => { const t = document.querySelector(".lk-zusatzkarte .lk-tabelle tbody tr"); const d = [...t.querySelectorAll("td")]; return d[d.length - 1].innerText.replace(/\u00a0/g, " ").trim() === "36 Liter"; }, null, { timeout: 20000 }).catch(() => {});
+      ok(bn + " zusatz: Trinkwasser-Abholung erscheint von selbst (Rest 36 Liter)", (await restZ()) === "36 Liter", await restZ());
+      ok(bn + " zusatz: reguläre Karte unverändert (Mehl 8 kg)", (await restR()) === "8 kg", await restR());
+      server.liste.push(ereignis({ hh: "FA-HH-14729140-000123", pk: "FA-PK-14729140-000068", gut: "FA-V-" + YMD + "-000227" }, "storno", { buchung_id: w.buchung_id, storno_von: w.buchung_id, positionen: [{ artikel_id: "water", menge: 20 }] }));
+      await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(800);
+      ok(bn + " zusatz: Storno stellt 56 Liter wieder her", (await restZ()) === "56 Liter", await restZ());
+      ok(bn + " zusatz: keine Skriptfehler", errs.length === 0, errs.join("|"));
+      await c.close();
+    }
     // Müller: keine Karte, auch wenn der Server Einträge liefert
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "de-DE" });
     await c.addInitScript(() => { try { localStorage.setItem("foodallo.abgleich.server.test", "1"); } catch (e) {} });
