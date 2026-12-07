@@ -38,7 +38,7 @@ async function drucken(d, br, format, datei) {
 
 (async () => {
   for (const [br, bt, opts] of [['chrome', pw.chromium, fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}], ['firefox', pw.firefox, {}]]) {
-    const b = await bt.launch(opts); const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); const errs = [];
+    const b = await bt.launch(opts); const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); await c.route('https://128-140-40-181.sslip.io/**', x => x.abort()); /* Abgleich im selben Browser (Rückfall) ohne Demo-Server prüfen; Server: desktop-server-abgleich.test.js */ const errs = [];
     await c.addInitScript(() => { window.print = function () {}; });
     const d = await c.newPage(); d.on('pageerror', e => errs.push('desktop: ' + e));
     await d.goto(base + '/beta/desktop/', { waitUntil: 'networkidle' }); await d.fill('#kennung', 'sachbearbeitung1'); await d.click('#btn-anmelden');

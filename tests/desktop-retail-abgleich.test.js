@@ -23,7 +23,7 @@ async function beckerText(p) { await p.click('nav.reiter a[data-view="haushalte"
   for (const [br, bt, opts] of [['chrome', pw.chromium, fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {}], ['firefox', pw.firefox, {}]]) {
     const b = await bt.launch(opts);
     // ---------- Teil A: echte Retail App ----------
-    { const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); const errs = [];
+    { const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); await c.route('https://128-140-40-181.sslip.io/**', x => x.abort()); /* Abgleich im selben Browser (Rückfall) ohne Demo-Server prüfen; Server: desktop-server-abgleich.test.js */ const errs = [];
       const d = await c.newPage(); d.on('pageerror', e => errs.push('desktop: ' + e));
       await desktopAnmelden(d); ok(`${br} A: Becker vorher ohne Abholung`, !/abgeholt am/.test(await beckerText(d)));
       const r = await c.newPage(); r.on('pageerror', e => errs.push('retail: ' + e));
@@ -48,7 +48,7 @@ async function beckerText(p) { await p.click('nav.reiter a[data-view="haushalte"
       ok(`${br} A: keine Seitenfehler`, errs.length === 0, errs.join(' || '));
       await c.close(); }
     // ---------- Teil B: Desktop allein (Doppelte, Storno, Live-Signal) ----------
-    { const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); const d = await c.newPage(); const errs = []; d.on('pageerror', e => errs.push(String(e)));
+    { const c = await b.newContext({ locale: 'de-DE', viewport: { width: 1366, height: 900 } }); await c.route('https://128-140-40-181.sslip.io/**', x => x.abort()); /* Abgleich im selben Browser (Rückfall) ohne Demo-Server prüfen; Server: desktop-server-abgleich.test.js */ const d = await c.newPage(); const errs = []; d.on('pageerror', e => errs.push(String(e)));
       await desktopAnmelden(d);
       const mo = await d.evaluate(() => window.FOODALLO_WOCHE.montag); const per = 'FA-PER-' + mo.replace(/-/g, ''), gs = 'FA-V-' + mo.replace(/-/g, '') + '-900001';
       const aus = (id, buchung, zeit, art, menge, einheit) => ({ ereignis_id: id, typ: 'ausgabe', zeit: mo + 'T' + zeit + ':00+01:00', ausgabestelle_id: 'FA-R-14729140-0003', kasse: 1, quelle: 'retail',
