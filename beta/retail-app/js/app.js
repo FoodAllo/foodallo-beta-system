@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v31";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v32";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -230,9 +230,11 @@
      POST an den Demo-Server. Bestätigt sind „angenommen“ und „doppelt“. Der Bestätigungsstand liegt getrennt in SERVER_ZUSTAND,
      nicht in den Einträgen. Ohne Verbindung bleibt alles wie bisher im Browser (localStorage, BroadcastChannel); gesendet wird
      erneut beim Start, bei „online“, bei „focus“ und zeitgesteuert. Erneutes Senden ist wegen ereignis_id unschädlich.
-     Aktiv auf https://foodallo.github.io und auf dem Demo-Server selbst (gleicher Ursprung), sonst nur mit localStorage foodallo.abgleich.server.test = 1.
-     Die Adresse steht nur in SERVER_URL. */
-  var SERVER_URL = "https://128-140-40-181.sslip.io";   // einzige Stelle für die Adresse (Wechsel auf eigenen DNS-Namen später)
+     Aktiv auf https://foodallo.github.io und auf jedem anderen ausgelieferten Host (Demo-Server selbst, gleicher Ursprung), sonst (localhost, Datei) nur mit localStorage foodallo.abgleich.server.test = 1.
+     Adressen stehen nur in SERVER_NEU und SERVER_URL. */
+  var SERVER_NEU = "https://demo.foodallo.com";         // Hauptadresse des Demo-Servers (eigener DNS-Name)
+  var SERVER_URL = "https://128-140-40-181.sslip.io";   // bisherige Adresse; von github.io aus noch genutzt, bis SERVER_NEU gültiges Zertifikat und CORS für github.io hat
+  var SERVER_NEU_FREIGEGEBEN = true;                     // true: https://demo.foodallo.com/v1/status liefert gültiges Zertifikat (Let's Encrypt, geprüft 7.12. 22:06) und CORS für https://foodallo.github.io
   var SERVER_HERKUNFT = "https://foodallo.github.io", SERVER_TEST = "foodallo.abgleich.server.test";
   var SERVER_ZUSTAND = "foodallo.abgleich.retail.server.v1";
   var SERVER_STAPEL = 100, SERVER_TAKT = 60000, SERVER_PAUSE_MIN = 30000, SERVER_PAUSE_MAX = 900000, SERVER_ZEITLIMIT = 15000;
@@ -307,10 +309,22 @@
     if (!srv.aktiv || srv.plan) return;
     srv.plan = setTimeout(function () { srv.plan = null; serverSenden("neu"); }, 300);
   }
-  /* Läuft die App auf dem Demo-Server selbst (gleicher Ursprung), geht der Abgleich über relative Adressen (kein CORS nötig) */
-  function serverBasis() { return window.location.origin === SERVER_URL ? "" : SERVER_URL; }
+  /* Auf jedem Host außer foodallo.github.io (Demo-Server unter demo.foodallo.com oder sslip.io, unter /de/ oder alten Pfaden) geht der Abgleich
+     über relative Adressen /v1/ zum gleichen Ursprung (kein CORS nötig, keine Weiterleitung über einen anderen Host).
+     Auf foodallo.github.io und localhost (Testschalter) die volle Adresse: SERVER_NEU, sobald freigegeben, sonst SERVER_URL. */
+  function istLokalerHost() { var h = window.location.hostname; return window.location.protocol === "file:" || h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1" || /\.localhost$/.test(h); }
+  /* github.io: neue Hauptadresse, sobald freigegeben. localhost mit Testschalter: weiterhin die bisherige Adresse (Tests fangen diese ab, nie das Netz). */
+  function serverFernZiel() { return SERVER_NEU_FREIGEGEBEN && window.location.origin === SERVER_HERKUNFT ? SERVER_NEU : SERVER_URL; }
+  function serverBasis() {
+    var o = window.location.origin;
+    if (o === SERVER_HERKUNFT || istLokalerHost()) return serverFernZiel();
+    return "";
+  }
   function serverAktivSetzen() {
-    try { srv.aktiv = window.location.origin === SERVER_HERKUNFT || window.location.origin === SERVER_URL || localStorage.getItem(SERVER_TEST) === "1"; } catch (e) { srv.aktiv = false; }
+    try {
+      var test = localStorage.getItem(SERVER_TEST) === "1";
+      srv.aktiv = istLokalerHost() ? test : true;   // ausgelieferte Hosts immer; localhost/Datei nur mit Testschalter
+    } catch (e) { srv.aktiv = false; }
     if (typeof fetch !== "function") srv.aktiv = false;
   }
   function serverStart() {

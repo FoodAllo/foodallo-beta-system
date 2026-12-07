@@ -276,6 +276,74 @@ async function lauf(br, bt, opts) {
         await A.c.close(); await B.c.close();
       }
     } finally { srv.kill(); } }
+  // H Host-Fälle (v32): auf jedem Host außer github.io relativ /v1/ zum gleichen Ursprung; github.io und localhost (Testschalter) volle Adresse sslip.io
+  {
+    const DEMO = 'https://demo.foodallo.com', GH = 'https://foodallo.github.io';
+    const ct = p => /\.js$/.test(p) ? 'text/javascript' : /\.css$/.test(p) ? 'text/css' : /\.html$|\/$/.test(p) ? 'text/html; charset=utf-8' : /\.webmanifest$/.test(p) ? 'application/manifest+json' : /\.png$/.test(p) ? 'image/png' : /\.json$/.test(p) ? 'application/json' : 'application/octet-stream';
+    async function host(ursprung, pfad, o) { // Seite vom fremden Host ausliefern (lokal aus base), alle Serveraufrufe protokollieren; Antworten nur wenn o.antwort
+      o = o || {}; const c = await b.newContext({ locale: 'de-DE', serviceWorkers: o.sw ? 'allow' : 'block' });
+      if (o.flag) await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG);
+      const log = { v1: [], statisch: [], fehler: [] };
+      await c.route(/^https?:\/\//, async route => {
+        const rq = route.request(), u = new URL(rq.url());
+        try {
+          if (u.pathname === '/v1' || u.pathname.startsWith('/v1/') || u.pathname.startsWith('/de/v1/')) {
+            log.v1.push({ origin: u.origin, pfad: u.pathname, methode: rq.method() });
+            if (rq.method() === 'OPTIONS') return await route.fulfill({ status: 204, headers: CORS });
+            if (o.antwort) {
+              if (rq.method() === 'POST') { const bb = JSON.parse(rq.postData()); return await route.fulfill({ status: 200, headers: CORS, body: JSON.stringify({ angenommen: bb.ereignisse.map(e => e.ereignis_id), doppelt: [], abgelehnt: [], stand: 1 }) }); }
+              return await route.fulfill({ status: 200, headers: CORS, body: JSON.stringify({ schema: 'foodallo.abgleich.retail', version: 1, aktualisiert: new Date().toISOString(), stand: 0, weitere: false, ereignisse: [], anzahl: 0 }) });
+            }
+            return await route.fulfill({ status: 503, headers: CORS, body: '{}' });   // Host antwortet nicht brauchbar: App muss weiterlaufen
+          }
+          let p = u.pathname; p = p.replace(/^\/de\//, '/beta/').replace(/^\/foodallo-beta-system\//, '/');
+          const r = await fetch(new URL(base).origin + p + u.search);
+          log.statisch.push(u.origin + u.pathname + ' ' + r.status);
+          return await route.fulfill({ status: r.status, headers: { 'content-type': ct(p) }, body: Buffer.from(await r.arrayBuffer()) });
+        } catch (e) { log.fehler.push(String(e).slice(0, 120)); try { await route.abort(); } catch (x) {} }
+      });
+      const errs = []; const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e)));
+      await p.goto(ursprung + pfad, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#ast-liste button', { timeout: 8000 });
+      return { c, p, log, errs };
+    }
+    async function schicht(p, ast) { await p.locator('#ast-liste button', { hasText: ast }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); }
+    async function wasserBuchen(p, K) {
+      await schicht(p, K.ast); await scan(p, K.code); await zumKorb(p);
+      const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('2'); await li.locator('input').dispatchEvent('change');
+      await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1500);
+    }
+    const faelle = [
+      ['Demo-Server demo.foodallo.com /de/retail-app/', DEMO, '/de/retail-app/', DEMO, false],
+      ['Demo-Server demo.foodallo.com alter Pfad /beta/retail-app/', DEMO, '/beta/retail-app/', DEMO, false],
+      ['Demo-Server sslip.io /de/retail-app/', SERVER, '/de/retail-app/', SERVER, false],
+      ['Demo-Server sslip.io alter Pfad /beta/retail-app/', SERVER, '/beta/retail-app/', SERVER, false],
+      ['github.io', GH, '/foodallo-beta-system/beta/retail-app/', DEMO, false],
+      ['localhost ohne Testschalter', new URL(base).origin, new URL(base).pathname.replace(/\/$/, '') + '/beta/retail-app/', null, false],
+      ['localhost mit Testschalter', new URL(base).origin, new URL(base).pathname.replace(/\/$/, '') + '/beta/retail-app/', SERVER, true],
+    ];
+    for (const [name, ursprung, pfad, erwartet, flag] of faelle) {
+      const h = await host(ursprung, pfad, { flag, antwort: false });
+      try {
+        await wasserBuchen(h.p, MEIER);
+        const ziele = [...new Set(h.log.v1.map(x => x.origin))]; const posts = h.log.v1.filter(x => x.methode === 'POST');
+        const gut = erwartet === null ? h.log.v1.length === 0 : ziele.length === 1 && ziele[0] === erwartet && posts.length >= 1;
+        ok(T(`H ${name}: Serveraufrufe ${erwartet === null ? 'keine (inaktiv)' : 'nur an ' + erwartet} (POSTs ${posts.length})`), gut && h.log.v1.every(x => !x.pfad.startsWith('/de/')), JSON.stringify({ ziele, v1: h.log.v1.slice(0, 6), statisch: h.log.statisch.filter(s => !/ 200$/.test(s)).slice(0, 5) }));
+        ok(T(`H ${name}: keine Seitenfehler, App bedienbar`), h.errs.length === 0, h.errs.join('|'));
+      } catch (e) { ok(T(`H ${name} Ablauf`), false, String(e).slice(0, 300)); }
+      await h.c.close();
+    }
+    // SW-Bereich unter /de/retail-app/
+    { const h = await host(DEMO, '/de/retail-app/', { sw: true, antwort: true });
+      try {
+        const reg = await h.p.evaluate(async () => { if (!('serviceWorker' in navigator)) return null; const r = await navigator.serviceWorker.ready; await new Promise(x => setTimeout(x, 800));
+          const ks = await caches.keys(); const urls = []; for (const k of ks) { const c = await caches.open(k); (await c.keys()).forEach(q => urls.push(q.url)); } return { scope: r.scope, aktiv: !!navigator.serviceWorker.controller, caches: ks, urls }; });
+        ok(T('H SW unter /de/retail-app/: Bereich /de/retail-app/, Worker steuert die Seite, ein Retail-Cache'), !!reg && reg.scope === DEMO + '/de/retail-app/' && reg.aktiv && reg.caches.some(k => /^foodallo-retail-v\d+$/.test(k)), JSON.stringify(reg && { scope: reg.scope, aktiv: reg.aktiv, caches: reg.caches }));
+        const kern = reg ? reg.urls.filter(u => /\/kern\/|\/data\/|\/schema\//.test(u)) : [];
+        ok(T('H SW unter /de/: relative Nachbarpfade (../kern, ../data, ../schema) unter /de/ vorgeladen'), kern.length >= 3 && kern.every(u => u.startsWith(DEMO + '/de/')), JSON.stringify(kern));
+        ok(T('H SW: /v1/ nicht im Cache'), !!reg && !reg.urls.some(u => /\/v1\//.test(u)), '');
+      } catch (e) { ok(T('H SW Ablauf'), false, String(e).slice(0, 300)); }
+      await h.c.close(); }
+  }
   await b.close();
 }
 (async () => {

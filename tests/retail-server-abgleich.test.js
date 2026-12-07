@@ -155,7 +155,7 @@ async function lauf(br, bt, opts) {
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version v31'), /Version v31/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version v32'), /Version v32/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
   }
   await b.close();
 }
