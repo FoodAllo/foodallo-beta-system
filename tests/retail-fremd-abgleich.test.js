@@ -276,6 +276,65 @@ async function lauf(br, bt, opts) {
         await A.c.close(); await B.c.close();
       }
     } finally { srv.kill(); } }
+  // G Gutscheinnummer Meier Lebensmittelkarte (v33): gesendet wird FA-V-<Montag>-000229 (Desktop/Customer), gelesen zählen -000123 (v29–v32) und -000229 zum selben Rest
+  {
+    const MF = 'FAPK1472914000012307', ALT = 'FA-V-' + MO + '-000123', NEU = 'FA-V-' + MO + '-000229', HHM = 'FA-HH-14729140-000123', HH14 = 'FA-HH-14729140-000014';
+    const meierAlt = (menge, extra) => ausgabe('wheat_flour', menge, 'kg', Object.assign({ gutschein_id: ALT, haushalt_id: HHM, papierkarte_id: 'FA-PK-14729140-000123' }, extra || {}));
+    const meierNeu = (menge, extra) => ausgabe('wheat_flour', menge, 'kg', Object.assign({ gutschein_id: NEU, haushalt_id: HHM, papierkarte_id: 'FA-PK-14729140-000123' }, extra || {}));
+    const freiZahl = f => Number(String(f.Weizenmehl || '').replace(',', '.').replace(/[^\d.]/g, ''));
+    async function buchen(p, menge) {
+      await scan(p, MF); await zumKorb(p);
+      const li = p.locator('#korb-liste li', { hasText: 'Weizenmehl' }); await li.locator('input').fill(String(menge)); await li.locator('input').dispatchEvent('change');
+      await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1500);
+    }
+    // G1 eigene Einlösung: Upload mit -000229
+    await mit([], async (p, sv) => {
+      await warte(p); await buchen(p, 2);
+      const posts = sv.posts.flatMap(b => b.ereignisse).filter(e => e.haushalt_id === HHM && e.typ === 'ausgabe');
+      const lok = (await eigene(p)).filter(e => e.haushalt_id === HHM && e.typ === 'ausgabe');
+      ok(T('G1 Meier Lebensmittelkarte: Upload mit gutschein_id -000229, haushalt_id FA-HH-…-000123, papierkarte_id FA-PK-…-000123'), posts.length === 1 && posts[0].gutschein_id === NEU && posts[0].papierkarte_id === 'FA-PK-14729140-000123', JSON.stringify(posts));
+      ok(T('G1 Abgleich im Browser (für Desktop im selben Browser) ebenfalls -000229'), lok.length === 1 && lok[0].gutschein_id === NEU, JSON.stringify(lok.map(e => e.gutschein_id)));
+      const felder = posts[0] ? Object.keys(posts[0]).sort().join(',') : '';
+      ok(T('G1 keine neuen Felder'), !/alias_von/.test(felder) && posts[0] && posts[0].demo === false, felder);
+    }, { ast: 'Netto' });
+    // G2 fremd alt -000123
+    await mit([meierAlt(3)], async (p) => {
+      await warte(p); await scan(p, MF); await zumKorb(p); const f = await frei(p);
+      ok(T('G2 fremde Meier-Einlösung mit altem Gutschein -000123 zählt: Weizenmehl frei 5 (von 8)'), freiZahl(f) === 5, JSON.stringify(f));
+    }, { ast: 'Netto' });
+    // G3 fremd neu -000229
+    await mit([meierNeu(3)], async (p) => {
+      await warte(p); await scan(p, MF); await zumKorb(p); const f = await frei(p);
+      ok(T('G3 fremde Meier-Einlösung mit neuem Gutschein -000229 zählt: Weizenmehl frei 5 (von 8)'), freiZahl(f) === 5, JSON.stringify(f));
+    }, { ast: 'Netto' });
+    // G4 gemischt alt+neu, gleiche ereignis_id doppelt geliefert
+    { const a = meierAlt(2), n = meierNeu(1);
+      await mit([a, n, Object.assign({}, a)], async (p, sv) => {
+        sv.replay = true;
+        await warte(p); await scan(p, MF); await zumKorb(p); const f = await frei(p);
+        const fc = await fremdCache(p); const ids = (fc.ereignisse || []).map(e => e.ereignis_id);
+        ok(T('G4 alt -000123 (2 kg) + neu -000229 (1 kg) gemischt: Weizenmehl frei 5 (von 8)'), freiZahl(f) === 5, JSON.stringify(f));
+        ok(T('G4 Dedup nach ereignis_id: doppelt gelieferter Eintrag nur einmal im Fremd-Cache'), ids.length === 2 && new Set(ids).size === 2, JSON.stringify(ids));
+      }, { ast: 'Netto' }); }
+    // G5 Storno eines alten Eintrags
+    { const a = meierAlt(3); await mit([a, storno(a), meierNeu(1)], async (p) => {
+        await warte(p); await scan(p, MF); await zumKorb(p); const f = await frei(p);
+        ok(T('G5 Storno des alten -000123-Eintrags wirkt, neuer -000229 (1 kg) bleibt: Weizenmehl frei 7'), freiZahl(f) === 7, JSON.stringify(f));
+      }, { ast: 'Netto' }); }
+    // G6 Haushalt 000014: Eintrag mit Gutschein -000123 aber Haushalt 000014 darf Meier nicht belasten
+    await mit([ausgabe('wheat_flour', 3, 'kg', { gutschein_id: ALT, haushalt_id: HH14, papierkarte_id: null })], async (p) => {
+      await warte(p); await scan(p, MF); await zumKorb(p); const f = await frei(p);
+      ok(T('G6 Eintrag Gutschein -000123 mit Haushalt 000014 belastet Meier nicht: Weizenmehl frei 8'), freiZahl(f) === 8, JSON.stringify(f));
+    }, { ast: 'Netto' });
+    // G7 Meier Wasser bleibt -000227
+    await mit([], async (p, sv) => {
+      await warte(p); await scan(p, MEIER.code); await zumKorb(p);
+      const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('2'); await li.locator('input').dispatchEvent('change');
+      await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1500);
+      const posts = sv.posts.flatMap(b => b.ereignisse).filter(e => e.haushalt_id === HHM);
+      ok(T('G7 Meier Zusatzkarte Trinkwasser unverändert -000227'), posts.length === 1 && posts[0].gutschein_id === 'FA-V-' + MO + '-000227', JSON.stringify(posts.map(e => e.gutschein_id)));
+    }, { ast: 'Lidl' });
+  }
   // H Host-Fälle (v32): auf jedem Host außer github.io relativ /v1/ zum gleichen Ursprung; github.io und localhost (Testschalter) volle Adresse sslip.io
   {
     const DEMO = 'https://demo.foodallo.com', GH = 'https://foodallo.github.io';

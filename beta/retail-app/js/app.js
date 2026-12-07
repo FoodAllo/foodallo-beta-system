@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v32";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v33";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -171,6 +171,18 @@
      Neue Einträge zusätzlich per BroadcastChannel ABGLEICH_KANAL („storage“ feuert nur in anderen Tabs). */
   var ABGLEICH_SPEICHER = "foodallo.abgleich.retail.v1", ABGLEICH_KANAL = "foodallo-abgleich", ABGLEICH_SCHEMA = "foodallo.abgleich.retail", ABGLEICH_VERSION = 1;
   var gemeinsamIds = {}, abgleichKanal = null;
+  /* Gutscheinnummer, die Desktopversion und Customer App für die Lebensmittelkarte eines Haushalts führen (daten/desktop-karten.json, desktop_gutschein_id),
+     falls sie von der Nummer in der Retail App abweicht. Nur Meier: FA-V-<Montag>-000229 statt FA-V-<Montag>-000123 (die Nummer -000123 gehört in den Logs von
+     Desktop und Customer zum Haushalt FA-HH-14729140-000014). Zuordnung intern weiter über haushalt_id. */
+  var DESKTOP_GUTSCHEIN_HAUSHALT = "FA-HH-14729140-000123";
+  function desktopGutschein(g) {
+    if (!g || !g.gutschein_id || g.haushalt_id !== DESKTOP_GUTSCHEIN_HAUSHALT || K.gutscheinAnlass(g) !== "regulaer") return null;
+    for (var i = 0; i < fremdKarten.length; i++) {
+      var e = fremdKarten[i];
+      if (e.art === "regulaer" && e.haushalt_id === g.haushalt_id && e.desktop_gutschein_id) { var d = wocheText(e.desktop_gutschein_id); return d !== g.gutschein_id ? d : null; }
+    }
+    return null;
+  }
   function abgleichEintrag(e) {
     var p = e.payload || {}, b, g;
     function basis(typ, zeit, ast) { return { ereignis_id: e.ereignis_id, typ: typ, zeit: zeit || e.zeit_ereignis, ausgabestelle_id: ast, kasse: null, quelle: "retail" }; }
@@ -180,6 +192,7 @@
       var gk = gescanntJeBuchung[buchung.buchung_id], eigen = g && g.papierkarte_id ? g.papierkarte_id : null;
       x.papierkarte_id = gk || eigen; x.haushalt_id = buchung.haushalt_id || (g && g.haushalt_id) || null;
       if (gk && eigen && gk !== eigen) x.alias_von = eigen;   // Karte der Desktopversion, in der Retail App unter anderer Nummer geführt
+      var dg = desktopGutschein(g); if (dg) x.gutschein_id = dg;   // Meier Lebensmittelkarte: Gutscheinnummer der Desktopversion/Customer (FA-V-<Montag>-000229) statt der Nummer aus dem gemeinsamen Log (-000123)
       x.periode_id = g ? g.periode_id : null; x.weg = buchung.rezept_id ? "rezept" : (buchung.kanal === "papier_abgleich" ? "lebensmittelkarte" : "gutschein");
       x.positionen = [{ artikel_id: buchung.artikel_id, menge: buchung.menge, einheit: buchung.einheit }];
       x.demo = istDemoGutschein(buchung.gutschein_id);
@@ -376,11 +389,28 @@
     });
     return neu;
   }
+  /* Desktop-Gutscheinnummer (Meier -000229) -> Gutschein der Retail App desselben Haushalts */
+  function fremdDesktopZiel(st, x) {
+    if (!x.gutschein_id) return null;
+    for (var i = 0; i < fremdKarten.length; i++) {
+      var e = fremdKarten[i];
+      if (e.art !== "regulaer" || !e.desktop_gutschein_id || wocheText(e.desktop_gutschein_id) !== x.gutschein_id) continue;
+      if (x.haushalt_id && x.haushalt_id !== e.haushalt_id) return null;
+      var z = zielGutschein(e); return z && st.gutscheine[z] ? st.gutscheine[z] : null;
+    }
+    return null;
+  }
   function fremdGutschein(st, x) {
-    if (x.gutschein_id && st.gutscheine[x.gutschein_id]) return st.gutscheine[x.gutschein_id];
+    if (x.gutschein_id && st.gutscheine[x.gutschein_id]) {
+      var direkt = st.gutscheine[x.gutschein_id];
+      // Gleicher Gutschein, aber anderer Haushalt im Eintrag (z. B. FA-V-…-000123 gehört im gemeinsamen Log zu Meier, in den Logs von Desktop/Customer zu
+      // Haushalt 000014): dann entscheidet der Haushalt, nie die Gutscheinnummer allein
+      if (!x.haushalt_id || !direkt.haushalt_id || x.haushalt_id === direkt.haushalt_id) return direkt;
+    }
+    var dz = fremdDesktopZiel(st, x); if (dz) return dz;
     if (!x.periode_id) return null;
     var kand = Object.keys(st.gutscheine).map(function (k) { return st.gutscheine[k]; }).filter(function (g) { return g.periode_id === x.periode_id; });
-    var pk = kand.filter(function (g) { return g.papierkarte_id && (g.papierkarte_id === x.papierkarte_id || g.papierkarte_id === x.alias_von); });
+    var pk = kand.filter(function (g) { return g.papierkarte_id && (g.papierkarte_id === x.papierkarte_id || g.papierkarte_id === x.alias_von) && (!x.haushalt_id || !g.haushalt_id || x.haushalt_id === g.haushalt_id); });
     if (pk.length === 1) return pk[0];
     var hh = kand.filter(function (g) {
       return x.haushalt_id && g.haushalt_id === x.haushalt_id && (x.positionen || []).every(function (q) { return !!K.position(g, q.artikel_id); });
@@ -1268,6 +1298,8 @@
       var liste = K.ausJsonl(t).map(function (e) { gemeinsamIds[e.ereignis_id] = true; return inLaufendeWoche(e); }), abgelehnt = 0;
       liste.forEach(function (ev) { var r = uebernimmAlle([ev], true); if (!r.ok) abgelehnt++; });
       demoBestandSicherstellen();   // Desktop-Karten zeigen auf Gutscheine aus dem Log: Demo-Ware erst danach vollständig
+      // Gutscheine aus dem gemeinsamen Log (z. B. Meier) gibt es erst jetzt: Einlösungen anderer Geräte darauf neu überlagern
+      if (srv.aktiv && fremd.ereignisse.length) neuBerechnen();
       speichere();
       localStorage.setItem(ABGLEICH, K.zeitBerlin());
       if (!still) { meldung("e-meldung", ["Abgleich abgeschlossen.", abgelehnt ? "Einige Daten konnten nicht übernommen werden. Bitte die Marktleitung informieren." : "Alle Daten sind aktuell."], abgelehnt ? "hinweis" : "ok"); zeigeEinstellungen(); }
