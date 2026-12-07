@@ -11,7 +11,13 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  var SERVER = "https://128-140-40-181.sslip.io/v1/ereignisse";
+  /* Adresse des Demo-Servers: auf https://foodallo.github.io die volle Adresse https://demo.foodallo.com/v1/ereignisse (CORS dort für
+     github.io erlaubt), auf jedem anderen Host (z. B. https://demo.foodallo.com/de/customer-app/) gleicher Ursprung, relativ /v1/ereignisse. */
+  var SERVER_GITHUB = "https://demo.foodallo.com/v1/ereignisse";
+  var SERVER_GLEICHER_URSPRUNG = "/v1/ereignisse";
+  function serverUrl(win) {
+    try { return win.location.origin === "https://foodallo.github.io" ? SERVER_GITHUB : SERVER_GLEICHER_URSPRUNG; } catch (e) { return SERVER_GLEICHER_URSPRUNG; }
+  }
   var SCHEMA = "foodallo.abgleich.retail";
   var LOKAL_SCHLUESSEL = "foodallo.abgleich.retail.v1";
   var INTERVALL_MS = 12000;
@@ -76,9 +82,14 @@
 
   /** Server-Leser. opts: { win, url?, beiNeu: function } — win = window (oder Attrappe im Test). */
   function leser(opts) {
-    var win = opts.win, st = { aktiv: false, verbunden: false, stand: 0, liste: [], laeuft: false, url: opts.url || SERVER };
+    var win = opts.win, st = { aktiv: false, verbunden: false, stand: 0, liste: [], laeuft: false, neustart: false, url: opts.url || serverUrl(win) };
     try {
-      st.aktiv = win.location.origin === "https://foodallo.github.io" || win.localStorage.getItem("foodallo.abgleich.server.test") === "1";
+      /* Auf https://foodallo.github.io immer (CORS); auf anderen Hosts nur auf dem Demo-Server selbst (gleicher Ursprung) oder mit Testschalter.
+         Lokale Entwicklung ohne Server bleibt wie bisher ohne Abruf. */
+      var h = win.location.hostname;
+      var unterDe = false;
+      try { unterDe = /^\/de\//.test(win.location.pathname); } catch (e) { unterDe = false; }
+      st.aktiv = win.location.origin === "https://foodallo.github.io" || h === "demo.foodallo.com" || unterDe || win.localStorage.getItem("foodallo.abgleich.server.test") === "1";
     } catch (e) { st.aktiv = false; }
     function melden() { if (opts.beiNeu) opts.beiNeu(); }
     function holen() {
@@ -90,6 +101,13 @@
           st.laeuft = false;
           var vorher = st.verbunden; st.verbunden = true;
           if (!d || d.schema !== SCHEMA || d.version !== 1 || !Array.isArray(d.ereignisse)) return;
+          var zurueckgesetzt = typeof d.stand === "number" && d.stand < st.stand && !st.neustart;
+          if (zurueckgesetzt) {
+            /* Server-Stand kleiner als zuletzt gelesen (Demo-Speicher neu aufgesetzt): alles ab 0 neu lesen */
+            st.liste = []; st.stand = 0; st.neustart = true;
+            st.laeuft = false;
+            return holen().then(function () { st.neustart = false; melden(); });
+          }
           if (d.ereignisse.length) st.liste = st.liste.concat(d.ereignisse);
           if (typeof d.stand === "number") st.stand = d.stand;
           if (d.ereignisse.length || !vorher) melden();
@@ -109,5 +127,5 @@
     return { starten: starten, holen: holen, zustand: st };
   }
 
-  return { abgeholt: abgeholt, groesser: groesser, lokaleListe: lokaleListe, leser: leser, SERVER: SERVER, INTERVALL_MS: INTERVALL_MS };
+  return { abgeholt: abgeholt, groesser: groesser, lokaleListe: lokaleListe, leser: leser, serverUrl: serverUrl, SERVER_GITHUB: SERVER_GITHUB, SERVER_GLEICHER_URSPRUNG: SERVER_GLEICHER_URSPRUNG, INTERVALL_MS: INTERVALL_MS };
 });

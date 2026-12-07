@@ -63,11 +63,18 @@ ok("Zusatzkarte: andere Woche zählt nicht", gl(A.abgeholt([w6], zZus), {}));
 const w7 = ev("ausgabe", { haushalt_id: "FA-HH-14729140-000999", papierkarte_id: "FA-PK-14729140-000069", gutschein_id: "FA-V-20261207-000228", positionen: [{ artikel_id: "water", menge: 20 }] });
 ok("Zusatzkarte: fremder Haushalt (Schulze) zählt nicht", gl(A.abgeholt([w7], zZus), {}));
 
+// Retail v31: Trinkwasser-Einlösungen tragen gutschein_id FA-V-<Montag>-000227 (Meier) bzw. -000228 (Schulze) und papierkarte_id
+const v31a = ev("ausgabe", { papierkarte_id: "FA-PK-14729140-000068", gutschein_id: "FA-V-20261207-000227", demo: false, positionen: [{ artikel_id: "water", menge: 56, einheit: "L" }] });
+ok("Retail v31: Meier-Trinkwasser (000068 + -000227) zählt auf der Zusatzkarte", gl(A.abgeholt([v31a], zZus), { water: 56 }));
+ok("Retail v31: Meier-Trinkwasser zählt nicht auf der regulären Karte", gl(A.abgeholt([v31a], zReg), {}));
+const v31b = ev("ausgabe", { haushalt_id: "FA-HH-14729140-000124", papierkarte_id: "FA-PK-14729140-000069", gutschein_id: "FA-V-20261207-000228", demo: false, positionen: [{ artikel_id: "water", menge: 28, einheit: "L" }] });
+ok("Retail v31: Schulze-Trinkwasser (-000228) zählt nicht bei Meier", gl(A.abgeholt([v31b], zZus), {}) && gl(A.abgeholt([v31b], zReg), {}));
+
 // Server-Leser mit Attrappe
 function attrappe(origin, flag, antworten) {
   const aufrufe = [], h = { focus: [], vis: [] };
   const win = {
-    location: { origin: origin }, localStorage: { getItem: k => (k === "foodallo.abgleich.server.test" && flag) ? "1" : null },
+    location: { origin: origin, hostname: origin.replace(/^https?:\/\//, "") }, localStorage: { getItem: k => (k === "foodallo.abgleich.server.test" && flag) ? "1" : null },
     document: { hidden: false, addEventListener: (t, f) => h.vis.push(f) }, addEventListener: (t, f) => h.focus.push(f),
     setInterval: (f, ms) => { h.timer = { f, ms }; },
     fetch: (url, opt) => { aufrufe.push(url); const a = antworten.shift(); return a instanceof Error ? Promise.reject(a) : Promise.resolve({ ok: a.ok !== false, status: a.status || 200, json: () => Promise.resolve(a.body) }); }
@@ -81,14 +88,14 @@ const kopf = (stand, liste, weitere) => ({ schema: "foodallo.abgleich.retail", v
   ok("lokal ohne Testschalter: kein Abruf, keine Zeitschaltung", t.aufrufe.length === 0 && !t.h.timer && !l.zustand.aktiv);
   t = attrappe("https://foodallo.github.io", false, [{ body: kopf(2, [ev("ausgabe"), ev("ausgabe")]) }, { body: kopf(2, []) }]); neu = 0;
   l = A.leser({ win: t.win, beiNeu: () => neu++ }); l.starten(); await new Promise(r => setTimeout(r, 20));
-  ok("github.io: Abruf mit seit=0 beim Start", t.aufrufe[0] === A.SERVER + "?seit=0", t.aufrufe[0]);
+  ok("github.io: Abruf mit seit=0 beim Start", t.aufrufe[0] === A.SERVER_GITHUB + "?seit=0", t.aufrufe[0]);
   ok("Stand und Liste übernommen, Anzeige benachrichtigt", l.zustand.stand === 2 && l.zustand.liste.length === 2 && neu === 1 && l.zustand.verbunden);
   ok("Zeitschaltung etwa alle 12 Sekunden", t.h.timer && t.h.timer.ms === 12000 && A.INTERVALL_MS === 12000);
-  await l.holen(); ok("nächster Abruf mit seit=2, ohne neue Einträge keine Benachrichtigung", t.aufrufe[1] === A.SERVER + "?seit=2" && neu === 1, t.aufrufe[1]);
+  await l.holen(); ok("nächster Abruf mit seit=2, ohne neue Einträge keine Benachrichtigung", t.aufrufe[1] === A.SERVER_GITHUB + "?seit=2" && neu === 1, t.aufrufe[1]);
   t.win.document.hidden = true; const vorher = t.aufrufe.length; t.h.timer.f(); ok("Tab verborgen: kein Abruf", t.aufrufe.length === vorher);
   t = attrappe("http://127.0.0.1:8830", true, [{ body: kopf(1, [ev("ausgabe")], true) }, { body: kopf(2, [ev("ausgabe")]) }]);
   l = A.leser({ win: t.win, beiNeu: () => {} }); await l.holen();
-  ok("Testschalter: aktiv; weitere:true holt sofort die nächste Seite", t.aufrufe.length === 2 && t.aufrufe[1] === A.SERVER + "?seit=1" && l.zustand.liste.length === 2 && l.zustand.stand === 2, t.aufrufe.join(" "));
+  ok("Testschalter: aktiv; weitere:true holt sofort die nächste Seite", t.aufrufe.length === 2 && t.aufrufe[1] === A.SERVER_GLEICHER_URSPRUNG + "?seit=1" && l.zustand.liste.length === 2 && l.zustand.stand === 2, t.aufrufe.join(" "));
   t = attrappe("https://foodallo.github.io", false, [{ body: kopf(1, [ev("ausgabe")]) }, new Error("offline"), { body: kopf(1, [ev("ausgabe")]) }]); neu = 0;
   l = A.leser({ win: t.win, beiNeu: () => neu++ }); await l.holen(); await l.holen();
   ok("Server nicht erreichbar: verbunden false, Anzeige wird einmal benachrichtigt, Einträge bleiben", !l.zustand.verbunden && neu === 2 && l.zustand.liste.length === 1);
@@ -98,5 +105,23 @@ const kopf = (stand, liste, weitere) => ({ schema: "foodallo.abgleich.retail", v
   ok("HTTP-Fehler und fremdes Schema werden ignoriert", l.zustand.liste.length === 0);
   const ls = { getItem: () => JSON.stringify({ schema: "foodallo.abgleich.retail", version: 1, ereignisse: [ev("ausgabe")] }) };
   ok("Abgleich im selben Browser (localStorage) wird gelesen", A.lokaleListe(ls).length === 1 && A.lokaleListe({ getItem: () => "kaputt" }).length === 0);
+  // Adresse des Demo-Servers
+  ok("Adresse auf github.io: volle Adresse https://demo.foodallo.com/v1/ereignisse", A.serverUrl({ location: { origin: "https://foodallo.github.io" } }) === "https://demo.foodallo.com/v1/ereignisse");
+  ok("Adresse auf demo.foodallo.com: relativ /v1/ereignisse (gleicher Ursprung)", A.serverUrl({ location: { origin: "https://demo.foodallo.com" } }) === "/v1/ereignisse");
+  ok("Adresse lokal: relativ /v1/ereignisse", A.serverUrl({ location: { origin: "http://127.0.0.1:8830" } }) === "/v1/ereignisse");
+  t = attrappe("https://demo.foodallo.com", false, [{ body: kopf(1, [ev("ausgabe")]) }]);
+  l = A.leser({ win: t.win, beiNeu: () => {} }); l.starten(); await new Promise(r => setTimeout(r, 20));
+  ok("demo.foodallo.com ohne Testschalter: aktiv, Abruf relativ /v1/ereignisse?seit=0", l.zustand.aktiv && t.aufrufe[0] === "/v1/ereignisse?seit=0", t.aufrufe.join(" "));
+  t = attrappe("http://127.0.0.1:8830", false, []);
+  l = A.leser({ win: t.win, beiNeu: () => {} }); l.starten(); await l.holen();
+  ok("lokal ohne Testschalter: weiterhin kein Abruf", t.aufrufe.length === 0);
+  // Server-Stand wird kleiner (Demo-Speicher neu aufgesetzt): alles ab 0 neu lesen
+  const r1 = ev("ausgabe");
+  t = attrappe("https://foodallo.github.io", false, [{ body: kopf(3, [r1]) }, { body: kopf(1, []) }, { body: kopf(1, []) }]); neu = 0;
+  l = A.leser({ win: t.win, beiNeu: () => neu++ }); await l.holen();
+  ok("Stand 3 gelesen", l.zustand.stand === 3 && l.zustand.liste.length === 1);
+  await l.holen();
+  ok("Stand kleiner (1 < 3): neu ab 0 gelesen, alte Einträge verworfen", t.aufrufe[1] === A.SERVER_GITHUB + "?seit=3" && t.aufrufe[2] === A.SERVER_GITHUB + "?seit=0" && l.zustand.stand === 1 && l.zustand.liste.length === 0, t.aufrufe.join(" "));
+
   console.log("FAILS " + fehler + " (" + n + " Prüfungen)"); process.exit(fehler ? 1 : 0);
 })();

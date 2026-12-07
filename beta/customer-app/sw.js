@@ -1,5 +1,5 @@
 /* FoodAllo Customer App — lokaler Service Worker, App-Shell und lokale Daten. */
-const CACHE = "foodallo-customer-app-public-17";
+const CACHE = "foodallo-customer-app-public-18";
 const ASSETS = [
   "./",
   "./index.html",
@@ -73,7 +73,8 @@ self.addEventListener("fetch", function (event) {
   if (req.method !== "GET") return;
   var url;
   try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return; // Demo-Server (Abgleich) nie über den Cache
+  if (url.origin !== self.location.origin) return; // fremde Herkunft (Demo-Server auf github.io) nie über den Cache
+  if (/^\/(de\/)?v1\//.test(url.pathname)) return; // Abgleich-Schnittstelle /v1/ (gleicher Ursprung auf dem Demo-Server) nie über den Cache
   if (istDynamischeQuelle(url)) {
     event.respondWith(
       fetch(req).then(function (res) {

@@ -5,7 +5,7 @@
 const pw = require(process.env.PLAYWRIGHT || "playwright");
 const base = (process.argv[2] || "").replace(/\/$/, "");
 if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(base)) { console.error("Nur lokale Basis-URL."); process.exit(2); }
-const SERVER = "https://128-140-40-181.sslip.io/v1/ereignisse";
+const SERVER = "**/v1/ereignisse"; // Route-Muster: gilt für die volle Adresse (github.io) und für den relativen Pfad /v1/ereignisse (Demo-Server, gleicher Ursprung)
 let fehler = 0;
 const ok = (t, p, i) => { console.log((p ? "ok   " : "FAIL ") + t + (i ? " — " + i : "")); if (!p) fehler++; };
 const monday = () => { const d = new Date(), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); const f = x => String(x).padStart(2, "0"); return d.getFullYear() + f(d.getMonth() + 1) + f(d.getDate()); };
