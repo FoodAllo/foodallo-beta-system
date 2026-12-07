@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v29";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v30";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -252,7 +252,9 @@
     if (!srv.aktiv) { el.textContent = ""; return; }
     var z = srvZustand(), off = srvOffen(z).length, best = Object.keys(z.bestaetigt).length, abg = Object.keys(z.abgelehnt).length;
     el.textContent = "Gemeinsamer Abgleich (Demo-Server): " + best + " bestätigt, " + off + " offen" + (abg ? ", " + abg + " abgelehnt" : "") +
-      (srv.gesperrt ? ". Senden pausiert bis zum Neuladen (Antwort " + srv.gesperrt + ")." : (off && navigator.onLine === false ? ". Wird gesendet, sobald das Gerät wieder online ist." : "."));
+      (srv.gesperrt ? ". Senden pausiert bis zum Neuladen (Antwort " + srv.gesperrt + ")." : (off && navigator.onLine === false ? ". Wird gesendet, sobald das Gerät wieder online ist." : ".")) +
+      " Andere Geräte: " + fremd.zaehlt + " Einlösung(en) berücksichtigt" + (fremd.aktualisiert ? ", Stand " + uhrzeit(fremd.aktualisiert) : "") + "." +
+      (fremd.ueberzogen.length ? " Achtung: " + fremd.ueberzogen.length + " Position(en) wurden auf mehreren Geräten ohne Verbindung überzogen eingelöst (zur Klärung markiert)." : "");
   }
   function srvPause(retryAfter) {
     srv.stufe = Math.min(srv.stufe + 1, 10);
@@ -304,14 +306,155 @@
     if (!srv.aktiv || srv.plan) return;
     srv.plan = setTimeout(function () { srv.plan = null; serverSenden("neu"); }, 300);
   }
-  function serverStart() {
+  function serverAktivSetzen() {
     try { srv.aktiv = window.location.origin === SERVER_HERKUNFT || localStorage.getItem(SERVER_TEST) === "1"; } catch (e) { srv.aktiv = false; }
-    if (!srv.aktiv || typeof fetch !== "function") { srv.aktiv = false; return; }
-    window.addEventListener("online", function () { serverSenden("online"); srvAnzeige(); });
-    window.addEventListener("offline", srvAnzeige);
-    window.addEventListener("focus", function () { serverSenden("focus"); });
+    if (typeof fetch !== "function") srv.aktiv = false;
+  }
+  function serverStart() {
+    if (!srv.aktiv) return;
+    window.addEventListener("online", function () { serverSenden("online"); fremdHolen(); srvAnzeige(); });
+    window.addEventListener("offline", function () { srvAnzeige(); fremdAnzeige(); });
+    window.addEventListener("focus", function () { serverSenden("focus"); fremdHolen(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) fremdHolen(); });
     srv.timer = setInterval(function () { serverSenden("takt"); }, SERVER_TAKT);
-    serverSenden("start");
+    fremd.timer = setInterval(function () { if (!document.hidden) fremdHolen(); }, FREMD_TAKT);
+    serverSenden("start"); fremdHolen();
+  }
+
+  /* ---------- Einlösungen anderer Geräte (GET /v1/ereignisse?seit=N) ----------
+     Fremde Einträge (Ausgabe und Storno anderer Geräte) liegen getrennt in FREMD_SPEICHER mit dem Lesestand „seit“. Sie werden nie in
+     ABGLEICH_SPEICHER geschrieben und nie gesendet. Eigene Einträge (gleiche ereignis_id, gleiche buchung_id) zählen nicht doppelt.
+     Sie mindern nur die Restmengen der Gutscheine (Überlagerung nach dem Nachspielen, Funktion fremdAnwenden). Der Server ist nie
+     Voraussetzung: vor einer Einlösung wird höchstens FREMD_ZEITLIMIT_KURZ gewartet, danach gilt der zuletzt bekannte Stand. */
+  var FREMD_SPEICHER = "foodallo.abgleich.retail.fremd.v1", FREMD_SCHEMA = "foodallo.abgleich.retail.fremd";
+  var FREMD_TAKT = 20000, FREMD_ZEITLIMIT = 6000, FREMD_ZEITLIMIT_KURZ = 1800, FREMD_SEITEN = 10, FREMD_SPERRE = 15000, FREMD_RESET_PRUEFUNG = 300000;
+  var fremd = { seit: 0, aktualisiert: null, ereignisse: [], ids: {}, laeuft: null, fehlerZeit: 0, pause: 0, letzteOk: 0, statusPruefung: 0, ueberzogen: [], zaehlt: 0, timer: null };
+  function fremdLaden() {
+    fremd.seit = 0; fremd.aktualisiert = null; fremd.ereignisse = []; fremd.ids = {};
+    if (!srv.aktiv) return;
+    var d = ladeJson(FREMD_SPEICHER, null);
+    if (!d || d.schema !== FREMD_SCHEMA || !Array.isArray(d.ereignisse)) return;
+    fremd.seit = Math.max(0, Number(d.seit) || 0); fremd.aktualisiert = d.aktualisiert || null; fremd.ereignisse = d.ereignisse;
+    d.ereignisse.forEach(function (x) { if (x && x.ereignis_id) fremd.ids[x.ereignis_id] = true; });
+  }
+  function fremdSpeichern() {
+    try { localStorage.setItem(FREMD_SPEICHER, JSON.stringify({ schema: FREMD_SCHEMA, version: 1, seit: fremd.seit, aktualisiert: fremd.aktualisiert, ereignisse: fremd.ereignisse })); } catch (e) { /* Speicher voll: Lesestand bleibt im Arbeitsspeicher */ }
+  }
+  function fremdZuruecksetzen() { fremd.seit = 0; fremd.ereignisse = []; fremd.ids = {}; fremd.aktualisiert = null; fremdSpeichern(); }
+  function fremdKompakt(x) {
+    var o = { ereignis_id: x.ereignis_id, typ: x.typ, zeit: x.zeit, ausgabestelle_id: x.ausgabestelle_id || null, buchung_id: x.buchung_id,
+      gutschein_id: x.gutschein_id || null, papierkarte_id: x.papierkarte_id || null, haushalt_id: x.haushalt_id || null, periode_id: x.periode_id || null,
+      quelle: x.quelle || null, positionen: (Array.isArray(x.positionen) ? x.positionen : []).map(function (q) { return { artikel_id: q.artikel_id, menge: Number(q.menge), einheit: q.einheit || null }; }) };
+    if (x.storno_von) o.storno_von = x.storno_von;
+    if (x.alias_von) o.alias_von = x.alias_von;
+    return o;
+  }
+  function fremdAufnehmen(d) {   // true, wenn neue fremde Einträge dazukamen
+    var eigene = {}, neu = false;
+    abgleichLesen().ereignisse.forEach(function (x) { if (x && x.ereignis_id) eigene[x.ereignis_id] = true; });
+    d.ereignisse.forEach(function (x) {
+      if (!x || typeof x !== "object" || typeof x.ereignis_id !== "string" || fremd.ids[x.ereignis_id] || eigene[x.ereignis_id] || gemeinsamIds[x.ereignis_id]) return;
+      if ((x.typ !== "ausgabe" && x.typ !== "storno") || typeof x.buchung_id !== "string") return;
+      fremd.ids[x.ereignis_id] = true; fremd.ereignisse.push(fremdKompakt(x)); neu = true;
+    });
+    return neu;
+  }
+  function fremdGutschein(st, x) {
+    if (x.gutschein_id && st.gutscheine[x.gutschein_id]) return st.gutscheine[x.gutschein_id];
+    if (!x.periode_id) return null;
+    var kand = Object.keys(st.gutscheine).map(function (k) { return st.gutscheine[k]; }).filter(function (g) { return g.periode_id === x.periode_id; });
+    var pk = kand.filter(function (g) { return g.papierkarte_id && (g.papierkarte_id === x.papierkarte_id || g.papierkarte_id === x.alias_von); });
+    if (pk.length === 1) return pk[0];
+    var hh = kand.filter(function (g) {
+      return x.haushalt_id && g.haushalt_id === x.haushalt_id && (x.positionen || []).every(function (q) { return !!K.position(g, q.artikel_id); });
+    });
+    return hh.length === 1 ? hh[0] : null;
+  }
+  /* Überlagerung: fremde Ausgaben (ohne Storno, ohne eigene Buchungen) mindern den Gutscheinrest. Rest unter 0 (Einlösung auf zwei Geräten
+     ohne Verbindung): Rest 0 und Eintrag in fremd.ueberzogen (Markierung in der Oberfläche); die Menge selbst bleibt als eingelöst gezählt. */
+  function fremdAnwenden(st) {
+    fremd.ueberzogen = []; fremd.zaehlt = 0;
+    if (!srv.aktiv || !fremd.ereignisse.length) return;
+    var storniert = {}, beruehrt = {};
+    fremd.ereignisse.forEach(function (x) { if (x.typ === "storno") storniert[x.storno_von || x.buchung_id] = true; });
+    fremd.ereignisse.forEach(function (x) {
+      if (x.typ !== "ausgabe" || storniert[x.buchung_id] || st.buchungen[x.buchung_id]) return;
+      var g = fremdGutschein(st, x), treffer = false;
+      if (!g) return;
+      (x.positionen || []).forEach(function (q) {
+        var pos = K.position(g, q.artikel_id), m = Number(q.menge);
+        if (!pos || pos.rest === null || !(m > 0)) return;
+        pos.eingeloest = K.r3(pos.eingeloest + m); pos.rest = K.r3(pos.rest - m); treffer = true;
+      });
+      if (treffer) { fremd.zaehlt++; beruehrt[g.gutschein_id] = true; }
+    });
+    Object.keys(beruehrt).forEach(function (gid) {
+      var g = st.gutscheine[gid];
+      g.positionen.forEach(function (q) { if (q.rest !== null && q.rest < -0.0005) { fremd.ueberzogen.push({ gutschein_id: gid, artikel_id: q.artikel_id, menge: K.r3(-q.rest) }); q.rest = 0; } });
+      g.status = K.gutscheinStatus(g);
+    });
+  }
+  function fremdAnzeige() {
+    var el = $("fremd-stand"); if (!el) return;
+    var alt = !!fremd.fehlerZeit || navigator.onLine === false;
+    if (!srv.aktiv || !alt) { el.hidden = true; el.textContent = ""; }
+    else { el.hidden = false; el.textContent = fremd.aktualisiert ? "Stand von " + uhrzeit(fremd.aktualisiert) + " (Einlösungen anderer Geräte)" : "Stand: noch kein Abgleich mit anderen Geräten"; }
+    srvAnzeige();
+  }
+  function fremdSeite(grenze) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, grenze) : null;
+    return fetch(SERVER_URL + "/v1/ereignisse?seit=" + fremd.seit, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+      if (r.status === 429) fremd.pause = Date.now() + 60000;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (d) {
+      clearTimeout(t);
+      if (!d || d.schema !== ABGLEICH_SCHEMA || d.version !== ABGLEICH_VERSION || !Array.isArray(d.ereignisse) || typeof d.stand !== "number") throw new Error("Format");
+      return d;
+    }, function (e) { clearTimeout(t); throw e; });
+  }
+  function fremdStatusPruefen(grenze) {   // Datenbank des Servers zurückgesetzt (Stand kleiner als der eigene Lesestand)? Dann Cache verwerfen
+    if (!fremd.seit || Date.now() - fremd.statusPruefung < FREMD_RESET_PRUEFUNG) return Promise.resolve(false);
+    fremd.statusPruefung = Date.now();
+    var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, grenze) : null;
+    return fetch(SERVER_URL + "/v1/status", { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { clearTimeout(t); if (d && typeof d.stand === "number" && d.stand < fremd.seit) { fremdZuruecksetzen(); return true; } return false; }, function () { clearTimeout(t); return false; });
+  }
+  function fremdLauf(grenze) {
+    var seiten = 0, geaendert = false;
+    function weiter() {
+      return fremdSeite(grenze).then(function (d) {
+        if (fremdAufnehmen(d)) geaendert = true;
+        if (d.stand > fremd.seit) fremd.seit = d.stand;
+        fremd.aktualisiert = K.zeitBerlin(); fremdSpeichern();
+        if (d.weitere && ++seiten < FREMD_SEITEN) return weiter();
+      });
+    }
+    return fremdStatusPruefen(grenze).then(function (zurueck) { if (zurueck) geaendert = true; return weiter(); }).then(function () {
+      fremd.fehlerZeit = 0; fremd.letzteOk = Date.now();
+      if (geaendert && zustand) neuBerechnen();
+      fremdAnzeige(); return { ok: true, geaendert: geaendert };
+    }, function () {
+      fremd.fehlerZeit = Date.now();
+      if (geaendert && zustand) neuBerechnen();
+      fremdAnzeige(); return { ok: false };
+    });
+  }
+  /* Einlesen: grenze = Zeitlimit des Abrufs, kurz = true: höchstens FREMD_ZEITLIMIT_KURZ warten (vor einer Einlösung) */
+  function fremdHolen(kurz) {
+    if (!srv.aktiv) return Promise.resolve({ ok: false, aus: true });
+    if (navigator.onLine === false) { fremdAnzeige(); return Promise.resolve({ ok: false }); }
+    if (!fremd.laeuft && Date.now() < fremd.pause) return Promise.resolve({ ok: false });
+    if (!fremd.laeuft) fremd.laeuft = fremdLauf(kurz ? FREMD_ZEITLIMIT_KURZ : FREMD_ZEITLIMIT).then(function (r) { fremd.laeuft = null; return r; }, function () { fremd.laeuft = null; return { ok: false }; });
+    if (!kurz) return fremd.laeuft;
+    return Promise.race([fremd.laeuft, new Promise(function (res) { setTimeout(function () { res({ ok: false, zeit: true }); }, FREMD_ZEITLIMIT_KURZ); })]);
+  }
+  /* Vor jeder Einlösung (Karte erkannt, vor dem Buchen): aktuellen Stand holen, nie länger als FREMD_ZEITLIMIT_KURZ warten. Antwortet immer. */
+  function vorEinloesung(nurWennAlt) {
+    if (!srv.aktiv || navigator.onLine === false) { fremdAnzeige(); return Promise.resolve({ ok: false }); }
+    if (fremd.fehlerZeit && Date.now() - fremd.fehlerZeit < FREMD_SPERRE) return Promise.resolve({ ok: false });   // Server gerade nicht erreichbar: letzter Stand
+    if (nurWennAlt && Date.now() - fremd.letzteOk < 5000) return Promise.resolve({ ok: true });
+    return fremdHolen(true).then(function (r) { if (!r.ok && !r.aus && !fremd.fehlerZeit) fremd.fehlerZeit = Date.now(); fremdAnzeige(); return r; });   // Zeitlimit: weiter mit letztem Stand, Hinweis zeigen
   }
 
   /* ---------- Demonstrationskarte Familie Becker ---------- */
@@ -439,7 +582,7 @@
       });
     });
   }
-  function neuBerechnen() { zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(ereignisse), { v12: true }).zustand; }
+  function neuBerechnen() { zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(ereignisse), { v12: true }).zustand; fremdAnwenden(zustand); }
 
   /* ---------- Lebensmittelkarten der Desktopversion (Laufzeitzuordnung, nur im Speicher) ----------
      daten/desktop-karten.json (aus der Desktopversion gelesen) und ../data/demo-meier.json. Reguläre Karten zeigen auf den regulären
@@ -495,6 +638,7 @@
     if (!r.ok) return r;
     zustand = r.zustand;
     Array.prototype.push.apply(ereignisse, neu);
+    if (fremd.ueberzogen.length && neu.some(function (e) { return e.typ === "REDEMPTION_REVERSED"; })) neuBerechnen();   // Rest nach Storno neu aus Eigenem und Fremdem
     if (!ohneSpeichern) speichere();
     return { ok: true };
   }
@@ -691,6 +835,14 @@
     var r = vorgang.modus === "karte" ? findeKarte(s) : findeGutschein(s);
     if (!r.id && vorgang.modus !== "karte") { var k = findeKarte(s); if (k.id) { r = k; aufKarteUmstellen(); } }
     if (!r.id) return meldung("scan-meldung", r.m);
+    if (!srv.aktiv) return scanWeiter(r);
+    if (scanWartet) return;
+    scanWartet = true; meldung("scan-meldung", ["Stand wird mit anderen Geräten abgeglichen …"], "hinweis");   // höchstens FREMD_ZEITLIMIT_KURZ
+    vorEinloesung().then(function () { scanWartet = false; scanWeiter(r); }, function () { scanWartet = false; scanWeiter(r); });
+  }
+  var scanWartet = false, korbWartet = false;
+  function scanWeiter(r) {
+    meldung("scan-meldung", null);
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);
     if (istZusatz(g) && K.stoerungsgutscheinVerfallen(zustand, g, K.zeitBerlin())) return meldung("scan-meldung", M.zusatzVerfallen);
@@ -799,6 +951,25 @@
   function korbBuchen() {
     var ids = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; });
     if (!ids.length) return meldung("korb-meldung", M.nichtsGewaehlt);
+    if (!srv.aktiv) return korbBuchenJetzt();
+    if (korbWartet) return;
+    korbWartet = true; $("korb-buchen").disabled = true;
+    vorEinloesung(true).then(function () { korbWartet = false; korbKnopf(); korbBuchenJetzt(); }, function () { korbWartet = false; korbKnopf(); korbBuchenJetzt(); });
+  }
+  function korbBuchenJetzt() {
+    var ids = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; });
+    if (!ids.length) return meldung("korb-meldung", M.nichtsGewaehlt);
+    // Zwischenzeitlich auf einem anderen Gerät eingelöst: Mengen auf den aktuellen Rest kürzen und neu prüfen lassen, nicht still weniger buchen
+    var zl = korbZeilen(), gekuerzt = false, nochFrei = false;
+    ids.forEach(function (id) {
+      var zz = zl.filter(function (x) { return x.artikel.artikel_id === id; })[0], frei = zz ? zz.frei : 0;
+      if (vorgang.mengen[id] > frei + 0.0005) { vorgang.mengen[id] = frei; gekuerzt = true; }
+    });
+    if (gekuerzt) {
+      zeigeKorb(); nochFrei = Object.keys(vorgang.mengen).some(function (k) { return vorgang.mengen[k] > 0; });
+      if (nochFrei) meldung("korb-meldung", ["Zwischenzeitlich wurde auf einem anderen Gerät eingelöst.", "Die Mengen wurden an den aktuellen Rest angepasst. Bitte prüfen und erneut buchen."], "hinweis");
+      return;
+    }
     var g = zustand.gutscheine[vorgang.gutschein_id], jetzt = K.zeitBerlin(), evs = [], posten = [], karte = vorgang.modus === "karte";
     for (var i = 0; i < ids.length; i++) {
       // Papierkarte: Buchung läuft gegen genau diese Karte (retail.js löst die Karte auf, Kanal Papierabgleich)
@@ -1292,7 +1463,7 @@
       // Eigene Buchungen mit IDs der Bezugswoche (FA-V-20261116-…, FA-PER-20261116) werden wie bei Customer und Desktop ebenfalls
       // abgebildet und zählen gegen den Gutschein der laufenden Woche; spätere eigene Buchungen bleiben unverändert.
       ereignisse = ohneAlteDemo(ladeJson(SPEICHER, [])).map(function (e) { return gemeinsam[e.ereignis_id] || inLaufendeWoche(e); });
-      neuBerechnen();
+      serverAktivSetzen(); fremdLaden(); neuBerechnen();
       verdrahte(); netz(); serverStart();
       schicht = ladeJson(SCHICHT, null);
       if (schicht && !zustand.ausgabestellen[schicht.ast]) schicht = null;

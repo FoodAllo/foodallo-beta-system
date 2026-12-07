@@ -6,6 +6,7 @@ const pw = require('playwright'); const fs = require('fs'); const { spawn } = re
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || null; if (out) fs.mkdirSync(out, { recursive: true });
 if (!/^https?:/.test(base)) { console.error('Basis-URL fehlt'); process.exit(2); }
 const SERVER = 'https://128-140-40-181.sslip.io'; const KEY = 'foodallo.abgleich.retail.v1'; const ZK = 'foodallo.abgleich.retail.server.v1'; const TESTFLAG = 'foodallo.abgleich.server.test';
+const PORT = String(20000 + (process.pid % 20000)); // freier Port je Lauf
 let fail = 0; function ok(n, p, i) { console.log(p ? 'OK  ' : 'FAIL', n, p ? '' : (i || '')); if (!p) fail++; return p; }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST', 'content-type': 'application/json' };
 const mo = '20261207', per = 'FA-PER-' + mo;
@@ -42,8 +43,8 @@ async function neu(b, n, antwort, o) { // Kontext mit Testschalter, Scheinserver
   await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); return { c, p, log, errs };
 }
 async function lokalerServer() {
-  const db = `/tmp/fa-retail-test-${process.pid}.sqlite`; try { fs.unlinkSync(db); } catch (e) {}
-  const s = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: Object.assign({}, process.env, { FA_DB: db, FA_PORT: '8798' }), stdio: 'ignore' });
+  const db = `/tmp/fa-retail-test-${process.pid}.sqlite`; for (const x of ['', '-wal', '-shm']) { try { fs.unlinkSync(db + x); } catch (e) {} }
+  const s = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: Object.assign({}, process.env, { FA_DB: db, FA_PORT: PORT }), stdio: 'ignore' });
   await new Promise(r => setTimeout(r, 1200)); return s;
 }
 
@@ -133,7 +134,7 @@ async function lauf(br, bt, opts) {
   { const srv = await lokalerServer(); try {
     const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), TESTFLAG); const errs = [], post = [];
     await c.route(SERVER + '/**', async route => { const rq = route.request();
-      const r = await fetch('http://127.0.0.1:8798' + new URL(rq.url()).pathname + new URL(rq.url()).search, { method: rq.method() === 'OPTIONS' ? 'GET' : rq.method(), headers: { Origin: 'https://foodallo.github.io', 'Content-Type': 'application/json' }, body: rq.method() === 'POST' ? rq.postData() : undefined });
+      const r = await fetch('http://127.0.0.1:' + PORT + new URL(rq.url()).pathname + new URL(rq.url()).search, { method: rq.method() === 'OPTIONS' ? 'GET' : rq.method(), headers: { Origin: 'https://foodallo.github.io', 'Content-Type': 'application/json' }, body: rq.method() === 'POST' ? rq.postData() : undefined });
       const t = await r.text(); if (rq.method() === 'POST') post.push({ status: r.status, json: JSON.parse(t) });
       route.fulfill({ status: rq.method() === 'OPTIONS' ? 204 : r.status, headers: CORS, body: rq.method() === 'OPTIONS' ? '' : t }); });
     const r = await c.newPage(); r.on('pageerror', e => errs.push(String(e))); await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
@@ -147,14 +148,14 @@ async function lauf(br, bt, opts) {
     await r.evaluate(k => localStorage.removeItem(k), ZK); await r.reload({ waitUntil: 'networkidle' }); await warte(r, 1200);
     const letzte = post[post.length - 1]; ok(T('13 echter Server: erneutes Senden = doppelt, bestätigt'), letzte.json.doppelt.length === n && letzte.json.angenommen.length === 0 && Object.keys((await zustand(r)).bestaetigt).length === n, JSON.stringify(letzte.json).slice(0, 200));
     // Storno der Buchung über die App wäre ein weiterer Pfad; hier genügt die Ausgabe. Server liefert die Einträge zurück:
-    const g = await (await fetch('http://127.0.0.1:8798/v1/ereignisse?seit=0', { headers: { Origin: 'https://foodallo.github.io' } })).json();
+    const g = await (await fetch('http://127.0.0.1:' + PORT + '/v1/ereignisse?seit=0', { headers: { Origin: 'https://foodallo.github.io' } })).json();
     ok(T('13 echter Server: Einträge abrufbar'), g.ereignisse.length === n, String(g.ereignisse && g.ereignisse.length));
     ok(T('13 keine Seitenfehler'), errs.length === 0, errs.join('|')); if (out && br === 'chrome') await r.screenshot({ path: `${out}/retail-server-chrome-beleg.png`, fullPage: true });
     await c.close(); } finally { srv.kill(); } }
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version v29'), /Version v29/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version v30'), /Version v30/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
   }
   await b.close();
 }

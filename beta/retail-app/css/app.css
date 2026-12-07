@@ -38,6 +38,7 @@ button { font: inherit; cursor: pointer; }
 .kopf-ort span { font-size: .8rem; }
 .kopf-menue { width: 2.9rem; height: 2.9rem; border: 1px solid var(--rand-stark); border-radius: .7rem; background: var(--weiss); font-size: 1.35rem; color: var(--ink-soft); }
 .netz { margin: 0; padding: .55rem .9rem; background: var(--danger); color: var(--weiss); font-weight: 700; font-size: .92rem; }
+.stand-hinweis { margin: 0; padding: .45rem .9rem; background: var(--hinweis-soft); color: var(--hinweis-text); font-size: .88rem; font-weight: 600; border-bottom: 1px solid var(--hinweis); }
 .banner { margin: 0; padding: .65rem .9rem; background: var(--info-soft); color: var(--info-text); font-weight: 600; font-size: .92rem; border-bottom: 1px solid var(--info-rand); }
 
 /* Bildschirme */
@@ -200,7 +201,7 @@ input { display: block; width: 100%; font: inherit; font-size: 1.05rem; padding:
 @media (min-width: 30rem) { .kacheln { grid-template-columns: 1fr 1fr 1fr; } .kachel.haupt { grid-column: span 3; } }
 @media print {
   body { background: var(--beleg-papier); color: var(--beleg-ink); max-width: none; }
-  .kopf, .netz, .banner, .fuss, #s-beleg > button { display: none !important; }
+  .kopf, .netz, .stand-hinweis, .banner, .fuss, #s-beleg > button { display: none !important; }
   .beleg { border: 0; box-shadow: none; }
   .beleg, .beleg * { color: var(--beleg-ink) !important; }
   .beleg .haken-ok { color: var(--beleg-papier) !important; }
