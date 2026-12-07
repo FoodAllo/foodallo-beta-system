@@ -335,6 +335,67 @@ async function lauf(br, bt, opts) {
       ok(T('G7 Meier Zusatzkarte Trinkwasser unverändert -000227'), posts.length === 1 && posts[0].gutschein_id === 'FA-V-' + MO + '-000227', JSON.stringify(posts.map(e => e.gutschein_id)));
     }, { ast: 'Lidl' });
   }
+  // S Gutscheinnummer Schulze Lebensmittelkarte (v34) und eigene Stornos (Meier und Schulze)
+  {
+    const FAM = [
+      { name: 'Meier', code: 'FAPK1472914000012307', hh: 'FA-HH-14729140-000123', fremd: 'FA-HH-14729140-000014', alt: '000123', neu: '000229', wasser: '000227', pk: 'FA-PK-14729140-000123', alias: null, ast: 'Netto', voll: 8, wcode: MEIER.code, wast: 'Lidl' },
+      { name: 'Schulze', code: 'FAPK1472914000006778', hh: 'FA-HH-14729140-000124', fremd: 'FA-HH-14729140-000015', alt: '000124', neu: '000230', wasser: '000228', pk: 'FA-PK-14729140-000067', alias: 'FA-PK-14729140-000124', ast: 'Edeka', voll: 4, wcode: SCHULZE.code, wast: 'Norma' }];
+    const freiZahl = f => Number(String(f.Weizenmehl || '').replace(',', '.').replace(/[^\d.]/g, ''));
+    async function buchen(p, code, menge) {
+      await scan(p, code); await zumKorb(p);
+      const li = p.locator('#korb-liste li', { hasText: 'Weizenmehl' }); await li.locator('input').fill(String(menge)); await li.locator('input').dispatchEvent('change');
+      await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1500);
+    }
+    async function eigenerStorno(p) {
+      await p.click('#beleg-start'); await p.click('[data-geh="journal"]'); await p.waitForSelector('#journal-liste button', { timeout: 6000 });
+      await p.locator('#journal-liste button', { hasText: 'Stornieren' }).first().click(); await p.waitForSelector('#s-storno:not([hidden])', { timeout: 6000 });
+      await p.locator('#storno-gruende button').first().click(); await p.click('#storno-buchen'); await warte(p, 1800);
+    }
+    for (const F of FAM) {
+      const ALT = 'FA-V-' + MO + '-' + F.alt, NEU = 'FA-V-' + MO + '-' + F.neu;
+      const fAlt = (menge, extra) => ausgabe('wheat_flour', menge, 'kg', Object.assign({ gutschein_id: ALT, haushalt_id: F.hh, papierkarte_id: F.pk }, extra || {}));
+      const fNeu = (menge, extra) => ausgabe('wheat_flour', menge, 'kg', Object.assign({ gutschein_id: NEU, haushalt_id: F.hh, papierkarte_id: F.pk }, extra || {}));
+      // S1 Upload
+      await mit([], async (p, sv) => {
+        await warte(p); await buchen(p, F.code, 1);
+        const posts = sv.posts.flatMap(b => b.ereignisse).filter(e => e.haushalt_id === F.hh && e.typ === 'ausgabe');
+        const x = posts[0] || {};
+        ok(T(`S1 ${F.name} Lebensmittelkarte: Upload mit gutschein_id -${F.neu}, papierkarte_id ${F.pk}${F.alias ? ', alias_von ' + F.alias : ', kein alias_von'}`), posts.length === 1 && x.gutschein_id === NEU && x.papierkarte_id === F.pk && (F.alias ? x.alias_von === F.alias : !('alias_von' in x)) && x.demo === false, JSON.stringify(posts));
+      }, { ast: F.ast });
+      // S2 fremd alt + neu gemischt
+      { const a = fAlt(1), n = fNeu(1);
+        await mit([a, n, Object.assign({}, a)], async (p) => {
+          await warte(p); await scan(p, F.code); await zumKorb(p); const f = await frei(p);
+          ok(T(`S2 ${F.name}: fremd alt -${F.alt} (1 kg) + neu -${F.neu} (1 kg), doppelt geliefert: Weizenmehl frei ${F.voll - 2} (von ${F.voll})`), freiZahl(f) === F.voll - 2, JSON.stringify(f));
+        }, { ast: F.ast }); }
+      // S3 anderer Haushalt mit gleicher Gutscheinnummer
+      await mit([ausgabe('wheat_flour', 1, 'kg', { gutschein_id: ALT, haushalt_id: F.fremd, papierkarte_id: null })], async (p) => {
+        await warte(p); await scan(p, F.code); await zumKorb(p); const f = await frei(p);
+        ok(T(`S3 ${F.name}: Eintrag Gutschein -${F.alt} mit anderem Haushalt ${F.fremd.slice(-6)} belastet ${F.name} nicht: Weizenmehl frei ${F.voll}`), freiZahl(f) === F.voll, JSON.stringify(f));
+      }, { ast: F.ast });
+      await mit([ausgabe('wheat_flour', 1, 'kg', { gutschein_id: NEU, haushalt_id: F.fremd, papierkarte_id: null })], async (p) => {
+        await warte(p); await scan(p, F.code); await zumKorb(p); const f = await frei(p);
+        ok(T(`S3b ${F.name}: Eintrag Desktop-Gutschein -${F.neu} mit anderem Haushalt ${F.fremd.slice(-6)} belastet ${F.name} nicht: Weizenmehl frei ${F.voll}`), freiZahl(f) === F.voll, JSON.stringify(f));
+      }, { ast: F.ast });
+      // S4 eigener Storno
+      await mit([], async (p, sv) => {
+        await warte(p); await buchen(p, F.code, 1); await eigenerStorno(p);
+        const alle = sv.posts.flatMap(b => b.ereignisse).filter(e => e.haushalt_id === F.hh);
+        const aus = alle.filter(e => e.typ === 'ausgabe'), sto = alle.filter(e => e.typ === 'storno');
+        ok(T(`S4 ${F.name}: eigener Storno hochgeladen mit gutschein_id -${F.neu}, storno_von = buchung_id der Ausgabe`), aus.length >= 1 && sto.length === 1 && sto[0].gutschein_id === NEU && aus.some(a => a.buchung_id === sto[0].storno_von) && sto[0].papierkarte_id === F.pk && (F.alias ? sto[0].alias_von === F.alias : !('alias_von' in sto[0])), JSON.stringify({ aus: aus.map(a => [a.gutschein_id, a.buchung_id]), sto }));
+        const lok = (await eigene(p)).filter(e => e.haushalt_id === F.hh && e.typ === 'storno');
+        ok(T(`S4 ${F.name}: Storno im Browser-Abgleich ebenfalls -${F.neu}`), lok.length === 1 && lok[0].gutschein_id === NEU, JSON.stringify(lok.map(e => e.gutschein_id)));
+      }, { ast: F.ast });
+      // S5 Wasser unverändert
+      await mit([], async (p, sv) => {
+        await warte(p); await scan(p, F.wcode); await zumKorb(p);
+        const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('2'); await li.locator('input').dispatchEvent('change');
+        await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1500);
+        const posts = sv.posts.flatMap(b => b.ereignisse).filter(e => e.haushalt_id === F.hh);
+        ok(T(`S5 ${F.name} Zusatzkarte Trinkwasser unverändert -${F.wasser}`), posts.length === 1 && posts[0].gutschein_id === 'FA-V-' + MO + '-' + F.wasser, JSON.stringify(posts.map(e => e.gutschein_id)));
+      }, { ast: F.wast });
+    }
+  }
   // H Host-Fälle (v32): auf jedem Host außer github.io relativ /v1/ zum gleichen Ursprung; github.io und localhost (Testschalter) volle Adresse sslip.io
   {
     const DEMO = 'https://demo.foodallo.com', GH = 'https://foodallo.github.io';

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v33";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v34";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -172,11 +172,12 @@
   var ABGLEICH_SPEICHER = "foodallo.abgleich.retail.v1", ABGLEICH_KANAL = "foodallo-abgleich", ABGLEICH_SCHEMA = "foodallo.abgleich.retail", ABGLEICH_VERSION = 1;
   var gemeinsamIds = {}, abgleichKanal = null;
   /* Gutscheinnummer, die Desktopversion und Customer App für die Lebensmittelkarte eines Haushalts führen (daten/desktop-karten.json, desktop_gutschein_id),
-     falls sie von der Nummer in der Retail App abweicht. Nur Meier: FA-V-<Montag>-000229 statt FA-V-<Montag>-000123 (die Nummer -000123 gehört in den Logs von
-     Desktop und Customer zum Haushalt FA-HH-14729140-000014). Zuordnung intern weiter über haushalt_id. */
-  var DESKTOP_GUTSCHEIN_HAUSHALT = "FA-HH-14729140-000123";
+     falls sie von der Nummer in der Retail App abweicht. Meier: FA-V-<Montag>-000229 statt FA-V-<Montag>-000123; Schulze: FA-V-<Montag>-000230 statt
+     FA-V-<Montag>-000124 (die Nummern -000123/-000124 gehören in den Logs von Desktop und Customer zu den Haushalten FA-HH-14729140-000014/-000015).
+     Zuordnung intern weiter über haushalt_id. */
+  var DESKTOP_GUTSCHEIN_HAUSHALTE = ["FA-HH-14729140-000123", "FA-HH-14729140-000124"];   // Meier (Desktop -000229), Schulze (Desktop -000230)
   function desktopGutschein(g) {
-    if (!g || !g.gutschein_id || g.haushalt_id !== DESKTOP_GUTSCHEIN_HAUSHALT || K.gutscheinAnlass(g) !== "regulaer") return null;
+    if (!g || !g.gutschein_id || DESKTOP_GUTSCHEIN_HAUSHALTE.indexOf(g.haushalt_id) < 0 || K.gutscheinAnlass(g) !== "regulaer") return null;
     for (var i = 0; i < fremdKarten.length; i++) {
       var e = fremdKarten[i];
       if (e.art === "regulaer" && e.haushalt_id === g.haushalt_id && e.desktop_gutschein_id) { var d = wocheText(e.desktop_gutschein_id); return d !== g.gutschein_id ? d : null; }
