@@ -1,5 +1,5 @@
 /* FoodAllo Customer App — lokaler Service Worker, App-Shell und lokale Daten. */
-const CACHE = "foodallo-customer-app-public-18";
+const CACHE = "foodallo-customer-app-public-19";
 const ASSETS = [
   "./",
   "./index.html",

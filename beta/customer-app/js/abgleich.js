@@ -13,7 +13,9 @@
 
   /* Adresse des Demo-Servers: auf https://foodallo.github.io die volle Adresse https://demo.foodallo.com/v1/ereignisse (CORS dort für
      github.io erlaubt), auf jedem anderen Host (z. B. https://demo.foodallo.com/de/customer-app/) gleicher Ursprung, relativ /v1/ereignisse. */
-  var SERVER_GITHUB = "https://demo.foodallo.com/v1/ereignisse";
+  // TODO: auf "https://demo.foodallo.com/v1/ereignisse" umstellen, sobald Desktop meldet, dass demo.foodallo.com ein gültiges Zertifikat
+  // und CORS für https://foodallo.github.io hat. Bis dahin Übergangslösung: bisherige Adresse des Demo-Servers (bleibt ohne 301 erreichbar).
+  var SERVER_GITHUB = "https://128-140-40-181.sslip.io/v1/ereignisse";
   var SERVER_GLEICHER_URSPRUNG = "/v1/ereignisse";
   function serverUrl(win) {
     try { return win.location.origin === "https://foodallo.github.io" ? SERVER_GITHUB : SERVER_GLEICHER_URSPRUNG; } catch (e) { return SERVER_GLEICHER_URSPRUNG; }

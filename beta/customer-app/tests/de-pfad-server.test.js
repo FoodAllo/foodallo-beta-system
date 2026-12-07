@@ -40,7 +40,7 @@ const rest = (p, sel) => p.evaluate(s => { const t = document.querySelector(s + 
     ok(bn + ": reguläre Karte unverändert (8 kg)", (await rest(p, ".lebensmittelkarte:not(.lk-zusatzkarte)")) === "8 kg");
     // Cache: keine /v1/-Antwort gespeichert
     const cacheKeys = await p.evaluate(async () => { const out = []; for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) out.push(n + " " + new URL(r.url).pathname); } return out; });
-    ok(bn + ": Cache public-18, keine /v1/-Einträge", cacheKeys.some(k => /public-18/.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.filter(k => /v1|public/.test(k)).slice(0, 3).join(" | "));
+    ok(bn + ": Cache public-19, keine /v1/-Einträge", cacheKeys.some(k => /foodallo-customer-app-public-19 /.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.filter(k => /v1|public/.test(k)).slice(0, 3).join(" | "));
     // Offline nach erstem Laden: App-Shell aus dem Cache
     await c.setOffline(true);
     await p.reload({ waitUntil: "load" }).catch(() => {});

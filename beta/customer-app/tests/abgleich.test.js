@@ -106,7 +106,7 @@ const kopf = (stand, liste, weitere) => ({ schema: "foodallo.abgleich.retail", v
   const ls = { getItem: () => JSON.stringify({ schema: "foodallo.abgleich.retail", version: 1, ereignisse: [ev("ausgabe")] }) };
   ok("Abgleich im selben Browser (localStorage) wird gelesen", A.lokaleListe(ls).length === 1 && A.lokaleListe({ getItem: () => "kaputt" }).length === 0);
   // Adresse des Demo-Servers
-  ok("Adresse auf github.io: volle Adresse https://demo.foodallo.com/v1/ereignisse", A.serverUrl({ location: { origin: "https://foodallo.github.io" } }) === "https://demo.foodallo.com/v1/ereignisse");
+  ok("Adresse auf github.io: Übergangslösung bisherige Adresse des Demo-Servers (Konstante SERVER_GITHUB)", A.serverUrl({ location: { origin: "https://foodallo.github.io" } }) === A.SERVER_GITHUB && /^https:\/\/(128-140-40-181\.sslip\.io|demo\.foodallo\.com)\/v1\/ereignisse$/.test(A.SERVER_GITHUB), A.SERVER_GITHUB);
   ok("Adresse auf demo.foodallo.com: relativ /v1/ereignisse (gleicher Ursprung)", A.serverUrl({ location: { origin: "https://demo.foodallo.com" } }) === "/v1/ereignisse");
   ok("Adresse lokal: relativ /v1/ereignisse", A.serverUrl({ location: { origin: "http://127.0.0.1:8830" } }) === "/v1/ereignisse");
   t = attrappe("https://demo.foodallo.com", false, [{ body: kopf(1, [ev("ausgabe")]) }]);
