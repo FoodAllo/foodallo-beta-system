@@ -1,0 +1,45 @@
+# Gemeinsamer Abgleich über den Demo-Server (Schema `foodallo.abgleich.retail`, Version 1)
+
+Demonstration mit fiktiven Daten (Musterstadt und Musterdorf, PLZ 12345), nicht im Einsatz bei einer Behörde.
+Ergänzt `ABGLEICH-RETAIL-DESKTOP.md`: gleiches Format, keine neuen Felder. Der Abgleich im selben Browser
+(`localStorage` `foodallo.abgleich.retail.v1`, BroadcastChannel `foodallo-abgleich`) bleibt als Rückfall bestehen.
+
+| | Wert |
+|---|---|
+| Adresse | `https://128-140-40-181.sslip.io` (bis ein eigener DNS-Name gesetzt ist) |
+| Erlaubte Herkunft (CORS) | nur `https://foodallo.github.io` |
+| Speicher | SQLite, nur anhängen (Ändern und Löschen per Trigger gesperrt) |
+
+## Endpunkte
+
+- `GET /v1/status` → `{ schema, version, anzahl, stand, zeit, hinweis }`
+- `GET /v1/ereignisse?seit=<stand>` → `{ schema, version, aktualisiert, stand, weitere, ereignisse: [...] }`
+  Liefert Einträge mit laufender Nummer größer `seit` (höchstens 2000; bei `weitere: true` mit dem neuen `stand` erneut abfragen).
+- `POST /v1/ereignisse`, `Content-Type: application/json`, Rumpf genau wie im Browser-Speicher:
+  `{ "schema": "foodallo.abgleich.retail", "version": 1, "ereignisse": [ …1 bis 100 Einträge… ] }`
+  Antwort `{ angenommen: [ereignis_id…], doppelt: [ereignis_id…], abgelehnt: [{ ereignis_id, grund }], stand }`.
+  Status 200 (alles angenommen oder schon vorhanden), 207 (teilweise), 422 (nichts angenommen), 400 (Rumpf),
+  403 (fremde Herkunft), 413 (über 64 KiB), 415 (kein JSON), 429 (zu viele Anfragen), 507 (Demo-Speicher voll).
+
+## Prüfung beim Schreiben
+
+- Nur die Felder aus `ABGLEICH-RETAIL-DESKTOP.md` (plus `storno_von`, `wareneingang_id`, `alias_von`); unbekannte Felder,
+  also auch Namen oder Anschriften, führen zur Ablehnung des Eintrags.
+- Pflicht: `ereignis_id`, `typ` (`ausgabe`, `storno`, `wareneingang`), `zeit` (ISO 8601 mit Versatz), `quelle` (`retail`, `customer`, `desktop`), `positionen` (1–20).
+- Kennungen nur im Demo-Nummernkreis: `FA-HH-14729140-…`, `FA-PK-14729140-…`, `FA-R-14729140-…`, `FA-V-JJJJMMTT-…`, `FA-PER-JJJJMMTT`.
+  `alias_von` nur bei Haushalt Schulze (`FA-HH-14729140-000124`).
+- Je `ereignis_id` genau ein Eintrag. Gleicher Inhalt erneut gesendet: `doppelt` (unschädlich). Anderer Inhalt unter
+  vorhandener `ereignis_id`: abgelehnt, der Log wird nie umgeschrieben.
+- Begrenzung je Netzadresse: 30 Schreib- und 240 Leseanfragen pro Minute.
+
+## Verhalten der Apps
+
+- **Retail App** (schreibt): nach jedem Anhängen an `foodallo.abgleich.retail.v1` die noch nicht bestätigten Einträge per POST senden;
+  bestätigt sind `angenommen` und `doppelt`. Ohne Verbindung bleiben sie im Browser und werden später erneut gesendet
+  (beim Start, bei `online`, `focus` und zeitgesteuert). Erneutes Senden ist wegen `ereignis_id` unschädlich.
+- **Desktopversion** (liest): beim Laden und alle 15 Sekunden sowie bei Fokus `GET /v1/ereignisse?seit=…`; Einträge aus Server
+  und eigenem Browser werden über `ereignis_id` zusammengeführt. Hinweis in der Oberfläche: „Demo: gemeinsamer Abgleich über
+  den Demo-Server“, sonst wie bisher „Demo: Abgleich nur auf diesem Gerät“.
+- **Customer App** (liest, optional): Abholungen der eigenen Karte über `GET /v1/ereignisse` anzeigen.
+- Nur auf `https://foodallo.github.io` aktiv. Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
+  `foodallo.abgleich.server.test` = `1`.

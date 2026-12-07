@@ -502,6 +502,9 @@
   var KARTENART_DE = { regulaer: "Lebensmittelkarte", stoerung: "Zusatz Trinkwasser" };
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Demo: Abgleich nur auf diesem Gerät";
+  function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
+    ABG_HINWEIS = ABG && ABG.server && ABG.server().verbunden ? "Demo: gemeinsamer Abgleich über den Demo-Server" : "Demo: Abgleich nur auf diesem Gerät";
+  }
   function retailAusgaben() { /* Ausgaben der laufenden Woche (woche.js), Format laut beta/data/ABGLEICH-RETAIL-DESKTOP.md */
     return ABG ? ABG.lies().ausgaben.filter(function (x) { return x.periode_id === PERIODE_LAUFEND; }) : [];
   }
@@ -944,7 +947,7 @@
     });
     var ra = {}, rn = 0;
     retailAusgaben().forEach(function (x) { rn++; x.positionen.forEach(function (q) { ra[q.artikel_id] = Math.round(((ra[q.artikel_id] || 0) + q.menge) * 1000) / 1000; }); });
-    html += "<tr class='retail-kopf'><td colspan='4'><strong>Retail App, Ausgaben auf diesem Gerät</strong> <span class='klein'>(" + ABG_HINWEIS + ")</span></td></tr>";
+    html += "<tr class='retail-kopf'><td colspan='4'><strong>Retail App, Ausgaben " + (ABG && ABG.server && ABG.server().verbunden ? "aller Geräte" : "auf diesem Gerät") + "</strong> <span class='klein'>(" + ABG_HINWEIS + ")</span></td></tr>";
     if (!rn) html += "<tr class='retail-zeile'><td colspan='4' class='klein'>Noch keine Ausgaben aus der Retail App in diesem Browser.</td></tr>";
     Object.keys(ra).forEach(function (id) { var a = artikel(id); html += "<tr class='retail-zeile'><td>" + esc(a.bezeichnung_de) + " (Retail App)</td><td class='num'>" + esc(K.fmtMenge(ra[id], a.einheit)) + "</td><td class='num'>—</td><td class='num'>—</td></tr>"; });
     html += "</tbody></table><p class='hinweis'>Szenariodaten aus synthetischen Haushalten, nicht die Personen und Haushalte oben. Ausgaben der Retail App aus diesem Browser stehen als eigene Zeilen darunter; im Szenario-Bestand sind sie nicht abgezogen. Reichweite: Bestand geteilt durch die durchschnittliche Tagesausgabe vom 10. bis 17.11.2026.</p></div>";
@@ -1139,7 +1142,7 @@
     if (q.filter) state.filter = q.filter;
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
-    if (ABG) ABG.beobachte(function () { if (state.rolle) render(); });
+    if (ABG) ABG.beobachte(function () { abgHinweis(); if (state.rolle) render(); });
     window.addEventListener("beforeprint", druckstandSetzen);
     window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (state.rolle && h && h !== state.ansicht) { state.ansicht = h; render(); } });
     var s = null;
