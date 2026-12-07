@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v30";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v31";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -230,7 +230,8 @@
      POST an den Demo-Server. Bestätigt sind „angenommen“ und „doppelt“. Der Bestätigungsstand liegt getrennt in SERVER_ZUSTAND,
      nicht in den Einträgen. Ohne Verbindung bleibt alles wie bisher im Browser (localStorage, BroadcastChannel); gesendet wird
      erneut beim Start, bei „online“, bei „focus“ und zeitgesteuert. Erneutes Senden ist wegen ereignis_id unschädlich.
-     Aktiv nur auf https://foodallo.github.io (oder mit localStorage foodallo.abgleich.server.test = 1). Die Adresse steht nur hier. */
+     Aktiv auf https://foodallo.github.io und auf dem Demo-Server selbst (gleicher Ursprung), sonst nur mit localStorage foodallo.abgleich.server.test = 1.
+     Die Adresse steht nur in SERVER_URL. */
   var SERVER_URL = "https://128-140-40-181.sslip.io";   // einzige Stelle für die Adresse (Wechsel auf eigenen DNS-Namen später)
   var SERVER_HERKUNFT = "https://foodallo.github.io", SERVER_TEST = "foodallo.abgleich.server.test";
   var SERVER_ZUSTAND = "foodallo.abgleich.retail.server.v1";
@@ -294,7 +295,7 @@
     var stapel = offen.slice(0, srv.stapel), ctl = typeof AbortController === "function" ? new AbortController() : null, t = null;
     srv.laeuft = true;
     if (ctl) t = setTimeout(function () { ctl.abort(); }, SERVER_ZEITLIMIT);
-    fetch(SERVER_URL + "/v1/ereignisse", {
+    fetch(serverBasis() + "/v1/ereignisse", {
       method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined,
       body: JSON.stringify({ schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, ereignisse: stapel })
     }).then(function (r) {
@@ -306,8 +307,10 @@
     if (!srv.aktiv || srv.plan) return;
     srv.plan = setTimeout(function () { srv.plan = null; serverSenden("neu"); }, 300);
   }
+  /* Läuft die App auf dem Demo-Server selbst (gleicher Ursprung), geht der Abgleich über relative Adressen (kein CORS nötig) */
+  function serverBasis() { return window.location.origin === SERVER_URL ? "" : SERVER_URL; }
   function serverAktivSetzen() {
-    try { srv.aktiv = window.location.origin === SERVER_HERKUNFT || localStorage.getItem(SERVER_TEST) === "1"; } catch (e) { srv.aktiv = false; }
+    try { srv.aktiv = window.location.origin === SERVER_HERKUNFT || window.location.origin === SERVER_URL || localStorage.getItem(SERVER_TEST) === "1"; } catch (e) { srv.aktiv = false; }
     if (typeof fetch !== "function") srv.aktiv = false;
   }
   function serverStart() {
@@ -403,7 +406,7 @@
   }
   function fremdSeite(grenze) {
     var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, grenze) : null;
-    return fetch(SERVER_URL + "/v1/ereignisse?seit=" + fremd.seit, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    return fetch(serverBasis() + "/v1/ereignisse?seit=" + fremd.seit, { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) {
       if (r.status === 429) fremd.pause = Date.now() + 60000;
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
@@ -417,7 +420,7 @@
     if (!fremd.seit || Date.now() - fremd.statusPruefung < FREMD_RESET_PRUEFUNG) return Promise.resolve(false);
     fremd.statusPruefung = Date.now();
     var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, grenze) : null;
-    return fetch(SERVER_URL + "/v1/status", { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
+    return fetch(serverBasis() + "/v1/status", { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { clearTimeout(t); if (d && typeof d.stand === "number" && d.stand < fremd.seit) { fremdZuruecksetzen(); return true; } return false; }, function () { clearTimeout(t); return false; });
   }
   function fremdLauf(grenze) {
@@ -587,9 +590,11 @@
   /* ---------- Lebensmittelkarten der Desktopversion (Laufzeitzuordnung, nur im Speicher) ----------
      daten/desktop-karten.json (aus der Desktopversion gelesen) und ../data/demo-meier.json. Reguläre Karten zeigen auf den regulären
      Gutschein des Haushalts in der laufenden Woche (Retail kennt ihn aus dem gemeinsamen Log, ggf. unter eigener Kartennummer, z. B.
-     Schulze FA-PK-14729140-000124 ↔ Desktop FA-PK-14729140-000067). Zusatzkarten Trinkwasser bringen ihren Gutschein und die Störung
-     der Desktopversion mit (nicht im gemeinsamen Log); Einlösungen darauf bleiben wie bei Becker nur auf diesem Gerät. */
-  function istDemoGutschein(id) { return !!id && (DEMO_GUTSCHEIN.test(id) || !!laufzeitGutscheine[id]); }
+     Schulze FA-PK-14729140-000124 ↔ Desktop FA-PK-14729140-000067). Zusatzkarten Trinkwasser bringen ihren Gutschein (Meier FA-V-<Montag>-000227, Schulze -000228)
+     und die Störung FA-SD-14729140-000001 der Desktopversion mit (nicht im gemeinsamen Log). Einlösungen darauf werden wie bei Lebensmittelkarten
+     abgeglichen (Upload, Lesen anderer Geräte), nicht als Demo gekennzeichnet. */
+  /* Nur Becker ist „Demo“ (nur lokal). Die Zusatzkarten Trinkwasser der Desktopversion (Meier, Schulze) laufen wie Lebensmittelkarten: Abgleich mit dem Server, kein Sonderhinweis. */
+  function istDemoGutschein(id) { return !!id && DEMO_GUTSCHEIN.test(id); }
   function baueFremdKarten(map, meier, logText) {
     var liste = [], pk = {};
     function dazu(e) {

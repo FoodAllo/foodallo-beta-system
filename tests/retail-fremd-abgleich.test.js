@@ -23,11 +23,12 @@ const storno = (a) => Object.assign({}, a, { ereignis_id: a.ereignis_id + '-s', 
 function ganzBecker() { return [ausgabe('wheat_flour', 6, 'kg'), ausgabe('rice', 3.6, 'kg'), ausgabe('oil', 1.05, 'L'), ausgabe('toilet_paper', 3, 'rolle')]; }
 // Scheinserver mit Lesestand: GET /v1/ereignisse?seit=N, /v1/status, POST (Anhängen mit Dedup)
 async function server(c, o) {
-  o = o || {}; const s = { events: (o.events || []).slice(), gets: [], posts: [], getVerzug: 0, getAus: false, postAus: false, replay: false };
+  o = o || {}; const s = { events: (o.events || []).slice(), gets: [], posts: [], options: 0, getVerzug: 0, getAus: false, postAus: false, replay: false };
   await c.route(SERVER + '/**', async route => {
     const rq = route.request(), u = new URL(rq.url());
     try {
-      if (rq.method() === 'OPTIONS') return await route.fulfill({ status: 204, headers: CORS });
+      if (o.statisch && !u.pathname.startsWith('/v1/')) { const r = await fetch(o.statisch + u.pathname); return await route.fulfill({ status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'text/plain' }, body: Buffer.from(await r.arrayBuffer()) }); }
+      if (rq.method() === 'OPTIONS') { s.options++; return await route.fulfill({ status: 204, headers: CORS }); }
       if (rq.method() === 'POST') {
         if (s.postAus) return await route.abort('connectionrefused');
         const b = JSON.parse(rq.postData()); s.posts.push(b); const an = [], dp = [];
@@ -55,7 +56,7 @@ async function scan(p, code) { await p.click('#s-start [data-geh="karte"]'); awa
   await p.waitForFunction(() => { const v = id => { const e = document.getElementById(id); return e && !e.hidden; }; return v('s-person') || /eingelöst|gilt|nicht/.test((document.getElementById('scan-meldung') || {}).textContent || ''); }, null, { timeout: 8000 });
   return Date.now() - t0; }
 async function zumKorb(p) { await p.waitForSelector('#s-person:not([hidden])', { timeout: 6000 }).catch(async e => { throw new Error('Person-Bildschirm fehlt, Scan-Meldung: ' + (await p.textContent('#scan-meldung')) + ' | ' + e.message.slice(0, 80)); }); await p.locator('#person-liste button').first().click(); await p.waitForSelector('#s-korb:not([hidden])', { timeout: 5000 }); }
-async function frei(p) { const m = {}; const li = p.locator('#korb-liste li'); for (let i = 0; i < await li.count(); i++) { const t = nl(await li.nth(i).textContent()); const x = /^(Weizenmehl|Reis|Speiseöl|Toilettenpapier)\s*frei: ([\d,]+)/.exec(t); if (x) m[x[1]] = x[2]; } return m; }
+async function frei(p) { const m = {}; const li = p.locator('#korb-liste li'); for (let i = 0; i < await li.count(); i++) { const t = nl(await li.nth(i).textContent()); const x = /^(Weizenmehl|Reis|Speiseöl|Toilettenpapier|Trinkwasser)\s*frei: ([\d,]+)/.exec(t); if (x) m[x[1]] = x[2]; } return m; }
 async function scanText(p) { return nl(await p.textContent('#scan-meldung')); }
 const eigene = p => p.evaluate(k => (JSON.parse(localStorage.getItem(k) || '{"ereignisse":[]}')).ereignisse, KEY);
 const fremdCache = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), FK);
@@ -67,7 +68,7 @@ async function lauf(br, bt, opts) {
   // Hilfsfunktion: Gerät mit eigenem Scheinserver
   async function mit(events, fn, o) { const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG); const sv = await server(c, { events }); if (o && o.vor) o.vor(sv); const errs = [];
     const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(base + '/beta/retail-app/', { waitUntil: (o && o.laden) || 'networkidle' });
-    await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
+    await p.locator('#ast-liste button', { hasText: (o && o.ast) || 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
     try { await fn(p, sv, errs, c); } finally { await c.close(); } }
 
   await mit([], async (p, sv, errs) => { // 0 Grundzustand: nichts Fremdes, volle Mengen, Lesestand gespeichert
@@ -197,6 +198,83 @@ async function lauf(br, bt, opts) {
       ok(T('11 keine Seitenfehler'), A.errs.length === 0 && B.errs.length === 0, A.errs.concat(B.errs).join('|'));
       if (out && br === 'chrome') await A.p.screenshot({ path: `${out}/fremd-chrome-A-vollstaendig.png`, fullPage: true });
       await A.c.close(); await B.c.close();
+    } finally { srv.kill(); } }
+
+  // ---------- Trinkwasser-Zusatzkarten wie Lebensmittelkarten (Meier 000068-75 / 56 L, Schulze 000066-81 / 28 L) ----------
+  const MEIER = { name: 'Meier', code: 'FAPK1472914000006875', hh: 'FA-HH-14729140-000123', pk: 'FA-PK-14729140-000068', gs: '000227', menge: 56, ast: 'Lidl' };
+  const SCHULZE = { name: 'Schulze', code: 'FAPK1472914000006681', hh: 'FA-HH-14729140-000124', pk: 'FA-PK-14729140-000066', gs: '000228', menge: 28, ast: 'Norma' };
+  const wasser = (k, menge, extra) => ausgabe('water', menge, 'L', Object.assign({ gutschein_id: 'FA-V-' + MO + '-' + k.gs, haushalt_id: k.hh, papierkarte_id: k.pk }, extra || {}));
+  const liter = t => Number(String(t || '').replace(',', '.').replace(/[^\d.]/g, ''));
+  for (const K of [MEIER, SCHULZE]) {
+    await mit([], async (p, sv) => { // W1 Zusatzkarte Trinkwasser: ohne Sonderhinweis, Upload sofort, Format wie Lebensmittelkarte
+      await warte(p); await scan(p, K.code); const info = nl(await p.textContent('#person-info')); await zumKorb(p); const f = await frei(p);
+      ok(T(`W1 ${K.name}: Trinkwasser ${K.menge} Liter frei, kein Hinweis „Demonstrationskarte / nur auf diesem Gerät“`), liter(f.Trinkwasser) === K.menge && !/Demonstrationskarte|nur auf diesem Gerät/.test(info), JSON.stringify({ f, info }));
+      const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('20'); await li.locator('input').dispatchEvent('change');
+      const t0 = Date.now(); await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 });
+      const beleg = nl(await p.textContent('#beleg'));
+      ok(T(`W1 ${K.name}: Beleg ohne „nur auf diesem Gerät“`), !/nur auf diesem Gerät|Demonstrationskarte/.test(beleg), beleg.slice(-200));
+      for (let i = 0; i < 40 && !sv.posts.length; i++) await p.waitForTimeout(100); const dauer = Date.now() - t0;
+      ok(T(`W1 ${K.name}: Upload sofort nach der Buchung (${dauer} ms, Ziel unter 2000 ms)`), sv.posts.length >= 1 && dauer < 2000, String(dauer));
+      const e = sv.events.find(x => x.positionen[0].artikel_id === 'water');
+      ok(T(`W1 ${K.name}: Eintrag im Abgleichformat (water 20 L, Gutschein -${K.gs}, Karte ${K.pk}, demo false, Woche ${MO})`), e && e.typ === 'ausgabe' && e.positionen[0].menge === 20 && e.positionen[0].einheit === 'L' && e.gutschein_id === 'FA-V-' + MO + '-' + K.gs
+        && e.haushalt_id === K.hh && e.papierkarte_id === K.pk && e.periode_id === 'FA-PER-' + MO && e.weg === 'lebensmittelkarte' && e.demo === false && !('alias_von' in e) && e.quelle === 'retail', JSON.stringify(e));
+      ok(T(`W1 ${K.name}: keine neuen Felder`), e && Object.keys(e).every(k => ['ereignis_id', 'typ', 'zeit', 'ausgabestelle_id', 'kasse', 'quelle', 'buchung_id', 'gutschein_id', 'rezept_id', 'papierkarte_id', 'haushalt_id', 'periode_id', 'weg', 'positionen', 'demo'].includes(k)), JSON.stringify(Object.keys(e || {})));
+      await p.click('#beleg-start'); await scan(p, K.code); await zumKorb(p); const f2 = await frei(p);
+      ok(T(`W1 ${K.name}: danach Rest ${K.menge - 20} Liter`), liter(f2.Trinkwasser) === K.menge - 20, JSON.stringify(f2)); }, { ast: K.ast });
+
+    await mit([wasser(K, 8, {})], async (p) => { // W2 anderes Gerät hat teilweise eingelöst
+      await warte(p); await scan(p, K.code); await zumKorb(p); const f = await frei(p);
+      ok(T(`W2 ${K.name}: nach 8 Liter auf anderem Gerät ${K.menge - 8} Liter frei`), liter(f.Trinkwasser) === K.menge - 8, JSON.stringify(f)); }, { ast: K.ast });
+
+    { const a = wasser(K, 8, {}); await mit([a, storno(a)], async (p) => { // W3 Storno
+      await warte(p); await scan(p, K.code); await zumKorb(p); const f = await frei(p);
+      ok(T(`W3 ${K.name}: Storno anderswo: wieder ${K.menge} Liter`), liter(f.Trinkwasser) === K.menge, JSON.stringify(f)); }, { ast: K.ast }); }
+
+    await mit([wasser(K, K.menge, {})], async (p) => { // W4 anderswo ganz eingelöst
+      await warte(p); await scan(p, K.code); const t = await scanText(p);
+      ok(T(`W4 ${K.name}: anderswo ganz eingelöst: „bereits vollständig eingelöst“`), /bereits vollständig eingelöst/.test(t) && !(await p.isVisible('#s-person')), t); }, { ast: K.ast });
+  }
+  await mit([wasser(MEIER, 56, {})], async (p) => { // W5 Meier Wasser voll eingelöst: die Lebensmittelkarte Meier bleibt unberührt (eigener Gutschein)
+    await warte(p); await scan(p, 'FAPK1472914000012307'); await zumKorb(p); const f = await frei(p);
+    ok(T('W5 Meier: Wasser ganz weg, Lebensmittelkarte unberührt (Weizenmehl 8 kg frei)'), liter(f.Weizenmehl) === 8 && !('Trinkwasser' in f), JSON.stringify(f)); }, { ast: 'Netto' });
+
+  { // W6 Retail auf dem Demo-Server selbst (gleicher Ursprung): ohne Testschalter aktiv, relative Adressen, kein CORS
+    const c = await b.newContext({ locale: 'de-DE', serviceWorkers: 'block' }); const sv = await server(c, { events: [wasser(MEIER, 40, {})], statisch: base }); const errs = [];
+    const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(SERVER + '/beta/retail-app/', { waitUntil: 'networkidle' });
+    await p.locator('#ast-liste button', { hasText: 'Lidl' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
+    await scan(p, MEIER.code); await zumKorb(p); const f = await frei(p);
+    ok(T('W6 gleicher Ursprung (Demo-Server): fremde Einlösung gelesen (Trinkwasser 16 Liter frei), ohne Testschalter'), liter(f.Trinkwasser) === 16 && sv.gets.length >= 1, JSON.stringify({ f, gets: sv.gets }));
+    const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('6'); await li.locator('input').dispatchEvent('change'); await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1200);
+    ok(T('W6 gleicher Ursprung: Upload ohne CORS-Vorabfrage (keine OPTIONS), Eintrag auf dem Server'), sv.posts.length >= 1 && sv.options === 0 && sv.events.some(e => e.positionen[0].menge === 6), JSON.stringify({ posts: sv.posts.length, options: sv.options }));
+    ok(T('W6 keine Seitenfehler'), errs.length === 0, errs.join('|')); await c.close(); }
+
+  // W7 zwei Geräte gegen den echten Servercode (lokal): Trinkwasser Meier und Schulze wie Lebensmittel
+  { const db = `/tmp/fa-wasser-test-${process.pid}.sqlite`; for (const x of ['', '-wal', '-shm']) { try { fs.unlinkSync(db + x); } catch (e) {} }
+    const srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: Object.assign({}, process.env, { FA_DB: db, FA_PORT: PORT }), stdio: 'ignore' }); await new Promise(r => setTimeout(r, 1200));
+    const proxy = async c => c.route(SERVER + '/**', async route => { const rq = route.request(), u = new URL(rq.url());
+      const r = await fetch('http://127.0.0.1:' + PORT + u.pathname + u.search, { method: rq.method() === 'OPTIONS' ? 'GET' : rq.method(), headers: { Origin: 'https://foodallo.github.io', 'Content-Type': 'application/json' }, body: rq.method() === 'POST' ? rq.postData() : undefined });
+      const t = await r.text(); route.fulfill({ status: rq.method() === 'OPTIONS' ? 204 : r.status, headers: CORS, body: rq.method() === 'OPTIONS' ? '' : t }); });
+    try {
+      for (const K of [MEIER, SCHULZE]) {
+        const dev = async () => { const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG); await proxy(c); const errs = []; const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e)));
+          await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await p.locator('#ast-liste button', { hasText: K.ast }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); return { c, p, errs }; };
+        const A = await dev(), B = await dev(); const teil = Math.round(K.menge / 4);
+        await scan(A.p, K.code); await zumKorb(A.p); const li = A.p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill(String(teil)); await li.locator('input').dispatchEvent('change');
+        await A.p.click('#korb-buchen'); await A.p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(A.p, 1500);
+        const g1 = await (await fetch('http://127.0.0.1:' + PORT + '/v1/ereignisse?seit=0', { headers: { Origin: 'https://foodallo.github.io' } })).json();
+        const mine = g1.ereignisse.filter(e => e.gutschein_id === 'FA-V-' + MO + '-' + K.gs);
+        ok(T(`W7 echter Server ${K.name}: Servercode nimmt Trinkwasser-Eintrag an (${teil} L, Gutschein -${K.gs})`), mine.length === 1 && mine[0].positionen[0].menge === teil && mine[0].demo === false, JSON.stringify(mine));
+        await scan(B.p, K.code); await zumKorb(B.p); const fB = await frei(B.p);
+        ok(T(`W7 echter Server ${K.name}: Gerät B sieht Rest ${K.menge - teil} Liter`), liter(fB.Trinkwasser) === K.menge - teil, JSON.stringify(fB));
+        const a = B.p.locator('#korb-liste button.alles'); for (let i = 0; i < await a.count(); i++) await a.nth(i).click(); await B.p.click('#korb-buchen'); await B.p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(B.p, 1500);
+        await A.p.click('#beleg-start'); await scan(A.p, K.code); const tA = await scanText(A.p);
+        ok(T(`W7 echter Server ${K.name}: Gerät A: „bereits vollständig eingelöst“`), /bereits vollständig eingelöst/.test(tA), tA);
+        const g2 = await (await fetch('http://127.0.0.1:' + PORT + '/v1/ereignisse?seit=0', { headers: { Origin: 'https://foodallo.github.io' } })).json();
+        const sum = g2.ereignisse.filter(e => e.gutschein_id === 'FA-V-' + MO + '-' + K.gs).reduce((x, e) => x + e.positionen[0].menge, 0);
+        ok(T(`W7 echter Server ${K.name}: Trinkwasser insgesamt genau ${K.menge} Liter`), Math.abs(sum - K.menge) < 0.001, String(sum));
+        ok(T(`W7 ${K.name}: keine Seitenfehler`), A.errs.length === 0 && B.errs.length === 0, A.errs.concat(B.errs).join('|'));
+        await A.c.close(); await B.c.close();
+      }
     } finally { srv.kill(); } }
   await b.close();
 }
