@@ -295,6 +295,11 @@
     var ausGutschein = Array.isArray(opts.positionen);
     var pos = ausGutschein ? opts.positionen.map(function (p) { return Object.assign({}, p); }) : positionen(opts.artikel, n, d);
     var abgeholt = ausGutschein ? (opts.lokal || {}) : lokalEingeloest(d, periode);
+    // opts.extern: Abholungen vom Demo-Server (gleiche Einlösungen wie lokal möglich): je Artikel der größere Wert, nie die Summe
+    if (opts.extern) {
+      var basisLokal = abgeholt; abgeholt = {};
+      [basisLokal, opts.extern].forEach(function (m) { Object.keys(m).forEach(function (k) { abgeholt[k] = Math.max(abgeholt[k] || 0, Number(m[k] || 0)); }); });
+    }
     var irgendwas = false;
     pos.forEach(function (p) {
       var basis = ausGutschein ? Number(p.eingeloest || 0) : 0;

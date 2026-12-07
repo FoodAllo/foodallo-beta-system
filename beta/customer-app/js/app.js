@@ -12,6 +12,8 @@
   var UI = window.FoodAlloUI;
   var Reg = window.FoodAlloMelderegister;
   var DemoKarte = window.FoodAlloDemoKarte;
+  var Abgleich = window.FoodAlloAbgleich;
+  var abgleichLeser = null;
   var state = {
     artikel: [],
     stellen: [],
@@ -29,6 +31,8 @@
     datenHinweis: [],
     melderegister: null,
     demoKarte: null,
+    anzeige: null,
+    anzeigeStand: null,
     ready: false
   };
 
@@ -716,6 +720,37 @@
     return summe;
   }
 
+  /* Abholungen vom Demo-Server (nur Lesen) und aus dem Abgleich im selben Browser für die Karte in der laufenden Woche. */
+  function externFuer(karte, periode) {
+    var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
+    return Abgleich.abgeholt(liste, { haushaltId: karte.haushalt_id, papierkarteIds: [karte.papierkarte_id], periodeYmd: periode.start_ymd });
+  }
+
+  /* Gesamtstand der angezeigten Karte (Server, Browser): ändert er sich, wird die Karte neu gezeichnet. */
+  function kartenStand() {
+    var a = state.anzeige;
+    if (!a) return null;
+    var periode = periodNow();
+    if (a.art === "becker" && state.demoKarte) {
+      return Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode));
+    }
+    if (a.art === "person") {
+      var k = digitaleKarteFuer(a.person);
+      if (k) return Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
+    }
+    return null;
+  }
+
+  async function neuZeichnenWennGeaendert() {
+    if (!state.anzeige) return;
+    var neu = JSON.stringify(kartenStand());
+    if (neu === state.anzeigeStand) return;
+    var y = window.scrollY || 0;
+    if (state.anzeige.art === "becker") zeigeDemoKarte(); else await renderVoucher(state.anzeige.person);
+    state.anzeigeStand = neu;
+    window.scrollTo(0, y);
+  }
+
   function renderDigitaleKarte(karte, gutschein, periode, person) {
     var art = {};
     (state.artikel || []).forEach(function (a) { art[a.artikel_id] = a; });
@@ -745,9 +780,7 @@
       periode: periode,
       UI: UI,
       positionen: pos,
-      lokal: retailLokalFuer(karte.haushalt_id, periode),
-      formHinweis: "Ihre Identität ist geprüft. Deshalb erhalten Sie die Lebensmittelkarte digital auf Ihr Smartphone. " +
-        "Auf Wunsch druckt die Pass- und Meldebehörde die Karte auch aus.",
+      lokal: Abgleich.groesser(retailLokalFuer(karte.haushalt_id, periode), externFuer(karte, periode)),
       abgeholtHinweis: "„Bereits abgeholt“ zeigt die Abholungen im gemeinsamen Datenbestand und die in diesem Browser in der Retail App gebuchten.",
       trinkwasserHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einem zusätzlichen Gutschein.",
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
@@ -799,8 +832,12 @@
     showView("app");
     var who = $("#who");
     who.hidden = false;
-    who.textContent = UI.begruessung(person);
+    // Geprüfte Familie mit digitaler Lebensmittelkarte: gleiche Anrede wie bei Familie Becker.
+    var kartenFamilie = digitaleKarteFuer(person);
+    who.textContent = kartenFamilie ? "Guten Tag, Familie " + kartenFamilie.familie : UI.begruessung(person);
+    state.anzeige = { art: "person", person: person };
     await renderVoucher(person);
+    state.anzeigeStand = JSON.stringify(kartenStand());
   }
 
   /* Lebensmittelkarte zum Vorzeigen: Demonstrationsfamilie Becker (nur Customer App, kein Log-Eintrag).
@@ -812,6 +849,7 @@
       return;
     }
     Store.setSession({ demo_karte: "becker", zeit: Store.nowIso() });
+    state.anzeige = { art: "becker" };
     showView("app");
     var who = $("#who");
     who.hidden = false;
@@ -820,17 +858,21 @@
       demo: state.demoKarte,
       artikel: state.artikel,
       periode: periodNow(),
+      extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
     });
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
     $("#voucher-root").innerHTML = html;
     if (DemoKarte.anpassen) DemoKarte.anpassen($("#voucher-root"));
     if (DemoKarte.beobachten) DemoKarte.beobachten($("#voucher-root"));
+    state.anzeigeStand = JSON.stringify(kartenStand());
     window.scrollTo(0, 0);
   }
 
   function logout() {
     Store.setSession(null);
+    state.anzeige = null;
+    state.anzeigeStand = null;
     if (location.hash === "#lebensmittelkarte" && history.replaceState) {
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -1035,6 +1077,11 @@
       await loadSeeds();
       loadLocalPins();
       bind();
+      // Abholungen der Retail App vom Demo-Server lesen (nur Lesen); ohne Server bleibt der Abgleich im selben Browser.
+      abgleichLeser = Abgleich.leser({ win: window, beiNeu: function () { neuZeichnenWennGeaendert(); } });
+      window.addEventListener("storage", function () { neuZeichnenWennGeaendert(); });
+      window.addEventListener("focus", function () { neuZeichnenWennGeaendert(); });
+      abgleichLeser.starten();
       var session = Store.getSession();
       if (location.hash === "#lebensmittelkarte" || (session && session.demo_karte === "becker")) {
         zeigeDemoKarte();

@@ -52,3 +52,14 @@ Kartendaten: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyri
 
 Oranges FoodAllo-Logo der verbindlichen Bildmarke, in der Kopfzeile auf weißem Grund.
 
+
+## Abholungen vom Demo-Server (nur Lesen)
+
+Auf `https://foodallo.github.io` liest die Customer App beim Öffnen und alle 12 Sekunden (nicht bei verborgenem Tab, sofort bei Fokus)
+`GET https://128-140-40-181.sslip.io/v1/ereignisse?seit=<stand>` (Schnittstelle `beta/data/ABGLEICH-SERVER.md`, Modul `js/abgleich.js`).
+Einträge werden nach `haushalt_id`, Woche (`periode_id` / `gutschein_id`) und `papierkarte_id` gefiltert; ein Storno mit derselben
+`buchung_id` hebt die Ausgabe auf. Trinkwasser-Zusatzkarten und Rezepte (Insulin) zählen nicht auf der Lebensmittelkarte.
+Die Restmengen von Familie Meier und Familie Becker aktualisieren sich ohne Neuladen. Der Abgleich im selben Browser bleibt als Rückfall
+(je Artikel gilt der größere Wert, nie die Summe); ist der Server nicht erreichbar, bleibt die Anzeige wie bisher. Die App schreibt nie zum Server.
+Tests: `tests/abgleich.test.js` (Filter, Storno, Leser), `tests/abgleich-server.test.js` (Browser, simulierter Server),
+`tests/meier-retail-e2e.js` (Customer, Retail, Desktop lokal; Testschalter `localStorage foodallo.abgleich.server.test` = 1).
