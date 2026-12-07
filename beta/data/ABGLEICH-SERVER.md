@@ -37,9 +37,16 @@ Ergänzt `ABGLEICH-RETAIL-DESKTOP.md`: gleiches Format, keine neuen Felder. Der 
 - **Retail App** (schreibt): nach jedem Anhängen an `foodallo.abgleich.retail.v1` die noch nicht bestätigten Einträge per POST senden;
   bestätigt sind `angenommen` und `doppelt`. Ohne Verbindung bleiben sie im Browser und werden später erneut gesendet
   (beim Start, bei `online`, `focus` und zeitgesteuert). Erneutes Senden ist wegen `ereignis_id` unschädlich.
-- **Desktopversion** (liest): beim Laden und alle 15 Sekunden sowie bei Fokus `GET /v1/ereignisse?seit=…`; Einträge aus Server
-  und eigenem Browser werden über `ereignis_id` zusammengeführt. Hinweis in der Oberfläche: „Demo: gemeinsamer Abgleich über
-  den Demo-Server“, sonst wie bisher „Demo: Abgleich nur auf diesem Gerät“.
+- **Desktopversion** (liest, aktualisiert sich laufend ohne Neuladen): Takt etwa 12 Sekunden (`GET /v1/status`; ist `stand` größer als
+  der bekannte, danach `GET /v1/ereignisse?seit=…`), außerdem bei `focus`, `online` und beim Sichtbarwerden des Tabs; bei verstecktem
+  Tab ruht die Abfrage. Wird `stand` oder `anzahl` kleiner, wurde die Demo-Datenbank zurückgesetzt: die Desktopversion liest dann neu
+  von vorn. Neu aufgebaut werden nur Haushalte, Lebensmittelkarten und die Bestands- und Ausgabeübersicht, und nur bei geänderten
+  Daten oder geändertem Verbindungszustand; nicht während des Drucks und nicht, solange in einem Textfeld getippt wird (danach).
+  Einträge aus Server und eigenem Browser werden über `ereignis_id` zusammengeführt.
+  Kopfzeile (`#kopf-abgleich`): „Abgleich: verbunden · zuletzt HH:MM:SS Uhr“, „Abgleich: offline, nur dieser Browser“ (Server nicht
+  erreichbar oder Gerät ohne Netz, Rückfall im selben Browser) oder „Abgleich: Fehler (HTTP 500), neuer Versuch folgt“.
+  Aktiv auf `https://foodallo.github.io` (andere Herkunft, CORS) und auf `https://128-140-40-181.sslip.io/` (gleicher Ursprung, relative
+  Adresse `/v1/…`).
 - **Customer App** (liest, optional): Abholungen der eigenen Karte über `GET /v1/ereignisse` anzeigen.
-- Nur auf `https://foodallo.github.io` aktiv. Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
+- Nur auf `https://foodallo.github.io` und `https://128-140-40-181.sslip.io` aktiv. Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
   `foodallo.abgleich.server.test` = `1`.

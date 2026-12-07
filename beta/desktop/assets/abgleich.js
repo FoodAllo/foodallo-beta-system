@@ -9,24 +9,60 @@
   var SCHLUESSEL = "foodallo.abgleich.retail.v1", KANAL = "foodallo-abgleich", SCHEMA = "foodallo.abgleich.retail";
   function roh() { try { return global.localStorage.getItem(SCHLUESSEL) || ""; } catch (e) { return ""; } }
   /* Gemeinsamer Abgleich über den Demo-Server (fiktive Daten, beta/data/ABGLEICH-SERVER.md): nur auf https://foodallo.github.io
-     (CORS); die Desktopversion liest nur (GET /v1/ereignisse?seit=…). Ist der Server nicht erreichbar, bleibt der Abgleich
-     im selben Browser (localStorage oben) als Rückfall. Server- und Browser-Einträge werden über ereignis_id zusammengeführt. */
-  var SERVER = "https://128-140-40-181.sslip.io/v1/ereignisse";
-  var srv = { aktiv: false, verbunden: false, stand: 0, liste: [], laeuft: false, beiNeu: [] };
-  try { srv.aktiv = global.location.origin === "https://foodallo.github.io" || global.localStorage.getItem("foodallo.abgleich.server.test") === "1"; } catch (e) { srv.aktiv = false; }
+     (CORS); die Desktopversion liest nur. Ablauf je Takt: GET /v1/status; ist der Stand größer als der bekannte, GET
+     /v1/ereignisse?seit=… (ist er kleiner, wurde die Demo-Datenbank zurückgesetzt: neu von vorn lesen). Takt etwa 12 s, dazu bei
+     Fokus, online und beim Sichtbarwerden des Tabs; bei verstecktem Tab ruht die Abfrage. Zustand: verbunden, offline (Server
+     nicht erreichbar oder Gerät ohne Netz: Rückfall im selben Browser) oder fehler (Server antwortet unbrauchbar).
+     Server- und Browser-Einträge werden über ereignis_id zusammengeführt. */
+  var SERVER = "https://128-140-40-181.sslip.io/v1", TAKT = 12000, ZEITLIMIT = 8000, EIGENER_HOST = "https://128-140-40-181.sslip.io";
+  /* Zwei Orte: auf https://foodallo.github.io (andere Herkunft, CORS) und auf dem Demo-Server selbst (gleicher Ursprung, relative Adresse) */
+  try { if (global.location.origin === EIGENER_HOST) SERVER = "/v1"; } catch (e) { /* Standardadresse */ }
+  var srv = { aktiv: false, zustand: "aus", verbunden: false, stand: 0, anzahl: 0, liste: [], laeuft: false, beiNeu: [], beiStatus: [], zuletzt: 0, fehler: "", versuche: 0 };
+  try {
+    srv.aktiv = global.location.origin === "https://foodallo.github.io" || global.location.origin === EIGENER_HOST || global.localStorage.getItem("foodallo.abgleich.server.test") === "1";
+    var t = parseInt(global.localStorage.getItem("foodallo.abgleich.server.takt") || "", 10);
+    if (srv.aktiv && global.localStorage.getItem("foodallo.abgleich.server.test") === "1" && t >= 500) TAKT = t; /* nur für Tests */
+  } catch (e) { srv.aktiv = false; }
+  if (srv.aktiv) srv.zustand = "start";
+  function holeJson(pfad) {
+    var ac = typeof global.AbortController === "function" ? new global.AbortController() : null, tm = ac ? global.setTimeout(function () { ac.abort(); }, ZEITLIMIT) : 0;
+    return global.fetch(SERVER + pfad, { cache: "no-store", credentials: "omit", signal: ac ? ac.signal : undefined }).then(function (r) {
+      if (tm) global.clearTimeout(tm);
+      if (!r.ok) { var f = new Error("HTTP " + r.status); f.antwort = true; throw f; }
+      return r.json().catch(function () { var f = new Error("keine gültige Antwort"); f.antwort = true; throw f; });
+    }, function (e) { if (tm) global.clearTimeout(tm); throw e; });
+  }
+  function melde(liste, daten) { liste.forEach(function (f) { try { f(daten); } catch (e) { /* Anzeige darf den Takt nicht stoppen */ } }); }
+  function zustandSetzen(z, fehler, datenNeu) {
+    var alt = srv.zustand; srv.zustand = z; srv.verbunden = z === "verbunden"; srv.fehler = fehler || "";
+    melde(srv.beiStatus, { zustand: z, vorher: alt, zuletzt: srv.zuletzt, geaendert: alt !== z });
+    if (datenNeu || alt !== z) melde(srv.beiNeu, { datenNeu: !!datenNeu, zustandNeu: alt !== z });
+  }
+  function ereignisseHolen(neu) { /* seitenweise ab bekanntem Stand */
+    return holeJson("/ereignisse?seit=" + srv.stand).then(function (d) {
+      if (!d || d.schema !== SCHEMA || d.version !== 1 || !Array.isArray(d.ereignisse)) { var f = new Error("unerwartetes Format"); f.antwort = true; throw f; }
+      if (d.ereignisse.length) { srv.liste = srv.liste.concat(d.ereignisse); neu.n += d.ereignisse.length; }
+      if (typeof d.stand === "number") srv.stand = d.stand;
+      return d.weitere && d.ereignisse.length ? ereignisseHolen(neu) : null;
+    });
+  }
   function serverHolen() {
     if (!srv.aktiv || srv.laeuft || typeof global.fetch !== "function") return;
-    srv.laeuft = true;
-    global.fetch(SERVER + "?seit=" + srv.stand, { cache: "no-store", credentials: "omit" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) {
-        srv.laeuft = false; var vorher = srv.verbunden; srv.verbunden = true;
-        if (!d || d.schema !== SCHEMA || d.version !== 1 || !Array.isArray(d.ereignisse)) return;
-        if (d.ereignisse.length) srv.liste = srv.liste.concat(d.ereignisse);
-        if (typeof d.stand === "number") srv.stand = d.stand;
-        if (d.ereignisse.length || !vorher) srv.beiNeu.forEach(function (f) { f(); });
-        if (d.weitere) serverHolen();
-      }, function () { srv.laeuft = false; if (srv.verbunden) { srv.verbunden = false; srv.beiNeu.forEach(function (f) { f(); }); } });
+    if (global.navigator && global.navigator.onLine === false) { zustandSetzen("offline", "Gerät ohne Netz"); return; }
+    srv.laeuft = true; srv.versuche++;
+    var neu = { n: 0, zurueck: false };
+    holeJson("/status").then(function (st) {
+      if (!st || st.schema !== SCHEMA || st.version !== 1 || typeof st.stand !== "number") { var f = new Error("unerwartetes Format"); f.antwort = true; throw f; }
+      if (st.stand < srv.stand || (typeof st.anzahl === "number" && st.anzahl < srv.anzahl)) { srv.liste = []; srv.stand = 0; neu.zurueck = true; } /* Datenbank zurückgesetzt */
+      srv.anzahl = typeof st.anzahl === "number" ? st.anzahl : srv.anzahl;
+      return st.stand > srv.stand ? ereignisseHolen(neu) : null;
+    }).then(function () {
+      srv.laeuft = false; srv.zuletzt = Date.now(); zustandSetzen("verbunden", "", neu.n > 0 || neu.zurueck);
+    }, function (e) {
+      srv.laeuft = false; zustandSetzen(e && e.antwort ? "fehler" : "offline", e && e.antwort ? String(e.message) : "Server nicht erreichbar", neu.zurueck);
+    });
   }
+  function ruht() { try { return !!global.document.hidden; } catch (e) { return false; } }
   function lies() {
     var d = null;
     try { d = JSON.parse(roh() || "null"); } catch (e) { d = null; }
@@ -52,12 +88,14 @@
     if (typeof global.BroadcastChannel === "function") new global.BroadcastChannel(KANAL).onmessage = function (m) { if (m.data && m.data.schema === SCHEMA) pruefe(); };
     if (srv.aktiv) {
       srv.beiNeu.push(neu);
-      global.addEventListener("focus", serverHolen);
-      global.document.addEventListener("visibilitychange", function () { if (!global.document.hidden) serverHolen(); });
-      global.setInterval(function () { if (!global.document.hidden) serverHolen(); }, 15000);
+      global.addEventListener("focus", serverHolen); global.addEventListener("online", serverHolen);
+      global.document.addEventListener("visibilitychange", function () { if (!ruht()) serverHolen(); });
+      global.setInterval(function () { if (!ruht()) serverHolen(); }, TAKT);
     }
   }
-  function server() { return { aktiv: srv.aktiv, verbunden: srv.verbunden, stand: srv.stand, anzahl: srv.liste.length, url: SERVER }; }
+  /* Anzeige des Abgleichzustands (ohne Neuaufbau der Ansicht): fn({ zustand, zuletzt, geaendert }) */
+  function beobachteStatus(fn) { srv.beiStatus.push(fn); fn({ zustand: srv.zustand, vorher: srv.zustand, zuletzt: srv.zuletzt, geaendert: true }); }
+  function server() { return { ort: SERVER.charAt(0) === "/" ? "gleicher Ursprung" : "github.io", aktiv: srv.aktiv, zustand: srv.zustand, verbunden: srv.verbunden, stand: srv.stand, anzahl: srv.liste.length, zuletzt: srv.zuletzt, fehler: srv.fehler, takt: TAKT, versuche: srv.versuche, url: SERVER.charAt(0) === "/" ? EIGENER_HOST + SERVER : SERVER }; }
   serverHolen();
-  global.FOODALLO_ABGLEICH = { SCHLUESSEL: SCHLUESSEL, lies: lies, beobachte: beobachte, server: server, holen: serverHolen };
+  global.FOODALLO_ABGLEICH = { SCHLUESSEL: SCHLUESSEL, lies: lies, beobachte: beobachte, beobachteStatus: beobachteStatus, server: server, holen: serverHolen };
 })(window);

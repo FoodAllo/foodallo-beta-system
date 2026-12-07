@@ -8,6 +8,7 @@ const pw = require('playwright'); const fs = require('fs'); const { spawn } = re
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'server';
 const modus = process.argv[5] || 'lokal'; const retailSelbst = process.argv.includes('--retail-schreibt-selbst');
 const SERVER = 'https://128-140-40-181.sslip.io'; const LOKAL = 'http://127.0.0.1:8799'; const KEY = 'foodallo.abgleich.retail.v1';
+if (modus === 'live' && process.env.FA_LIVE_SCHREIBEN !== '1') { console.error('Modus live schreibt auf den Demo-Server und ist gesperrt (nur mit FA_LIVE_SCHREIBEN=1 und Freigabe von David). Bitte lokal laufen lassen.'); process.exit(2); }
 const ziel = modus === 'live' ? SERVER : LOKAL; const ORIGIN = 'https://foodallo.github.io';
 fs.mkdirSync(out, { recursive: true }); let fail = 0; const res = []; const protokoll = [];
 function ok(name, pass, info) { res.push({ name, pass, info: info || '' }); console.log(pass ? 'OK  ' : 'FAIL', name, pass ? '' : (info || '')); if (!pass) fail++; }
@@ -16,10 +17,12 @@ async function api(methode, pfad, body) {
   const r = await fetch(ziel + pfad, { method: methode, headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); protokoll.push({ zeit: new Date().toISOString(), methode, url: ziel + pfad, status: r.status, antwort: t.slice(0, 3000) }); return { status: r.status, json: JSON.parse(t) };
 }
-async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Desktop-Aufrufe an den Demo-Server umleiten oder scheitern lassen
+async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Aufrufe an den Demo-Server (auch Uploads der Retail App) an die lokale Instanz umleiten oder scheitern lassen
   await c.route(SERVER + '/**', async route => {
     if (abbrechen) return route.abort('connectionrefused');
-    const u = route.request().url().replace(SERVER, LOKAL); const r = await fetch(u); const body = await r.text();
+    const q = route.request(); const u = q.url().replace(SERVER, LOKAL);
+    if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Content-Type', 'access-control-allow-methods': 'GET, POST' } });
+    const r = await fetch(u, { method: q.method(), headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: q.method() === 'POST' ? q.postData() : undefined }); const body = await r.text();
     route.fulfill({ status: r.status, body, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
   });
 }
@@ -34,6 +37,7 @@ async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Desktop-Aufrufe 
   // --- Gerät 1: Chrome, Retail App löst die Meier-Karte vollständig ein ---
   const chrome = await pw.chromium.launch(fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {});
   const c1 = await chrome.newContext({ locale: 'de-DE', viewport: { width: 412, height: 915 }, isMobile: modus === 'live' }); const errs = [];
+  if (modus === 'lokal') await umleiten(c1, false); // Retail darf (auf github.io aktiv) nur an die lokale Instanz hochladen
   const r = await c1.newPage(); r.on('pageerror', e => errs.push('retail: ' + e));
   await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
   await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.locator('#kasse-liste button').first().click(); await r.click('#schicht-start');
@@ -49,7 +53,7 @@ async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Desktop-Aufrufe 
   ok('Retail (Chrome) bucht Meier-Ausgaben im Abgleichformat', meier.length > 0, JSON.stringify(roh).slice(0, 400));
   if (retailSelbst) { await r.waitForTimeout(3000); }
   else { const p = await api('POST', '/v1/ereignisse', { schema: 'foodallo.abgleich.retail', version: 1, ereignisse: meier });
-    ok('POST /v1/ereignisse: Meier-Einträge angenommen', (p.status === 200) && p.json.angenommen.length === meier.length, JSON.stringify(p.json)); }
+    ok('POST /v1/ereignisse: Meier-Einträge angenommen', p.status === 200 && p.json.angenommen.length + p.json.doppelt.length === meier.length, JSON.stringify(p.json)); }
   const g = (await api('GET', '/v1/ereignisse?seit=' + vorher.stand)).json;
   ok('GET /v1/ereignisse liefert die Meier-Einträge', meier.every(x => g.ereignisse.some(y => y.ereignis_id === x.ereignis_id)), JSON.stringify(g).slice(0, 400));
   const dopp = await api('POST', '/v1/ereignisse', { schema: 'foodallo.abgleich.retail', version: 1, ereignisse: meier.slice(0, 1) });

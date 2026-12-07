@@ -34,6 +34,10 @@ a { color: var(--akzent); }
 .untertitel { font-size: 13px; color: var(--muted); }
 .kopf-rechts { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
 .kopf-nutzer strong { color: var(--text); }
+.kopf-abgleich { border: 1px solid var(--rand); border-radius: 12px; padding: 2px 10px; background: var(--karte); color: var(--text); white-space: nowrap; }
+.kopf-abgleich.ok { border-color: var(--ok); background: var(--ok-bg); }
+.kopf-abgleich.offline { border-color: var(--warn); background: var(--warn-bg); }
+.kopf-abgleich.fehler { border-color: var(--krit); background: var(--krit-bg); }
 
 nav.reiter { background: var(--akzent); padding: 0 24px; position: sticky; top: 0; z-index: 5; }
 nav.reiter ul { list-style: none; display: flex; margin: 0; padding: 0; flex-wrap: wrap; }

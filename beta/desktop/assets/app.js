@@ -505,6 +505,30 @@
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
     ABG_HINWEIS = ABG && ABG.server && ABG.server().verbunden ? "Demo: gemeinsamer Abgleich über den Demo-Server" : "Demo: Abgleich nur auf diesem Gerät";
   }
+  /* Laufende Aktualisierung: Daten aus dem Abgleich ändern sich ohne Neuladen. Neu aufgebaut wird nur eine Ansicht, die Abgleichdaten
+     zeigt (Haushalte, Lebensmittelkarten, Bestands- und Ausgabeübersicht), und nur wenn sich Daten oder der Verbindungszustand
+     geändert haben. Nicht während des Drucks und nicht, solange in einem Textfeld getippt wird (dann nach dem Verlassen). */
+  var ABG_ANSICHTEN = ["haushalte", "karten", "uebersicht", "lage"], abgDruck = false, abgAufschub = false, abgZustand = "";
+  function abgTippt() { var a = document.activeElement; return !!(a && $("inhalt") && $("inhalt").contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type)))); }
+  function abgAenderung() {
+    abgHinweis();
+    if (!state.rolle || ABG_ANSICHTEN.indexOf(state.ansicht) === -1) { abgAufschub = false; return; }
+    if (abgDruck || abgTippt()) { abgAufschub = true; return; }
+    abgAufschub = false; var y = window.pageYOffset; render(); window.scrollTo(0, y);
+  }
+  function abgNachholen() { if (abgAufschub) abgAenderung(); }
+  function abgUhr(ms) { try { return new Date(ms).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); } catch (e) { return ""; } }
+  function abgAnzeige(st) { /* Kopfzeile: nur diesen Text ändern, nie die Ansicht */
+    var el = $("kopf-abgleich"); if (!el) return;
+    var z = st.zustand, s = ABG && ABG.server ? ABG.server() : {}, t = st.zuletzt ? " · zuletzt " + abgUhr(st.zuletzt) + " Uhr" : "", text, klasse;
+    if (z === "verbunden") { text = "Abgleich: verbunden" + t; klasse = "ok"; }
+    else if (z === "offline") { text = "Abgleich: offline, nur dieser Browser" + t; klasse = "offline"; }
+    else if (z === "fehler") { text = "Abgleich: Fehler (" + (s.fehler || "Antwort unbrauchbar") + "), neuer Versuch folgt" + t; klasse = "fehler"; }
+    else if (z === "start") { text = "Abgleich: verbinde …"; klasse = "offline"; }
+    else { text = "Abgleich: nur dieser Browser"; klasse = "offline"; }
+    el.textContent = text; el.className = "kopf-abgleich no-print " + klasse; el.setAttribute("data-zustand", z);
+    if (z !== abgZustand) { abgZustand = z; if (st.geaendert && z !== "start") abgAenderung(); }
+  }
   function retailAusgaben() { /* Ausgaben der laufenden Woche (woche.js), Format laut beta/data/ABGLEICH-RETAIL-DESKTOP.md */
     return ABG ? ABG.lies().ausgaben.filter(function (x) { return x.periode_id === PERIODE_LAUFEND; }) : [];
   }
@@ -793,7 +817,7 @@
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Gutschein in der FoodAllo-App" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Lebensmittelkarte in der App, auf Wunsch zu drucken</span>" : "") : "<span class='klein'>noch keine Zuteilung (keine bestätigte Person) · Karte nach abgeschlossener Prüfung</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + " Personen</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
-    html += "</tbody></table><p class='klein'>Abholungen aus der Retail App erscheinen hier, wenn sie im selben Browser gebucht wurden. " + ABG_HINWEIS + ".</p></div>";
+    html += "</tbody></table><p class='klein'>" + (ABG && ABG.server && ABG.server().verbunden ? "Abholungen aus der Retail App erscheinen hier laufend, sobald sie gebucht und an den Demo-Server gemeldet wurden. " : "Abholungen aus der Retail App erscheinen hier, wenn sie im selben Browser gebucht wurden. ") + ABG_HINWEIS + ".</p></div>";
     host.innerHTML = html;
     sucheBinden("hh-suche");
     personLinksBinden(host);
@@ -1142,7 +1166,10 @@
     if (q.filter) state.filter = q.filter;
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
-    if (ABG) ABG.beobachte(function () { abgHinweis(); if (state.rolle) render(); });
+    if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    window.addEventListener("beforeprint", function () { abgDruck = true; });
+    window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
+    document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });
     window.addEventListener("beforeprint", druckstandSetzen);
     window.addEventListener("hashchange", function () { var h = location.hash.replace("#", ""); if (state.rolle && h && h !== state.ansicht) { state.ansicht = h; render(); } });
     var s = null;
