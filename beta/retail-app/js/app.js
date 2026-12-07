@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v28";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v29";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -202,7 +202,8 @@
     var d = ladeJson(ABGLEICH_SPEICHER, null);
     return d && d.schema === ABGLEICH_SCHEMA && Array.isArray(d.ereignisse) ? d : { schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, aktualisiert: null, ereignisse: [] };
   }
-  function abgleichSchreiben() {
+  function abgleichSchreiben() { abgleichLokal(); serverPlanen(); }
+  function abgleichLokal() {
     if (!zustand) return;
     try {
       var d = abgleichLesen(), da = {}, neu = [];
@@ -222,6 +223,95 @@
         abgleichKanal.postMessage({ schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, schluessel: ABGLEICH_SPEICHER, neu: neu, anzahl: d.ereignisse.length });
       }
     } catch (err) { /* Speicher voll o. Ä.: Retail bucht trotzdem weiter */ }
+  }
+
+  /* ---------- Abgleich Retail → Demo-Server (Vertrag: ../data/ABGLEICH-SERVER.md) ----------
+     Die noch nicht bestätigten Einträge aus ABGLEICH_SPEICHER gehen unverändert (gleiches Format, keine neuen Felder) per
+     POST an den Demo-Server. Bestätigt sind „angenommen“ und „doppelt“. Der Bestätigungsstand liegt getrennt in SERVER_ZUSTAND,
+     nicht in den Einträgen. Ohne Verbindung bleibt alles wie bisher im Browser (localStorage, BroadcastChannel); gesendet wird
+     erneut beim Start, bei „online“, bei „focus“ und zeitgesteuert. Erneutes Senden ist wegen ereignis_id unschädlich.
+     Aktiv nur auf https://foodallo.github.io (oder mit localStorage foodallo.abgleich.server.test = 1). Die Adresse steht nur hier. */
+  var SERVER_URL = "https://128-140-40-181.sslip.io";   // einzige Stelle für die Adresse (Wechsel auf eigenen DNS-Namen später)
+  var SERVER_HERKUNFT = "https://foodallo.github.io", SERVER_TEST = "foodallo.abgleich.server.test";
+  var SERVER_ZUSTAND = "foodallo.abgleich.retail.server.v1";
+  var SERVER_STAPEL = 100, SERVER_TAKT = 60000, SERVER_PAUSE_MIN = 30000, SERVER_PAUSE_MAX = 900000, SERVER_ZEITLIMIT = 15000;
+  var srv = { aktiv: false, laeuft: false, pause: 0, stufe: 0, stapel: SERVER_STAPEL, gesperrt: null, plan: null, timer: null };
+  function srvZustand() {
+    var z = ladeJson(SERVER_ZUSTAND, null);
+    if (!z || typeof z !== "object") z = {};
+    z.bestaetigt = z.bestaetigt && typeof z.bestaetigt === "object" ? z.bestaetigt : {};
+    z.abgelehnt = z.abgelehnt && typeof z.abgelehnt === "object" ? z.abgelehnt : {};
+    return z;
+  }
+  function srvSpeichern(z) { try { localStorage.setItem(SERVER_ZUSTAND, JSON.stringify(z)); } catch (e) { /* Speicher voll: später erneut senden ist unschädlich */ } }
+  function srvOffen(z) {
+    return abgleichLesen().ereignisse.filter(function (x) { return x && x.ereignis_id && !z.bestaetigt[x.ereignis_id] && !z.abgelehnt[x.ereignis_id]; });
+  }
+  function srvAnzeige() {
+    var el = $("e-server"); if (!el) return;
+    if (!srv.aktiv) { el.textContent = ""; return; }
+    var z = srvZustand(), off = srvOffen(z).length, best = Object.keys(z.bestaetigt).length, abg = Object.keys(z.abgelehnt).length;
+    el.textContent = "Gemeinsamer Abgleich (Demo-Server): " + best + " bestätigt, " + off + " offen" + (abg ? ", " + abg + " abgelehnt" : "") +
+      (srv.gesperrt ? ". Senden pausiert bis zum Neuladen (Antwort " + srv.gesperrt + ")." : (off && navigator.onLine === false ? ". Wird gesendet, sobald das Gerät wieder online ist." : "."));
+  }
+  function srvPause(retryAfter) {
+    srv.stufe = Math.min(srv.stufe + 1, 10);
+    var ms = Math.min(SERVER_PAUSE_MAX, SERVER_PAUSE_MIN * Math.pow(2, srv.stufe - 1));
+    if (retryAfter && isFinite(Number(retryAfter))) ms = Math.min(SERVER_PAUSE_MAX, Math.max(ms, Number(retryAfter) * 1000));
+    srv.pause = Date.now() + ms; srvAnzeige();
+  }
+  function srvAntwort(a, stapel) {
+    var s = a.status, z = srvZustand(), ids = {}, n = 0;
+    stapel.forEach(function (x) { ids[x.ereignis_id] = true; });
+    if ((s === 200 || s === 207 || s === 422) && a.json && typeof a.json === "object") {
+      (Array.isArray(a.json.angenommen) ? a.json.angenommen : []).concat(Array.isArray(a.json.doppelt) ? a.json.doppelt : []).forEach(function (id) {
+        if (ids[id] && !z.bestaetigt[id]) { z.bestaetigt[id] = 1; n++; }
+      });
+      (Array.isArray(a.json.abgelehnt) ? a.json.abgelehnt : []).forEach(function (o) {
+        if (o && ids[o.ereignis_id] && !z.bestaetigt[o.ereignis_id]) { z.abgelehnt[o.ereignis_id] = { grund: String(o.grund || "abgelehnt").slice(0, 200), status: s, zeit: K.zeitBerlin() }; n++; }
+      });
+      srvSpeichern(z);
+      if (n === 0) { srvPause(null); return; }                     // Antwort ohne verwertbares Ergebnis: nicht in Schleife senden
+      srv.stufe = 0; srv.pause = 0; srvAnzeige();
+      if (n < stapel.length) srvPause(null); else setTimeout(function () { serverSenden("weiter"); }, 0);
+      return;
+    }
+    if (s === 413 || s === 400) {
+      if (stapel.length > 1) { srv.stapel = Math.max(1, Math.floor(stapel.length / 2)); setTimeout(function () { serverSenden("weiter"); }, 0); return; }
+      srv.gesperrt = s; srvAnzeige(); return;                      // einzelner Eintrag abgewiesen: nicht endlos wiederholen
+    }
+    if (s === 403 || s === 415 || (s >= 400 && s < 500 && s !== 429)) { srv.gesperrt = s; srvAnzeige(); return; }
+    srvPause(a.retry);                                             // 429, 507, 5xx: Rückstau
+  }
+  function serverSenden(grund) {
+    if (!srv.aktiv || srv.laeuft || srv.gesperrt) return;
+    if (grund === "online") { srv.pause = 0; srv.stufe = 0; }
+    if (Date.now() < srv.pause || navigator.onLine === false) { srvAnzeige(); return; }
+    var z = srvZustand(), offen = srvOffen(z);
+    if (!offen.length) { srvAnzeige(); return; }
+    var stapel = offen.slice(0, srv.stapel), ctl = typeof AbortController === "function" ? new AbortController() : null, t = null;
+    srv.laeuft = true;
+    if (ctl) t = setTimeout(function () { ctl.abort(); }, SERVER_ZEITLIMIT);
+    fetch(SERVER_URL + "/v1/ereignisse", {
+      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, ereignisse: stapel })
+    }).then(function (r) {
+      return r.text().then(function (txt) { var j = null; try { j = JSON.parse(txt); } catch (e) { j = null; } return { status: r.status, json: j, retry: r.headers.get("Retry-After") }; });
+    }).then(function (a) { clearTimeout(t); srv.laeuft = false; srvAntwort(a, stapel); },
+      function () { clearTimeout(t); srv.laeuft = false; srvPause(null); });
+  }
+  function serverPlanen() {   // nach neuen Einträgen kurz bündeln, dann senden
+    if (!srv.aktiv || srv.plan) return;
+    srv.plan = setTimeout(function () { srv.plan = null; serverSenden("neu"); }, 300);
+  }
+  function serverStart() {
+    try { srv.aktiv = window.location.origin === SERVER_HERKUNFT || localStorage.getItem(SERVER_TEST) === "1"; } catch (e) { srv.aktiv = false; }
+    if (!srv.aktiv || typeof fetch !== "function") { srv.aktiv = false; return; }
+    window.addEventListener("online", function () { serverSenden("online"); srvAnzeige(); });
+    window.addEventListener("offline", srvAnzeige);
+    window.addEventListener("focus", function () { serverSenden("focus"); });
+    srv.timer = setInterval(function () { serverSenden("takt"); }, SERVER_TAKT);
+    serverSenden("start");
   }
 
   /* ---------- Demonstrationskarte Familie Becker ---------- */
@@ -1203,7 +1293,7 @@
       // abgebildet und zählen gegen den Gutschein der laufenden Woche; spätere eigene Buchungen bleiben unverändert.
       ereignisse = ohneAlteDemo(ladeJson(SPEICHER, [])).map(function (e) { return gemeinsam[e.ereignis_id] || inLaufendeWoche(e); });
       neuBerechnen();
-      verdrahte(); netz();
+      verdrahte(); netz(); serverStart();
       schicht = ladeJson(SCHICHT, null);
       if (schicht && !zustand.ausgabestellen[schicht.ast]) schicht = null;
       return startbestandSicherstellen().then(function () { return abgleichen(true); }).then(function () {

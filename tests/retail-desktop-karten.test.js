@@ -5,6 +5,8 @@ const base = process.argv[2].replace(/\/$/, ''), shots = process.argv[3] || null
 let fail = 0; const tabelle = [];
 function ok(n, p, i) { console.log(p ? 'OK  ' : 'FAIL', n, p ? '' : (i || '')); if (!p) fail++; return p; }
 const KEY = 'foodallo.abgleich.retail.v1';
+// Dieser Test löst echte Demokarten (auch Meier) ein: der Upload zum Demo-Server wird hier immer abgebrochen (Abgleich bleibt im Browser).
+async function ctxOhneServer(b, o) { const c = await b.newContext(o); await c.route('https://128-140-40-181.sslip.io/**', x => x.abort()); return c; }
 // Karte, Eingabe (Strichcode), Laden, erwartete Waren (frei), Haushalt
 const KARTEN = [
   { fam: 'Schulze', art: 'regulaer', hh: 'FA-HH-14729140-000124', pk: 'FA-PK-14729140-000067', anz: 'FA-PK-14729140-000067-78', bc: 'FAPK1472914000006778', ast: 'Edeka', waren: { Weizenmehl: '4 kg', Reis: '2,4 kg', Speiseöl: '0,7 Liter', Toilettenpapier: '2 Rollen' }, alias: 'FA-PK-14729140-000124' },
@@ -26,11 +28,11 @@ async function scan(r, modus, code) {
   for (const [br, bt, opts] of [['chrome', pw.chromium, (fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {})], ['firefox', pw.firefox, {}]]) {
     const b = await bt.launch(opts);
     // Prüfziffern über den Kern
-    { const c = await b.newContext(); const p = await c.newPage(); await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
+    { const c = await ctxOhneServer(b, ); const p = await c.newPage(); await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
       for (const k of KARTEN) { const z = await p.evaluate(pk => window.FAKern.papierkartenCode(pk), k.pk); ok(`${br} Prüfziffer ${k.anz} / ${k.bc} (Kern)`, z && z.code_anzeige === k.anz && z.code_barcode === k.bc, JSON.stringify(z)); }
       await c.close(); }
     for (const k of KARTEN) {
-      const c = await b.newContext({ locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await c.addInitScript(() => { window.print = function () {}; });
+      const c = await ctxOhneServer(b, { locale: 'de-DE', viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await c.addInitScript(() => { window.print = function () {}; });
       const errs = []; const d = await c.newPage(); d.on('pageerror', e => errs.push('desktop ' + e));
       await d.goto(base + '/beta/desktop/', { waitUntil: 'networkidle' }); await d.fill('#kennung', 'sachbearbeitung1'); await d.click('#btn-anmelden');
       await d.click('nav.reiter a[data-view="karten"]'); await d.locator(`#karten-tabelle tr[data-haushalt="${k.hh}"][data-art="${k.art}"]`).click(); await d.waitForTimeout(300);
@@ -74,7 +76,7 @@ async function scan(r, modus, code) {
       await c.close();
     }
     // Gutscheinnummer der Customer/Desktop-Daten (Meier …-000229) und Haushaltsbezug (nie 000014)
-    { const c = await b.newContext({ locale: 'de-DE' }); const r = await c.newPage(); await schicht(r, 'Netto');
+    { const c = await ctxOhneServer(b, { locale: 'de-DE' }); const r = await c.newPage(); await schicht(r, 'Netto');
       const mo = await r.evaluate(() => { const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date()); const d = new Date(t + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10).replace(/-/g, ''); });
       for (const nr of ['FA-V-' + mo + '-000229', 'FA-V-20261116-000229']) {
         await scan(r, 'gutschein', nr); const info = n(await r.textContent('#person-info').catch(() => ''));
@@ -92,7 +94,7 @@ async function scan(r, modus, code) {
       await c.close(); }
     // Demo-Ware für Meier an allen sechs Ausgabestellen (ohne Buchung)
     for (const ast of ['Edeka', 'Lidl', 'Netto', 'Norma', 'Tante Enso', 'Lebensmittelgeschäft Fischer']) {
-      const c = await b.newContext({ locale: 'de-DE' }); const r = await c.newPage(); await schicht(r, ast);
+      const c = await ctxOhneServer(b, { locale: 'de-DE' }); const r = await c.newPage(); await schicht(r, ast);
       for (const k of KARTEN.filter(x => x.fam === 'Meier')) {
         await scan(r, 'karte', k.bc); await r.locator('#person-liste button').first().click(); await r.waitForSelector('#s-korb:not([hidden])');
         const posten = await r.$$eval('#korb-liste li:not(.gesperrt) .p-name', x => x.map(e => e.innerText.replace(/\s+/g, ' ').trim()));
