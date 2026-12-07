@@ -12,9 +12,11 @@ const n = s => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let srv = null, db = null;
 async function serverStart(neueDb) {
-  if (srv) { srv.kill(); await sleep(300); }
+  if (srv) { srv.kill(); await new Promise(r => srv.once('exit', r)); }
   if (neueDb) db = `/tmp/fa-auto-${process.pid}-${Date.now()}.sqlite`;
-  srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: '8799' }, stdio: 'ignore' }); await sleep(1000);
+  srv = spawn('python3', ['/workspace/foodallo/demo-server/abgleich_server.py'], { env: { ...process.env, FA_DB: db, FA_PORT: '8799' }, stdio: 'ignore' });
+  for (let i = 0; i < 40; i++) { try { if ((await fetch(LOKAL + '/v1/status')).ok) return; } catch (e) { /* noch nicht bereit */ } await sleep(250); }
+  throw new Error('lokaler Server startet nicht');
 }
 async function post(eintraege) {
   const r = await fetch(LOKAL + '/v1/ereignisse', { method: 'POST', headers: { Origin: GH, 'Content-Type': 'application/json' }, body: JSON.stringify({ schema: 'foodallo.abgleich.retail', version: 1, ereignisse: eintraege }) });
