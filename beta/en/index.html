@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>English · FoodAllo – Beta System: Customer App, Retail App, Desktop</title>
+<meta name="description" content="FoodAllo Beta System: Customer App, Retail App and Desktop with a shared event log. Demonstration with fictional data.">
+<link rel="icon" type="image/png" href="../img/logo/favicon-32.png">
+<link rel="stylesheet" href="../start.css">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="en" href="../en/">
+</head>
+<body>
+<div class="banner">FoodAllo – Beta System · Demonstration with fictional data, not in use by any authority</div>
+
+<!-- Language selector at the top. Content comes from sprachen.json (bauen.py). -->
+<nav class="sprachwahl" aria-labelledby="sprachwahl-titel">
+  <div class="wrap sprachwahl-innen">
+    <a class="logo-link" href="../"><img class="logo" src="../img/logo/logo-header.png" alt="FoodAllo – to the language selection" width="156" height="48"></a>
+    <div class="sprachwahl-wahl">
+      <span class="sprachwahl-titel" id="sprachwahl-titel">Language</span>
+      <ul class="sprachen">
+        <li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li>
+        <li><a href="../en/" lang="en" hreflang="en" aria-current="page">English</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="kopf">
+    <p class="kicker">English · Sampletown 12345</p>
+    <h1>FoodAllo – Beta System</h1>
+    <p class="lead">One rule – on the phone, at the shop till and on paper. Three applications put it into practice and stay in step through a shared event log.</p>
+  </header>
+
+  <section id="ablauf" aria-labelledby="ablauf-titel">
+    <h2 id="ablauf-titel">How it works</h2>
+    <div class="flow">
+      <svg class="flow-bild" viewBox="0 0 1000 250" role="img" aria-labelledby="flow-svg-titel">
+      <title id="flow-svg-titel">How it works</title>
+      <defs><marker id="flow-pfeil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3a342c"/></marker></defs>
+      <style>
+      .fs-t1{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#1c1a16}
+      .fs-t2{font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#3a342c}
+      .fs-t3{font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#5c6b3a}
+      .fs-num{font:700 13px system-ui,sans-serif;fill:#fff}
+      .fs-bar{font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f4f7ec}
+      </style>
+      <g>
+      <rect x="10" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#e8963c" stroke-width="2.5"/>
+      <circle cx="100" cy="30" r="13" fill="#a65300"/><text x="100" y="35" text-anchor="middle" class="fs-num">1</text>
+      <text x="100" y="70" class="fs-t1" text-anchor="middle">Resident</text>
+      <text x="100" y="95" class="fs-t2" text-anchor="middle">registers via:</text>
+      <text x="100" y="119" class="fs-t3" style="fill:#a65300" text-anchor="middle">Customer App or counter</text>
+      <line x1="100" y1="134" x2="100" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="210" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#1f4e79" stroke-width="2.5"/>
+      <circle cx="300" cy="30" r="13" fill="#1f4e79"/><text x="300" y="35" text-anchor="middle" class="fs-num">2</text>
+      <text x="300" y="70" class="fs-t1" text-anchor="middle">Local authority</text>
+      <text x="300" y="95" class="fs-t2" text-anchor="middle">confirms the person</text>
+      <text x="300" y="119" class="fs-t3" style="fill:#1f4e79" text-anchor="middle">Desktop</text>
+      <line x1="300" y1="134" x2="300" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="410" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#5c554b" stroke-width="2.5"/>
+      <circle cx="500" cy="30" r="13" fill="#5c554b"/><text x="500" y="35" text-anchor="middle" class="fs-num">3</text>
+      <text x="500" y="70" class="fs-t1" text-anchor="middle">Ration card</text>
+      <text x="500" y="95" class="fs-t2" text-anchor="middle">digital or on paper</text>
+      <text x="500" y="119" class="fs-t3" style="fill:#5c554b" text-anchor="middle">for the household</text>
+      <line x1="500" y1="134" x2="500" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="610" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#2e7d32" stroke-width="2.5"/>
+      <circle cx="700" cy="30" r="13" fill="#2e7d32"/><text x="700" y="35" text-anchor="middle" class="fs-num">4</text>
+      <text x="700" y="70" class="fs-t1" text-anchor="middle">Shop / pharmacy</text>
+      <text x="700" y="95" class="fs-t2" text-anchor="middle">hands out goods,</text>
+      <text x="700" y="119" class="fs-t3" style="fill:#1b5e20" text-anchor="middle">reports stock · Retail App</text>
+      <line x1="700" y1="134" x2="700" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="810" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#1f4e79" stroke-width="2.5"/>
+      <circle cx="900" cy="30" r="13" fill="#1f4e79"/><text x="900" y="35" text-anchor="middle" class="fs-num">5</text>
+      <text x="900" y="70" class="fs-t1" text-anchor="middle">Overview</text>
+      <text x="900" y="95" class="fs-t2" text-anchor="middle">Stock and handouts</text>
+      <text x="900" y="119" class="fs-t3" style="fill:#1f4e79" text-anchor="middle">Desktop</text>
+      <line x1="900" y1="134" x2="900" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <path d="M193 82 L215 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M393 82 L415 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M593 82 L615 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M793 82 L815 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/>
+      <rect x="10" y="186" width="980" height="52" rx="12" fill="#3a342c"/>
+      <text x="500" y="218" class="fs-bar" text-anchor="middle">One shared data format: every registration, handout and delivery is booked the same way</text>
+      </svg>
+      <!-- Vertical version of the flow diagram for narrow screens (same content as the image above) -->
+      <div class="flow-senkrecht">
+        <ol>
+          <li class="f-customer"><span class="nr">1</span><strong>Resident</strong><span>registers via:</span><em>Customer App or counter</em></li>
+          <li class="f-desktop"><span class="nr">2</span><strong>Local authority</strong><span>confirms the person</span><em>Desktop</em></li>
+          <li class="f-papier"><span class="nr">3</span><strong>Ration card</strong><span>digital or on paper</span><em>for the household</em></li>
+          <li class="f-retail"><span class="nr">4</span><strong>Shop / pharmacy</strong><span>hands out goods,</span><em>reports stock · Retail App</em></li>
+          <li class="f-desktop"><span class="nr">5</span><strong>Overview</strong><span>Stock and handouts</span><em>Desktop</em></li>
+        </ol>
+        <p class="flow-band">One shared data format: every registration, handout and delivery is booked the same way</p>
+      </div>
+      <ol class="flow-schritte">
+        <li><strong>Register</strong><span>In the Customer App or at the counter of the local authority.</span></li>
+        <li><strong>Confirm</strong><span>The local authority checks the person and issues a household ration card, digital or on paper.</span></li>
+        <li><strong>Hand out</strong><span>The shop checks who is collecting and hands out no more than the remaining quantity.</span></li>
+        <li><strong>Report stock</strong><span>The shop books deliveries and corrections in the Retail App.</span></li>
+        <li><strong>Overview</strong><span>The Desktop shows the stock and handout overview – from the district level upwards, totals only.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="apps" aria-labelledby="apps-titel">
+    <h2 id="apps-titel">The three applications</h2>
+    <ul class="apps">
+      <li class="app-customer"><a href="customer-app/"><strong>Customer App</strong><span>For residents: register, see the household's ration card, know what can still be collected.</span></a></li>
+      <li class="app-retail"><a href="retail-app/"><strong>Retail App</strong><span>For shops and pharmacies: check the ration card, hand out goods, book stock.</span></a></li>
+      <li class="app-desktop"><a href="desktop/"><strong>Desktop</strong><span>For local, district, regional and national authorities: confirm registrations, print ration cards, stock and handout overview.</span></a></li>
+    </ul>
+    <p class="status" id="status" aria-live="polite" data-laden="Shared synchronisation: checking …" data-ok="Shared synchronisation: reachable, {n} events in the log (fictional data)." data-fehler="Shared synchronisation: currently unreachable. The apps then work in the same browser as before.">Shared synchronisation: checking …</p>
+    <p class="status">About each application: <a href="customer-app.html">Customer App</a> · <a href="retail-app.html">Retail App</a> · <a href="desktop.html">Desktop</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="klein">All people, households, ration cards and stock levels are fictional. Place name and postcode replaced for the demonstration by Sampletown and 12345. No real data.</p>
+    <p class="klein"><a href="../">Language selection</a> · Page version: <span id="stand">–</span></p>
+  </div>
+</footer>
+<script src="start.js"></script>
+</body>
+</html>
