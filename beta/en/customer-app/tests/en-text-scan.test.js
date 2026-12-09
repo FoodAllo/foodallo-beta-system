@@ -84,7 +84,7 @@ ok("no forbidden words (free, kostenlos, ready to use, startklar, no profit moti
 const code = alle.filter(p => p.endsWith(".js") && !KERN_AUSNAHME(p)).map(p => fs.readFileSync(p, "utf8")).join("\n");
 ok('code uses "en-GB" and no "de-DE"/"de" locale', /toLocaleString\("en-GB"/.test(code) && /toLocaleDateString\("en-GB"/.test(code) && !/"de-DE"|'de-DE'|toLocale\w*\("de"/.test(code));
 const sw = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
-ok("service worker: own cache foodallo-customer-app-en-1, no German cache name", /const CACHE = "foodallo-customer-app-en-1"/.test(sw) && !/public-\d+/.test(sw));
+ok("service worker: own cache foodallo-customer-app-en-2, no German cache name", /const CACHE = "foodallo-customer-app-en-2"/.test(sw) && !/public-\d+/.test(sw));
 ok("service worker: /v1/, /de/v1/ and /en/v1/ never cached", /\^\\\/\(de\\\/\|en\\\/\)\?v1\\\//.test(sw));
 ok("service worker caches nothing outside this directory (only ./ paths)", [...sw.matchAll(/^\s+"(\.[^"]*)",?$/gm)].length > 20 && !/"\.\.\//.test(sw));
 ok("app code loads nothing from ../ (self-contained, easy to move)", !/["']\.\.\//.test(code.replace(/\.\.\/customer-app/g, "")));

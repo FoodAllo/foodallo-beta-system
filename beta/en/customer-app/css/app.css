@@ -1,5 +1,6 @@
 /* FoodAllo Customer App (English variant). Same layout as the German app (beta/customer-app/css/app.css). */
 :root {
+  color-scheme: only light;   /* barcode is never darkened or inverted by the browser (forced dark mode) */
   --bg: #f4efe6;
   --bg-card: #fffdf8;
   --ink: #1c1a16;
@@ -319,6 +320,7 @@ footer.app-foot {
 .lk-code-label { margin: 0; font-size: 0.8rem; color: var(--muted); }
 .lk-nummer { margin: 0.2rem 0 0.5rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.03em; word-break: break-all; }
 .lk-strichcode-platz { display: flex; justify-content: center; box-sizing: border-box; margin: 0.4rem 0 0; background: #fff; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+.lk-strichcode-platz, .karte-strichcode, .lk-gross, .lk-gross-code { forced-color-adjust: none; filter: none; mix-blend-mode: normal; opacity: 1; }
 .karte-strichcode { display: block; flex: 0 0 auto; background: #fff; max-width: none; }
 .lk-strichcode-platz[data-gross-anzeigen] { cursor: zoom-in; }
 .lk-gross-knopf { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; width: 100%; max-width: 24rem; margin: 0.5rem auto 0.3rem; font-weight: 700; border: 2px solid var(--orange-dark); background: var(--orange-dark); color: #fff; padding: 0.6rem 0.8rem; }

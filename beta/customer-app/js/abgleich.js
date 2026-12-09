@@ -21,6 +21,13 @@
   var SCHEMA = "foodallo.abgleich.retail";
   var LOKAL_SCHLUESSEL = "foodallo.abgleich.retail.v1";
   var INTERVALL_MS = 12000;
+  /* Demo-Reset: GET .../v1/status liefert "generation" (ganze Zahl, ab 1, je Sprache getrennt). Ändert sie sich, wurde der Demo-Speicher
+     zurückgesetzt: Server-Ereignisse, lokale Einlösungen und Abgleich im selben Browser dieser App werden verworfen, alles ab seit=0 neu gelesen.
+     Fehlt /status oder "generation" (älterer Server), bleibt alles wie bisher. Schlüssel je Sprache getrennt. */
+  var LAND = "de";
+  var GENERATION_SCHLUESSEL = "foodallo.abgleich.generation." + LAND;
+  var LOKALE_SCHLUESSEL = [LOKAL_SCHLUESSEL, "foodallo.retail.ereignisse.v1"];
+  function statusUrl(url) { return String(url).replace(/\/ereignisse(\?.*)?$/, "/status"); }
 
   /** Mengen je Artikel, die für einen Haushalt in einer Woche abgeholt wurden (ohne Trinkwasser und Insulin).
    *  liste: Einträge im Format foodallo.abgleich.retail (Server und/oder Browser, doppelte ereignis_id zählen einmal).
@@ -82,7 +89,7 @@
 
   /** Server-Leser. opts: { win, url?, beiNeu: function } — win = window (oder Attrappe im Test). */
   function leser(opts) {
-    var win = opts.win, st = { aktiv: false, verbunden: false, stand: 0, liste: [], laeuft: false, neustart: false, url: opts.url || serverUrl(win) };
+    var win = opts.win, st = { aktiv: false, verbunden: false, stand: 0, liste: [], laeuft: false, neustart: false, generation: null, url: opts.url || serverUrl(win) };
     try {
       /* Auf https://foodallo.github.io immer (CORS); auf anderen Hosts nur auf dem Demo-Server selbst (gleicher Ursprung) oder mit Testschalter.
          Lokale Entwicklung ohne Server bleibt wie bisher ohne Abruf. */
@@ -92,9 +99,7 @@
       st.aktiv = win.location.origin === "https://foodallo.github.io" || h === "demo.foodallo.com" || unterDe || win.localStorage.getItem("foodallo.abgleich.server.test") === "1";
     } catch (e) { st.aktiv = false; }
     function melden() { if (opts.beiNeu) opts.beiNeu(); }
-    function holen() {
-      if (!st.aktiv || st.laeuft || typeof win.fetch !== "function") return Promise.resolve();
-      st.laeuft = true;
+    function holeEreignisse() {
       return win.fetch(st.url + "?seit=" + st.stand, { cache: "no-store", credentials: "omit" })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (d) {
@@ -106,16 +111,49 @@
             /* Server-Stand kleiner als zuletzt gelesen (Demo-Speicher neu aufgesetzt): alles ab 0 neu lesen */
             st.liste = []; st.stand = 0; st.neustart = true;
             st.laeuft = false;
-            return holen().then(function () { st.neustart = false; melden(); });
+            return holeEreignisse().then(function () { st.neustart = false; melden(); });
           }
           if (d.ereignisse.length) st.liste = st.liste.concat(d.ereignisse);
           if (typeof d.stand === "number") st.stand = d.stand;
           if (d.ereignisse.length || !vorher) melden();
-          if (d.weitere) return holen();
+          if (d.weitere) return holeEreignisse();
         }, function () {
           st.laeuft = false;
           if (st.verbunden) { st.verbunden = false; melden(); }   // Server weg: Anzeige wie bisher aus dem Browser
         });
+    }
+    function gespeicherteGeneration() {
+      try {
+        var v = win.localStorage.getItem(GENERATION_SCHLUESSEL);
+        var n = v === null || v === "" ? NaN : Number(v);
+        return isFinite(n) && Math.floor(n) === n ? n : null;
+      } catch (e) { return null; }
+    }
+    function lokalesVerwerfen() {
+      try { LOKALE_SCHLUESSEL.forEach(function (k) { win.localStorage.removeItem(k); }); } catch (e) { /* kein Speicher: nichts zu verwerfen */ }
+    }
+    /* Nur Lesen: GET .../status. Gibt true zurück, wenn der Demo-Speicher zurückgesetzt wurde (Generation geändert) und die Anzeige neu aufgebaut wurde. */
+    function pruefeGeneration() {
+      return Promise.resolve().then(function () { return win.fetch(statusUrl(st.url), { cache: "no-store", credentials: "omit" }); })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) {
+          var g = d && typeof d.generation === "number" && isFinite(d.generation) && Math.floor(d.generation) === d.generation ? d.generation : null;
+          if (g === null) return false;
+          var bekannt = st.generation !== null ? st.generation : gespeicherteGeneration();
+          st.generation = g;
+          try { win.localStorage.setItem(GENERATION_SCHLUESSEL, String(g)); } catch (e) { /* ignorieren */ }
+          if (bekannt === null || bekannt === g) return false;
+          st.liste = []; st.stand = 0; st.neustart = false;
+          lokalesVerwerfen();
+          return true;
+        }, function () { return false; });   /* /status fehlt oder Fehler: wie bisher weiterlesen, nichts verwerfen */
+    }
+    function holen() {
+      if (!st.aktiv || st.laeuft || typeof win.fetch !== "function") return Promise.resolve();
+      st.laeuft = true;
+      return pruefeGeneration().then(function (zurueck) {
+        return holeEreignisse().then(function () { if (zurueck) melden(); });
+      });
     }
     function starten() {
       holen();
@@ -127,5 +165,5 @@
     return { starten: starten, holen: holen, zustand: st };
   }
 
-  return { abgeholt: abgeholt, groesser: groesser, lokaleListe: lokaleListe, leser: leser, serverUrl: serverUrl, SERVER_GITHUB: SERVER_GITHUB, SERVER_GLEICHER_URSPRUNG: SERVER_GLEICHER_URSPRUNG, INTERVALL_MS: INTERVALL_MS };
+  return { statusUrl: statusUrl, GENERATION_SCHLUESSEL: GENERATION_SCHLUESSEL, LOKALE_SCHLUESSEL: LOKALE_SCHLUESSEL, abgeholt: abgeholt, groesser: groesser, lokaleListe: lokaleListe, leser: leser, serverUrl: serverUrl, SERVER_GITHUB: SERVER_GITHUB, SERVER_GLEICHER_URSPRUNG: SERVER_GLEICHER_URSPRUNG, INTERVALL_MS: INTERVALL_MS };
 });

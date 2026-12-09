@@ -33,7 +33,7 @@ const rest = (p, sel) => p.evaluate(s => { const t = document.querySelector(s + 
     await p.click("#btn-besucher-meier"); await p.waitForSelector(".lk-zusatzkarte"); await p.waitForTimeout(800);
     ok(bn + ": Meier has the food ration card and the drinking water ration card, no failed files", (await p.$$eval(".lebensmittelkarte", x => x.length)) === 2 && bad.length === 0, bad.join(" | "));
     ok(bn + ": card titles are \"Food ration card\" and \"Drinking water ration card\"", JSON.stringify(await p.$$eval(".lebensmittelkarte h2", h => h.map(x => x.childNodes[0].textContent.trim()))) === JSON.stringify(["Food ration card", "Drinking water ration card"]));
-    ok(bn + ": sync reads /en/v1/ereignisse (same origin, GET only, never /v1/ or /de/v1/)", v1.length >= 1 && v1.every(x => x.startsWith("GET ") && new URL(x.split(" ")[1]).origin === wurzel && new URL(x.split(" ")[1]).pathname === "/en/v1/ereignisse"), v1.join(" | "));
+    ok(bn + ": sync reads /en/v1/ereignisse and /en/v1/status (same origin, GET only, never /v1/ or /de/v1/)", v1.length >= 1 && v1.every(x => x.startsWith("GET ") && new URL(x.split(" ")[1]).origin === wurzel && ["/en/v1/ereignisse", "/en/v1/status"].includes(new URL(x.split(" ")[1]).pathname)) && v1.some(x => new URL(x.split(" ")[1]).pathname === "/en/v1/ereignisse"), v1.join(" | "));
     ok(bn + ": drinking water ration card starts at 56 litres", (await rest(p, ".lk-zusatzkarte")) === "56 litres");
     ok(bn + ": regular card 8 kg (en-GB units)", (await rest(p, ".lebensmittelkarte:not(.lk-zusatzkarte)")) === "8 kg");
     // German data set must not influence the English app
@@ -45,8 +45,17 @@ const rest = (p, sel) => p.evaluate(s => { const t = document.querySelector(s + 
     ok(bn + ": event in the English data set (/en/v1/) appears (36 litres)", (await rest(p, ".lk-zusatzkarte")) === "36 litres", await rest(p, ".lk-zusatzkarte"));
     ok(bn + ": regular card unchanged (8 kg)", (await rest(p, ".lebensmittelkarte:not(.lk-zusatzkarte)")) === "8 kg");
     ok(bn + ": status shows \"Partly collected\"", /Partly collected/.test(await p.innerText(".lk-zusatzkarte .lk-status")), await p.innerText(".lk-zusatzkarte .lk-status"));
+    // Demo reset on the local demo server (GET /en/v1/status: generation + 1, small stand): card open again without reloading, German data set and keys untouched
+    const gen0 = await (await fetch(wurzel + "/en/v1/status")).json(), genDe0 = await (await fetch(wurzel + "/de/v1/status")).json();
+    await sim("/__sim/zuruecksetzen/en");
+    await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1200);
+    const gen1 = await (await fetch(wurzel + "/en/v1/status")).json(), genDe1 = await (await fetch(wurzel + "/de/v1/status")).json();
+    ok(bn + ": demo reset: generation " + gen0.generation + " -> " + gen1.generation + " (/en/v1/status), drinking water ration card back to 56 litres without reloading", gen1.generation === gen0.generation + 1 && genDe1.generation === genDe0.generation && (await rest(p, ".lk-zusatzkarte")) === "56 litres" && (await p.evaluate(() => localStorage.getItem("foodallo.abgleich.generation.en"))) === String(gen1.generation), await rest(p, ".lk-zusatzkarte"));
+    await sim("/__sim/en", { ereignisse: [ev({ ereignis_id: "FA-E-en-after-reset", buchung_id: "FA-X-en-after-reset" })] });
+    await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1000);
+    ok(bn + ": can be redeemed again after the reset (36 litres)", (await rest(p, ".lk-zusatzkarte")) === "36 litres", await rest(p, ".lk-zusatzkarte"));
     const cacheKeys = await p.evaluate(async () => { const out = []; for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) out.push(n + " " + new URL(r.url).pathname); } return out; });
-    ok(bn + ": cache foodallo-customer-app-en-1 only, no /v1/ entries, nothing outside /en/customer-app/", cacheKeys.length > 10 && cacheKeys.every(k => /^foodallo-customer-app-en-1 \/en\/customer-app\//.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.slice(0, 2).join(" | "));
+    ok(bn + ": cache foodallo-customer-app-en-2 only, no /v1/ entries, nothing outside /en/customer-app/", cacheKeys.length > 10 && cacheKeys.every(k => /^foodallo-customer-app-en-2 \/en\/customer-app\//.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.slice(0, 2).join(" | "));
     const keys = await p.evaluate(() => Object.keys(localStorage));
     ok(bn + ": own storage keys (\"foodallo.customer.en.\"), none of the German ones", keys.some(k => k.startsWith("foodallo.customer.en.")) && !keys.some(k => /^foodallo\.customer\.(session|local_persons|seeded_period)/.test(k)), keys.join(","));
     await c.setOffline(true);

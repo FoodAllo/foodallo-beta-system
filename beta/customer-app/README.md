@@ -59,6 +59,11 @@ Auf `https://foodallo.github.io` (volle Adresse) und auf dem Demo-Server selbst 
 `GET https://demo.foodallo.com/v1/ereignisse?seit=<stand>` (Konstante `SERVER_GITHUB` in `js/abgleich.js`) (Schnittstelle `beta/data/ABGLEICH-SERVER.md`, Modul `js/abgleich.js`).
 Einträge werden nach `haushalt_id`, Woche (`periode_id` / `gutschein_id`) und `papierkarte_id` gefiltert; ein Storno mit derselben
 `buchung_id` hebt die Ausgabe auf. Trinkwasser-Zusatzkarten und Rezepte (Insulin) zählen nicht auf der Lebensmittelkarte.
+**Demo-Reset:** Bei jedem Abgleich wird zuerst `GET <Server>/status` gelesen (gleiche Basisadresse, `/ereignisse` durch `/status` ersetzt); die ganze Zahl `generation` wird in
+`localStorage` unter `foodallo.abgleich.generation.de` gemerkt. Ändert sie sich (auch bei geschlossenem Tab), verwirft die App die zwischengespeicherten Server-Ereignisse und ihre lokalen
+Einlösungen (`foodallo.abgleich.retail.v1`, `foodallo.retail.ereignisse.v1`) und liest alles neu ab `seit=0`; die Karten sind wieder offen. Schlüssel der englischen App bleiben unberührt.
+Fehlt `/status` (404), schlägt fehl oder liefert keine ganze Zahl `generation`, wird nichts verworfen und der Abgleich läuft wie bisher weiter (auch der Rückfall „Stand kleiner“).
+
 Die Restmengen von Familie Meier und Familie Becker aktualisieren sich ohne Neuladen. Der Abgleich im selben Browser bleibt als Rückfall
 (je Artikel gilt der größere Wert, nie die Summe); ist der Server nicht erreichbar, bleibt die Anzeige wie bisher. Die App schreibt nie zum Server.
 Tests: `tests/abgleich.test.js` (Filter, Storno, Leser), `tests/abgleich-server.test.js` (Browser, simulierter Server),

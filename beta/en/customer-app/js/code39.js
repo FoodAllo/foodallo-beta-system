@@ -72,7 +72,7 @@
     var w = senk ? hoehe : laenge, h = senk ? laenge : hoehe;
     var vb = senk ? "0 0 1 " + r.breite : "0 0 " + r.breite + " 1";
     return '<svg class="' + esc(opts.klasse || "code39") + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Barcode ' + esc(r.inhalt) +
-      '" width="' + zahl(w) + '" height="' + zahl(h) + '" viewBox="' + vb + '" preserveAspectRatio="none" shape-rendering="crispEdges"' +
+      '" width="' + zahl(w) + '" height="' + zahl(h) + '" viewBox="' + vb + '" preserveAspectRatio="none" shape-rendering="' + (opts.glatt ? "geometricPrecision" : "crispEdges") + '"' +
       ' style="width:' + zahl(w) + "px;height:" + zahl(h) + 'px" data-modul="' + zahl(m) + '"' +
       (opts.geraetepx ? ' data-geraetepx="' + opts.geraetepx + '"' : "") + (senk ? ' data-senkrecht="1"' : "") + ">" +
       '<rect x="0" y="0" width="' + (senk ? 1 : r.breite) + '" height="' + (senk ? r.breite : 1) + '" fill="#fff"/><g fill="#000">' + rects + "</g></svg>";

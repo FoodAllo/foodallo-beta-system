@@ -27,9 +27,14 @@ Food ration cards always apply to the current week, Monday to Sunday.
 The server address comes from the URL path: `/en/customer-app/` reads `/en/v1/ereignisse` (its own data set), `/de/customer-app/` reads `/v1/ereignisse`.
 On `https://foodallo.github.io` the full address on `https://demo.foodallo.com` is used. The app never writes to the server.
 
+**Demo reset:** each sync first reads `GET <server>/status` (same base address, `/ereignisse` replaced by `/status`) and remembers the integer `generation` in
+`localStorage` under `foodallo.abgleich.generation.en`. When it changes (also while the tab was closed), the app discards the cached server events, its local redemptions
+(`foodallo.abgleich.retail.en.v1`, `foodallo.retail.en.ereignisse.v1`) and reads everything again from `seit=0`, so the cards are open again. Keys of the German app are never touched.
+If `/status` is missing (404), fails or has no integer `generation`, nothing is discarded and normal polling continues (including the "stand smaller" fallback).
+
 ## Service worker
 
-`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-1`. `/v1/`, `/en/v1/`, `/de/v1/` and
+`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-2`. `/v1/`, `/en/v1/`, `/de/v1/` and
 cross-origin requests are never cached. Local storage and IndexedDB names carry an `en` marker, so the English and German apps do not share state on one origin.
 
 ## Data

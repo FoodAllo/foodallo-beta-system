@@ -64,8 +64,12 @@
       var verfuegbar = Math.min(innen, r.width, Math.min(r.right, vw) - Math.max(r.left, 0));
       verfuegbar = Math.max(0, Math.floor((verfuegbar - 1) * 100) / 100);
       var mg = modulGeraet(code, verfuegbar, dichte());
+      // Camera image: on phones (DPR >= 1.5, fewer than 4 device pixels per module) use the full available width instead of rounding
+      // down to whole device pixels (DPR 2: 0.5 instead of 0.84 CSS px per module, code only 185 instead of 310 CSS px wide); smooth edges instead.
+      var glatt = false;
+      if (mg.n < 4 && dichte() >= 1.5 && verfuegbar > 0) { mg = { n: 0, css: verfuegbar / mg.modulzahl, modulzahl: mg.modulzahl, laenge: verfuegbar }; glatt = true; }
       var hoehe = Math.max(60, Math.min(140, Math.round(mg.laenge * 0.2)));
-      platz.innerHTML = C39().svgPx(code, { modul: mg.css, hoehe: hoehe, klasse: "karte-strichcode", geraetepx: mg.n || "eingepasst" });
+      platz.innerHTML = C39().svgPx(code, { modul: mg.css, hoehe: hoehe, klasse: "karte-strichcode", geraetepx: mg.n || "eingepasst", glatt: glatt });
       aufGeraetePixel(platz.firstChild, platz);
     });
   }

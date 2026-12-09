@@ -38,9 +38,18 @@ const rest = (p, sel) => p.evaluate(s => { const t = document.querySelector(s + 
     await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1000);
     ok(bn + ": Trinkwasser-Abholung vom gleichen Ursprung erscheint (36 Liter)", (await rest(p, ".lk-zusatzkarte")) === "36 Liter", await rest(p, ".lk-zusatzkarte"));
     ok(bn + ": reguläre Karte unverändert (8 kg)", (await rest(p, ".lebensmittelkarte:not(.lk-zusatzkarte)")) === "8 kg");
+    // Demo-Reset am lokalen Demo-Server (GET /v1/status: generation + 1, Stand klein): Zusatzkarte ohne Neuladen wieder offen
+    const gen0 = await (await fetch(wurzel + "/de/v1/status")).json();
+    await sim("/__sim/zuruecksetzen");
+    await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1200);
+    const gen1 = await (await fetch(wurzel + "/de/v1/status")).json();
+    ok(bn + ": Demo-Reset: generation " + gen0.generation + " -> " + gen1.generation + ", Zusatzkarte wieder 56 Liter ohne Neuladen", gen1.generation === gen0.generation + 1 && (await rest(p, ".lk-zusatzkarte")) === "56 Liter" && (await p.evaluate(() => localStorage.getItem("foodallo.abgleich.generation.de"))) === String(gen1.generation), await rest(p, ".lk-zusatzkarte"));
+    await sim("/__sim", { ereignisse: [ev({ ereignis_id: "FA-E-de-nach-reset", buchung_id: "FA-X-de-nach-reset" })] });
+    await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1000);
+    ok(bn + ": nach dem Reset wieder einlösbar (36 Liter)", (await rest(p, ".lk-zusatzkarte")) === "36 Liter", await rest(p, ".lk-zusatzkarte"));
     // Cache: keine /v1/-Antwort gespeichert
     const cacheKeys = await p.evaluate(async () => { const out = []; for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) out.push(n + " " + new URL(r.url).pathname); } return out; });
-    ok(bn + ": Cache public-21, keine /v1/-Einträge", cacheKeys.some(k => /foodallo-customer-app-public-21 /.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.filter(k => /v1|public/.test(k)).slice(0, 3).join(" | "));
+    ok(bn + ": Cache public-22, keine /v1/-Einträge", cacheKeys.some(k => /foodallo-customer-app-public-22 /.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.filter(k => /v1|public/.test(k)).slice(0, 3).join(" | "));
     // Offline nach erstem Laden: App-Shell aus dem Cache
     await c.setOffline(true);
     await p.reload({ waitUntil: "load" }).catch(() => {});
