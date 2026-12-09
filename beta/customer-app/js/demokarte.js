@@ -91,8 +91,12 @@
       var verfuegbar = Math.min(innen, r.width, Math.min(r.right, vw) - Math.max(r.left, 0));
       verfuegbar = Math.max(0, Math.floor((verfuegbar - 1) * 100) / 100);
       var mg = modulGeraet(code, verfuegbar, dichte());
+      // Kamerabild: auf Telefonen (DPR ≥ 1,5, weniger als 4 Gerätepixel je Modul) die ganze verfügbare Breite nutzen statt auf ganze
+      // Gerätepixel abzurunden (DPR 2: 0,5 statt 0,84 CSS-px je Modul, Code nur 185 statt 310 CSS-px breit); dafür kantenglatt.
+      var glatt = false;
+      if (mg.n < 4 && dichte() >= 1.5 && verfuegbar > 0) { mg = { n: 0, css: verfuegbar / mg.modulzahl, modulzahl: mg.modulzahl, laenge: verfuegbar }; glatt = true; }
       var hoehe = Math.max(60, Math.min(140, Math.round(mg.laenge * 0.2)));
-      platz.innerHTML = C39().svgPx(code, { modul: mg.css, hoehe: hoehe, klasse: "karte-strichcode", geraetepx: mg.n || "eingepasst" });
+      platz.innerHTML = C39().svgPx(code, { modul: mg.css, hoehe: hoehe, klasse: "karte-strichcode", geraetepx: mg.n || "eingepasst", glatt: glatt });
       aufGeraetePixel(platz.firstChild, platz);
     });
   }
