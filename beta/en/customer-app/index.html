@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8963c">
   <meta name="color-scheme" content="only light">
-  <meta name="description" content="FoodAllo: voucher for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.">
+  <meta name="description" content="FoodAllo: ration card for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.">
   <title>FoodAllo – Sampletown</title>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -19,7 +19,7 @@
 <body>
   <a class="skip-link" href="#inhalt">Skip to content</a>
   <div id="online-banner" hidden role="status"></div>
-  <p class="demo-banner">Demonstration with fictional data, not in use at any authority</p>
+  <p class="demo-banner">Demonstration with fictional data, not in use by any authority</p>
 
   <header class="app-header">
     <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
@@ -39,7 +39,7 @@
       <div class="card login-card">
         <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
         <h2>Sign in</h2>
-        <p class="lede">Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the voucher for your household.</p>
+        <p class="lede">Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the ration card for your household.</p>
         <form id="login-form" autocomplete="on">
           <label for="person-id">Sign-in number</label>
           <input id="person-id" name="username" autocomplete="username" spellcheck="false" required>
@@ -52,9 +52,9 @@
         <button type="button" class="btn linkish" id="btn-melde">Register via the registration office</button>
         <button type="button" class="btn linkish" id="btn-register">Register for the first time</button>
         <div class="besucher-zugang">
-          <p class="besucher-label">To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Müller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop App.</p>
+          <p class="besucher-label">To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Mueller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop version.</p>
           <button type="button" class="btn" id="btn-besucher-meier">Try as the Meier family (food ration card)</button>
-          <button type="button" class="btn" id="btn-besucher-mueller">Try as the Müller family (authentication pending)</button>
+          <button type="button" class="btn" id="btn-besucher-mueller">Try as the Mueller family (authentication pending)</button>
           <button type="button" class="btn" id="btn-besucher-becker">Try as the Becker family (food ration card)</button>
         </div>
       </div>
@@ -95,7 +95,7 @@
     <section data-view="register" hidden>
       <div class="card">
         <h2>Register for the first time</h2>
-        <p class="lede">Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your voucher appear.</p>
+        <p class="lede">Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your ration card appear.</p>
         <form id="register-form">
           <label for="reg-alter">Which age group do you belong to?</label>
           <select id="reg-alter" required>
@@ -104,7 +104,7 @@
             <option value="child">Children</option>
             <option value="infant">Infants</option>
           </select>
-          <label for="reg-kanal">How would you like to use the voucher?</label>
+          <label for="reg-kanal">How would you like to use the ration card?</label>
           <select id="reg-kanal" required>
             <option value="app" selected>With this app</option>
             <option value="papier">With a food ration card (on paper)</option>
@@ -129,7 +129,7 @@
 
   <footer class="app-foot">
     <p class="beta">Beta version</p>
-    <p class="demo-hinweis">Demonstration with fictional data, not in use at any authority</p>
+    <p class="demo-hinweis">Demonstration with fictional data, not in use by any authority</p>
     <p class="map-credit">Map data: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">Open Database Licence</a></p>
   </footer>
 

@@ -181,11 +181,11 @@
       html += "<p>The Sampletown registration office still has to confirm your identity. The app itself does not confirm your identity. Please check again later.</p>";
     } else if (opts.weg === "meldebehoerde") {
       html += "<p>Your registration has been saved. Please go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, to have your identity checked. Bring an identity document.</p>";
-      html += "<p>Please check the app again later. Once the check is complete, your voucher will appear here.</p>";
+      html += "<p>Please check the app again later. Once the check is complete, your ration card will appear here.</p>";
     } else {
       html += "<p>The Sampletown registration office is checking your identity.</p>";
       html += "<p>This may take a while. Please check again later.</p>";
-      html += "<p>Once the check is complete, your voucher will appear here.</p>";
+      html += "<p>Once the check is complete, your ration card will appear here.</p>";
     }
     if (opts.haushaltHtml) html += opts.haushaltHtml;
     html += "</section>";
@@ -209,25 +209,25 @@
   function renderAbgelehnt() {
     return '<section class="card warn" aria-live="polite">' +
       "<h2>Your identity could not be confirmed</h2>" +
-      "<p>You cannot use a voucher at the moment.</p>" +
+      "<p>You cannot use a ration card at the moment.</p>" +
       "<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown 12345. " +
       "Bring an identity document.</p>" +
-      "<p>If the check succeeds later, your voucher will appear here.</p>" +
+      "<p>If the check succeeds later, your ration card will appear here.</p>" +
       "</section>";
   }
 
   function renderKeinGutschein() {
     return '<section class="card info" aria-live="polite">' +
-      "<h2>Your voucher is not here yet</h2>" +
-      "<p>Your identity has been confirmed. The voucher for your household is still being issued.</p>" +
-      "<p>In this demonstration, issued vouchers always apply to the current week, Monday to Sunday.</p>" +
+      "<h2>Your ration card is not here yet</h2>" +
+      "<p>Your identity has been confirmed. The ration card for your household is still being issued.</p>" +
+      "<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>" +
       "<p>Please check again later. You do not need to do anything else.</p>" +
       "</section>";
   }
 
   function renderRegistriert() {
     return "<p>Your registration has been saved. The Sampletown registration office is now checking your details. " +
-      "Please check again later to see whether your voucher is ready. Remember your PIN.</p>";
+      "Please check again later to see whether your ration card is ready. Remember your PIN.</p>";
   }
 
   function renderPapierhinweis(gutschein) {
@@ -273,8 +273,8 @@
 
   function gutscheinTitel(gutschein, v12) {
     var anlass = (gutschein && gutschein.anlass) || "regulaer";
-    if (v12 && anlass === "stoerung") return "Additional voucher because of a supply disruption";
-    return "Voucher for your household";
+    if (v12 && anlass === "stoerung") return "Additional drinking water ration card because of a supply disruption";
+    return "Food ration card for your household";
   }
 
   function renderEinGutschein(gutschein, ctx) {
@@ -286,7 +286,7 @@
     html += '<p class="periode">' + escapeHtml(periodeSatz(periode)) + "</p>";
     var code = buergercode(gutschein);
     if (code) {
-      html += "<p>Your voucher number: <strong>" + escapeHtml(code) + "</strong></p>";
+      html += "<p>Your ration card number: <strong>" + escapeHtml(code) + "</strong></p>";
     }
     var status = ctx.verfallen ? "verfallen" : (gutschein.status || "");
     html += '<p>Status: <span class="pill status-' + escapeHtml(status) + '">' +
@@ -298,14 +298,14 @@
       html += "<p>The quantities apply to your whole household. Every confirmed person in the household may collect.</p>";
     }
     html += "<p>The quantities apply per person and week, for example one roll of toilet paper per person. " +
-      "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on an additional voucher.</p>";
+      "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on an additional drinking water ration card.</p>";
     html += "</header>";
 
     if (ctx.v12 && gutschein.anlass === "stoerung") {
       if (ctx.verfallen) {
-        html += '<p class="stoerung">This voucher has expired because the supply disruption has ended.</p>';
+        html += '<p class="stoerung">This drinking water ration card has expired because the supply disruption has ended.</p>';
       } else {
-        html += '<p class="stoerung">This voucher applies in addition because the drinking water supply is currently restricted.</p>';
+        html += '<p class="stoerung">This drinking water ration card applies in addition because the drinking water supply is currently restricted.</p>';
         if (ctx.gueltigBis) {
           html += "<p>Valid until " + escapeHtml(formatDateEn(ctx.gueltigBis)) + ".</p>";
         } else {
@@ -379,30 +379,30 @@
       "<h3>How do I sign in?</h3>" +
       "<p>Enter your sign-in number and your PIN. You get the sign-in number from the registration office. " +
       "If you do not have an account yet, choose “Register for the first time” on the sign-in screen.</p>" +
-      "<h3>Why can I not see a voucher?</h3>" +
+      "<h3>Why can I not see a ration card?</h3>" +
       "<p>First, the Sampletown registration office checks your identity. " +
-      "This may take a while. After that, the voucher for your household is issued. Please check again later.</p>" +
-      "<p>In this demonstration, issued vouchers always apply to the current week, Monday to Sunday.</p>" +
+      "This may take a while. After that, the ration card for your household is issued. Please check again later.</p>" +
+      "<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>" +
       "<h3>My identity was not confirmed. What can I do?</h3>" +
       "<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345. Bring an identity document.</p>" +
       "<h3>Where do I collect food?</h3>" +
       "<p>At the shops listed in the app under “Where you can collect”. " +
-      "Show your voucher in the app (your voucher number) or your food ration card there. The shop books the collection, not this app.</p>" +
+      "Show your ration card in the app (your ration card number) or your food ration card there. The shop books the collection, not this app.</p>" +
       "<h3>How do I get insulin?</h3>" +
       "<p>Insulin is only available at a pharmacy and only with a prescription. Only the person the prescription was issued for may redeem it.</p>" +
       "<h3>How are the quantities calculated?</h3>" +
       "<p>The quantities apply to the whole household and for one week, Monday to Sunday. " +
       "Toilet paper, for example: one roll per person per week. " +
-      "Drinking water is only available during a supply disruption, on an additional voucher: 2 litres per person per day, so 14 litres per person per week.</p>" +
-      "<h3>Why is drinking water on the voucher?</h3>" +
-      "<p>Drinking water is only available during a supply disruption, on an additional voucher. " +
+      "Drinking water is only available during a supply disruption, on an additional drinking water ration card: 2 litres per person per day, so 14 litres per person per week.</p>" +
+      "<h3>Why is drinking water on the ration card?</h3>" +
+      "<p>Drinking water is only available during a supply disruption, on an additional drinking water ration card. " +
       "The quantity is 2 litres per person per day, so 14 litres per person per week. " +
-      "If there is no drinking water on a voucher, nothing additional is currently planned.</p>" +
+      "If there is no drinking water on a ration card, nothing additional is currently planned.</p>" +
       "<h3>I do not have the app, only a food ration card.</h3>" +
       "<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>" +
       "<h3>The app will not go online.</h3>" +
       "<p>Your most recently saved details remain visible. You can still collect at the shop. " +
-      "New checks and new vouchers appear as soon as the connection is back.</p>" +
+      "New checks and new ration cards appear as soon as the connection is back.</p>" +
       "<h3>How do I sign in with the online ID card?</h3>" +
       "<p>If your ID card has the online ID function, you can use the practice route in the app. " +
       "This is a local practice run. No real ID card service is called. The registration office still has to confirm your identity afterwards.</p>" +
@@ -462,7 +462,7 @@
   }
 
   function wartendOhneAmtlicheId() {
-    return "Your registration has been saved. An official identifier is not yet in the population register. The app therefore cannot yet assign a voucher.";
+    return "Your registration has been saved. An official identifier is not yet in the population register. The app therefore cannot yet assign a ration card.";
   }
 
   return {

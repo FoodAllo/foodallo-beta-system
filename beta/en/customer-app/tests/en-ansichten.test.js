@@ -37,7 +37,7 @@ const pruefe = (name, text) => {
     pruefe(bn + " page (all sections, title)", statisch);
     ok(bn + ': title "FoodAllo – Sampletown", theme and description English', (await p.title()) === "FoodAllo – Sampletown" && /Sampletown/.test(await p.getAttribute('meta[name="description"]', "content")));
     pruefe(bn + " login", await sammle(p, "main")); await shot("login");
-    ok(bn + ": the three visitor buttons read (food ration card) / (authentication pending) / (food ration card)", JSON.stringify(await p.$$eval(".besucher-zugang button", x => x.map(e => e.textContent.trim()))) === JSON.stringify(["Try as the Meier family (food ration card)", "Try as the Müller family (authentication pending)", "Try as the Becker family (food ration card)"]));
+    ok(bn + ": the three visitor buttons read (food ration card) / (authentication pending) / (food ration card)", JSON.stringify(await p.$$eval(".besucher-zugang button", x => x.map(e => e.textContent.trim()))) === JSON.stringify(["Try as the Meier family (food ration card)", "Try as the Mueller family (authentication pending)", "Try as the Becker family (food ration card)"]));
     // login error
     await p.fill("#person-id", "nobody"); await p.fill("#pin", "0"); await p.click("#login-form button[type=submit]"); await p.waitForTimeout(500);
     pruefe(bn + " login error", await sammle(p, "main"));

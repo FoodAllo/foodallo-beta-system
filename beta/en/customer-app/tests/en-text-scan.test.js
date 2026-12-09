@@ -84,7 +84,7 @@ ok("no forbidden words (free, kostenlos, ready to use, startklar, no profit moti
 const code = alle.filter(p => p.endsWith(".js") && !KERN_AUSNAHME(p)).map(p => fs.readFileSync(p, "utf8")).join("\n");
 ok('code uses "en-GB" and no "de-DE"/"de" locale', /toLocaleString\("en-GB"/.test(code) && /toLocaleDateString\("en-GB"/.test(code) && !/"de-DE"|'de-DE'|toLocale\w*\("de"/.test(code));
 const sw = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
-ok("service worker: own cache foodallo-customer-app-en-2, no German cache name", /const CACHE = "foodallo-customer-app-en-2"/.test(sw) && !/public-\d+/.test(sw));
+ok("service worker: own cache foodallo-customer-app-en-3, no German cache name", /const CACHE = "foodallo-customer-app-en-3"/.test(sw) && !/public-\d+/.test(sw));
 ok("service worker: /v1/, /de/v1/ and /en/v1/ never cached", /\^\\\/\(de\\\/\|en\\\/\)\?v1\\\//.test(sw));
 ok("service worker caches nothing outside this directory (only ./ paths)", [...sw.matchAll(/^\s+"(\.[^"]*)",?$/gm)].length > 20 && !/"\.\.\//.test(sw));
 ok("app code loads nothing from ../ (self-contained, easy to move)", !/["']\.\.\//.test(code.replace(/\.\.\/customer-app/g, "")));
@@ -109,6 +109,28 @@ const sa = J(APP, "data/ausgabestellen.json").ausgabestellen, sd = J(DE, "kern/s
 ok("issuing points: same IDs, types, roles and order as the Kern master data (28)", sa.length === 28 && sa.every((s, i) => s.ausgabestelle_id === sd[i].ausgabestelle_id && s.typ === sd[i].typ && s.rolle === sd[i].rolle && s.abgabekanal === sd[i].abgabekanal));
 const pe = J(APP, "data/personen.json"), pd = J(DE, "data/personen.json");
 ok("personen.json and haushalte.json unchanged", JSON.stringify(pe) === JSON.stringify(pd) && same(path.join(APP, "data/haushalte.json"), path.join(DE, "data/haushalte.json")) || JSON.stringify(J(APP, "data/haushalte.json")) === JSON.stringify(J(DE, "data/haushalte.json")));
+
+// 6b) English wording: no "voucher" as app text (only internal protocol/code/DOM names), no "not in use at any authority", no "Desktop App"
+const WORT = "voucher";
+const INTERN = [
+  /VOUCHER_[A-Z_]*/g,                                   // protocol event types (VOUCHER_ISSUED) and the type prefix in regexes
+  /voucher\.js/gi,                                      // file name of the shared logic module
+  /voucher-root/gi, /voucher-head/gi,                    // DOM id and CSS class
+  /class=(["'])card voucher\1/gi,                        // CSS class on the card section
+  /\b(?:FoodAllo|render|build|derive|desktop|shared)Vouchers?(?:For|Status)?\b/g, // internal JS identifiers
+];
+const wTreffer = [], aTreffer = [], dTreffer2 = [];
+for (const p of alle.filter(text)) { // app files only, without tests/
+  let t = fs.readFileSync(p, "utf8");
+  if (/not in use at any authority/i.test(t)) aTreffer.push(rel(p));
+  if (/Desktop App/.test(t)) dTreffer2.push(rel(p));
+  for (const r of INTERN) t = t.replace(r, " ");
+  const m = t.match(new RegExp(WORT, "gi"));
+  if (m) wTreffer.push(rel(p) + " (" + m.length + ")");
+}
+ok("0x voucher as text in all files of beta/en/customer-app/ (internal protocol types, module file name, DOM/CSS names and JS identifiers excepted)", wTreffer.length === 0, wTreffer.join(", "));
+ok('0x "not in use at any authority" in beta/en/customer-app/', aTreffer.length === 0, aTreffer.join(", "));
+ok('0x "Desktop App" in beta/en/customer-app/', dTreffer2.length === 0, dTreffer2.join(", "));
 
 // 7) the German app and the other apps are untouched (compared with the last commit, only if git is available)
 try {

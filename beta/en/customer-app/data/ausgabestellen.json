@@ -6,7 +6,7 @@
   "hinweise": [
     "English display copy of the shared issuing-point master data. Identifiers, types, roles and order are identical to the German master data; names and street names are shown in English for the fictional town of Sampletown.",
     "Publicly mapped locations; no contractual partnership. All 28 entries are active; role marks the 9 core issuing points: core (6 food shops) and core_insulin (3 pharmacies), the others are supplementary.",
-    "Place names replaced by Sampletown and Sampleville. Demonstration with fictional data, not in use at any authority."
+    "Place names replaced by Sampletown and Sampleville. Demonstration with fictional data, not in use by any authority."
   ],
   "ausgabestellen": [
     {

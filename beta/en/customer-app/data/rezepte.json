@@ -9,6 +9,6 @@
     "gueltig_bis": "2026-12-15T23:59:59+01:00",
     "status": "gueltig",
     "verfahren": "synthetisch",
-    "_demo_hinweis": "person_id is the binding reference. Insulin is not a voucher item."
+    "_demo_hinweis": "person_id is the binding reference. Insulin is not a ration card item."
   }
 ]

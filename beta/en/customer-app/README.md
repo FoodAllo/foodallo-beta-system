@@ -1,6 +1,6 @@
 # FoodAllo Customer App (English variant)
 
-Demonstration with fictional data, not in use at any authority.
+Demonstration with fictional data, not in use by any authority.
 
 This is the English version of the citizen app (progressive web app). It lives in `beta/en/customer-app/` and is served at
 `https://demo.foodallo.com/en/customer-app/`. The German app in `beta/customer-app/` is unchanged. The two apps share the same
@@ -17,7 +17,7 @@ The sign-in screen has a visitor access for this demonstration:
 
 - **Try as the Meier family (food ration card)**: identity confirmed, digital food ration card plus a drinking water ration card.
 - **Try as the Becker family (food ration card)**: the same card layout and barcode.
-- **Try as the Müller family (authentication pending)**: waiting screen, identity still under review.
+- **Try as the Mueller family (authentication pending)**: waiting screen, identity still under review.
 
 Food ration cards always apply to the current week, Monday to Sunday.
 
@@ -34,7 +34,7 @@ If `/status` is missing (404), fails or has no integer `generation`, nothing is 
 
 ## Service worker
 
-`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-2`. `/v1/`, `/en/v1/`, `/de/v1/` and
+`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-3`. `/v1/`, `/en/v1/`, `/de/v1/` and
 cross-origin requests are never cached. Local storage and IndexedDB names carry an `en` marker, so the English and German apps do not share state on one origin.
 
 ## Data

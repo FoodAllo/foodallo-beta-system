@@ -57,7 +57,7 @@
     "papierkarte_id": null,
     "ausstellungsort": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
     "_demo_ausgestellt_von": "desktop",
-    "_demo_hinweis": "Desktop issue. Household 000001, 2 adults. Same voucher number as the Retail seed, now with toilet paper assumption of 2 rolls and reference household."
+    "_demo_hinweis": "Desktop issue. Household 000001, 2 adults. Same ration card number as the Retail seed, now with toilet paper assumption of 2 rolls and reference household."
   },
   {
     "gutschein_id": "FA-V-20261116-000002",
@@ -177,7 +177,7 @@
     "papierkarte_id": null,
     "ausstellungsort": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
     "_demo_ausgestellt_von": "desktop",
-    "_demo_hinweis": "Desktop issue. Household 000003 (person 000002). Insulin is not on the voucher but on the prescription (person_id)."
+    "_demo_hinweis": "Desktop issue. Household 000003 (person 000002). Insulin is not on the ration card but on the prescription (person_id)."
   },
   {
     "gutschein_id": "FA-V-20261116-000004",

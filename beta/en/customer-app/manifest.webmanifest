@@ -1,7 +1,7 @@
 {
   "name": "FoodAllo – Sampletown",
   "short_name": "FoodAllo",
-  "description": "Voucher for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.",
+  "description": "Ration card for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

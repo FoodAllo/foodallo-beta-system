@@ -633,7 +633,7 @@
       if (k && (k === pk || k === g.code_anzeige || k === g.code_barcode)) treffer.push(g);
     });
     if (!treffer.length) return { fehler: "No paper card known." };
-    if (treffer.length > 1) return { fehler: "Paper card is assigned to several vouchers." };
+    if (treffer.length > 1) return { fehler: "Paper card is assigned to several ration cards." };
     return { gutschein: treffer[0], gutschein_id: treffer[0].gutschein_id };
   }
 
