@@ -35,37 +35,37 @@
     ROLE_STADT_FROHBURG: {
       name: "Sampletown", amt: "Registration office",
       arbeitsplaetze: ["Residents' registration casework", "Issuing of food ration cards"],
-      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen"],
+      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen", "demoreset"],
       gebiet: "Sampletown"
     },
     ROLE_LRA_LK_LEIPZIG: {
       name: "District administration, Sample District", amt: "",
       arbeitsplaetze: ["Supply, stock and distribution overview", "Disaster management"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Sample District"
     },
     ROLE_LDS: {
       name: "State directorate, Sample State", amt: "",
       arbeitsplaetze: ["Supply, stock and distribution overview", "Disaster management"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Sample State"
     },
     ROLE_SMI: {
       name: "State ministry of the interior, Sample State", amt: "",
       arbeitsplaetze: ["Operations centre", "Civil protection"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Sample State"
     },
     ROLE_BMLEH: {
       name: "Federal ministry for food and agriculture", amt: "",
       arbeitsplaetze: ["Food emergency preparedness", "Stock and distribution overview"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Federal territory"
     },
     ROLE_BLE: {
       name: "Federal agency for food and agriculture", amt: "",
       arbeitsplaetze: ["Food emergency preparedness", "Stock and distribution overview"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Federal territory"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Identity check worklist", schalter: "Counter registration", haushalte: "Households", karten: "Food ration cards",
     register: "Population register", ausgabestellen: "Distribution points", uebersicht: "Stock and distribution overview", stoerungen: "Supply disruptions",
-    bestaende: "Stock"
+    bestaende: "Stock", demoreset: "Reset demo data on server"
   };
 
   var state = {
@@ -527,6 +527,7 @@
     else if (z === "start") { text = "Sync: connecting …"; klasse = "offline"; }
     else { text = "Sync: this browser only"; klasse = "offline"; }
     el.textContent = text; el.className = "kopf-abgleich no-print " + klasse; el.setAttribute("data-zustand", z);
+    var rz = $("demoreset-zustand"); if (rz) rz.textContent = resetZustand(); /* Registerkarte „Demowerte zurücksetzen“: Verbindungsanzeige mitführen, ohne die Ansicht neu aufzubauen */
     if (z !== abgZustand) { abgZustand = z; if (st.geaendert && z !== "start") abgAenderung(); }
   }
   function retailAusgaben() { /* Ausgaben der laufenden Woche (woche.js), Format laut beta/data/ABGLEICH-RETAIL-DESKTOP.md */
@@ -809,6 +810,51 @@
     };
     if ($("btn-erf-zurueck")) $("btn-erf-zurueck").onclick = function () { schalterZuruecknehmen(hh.haushalt_id); render(); };
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
+  }
+
+  /* ---------- Demowerte auf Server zurücksetzen ---------- */
+  var resetErgebnis = null; /* { art: "ok" | "fehler", text, detail } bleibt beim Wechsel der Ansicht erhalten */
+  function resetFehlerText(e) {
+    if (e && e.art === "inaktiv") return "Server sync is not active on this device (local view). Nothing was reset.";
+    if (e && e.art === "offline") return "The demo server cannot be reached (" + (e.meldung || "no connection") + "). Nothing was reset. Please check the connection and try again.";
+    if (e && e.status === 429) return "A reset is only possible once every 5 minutes. Please try again in " + (e.wartezeit ? e.wartezeit + " seconds" : "a few minutes") + ". Nothing was reset.";
+    return "The server rejected the reset (HTTP " + (e && e.status ? e.status : "?") + "). Nothing was reset.";
+  }
+  function resetZustand() {
+    var sv = ABG && ABG.server ? ABG.server() : { aktiv: false };
+    return !sv.aktiv ? "Server sync not active on this device" : (sv.verbunden ? "connected" + (sv.generation != null ? " · generation " + sv.generation : "") : "currently not connected");
+  }
+  function renderDemoReset(host) {
+    var aktiv = !!(ABG && ABG.server && ABG.server().aktiv), zustand = resetZustand();
+    var html = seitenTitel(ANSICHT_TITEL.demoreset, "For demonstrations only · fictional data");
+    html += "<div class='karte' id='demoreset'><p>Resets the demo data on the demo server to its initial state. Afterwards, demo food ration cards that have already been redeemed " +
+      "(today, for example, Meier and Becker) are open again and can be demonstrated once more.</p>" +
+      "<ul class='reset-liste'><li>Only demo data (fictional data, Sampletown) on the demo server of this language version is affected. No real data is touched.</li>" +
+      "<li>Before the reset, the server automatically creates a backup (the last 20 are kept).</li>" +
+      "<li>The Retail App and the Customer App detect the reset themselves at the next sync and discard their local bookings. This desktop version then reads afresh from the server.</li>" +
+      "<li>There is no automatic reset; the server allows at most one reset every 5 minutes.</li></ul>" +
+      "<p><strong>Server sync:</strong> <span id='demoreset-zustand'>" + esc(zustand) + "</span></p>" +
+      "<p><button type='button' class='primaer' id='demoreset-start'" + (aktiv ? "" : " disabled") + ">Reset demo data …</button></p>" +
+      "<div id='demoreset-ergebnis' role='status' aria-live='polite'>" + (resetErgebnis ? "<div class='reset-meldung " + resetErgebnis.art + "'><strong>" + esc(resetErgebnis.text) + "</strong>" + (resetErgebnis.detail ? "<br><span class='klein'>" + esc(resetErgebnis.detail) + "</span>" : "") + "</div>" : "") + "</div></div>" +
+      "<div class='reset-dialog-hintergrund' id='demoreset-dialog' role='dialog' aria-modal='true' aria-labelledby='demoreset-dialog-titel' hidden><div class='reset-dialog'>" +
+      "<h2 id='demoreset-dialog-titel'>Really reset the demo data?</h2>" +
+      "<p>All demo bookings and redemptions on the server will be reset. A backup is created automatically. This applies to all devices connected to this demo server.</p>" +
+      "<label class='reset-haken'><input type='checkbox' id='demoreset-haken'> Yes, I want to reset the demo data on the server now.</label>" +
+      "<p class='reset-knoepfe'><button type='button' id='demoreset-abbruch'>Cancel</button> <button type='button' class='primaer' id='demoreset-ok' disabled>Reset now</button></p></div></div>";
+    host.innerHTML = html;
+    var dlg = $("demoreset-dialog"), haken = $("demoreset-haken"), ok = $("demoreset-ok"), start = $("demoreset-start");
+    function zu() { dlg.hidden = true; haken.checked = false; ok.disabled = true; start.focus(); }
+    start.onclick = function () { dlg.hidden = false; haken.checked = false; ok.disabled = true; haken.focus(); };
+    haken.onchange = function () { ok.disabled = !haken.checked; };
+    $("demoreset-abbruch").onclick = zu;
+    dlg.onkeydown = function (ev) { if (ev.key === "Escape") zu(); };
+    ok.onclick = function () {
+      if (!haken.checked) return;
+      ok.disabled = true; $("demoreset-abbruch").disabled = true; ok.textContent = "Resetting …";
+      ABG.zuruecksetzen().then(function (r) {
+        resetErgebnis = { art: "ok", text: "Reset at " + abgUhr(r.zeit) + ", generation " + r.generation, detail: "The server created a backup beforehand. The Retail App and the Customer App pick up the reset at the next sync." };
+      }, function (e) { resetErgebnis = { art: "fehler", text: resetFehlerText(e), detail: "" }; }).then(function () { if (state.ansicht === "demoreset") render(); });
+    };
   }
 
   /* ---------- Haushalte ---------- */
@@ -1162,6 +1208,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
     });

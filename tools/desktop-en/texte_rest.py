@@ -39,6 +39,9 @@ ABGLEICH = [
  ('zustandSetzen("offline", "Gerät ohne Netz")', 'zustandSetzen("offline", "device offline")'),
  ('"Server nicht erreichbar"', '"server not reachable"'),
  ('"gleicher Ursprung"', '"same origin"'),
+ ('MARKE = "foodallo.desktop.abgleich.generation.v1"', 'MARKE = "foodallo.en.desktop.abgleich.generation.v1"'),
+ ('meldung: "Server-Abgleich nicht aktiv"', 'meldung: "server sync not active"'),
+ ('meldung: "Gerät ohne Netz"', 'meldung: "device offline"'),
 ]
 ZUGRIFF = [
  ('behoerde_amtlich: "Stadtverwaltung Musterstadt, dabei für die Identitätsfeststellung die Pass- und Meldebehörde",\n      kurz: "Musterstadt"',

@@ -188,3 +188,17 @@ tr.retail-kopf td { background: var(--akzent-hell); }
 .kartenblatt.a6 .karten-stand { font-size: 8px; margin-top: 2px; }
 .karten-alles { font-weight: 700; margin: 6px 0 0; padding: 3px 6px; border: 1.5px solid #000; display: inline-block; }
 .kartenblatt.a6 .karten-alles { font-size: 9px; margin-top: 3px; padding: 1px 4px; }
+
+/* Demowerte auf Server zurücksetzen */
+.reset-liste { margin: 8px 0 14px 18px; padding: 0; }
+.reset-liste li { margin-bottom: 4px; }
+.reset-meldung { border: 1px solid var(--rand); border-left-width: 4px; padding: 8px 12px; border-radius: 4px; background: var(--grau-bg); }
+.reset-meldung.ok { border-left-color: #2e7d32; background: #f1f8f1; }
+.reset-meldung.fehler { border-left-color: var(--krit); background: var(--krit-bg); }
+.reset-dialog-hintergrund { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.reset-dialog-hintergrund[hidden] { display: none; }
+.reset-dialog { background: #fff; border-radius: 6px; padding: 18px 22px; max-width: 520px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.reset-dialog h2 { margin-top: 0; }
+.reset-haken { display: block; margin: 12px 0; font-weight: 600; }
+.reset-knoepfe { text-align: right; margin-bottom: 0; }
+@media print { .reset-dialog-hintergrund { display: none !important; } }

@@ -527,6 +527,7 @@
     else if (z === "start") { text = "Abgleich: verbinde …"; klasse = "offline"; }
     else { text = "Abgleich: nur dieser Browser"; klasse = "offline"; }
     el.textContent = text; el.className = "kopf-abgleich no-print " + klasse; el.setAttribute("data-zustand", z);
+    var rz = $("demoreset-zustand"); if (rz) rz.textContent = resetZustand(); /* Registerkarte „Demowerte zurücksetzen“: Verbindungsanzeige mitführen, ohne die Ansicht neu aufzubauen */
     if (z !== abgZustand) { abgZustand = z; if (st.geaendert && z !== "start") abgAenderung(); }
   }
   function retailAusgaben() { /* Ausgaben der laufenden Woche (woche.js), Format laut beta/data/ABGLEICH-RETAIL-DESKTOP.md */
@@ -819,9 +820,12 @@
     if (e && e.status === 429) return "Zurücksetzen ist nur einmal je 5 Minuten möglich. Bitte in " + (e.wartezeit ? e.wartezeit + " Sekunden" : "einigen Minuten") + " erneut versuchen. Es wurde nichts zurückgesetzt.";
     return "Der Server hat das Zurücksetzen abgelehnt (HTTP " + (e && e.status ? e.status : "?") + "). Es wurde nichts zurückgesetzt.";
   }
+  function resetZustand() {
+    var sv = ABG && ABG.server ? ABG.server() : { aktiv: false };
+    return !sv.aktiv ? "Server-Abgleich auf diesem Gerät nicht aktiv" : (sv.verbunden ? "verbunden" + (sv.generation != null ? " · Generation " + sv.generation : "") : "derzeit nicht verbunden");
+  }
   function renderDemoReset(host) {
-    var sv = ABG && ABG.server ? ABG.server() : { aktiv: false }, aktiv = !!sv.aktiv;
-    var zustand = !aktiv ? "Server-Abgleich auf diesem Gerät nicht aktiv" : (sv.verbunden ? "verbunden" + (sv.generation != null ? " · Generation " + sv.generation : "") : "derzeit nicht verbunden");
+    var aktiv = !!(ABG && ABG.server && ABG.server().aktiv), zustand = resetZustand();
     var html = seitenTitel(ANSICHT_TITEL.demoreset, "Nur für Vorführungen · fiktive Daten");
     html += "<div class='karte' id='demoreset'><p>Setzt die Demowerte auf dem Demo-Server in den Anfangszustand zurück. Danach sind bereits eingelöste Demo-Lebensmittelkarten " +
       "(heute zum Beispiel Meier und Becker) wieder offen und können erneut vorgeführt werden.</p>" +
