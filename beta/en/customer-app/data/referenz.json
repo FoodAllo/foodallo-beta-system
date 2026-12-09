@@ -1,0 +1,89 @@
+{
+  "ags_wohnsitz": "14729140",
+  "ags_kreis": "14729",
+  "gebiet_kommune": "Sampletown",
+  "gebiet_kreis": "Sample District",
+  "einwohner_amtlich_2025_12_31": {
+    "frohburg": 11975,
+    "landkreis_leipzig": 259516,
+    "quelle": "Official statistics office, population figures as of 31 December 2025"
+  },
+  "planungsannahme_organigramm_keine_statistik": {
+    "annahme": true,
+    "unabhaengig": true,
+    "anteil_vulnerabel": 0.1,
+    "anteil_ohne_smartphone": 0.1,
+    "ueberschneidung_anteil": 0.0,
+    "frohburg_einwohner": 11975,
+    "frohburg_vulnerabel_gerundet": 1198,
+    "frohburg_ohne_smartphone_gerundet": 1198,
+    "frohburg_beides_gerundet": 0,
+    "frohburg_nur_vulnerabel": 1198,
+    "frohburg_nur_ohne_smartphone": 1198,
+    "frohburg_union": 2396,
+    "demo_register": {
+      "personen": 10,
+      "vulnerabel": [
+        "FA-P-14729140-000004"
+      ],
+      "ohne_smartphone": [
+        "FA-P-14729140-000003"
+      ],
+      "beides": [],
+      "hinweis": "10 people, 10 % per group, overlap 0 according to ueberschneidung_anteil. Independent: a person can carry both flags if the share is increased."
+    },
+    "hinweis": "Not official statistics. Overlap is configurable (0 ... minimum of the two shares)."
+  },
+  "stelle_mock": {
+    "stelle": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
+    "behoerde_amtlich": "Municipal administration Sampletown, registration office",
+    "rolle_id": "ROLE_STADT_FROHBURG",
+    "anschrift": "13–15 Market Square, Sampletown 12345",
+    "verfahren": "synthetisch",
+    "hinweis": "No real population register, no authority connection. IDENTITY_VERIFIED is written by the desktop version in the registration office role; this app only reads the event."
+  },
+  "kern_ausgabestellen_demo": [
+    "FA-R-14729140-0001",
+    "FA-R-14729140-0002",
+    "FA-R-14729140-0003",
+    "FA-R-14729140-0004",
+    "FA-R-14729140-0005",
+    "FA-R-14729140-0006",
+    "FA-R-14729140-0007",
+    "FA-R-14729140-0008",
+    "FA-R-14729140-0009"
+  ],
+  "geteilte_gutscheine": [
+    "FA-V-20261116-000001",
+    "FA-V-20261116-000002",
+    "FA-V-20261116-000003",
+    "FA-V-20261116-000004",
+    "FA-V-20261116-000005",
+    "FA-V-20261116-000006",
+    "FA-V-20261116-000007"
+  ],
+  "trinkwasser": {
+    "annahme": true,
+    "nur_bei_stoerung": true,
+    "stoerung_art": "trinkwasser",
+    "je_person_tag_l": 2,
+    "je_person_periode_l": 14,
+    "periode_tage": 7,
+    "quelle": "Civil protection recommendation, planning assumption",
+    "ereignisse": [
+      "SUPPLY_DISRUPTION_DECLARED",
+      "SUPPLY_DISRUPTION_ENDED"
+    ],
+    "hinweis": "No local disruption flag. Drinking water only while an active SUPPLY_DISRUPTION of type drinking water exists for the AGS in the shared event log. Only the desktop version writes events."
+  },
+  "toilettenpapier": {
+    "annahme": true,
+    "je_person_periode_rollen": 1,
+    "quelle": "Planning assumption"
+  },
+  "bezug": "haushalt",
+  "hinweis_gutschein": "Reference is always household. Base quota = sum per person in the household. Every confirmed household member may redeem. gutschein_id is only assigned by the desktop version (VOUCHER_ISSUED). IDENTITY_VERIFIED is only written by the desktop version (registration office); the Customer App writes PERSON_REGISTERED (local demonstration copy only).",
+  "optionen": {
+    "v12": true
+  }
+}

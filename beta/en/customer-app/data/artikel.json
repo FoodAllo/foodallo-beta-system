@@ -1,0 +1,63 @@
+[
+  {
+    "artikel_id": "wheat_flour",
+    "bezeichnung_en": "Wheat flour",
+    "einheit": "kg",
+    "gruppe": "staple",
+    "abgabekanal": "einzelhandel",
+    "rezeptpflicht": false,
+    "periode_basis_vorschlag": 2.0,
+    "annahme": false
+  },
+  {
+    "artikel_id": "rice",
+    "bezeichnung_en": "Rice",
+    "einheit": "kg",
+    "gruppe": "staple",
+    "abgabekanal": "einzelhandel",
+    "rezeptpflicht": false,
+    "periode_basis_vorschlag": 1.2,
+    "annahme": false
+  },
+  {
+    "artikel_id": "oil",
+    "bezeichnung_en": "Cooking oil",
+    "einheit": "L",
+    "gruppe": "staple",
+    "abgabekanal": "einzelhandel",
+    "rezeptpflicht": false,
+    "periode_basis_vorschlag": 0.35,
+    "annahme": false
+  },
+  {
+    "artikel_id": "water",
+    "bezeichnung_en": "Drinking water",
+    "einheit": "L",
+    "gruppe": "staple",
+    "abgabekanal": "einzelhandel",
+    "rezeptpflicht": false,
+    "periode_basis_vorschlag": 14,
+    "annahme": true,
+    "nur_bei_stoerung": "trinkwasser"
+  },
+  {
+    "artikel_id": "toilet_paper",
+    "bezeichnung_en": "Toilet paper",
+    "einheit": "rolle",
+    "gruppe": "nonfood_hygiene",
+    "abgabekanal": "einzelhandel",
+    "rezeptpflicht": false,
+    "periode_basis_vorschlag": 1,
+    "annahme": true
+  },
+  {
+    "artikel_id": "insulin",
+    "bezeichnung_en": "Insulin",
+    "einheit": "IE",
+    "gruppe": "nonfood_pharma",
+    "abgabekanal": "apotheke",
+    "rezeptpflicht": true,
+    "periode_basis_vorschlag": null,
+    "annahme": false
+  }
+]

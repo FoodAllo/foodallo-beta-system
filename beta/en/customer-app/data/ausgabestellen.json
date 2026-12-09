@@ -1,0 +1,456 @@
+{
+  "titel": "FoodAllo – Issuing points Sampletown (single source, English display copy)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "Map data © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0",
+  "hinweise": [
+    "English display copy of the shared issuing-point master data. Identifiers, types, roles and order are identical to the German master data; names and street names are shown in English for the fictional town of Sampletown.",
+    "Publicly mapped locations; no contractual partnership. All 28 entries are active; role marks the 9 core issuing points: core (6 food shops) and core_insulin (3 pharmacies), the others are supplementary.",
+    "Place names replaced by Sampletown and Sampleville. Demonstration with fictional data, not in use at any authority."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "Edeka",
+      "anzeigename": "Edeka",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Edeka",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "Lidl",
+      "anzeigename": "Lidl",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Lidl",
+      "adresse": {
+        "strasse": "Meadow Mill Lane",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "Netto Marken-Discount",
+      "anzeigename": "Netto Marken-Discount",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Netto Marken-Discount",
+      "adresse": {
+        "strasse": "Riverside Walk",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "Norma",
+      "anzeigename": "Norma",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Norma",
+      "adresse": {
+        "strasse": "Meadow Mill Lane",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "Tante Enso Sampletown",
+      "anzeigename": "Tante Enso Sampletown",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Station Approach",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "Fischer Grocery Store",
+      "anzeigename": "Fischer Grocery Store",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "Market Square Pharmacy",
+      "anzeigename": "Market Square Pharmacy",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "Sun Pharmacy",
+      "anzeigename": "Sun Pharmacy",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Friendship Street",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "Sampletown Country Pharmacy",
+      "anzeigename": "Sampletown Country Pharmacy",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Upper Market Square",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "Claus Bakery",
+      "anzeigename": "Claus Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Unity Street",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "Frank Bakery",
+      "anzeigename": "Frank Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "Kwiezinski Bakery",
+      "anzeigename": "Kwiezinski Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Peace Street",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 3 Pond Embankment",
+      "anzeigename": "Reisse Bakery, 3 Pond Embankment",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Pond Embankment",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 6 Upper Market Square",
+      "anzeigename": "Reisse Bakery, 6 Upper Market Square",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Upper Market Square",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 4 Market Square",
+      "anzeigename": "Reisse Bakery, 4 Market Square",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "Emil Reimann, 4 Riverside Walk",
+      "anzeigename": "Emil Reimann, 4 Riverside Walk",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Emil Reimann",
+      "adresse": {
+        "strasse": "Riverside Walk",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "Emil Reimann, 54 Station Road",
+      "anzeigename": "Emil Reimann, 54 Station Road",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Emil Reimann",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "Grieser Fine Bakery",
+      "anzeigename": "Grieser Fine Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Old Mill Street",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "Vetter",
+      "anzeigename": "Vetter",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Address not yet known"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "Sampletown Butcher",
+      "anzeigename": "Sampletown Butcher",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "Butcher (unnamed)",
+      "anzeigename": "Butcher (unnamed)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Address not yet known"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "Beverage Barn",
+      "anzeigename": "Beverage Barn",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Eastern Road",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "Huster",
+      "anzeigename": "Huster",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Falcon Road",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "Netto Beverage Discount",
+      "anzeigename": "Netto Beverage Discount",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Netto Beverage Discount",
+      "adresse": {
+        "strasse": "Riverside Walk",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "The Crooked Dyke",
+      "anzeigename": "The Crooked Dyke",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Address not yet known"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "Rossmann",
+      "anzeigename": "Rossmann",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Rossmann",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "Kiosk (unnamed)",
+      "anzeigename": "Kiosk (unnamed)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Address not yet known"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "InnoMar",
+      "anzeigename": "InnoMar",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Hamlet Road",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sampleville"
+      }
+    }
+  ]
+}

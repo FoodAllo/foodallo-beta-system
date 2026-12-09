@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8963c">
+  <meta name="description" content="FoodAllo: voucher for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.">
+  <title>FoodAllo – Sampletown</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Skip to content</a>
+  <div id="online-banner" hidden role="status"></div>
+  <p class="demo-banner">Demonstration with fictional data, not in use at any authority</p>
+
+  <header class="app-header">
+    <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
+    <div class="header-text">
+      <h1>FoodAllo</h1>
+      <p>Sampletown</p>
+    </div>
+    <div class="header-actions">
+      <span id="who" hidden></span>
+      <button type="button" class="btn ghost" id="btn-help">Help</button>
+      <button type="button" class="btn ghost" id="btn-logout" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section data-view="login">
+      <div class="card login-card">
+        <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
+        <h2>Sign in</h2>
+        <p class="lede">Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the voucher for your household.</p>
+        <form id="login-form" autocomplete="on">
+          <label for="person-id">Sign-in number</label>
+          <input id="person-id" name="username" autocomplete="username" spellcheck="false" required>
+          <label for="pin">PIN</label>
+          <input id="pin" name="password" type="password" autocomplete="current-password" required>
+          <button type="submit" class="btn primary">Sign in</button>
+        </form>
+        <p id="login-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-eid">Sign in with online ID card</button>
+        <button type="button" class="btn linkish" id="btn-melde">Register via the registration office</button>
+        <button type="button" class="btn linkish" id="btn-register">Register for the first time</button>
+        <div class="besucher-zugang">
+          <p class="besucher-label">To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Müller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop App.</p>
+          <button type="button" class="btn" id="btn-besucher-meier">Try as the Meier family (food ration card)</button>
+          <button type="button" class="btn" id="btn-besucher-mueller">Try as the Müller family (authentication pending)</button>
+          <button type="button" class="btn" id="btn-besucher-becker">Try as the Becker family (food ration card)</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="eid" hidden>
+      <div class="card">
+        <h2>Sign in with online ID card</h2>
+        <p class="lede" id="eid-standin"></p>
+        <form id="eid-form">
+          <label for="eid-nachname">Surname</label>
+          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="eid-ausweis">ID card number</label>
+          <input id="eid-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">Check ID card details (practice run)</button>
+        </form>
+        <p id="eid-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-eid">Back to sign-in</button>
+      </div>
+    </section>
+
+    <section data-view="melde" hidden>
+      <div class="card">
+        <h2>Register via the registration office</h2>
+        <p class="lede">Register here if your ID card has no online ID function. Afterwards, have your identity checked in person at the Sampletown registration office.</p>
+        <form id="melde-form">
+          <label for="melde-nachname">Surname</label>
+          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="melde-ausweis">ID card number</label>
+          <input id="melde-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">Save registration</button>
+        </form>
+        <p id="melde-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-melde">Back to sign-in</button>
+      </div>
+    </section>
+
+    <section data-view="register" hidden>
+      <div class="card">
+        <h2>Register for the first time</h2>
+        <p class="lede">Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your voucher appear.</p>
+        <form id="register-form">
+          <label for="reg-alter">Which age group do you belong to?</label>
+          <select id="reg-alter" required>
+            <option value="adult" selected>Adults</option>
+            <option value="elderly">Older people</option>
+            <option value="child">Children</option>
+            <option value="infant">Infants</option>
+          </select>
+          <label for="reg-kanal">How would you like to use the voucher?</label>
+          <select id="reg-kanal" required>
+            <option value="app" selected>With this app</option>
+            <option value="papier">With a food ration card (on paper)</option>
+          </select>
+          <button type="submit" class="btn primary">Submit registration</button>
+        </form>
+        <p id="reg-error" class="error" hidden role="alert"></p>
+        <div id="reg-result" hidden></div>
+        <button type="button" class="btn linkish" id="btn-back-login">Back to sign-in</button>
+      </div>
+    </section>
+
+    <section data-view="help" hidden>
+      <div id="help-root"></div>
+      <button type="button" class="btn linkish" id="btn-back-help">Back</button>
+    </section>
+
+    <section data-view="app" hidden>
+      <div id="voucher-root"></div>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <p class="beta">Beta version</p>
+    <p class="demo-hinweis">Demonstration with fictional data, not in use at any authority</p>
+    <p class="map-credit">Map data: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">Open Database Licence</a></p>
+  </footer>
+
+  <noscript>
+    <p class="noscript">This app needs JavaScript in your browser.</p>
+  </noscript>
+
+  <script src="./kern/foodallo_kern.js"></script>
+  <script src="./data/ereignislog.js"></script>
+  <script src="js/voucher.js"></script>
+  <script src="js/woche.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/code39.js"></script>
+  <script src="js/abgleich.js"></script>
+  <script src="js/demokarte.js"></script>
+  <script src="./desktop/assets/melderegister.js"></script>
+  <script src="js/melderegister.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
