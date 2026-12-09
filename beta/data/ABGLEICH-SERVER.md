@@ -12,7 +12,7 @@ Ergänzt `ABGLEICH-RETAIL-DESKTOP.md`: gleiches Format, keine neuen Felder. Der 
 
 ## Endpunkte
 
-- `GET /v1/status` → `{ schema, version, anzahl, stand, zeit, hinweis }`
+- `GET /v1/status` → `{ schema, version, anzahl, stand, zeit, hinweis, generation }` (`generation`: ganze Zahl ab 1, je Sprache gespeichert; siehe „Demowerte zurücksetzen“)
 - `GET /v1/ereignisse?seit=<stand>` → `{ schema, version, aktualisiert, stand, weitere, ereignisse: [...] }`
   Liefert Einträge mit laufender Nummer größer `seit` (höchstens 2000; bei `weitere: true` mit dem neuen `stand` erneut abfragen).
 - `POST /v1/ereignisse`, `Content-Type: application/json`, Rumpf genau wie im Browser-Speicher:
@@ -20,6 +20,27 @@ Ergänzt `ABGLEICH-RETAIL-DESKTOP.md`: gleiches Format, keine neuen Felder. Der 
   Antwort `{ angenommen: [ereignis_id…], doppelt: [ereignis_id…], abgelehnt: [{ ereignis_id, grund }], stand }`.
   Status 200 (alles angenommen oder schon vorhanden), 207 (teilweise), 422 (nichts angenommen), 400 (Rumpf),
   403 (fremde Herkunft), 413 (über 64 KiB), 415 (kein JSON), 429 (zu viele Anfragen), 507 (Demo-Speicher voll).
+
+## Demowerte zurücksetzen (Generation)
+
+Damit eingelöste Demo-Karten (zum Beispiel Meier und Becker) für weitere Vorführungen wieder offen sind. Nur Demodaten, nur die Sprache des Pfadpräfixes
+(`/de/v1/…`, `/en/v1/…`; `/v1/…` ohne Präfix gilt für `de`). Keine automatische Rücksetzung.
+
+- `POST /<sprache>/v1/demo-zuruecksetzen`, `Content-Type: application/json`, Rumpf `{"bestaetigung":"ZURUECKSETZEN"}`.
+  1. Der Server sichert den Bestand dieser Sprache nach `sicherung/vor-reset-<generation>-<JJJJMMTT-HHMMSS>.sqlite` (die letzten 20 bleiben).
+  2. Er beginnt mit leerem Bestand (Ausgangszustand wie nach Neuinstallation; laufende Nummer `stand` beginnt wieder bei 1).
+  3. `generation` wird um 1 erhöht.
+  4. Antwort 200 `{ generation, zurueckgesetzt_um (ISO 8601), stand: 0 }`.
+  Fehler: 422 (Bestätigung fehlt oder falsch), 429 (höchstens 1 Zurücksetzen je 5 Minuten und Sprache; Kopfzeile `Retry-After` in Sekunden, auch im Rumpf
+  `wiederholen_in_sekunden`), 403 (fremde Herkunft), 404 (anderes Land: das Präfix entscheidet).
+- `POST /<sprache>/v1/ereignisse` darf die Kopfzeile `X-FoodAllo-Generation: <n>` tragen. Weicht sie von der aktuellen Generation ab, antwortet der Server
+  mit 409 `{ "fehler": "generation", "generation": <aktuell> }` und schreibt nichts. Ohne Kopfzeile verhält er sich wie bisher.
+  Der Rumpf (Schema) bleibt unverändert.
+- Innerhalb einer Generation bleibt der Log nur anhängend; die alten Daten bleiben in der Sicherung.
+- **Apps:** ändert sich `generation` im Status (oder wird `stand` kleiner), verwerfen die Apps ihren Serverstand, lokale noch nicht bestätigte Buchungen
+  und Zwischenspeicher aus der alten Generation und lesen neu ab `seit=0`. Die Desktopversion bietet dafür die Registerkarte „Demowerte auf Server
+  zurücksetzen“ (Sicherheitsabfrage, danach „Zurückgesetzt um HH:MM:SS Uhr, Generation n“).
+- CORS: erlaubt sind die Kopfzeilen `Content-Type` und `X-FoodAllo-Generation`; `Retry-After` ist für Browser lesbar.
 
 ## Prüfung beim Schreiben
 
