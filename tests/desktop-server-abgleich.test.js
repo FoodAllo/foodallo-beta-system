@@ -40,7 +40,7 @@ async function umleiten(c, abbrechen) { // nur lokal/Rückfall: Aufrufe an den D
   if (modus === 'lokal') await umleiten(c1, false); // Retail darf (auf github.io aktiv) nur an die lokale Instanz hochladen
   const r = await c1.newPage(); r.on('pageerror', e => errs.push('retail: ' + e));
   await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-  await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.locator('#kasse-liste button').first().click(); await r.click('#schicht-start');
+  await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.click('#schicht-start');
   await r.click('#s-start [data-geh="karte"]'); await r.fill('#scan-eingabe', 'FAPK1472914000012307'); await r.press('#scan-eingabe', 'Enter');
   await r.waitForSelector('#s-person:not([hidden]), #s-korb:not([hidden])', { timeout: 6000 });
   if (await r.isVisible('#s-person')) { await r.locator('#person-liste button').first().click(); await r.waitForSelector('#s-korb:not([hidden])', { timeout: 5000 }); }

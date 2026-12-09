@@ -138,12 +138,19 @@ async function lauf(br, bt, opts) {
       const t = await r.text(); if (rq.method() === 'POST') post.push({ status: r.status, json: JSON.parse(t) });
       route.fulfill({ status: rq.method() === 'OPTIONS' ? 204 : r.status, headers: CORS, body: rq.method() === 'OPTIONS' ? '' : t }); });
     const r = await c.newPage(); r.on('pageerror', e => errs.push(String(e))); await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-    await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.locator('#kasse-liste button').first().click(); await r.click('#schicht-start');
+    { const txt = await r.evaluate(() => document.body.innerText + ' ' + document.documentElement.innerHTML);
+      ok(T('13 keine Kassenauswahl: kein 2.-Kasse-Text, keine Kassen-Elemente'), !/2\. Kasse|Kasse wählen|kasse-liste|k-kasse|class="kasse"/.test(txt) && !(await r.$('#kasse-liste')) && !(await r.$('#k-kasse')) && !(await r.$('.kasse')));
+      ok(T('13 Schicht-Knopf ohne Ausgabestelle gesperrt'), await r.isDisabled('#schicht-start')); }
+    await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click();
+    ok(T('13 Schicht-Knopf nach Ausgabestelle aktiv (feste Kasse)'), !(await r.isDisabled('#schicht-start'))); await r.click('#schicht-start');
+    ok(T('13 Kopfzeile ohne Kassenangabe'), !/Kasse/.test(await r.textContent('#kopf')), await r.textContent('#kopf'));
     await r.click('#s-start [data-geh="karte"]'); await r.fill('#scan-eingabe', 'FAPK1472914090000177'); await r.press('#scan-eingabe', 'Enter');
     await r.waitForSelector('#s-person:not([hidden])', { timeout: 5000 }); await r.locator('#person-liste button').first().click(); await r.waitForSelector('#s-korb:not([hidden])', { timeout: 5000 });
     const alles = r.locator('#korb-liste button', { hasText: 'alles' }); for (let i = 0; i < await alles.count(); i++) await alles.nth(i).click();
     await r.click('#korb-buchen'); await warte(r, 1500);
     const stand = JSON.parse(await r.evaluate(k => localStorage.getItem(k), KEY)), z = await zustand(r), n = stand.ereignisse.length;
+    ok(T('13 feste Kasse 1 in allen gebuchten Ereignissen, lokal und im Upload'), n > 0 && stand.ereignisse.every(x => x.kasse === 1) && stand.ereignisse.filter(x => x.typ === 'ausgabe').length > 0, JSON.stringify(stand.ereignisse.map(x => x.kasse)));
+    ok(T('13 Beleg ohne Kassenangabe'), !/Kasse/.test(await r.textContent('#beleg')), await r.textContent('#beleg'));
     ok(T('13 echter Server (lokal): Becker-Buchung angenommen'), n > 0 && post.length >= 1 && post.every(x => x.status === 200) && post.flatMap(x => x.json.angenommen).length === n && Object.keys(z.bestaetigt).length === n, JSON.stringify({ n, post: post.map(x => [x.status, x.json.angenommen.length, x.json.abgelehnt.length]), z: Object.keys(z.bestaetigt).length }));
     await r.evaluate(k => localStorage.removeItem(k), ZK); await r.reload({ waitUntil: 'networkidle' }); await warte(r, 1200);
     const letzte = post[post.length - 1]; ok(T('13 echter Server: erneutes Senden = doppelt, bestätigt'), letzte.json.doppelt.length === n && letzte.json.angenommen.length === 0 && Object.keys((await zustand(r)).bestaetigt).length === n, JSON.stringify(letzte.json).slice(0, 200));
@@ -155,7 +162,7 @@ async function lauf(br, bt, opts) {
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version v35'), /Version v35/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version v36'), /Version v36/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
   }
   await b.close();
 }

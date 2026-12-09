@@ -158,7 +158,7 @@ async function retailKontext(b, extra) {
   await c.addInitScript(RAHMEN); if (extra) await c.addInitScript(extra);
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-  await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').nth(0).click(); await p.click('#schicht-start');
+  await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.click('#schicht-start');
   await p.click('[data-geh="karte"]');
   return { c, p, errs };
 }
@@ -182,7 +182,7 @@ async function teilC(b, br, bilder) {
       // Knöpfe Zoom und Kamera wechseln (zweiter Scan auf neuer Seite)
       await p.click('[data-geh="scan-zurueck"]').catch(() => {}); await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
       await p.evaluate(async ([u, o]) => { window.__frame = await window.__rahmen(u, o); }, [bilder[k].gross, mitF(FAELLE[3].o, bilder[k].modul.gross)]);
-      if (await p.isVisible('#s-schicht')) { await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').nth(0).click(); await p.click('#schicht-start'); }
+      if (await p.isVisible('#s-schicht')) { await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.click('#schicht-start'); }
       await p.click('[data-geh="karte"]');
       await p.evaluate(() => { window.__gum = []; window.__ac = []; window.__frame = null; });   // Kamera bleibt offen, ohne Bild
       await p.click('#scan-kamera'); await p.evaluate(async ([u]) => { const i = document.createElement('canvas'); i.width = 640; i.height = 480; const x = i.getContext('2d'); x.fillStyle = '#888'; x.fillRect(0, 0, 640, 480); window.__frame = i; }, [null]);

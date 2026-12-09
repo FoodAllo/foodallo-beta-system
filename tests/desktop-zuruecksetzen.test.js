@@ -37,7 +37,7 @@ function sperreLoesen(db) { execFileSync('python3', ['-c', 'import sqlite3,sys;c
   // --- Retail (gleicher Browser): Meier-Karte vollständig einlösen, Einträge an den Server schicken ---
   const r = await c.newPage(); r.on('pageerror', e => errs.push('retail: ' + e));
   await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-  await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.locator('#kasse-liste button').first().click(); await r.click('#schicht-start');
+  await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.click('#schicht-start');
   await r.click('#s-start [data-geh="karte"]'); await r.fill('#scan-eingabe', 'FAPK1472914000012307'); await r.press('#scan-eingabe', 'Enter');
   await r.waitForSelector('#s-person:not([hidden]), #s-korb:not([hidden])', { timeout: 6000 });
   if (await r.isVisible('#s-person')) { await r.locator('#person-liste button').first().click(); await r.waitForSelector('#s-korb:not([hidden])', { timeout: 5000 }); }

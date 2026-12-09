@@ -48,7 +48,7 @@ async function drucken(d, br, format, datei) {
     ok(`${br} vorher: Weizenmehl 6 kg / 0 kg / 6 kg, noch keine Abholung, Druckstand`, zeile(t, 'Weizenmehl', '6 kg', '0 kg', '6 kg') && /Letzte Abholung: noch keine/.test(t) && DRUCKSTAND.test(t), t.slice(0, 600));
     const r = await c.newPage(); r.on('pageerror', e => errs.push('retail: ' + e));
     await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-    await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.locator('#kasse-liste button').first().click(); await r.click('#schicht-start');
+    await r.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await r.click('#schicht-start');
     // 1) nur Weizenmehl
     await retailKarte(r, true); await d.bringToFront(); t = await karteText(d);
     ok(`${br} Teil: Karte live aktualisiert (Mehl 6/6/0, Reis 3,6/0/3,6)`, zeile(t, 'Weizenmehl', '6 kg', '6 kg', '0 kg') && zeile(t, 'Reis', '3,6 kg', '0 kg', '3,6 kg'), t.slice(0, 700));

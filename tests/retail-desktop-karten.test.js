@@ -19,7 +19,7 @@ const n = s => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim
 async function schicht(r, ast) {
   await r.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
   if (await r.isVisible('#k-menue').catch(() => false) || !(await r.isVisible('#s-schicht'))) { /* Schicht beenden über Einstellungen ist nicht nötig: neuer Kontext */ }
-  await r.locator('#ast-liste button', { hasText: ast }).first().click(); await r.locator('#kasse-liste button').nth(1).click(); await r.click('#schicht-start'); await r.waitForTimeout(200);
+  await r.locator('#ast-liste button', { hasText: ast }).first().click(); await r.click('#schicht-start'); await r.waitForTimeout(200);
 }
 async function scan(r, modus, code) {
   await r.click(`#s-start [data-geh="${modus}"]`); await r.fill('#scan-eingabe', code); await r.press('#scan-eingabe', 'Enter'); await r.waitForTimeout(300);

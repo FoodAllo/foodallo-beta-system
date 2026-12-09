@@ -45,11 +45,11 @@ async function server(c, o) {
   });
   return s;
 }
-async function geraet(b, srvObj, o) { // ein Gerät = ein Browserkontext mit Testschalter; Schicht bei Netto, Kasse 1
+async function geraet(b, srvObj, o) { // ein Gerät = ein Browserkontext mit Testschalter; Schicht bei Netto
   o = o || {}; const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG);
   const sv = srvObj || await server(c); if (srvObj) await srvObj.__bind(c); const errs = [];
   const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' });
-  if (!o.keineSchicht) { await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); }
+  if (!o.keineSchicht) { await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.click('#schicht-start'); }
   return { c, p, sv, errs };
 }
 async function scan(p, code) { await p.click('#s-start [data-geh="karte"]'); await p.fill('#scan-eingabe', code || BECKER); const t0 = Date.now(); await p.press('#scan-eingabe', 'Enter');
@@ -68,7 +68,7 @@ async function lauf(br, bt, opts) {
   // Hilfsfunktion: Gerät mit eigenem Scheinserver
   async function mit(events, fn, o) { const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG); const sv = await server(c, { events }); if (o && o.vor) o.vor(sv); const errs = [];
     const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(base + '/beta/retail-app/', { waitUntil: (o && o.laden) || 'networkidle' });
-    await p.locator('#ast-liste button', { hasText: (o && o.ast) || 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
+    await p.locator('#ast-liste button', { hasText: (o && o.ast) || 'Netto' }).first().click(); await p.click('#schicht-start');
     try { await fn(p, sv, errs, c); } finally { await c.close(); } }
 
   await mit([], async (p, sv, errs) => { // 0 Grundzustand: nichts Fremdes, volle Mengen, Lesestand gespeichert
@@ -166,7 +166,7 @@ async function lauf(br, bt, opts) {
     const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG);
     await c.addInitScript(([k, v]) => { if (!sessionStorage.getItem('s12')) { sessionStorage.setItem('s12', '1'); localStorage.setItem(k, v); } }, [FK, JSON.stringify({ schema: 'foodallo.abgleich.retail.fremd', version: 1, seit: 5, aktualisiert: new Date().toISOString(), ereignisse: [Object.assign(ausgabe('wheat_flour', 4, 'kg'), { quelle: 'retail' })] })]);
     const sv = await server(c, { events: [] }); const p = await c.newPage(); await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await warte(p, 1200);
-    await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
+    await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.click('#schicht-start');
     await scan(p); await zumKorb(p); const f = await frei(p); const fc = await fremdCache(p);
     ok(T('12 Server zurückgesetzt: alter Lesestand verworfen, Weizenmehl wieder 6 frei, Lesestand 0'), /^6/.test(f.Weizenmehl) && fc.seit === 0 && fc.ereignisse.length === 0, JSON.stringify({ f, seit: fc.seit, n: fc.ereignisse.length })); await c.close(); }
 
@@ -178,7 +178,7 @@ async function lauf(br, bt, opts) {
       const t = await r.text(); route.fulfill({ status: rq.method() === 'OPTIONS' ? 204 : r.status, headers: CORS, body: rq.method() === 'OPTIONS' ? '' : t }); });
     try {
       const dev = async () => { const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG); await proxy(c); const errs = []; const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e)));
-        await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); return { c, p, errs }; };
+        await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await p.locator('#ast-liste button', { hasText: 'Netto' }).first().click(); await p.click('#schicht-start'); return { c, p, errs }; };
       const A = await dev(), B = await dev();
       await scan(A.p); await zumKorb(A.p);
       const li = A.p.locator('#korb-liste li', { hasText: 'Weizenmehl' }); await li.locator('input').fill('2'); await li.locator('input').dispatchEvent('change');
@@ -241,7 +241,7 @@ async function lauf(br, bt, opts) {
   { // W6 Retail auf dem Demo-Server selbst (gleicher Ursprung): ohne Testschalter aktiv, relative Adressen, kein CORS
     const c = await b.newContext({ locale: 'de-DE', serviceWorkers: 'block' }); const sv = await server(c, { events: [wasser(MEIER, 40, {})], statisch: base }); const errs = [];
     const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e))); await p.goto(SERVER + '/beta/retail-app/', { waitUntil: 'networkidle' });
-    await p.locator('#ast-liste button', { hasText: 'Lidl' }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start');
+    await p.locator('#ast-liste button', { hasText: 'Lidl' }).first().click(); await p.click('#schicht-start');
     await scan(p, MEIER.code); await zumKorb(p); const f = await frei(p);
     ok(T('W6 gleicher Ursprung (Demo-Server): fremde Einlösung gelesen (Trinkwasser 16 Liter frei), ohne Testschalter'), liter(f.Trinkwasser) === 16 && sv.gets.length >= 1, JSON.stringify({ f, gets: sv.gets }));
     const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('6'); await li.locator('input').dispatchEvent('change'); await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(p, 1200);
@@ -257,7 +257,7 @@ async function lauf(br, bt, opts) {
     try {
       for (const K of [MEIER, SCHULZE]) {
         const dev = async () => { const c = await b.newContext({ locale: 'de-DE' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG); await proxy(c); const errs = []; const p = await c.newPage(); p.on('pageerror', e => errs.push(String(e)));
-          await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await p.locator('#ast-liste button', { hasText: K.ast }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); return { c, p, errs }; };
+          await p.goto(base + '/beta/retail-app/', { waitUntil: 'networkidle' }); await p.locator('#ast-liste button', { hasText: K.ast }).first().click(); await p.click('#schicht-start'); return { c, p, errs }; };
         const A = await dev(), B = await dev(); const teil = Math.round(K.menge / 4);
         await scan(A.p, K.code); await zumKorb(A.p); const li = A.p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill(String(teil)); await li.locator('input').dispatchEvent('change');
         await A.p.click('#korb-buchen'); await A.p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 }); await warte(A.p, 1500);
@@ -426,7 +426,7 @@ async function lauf(br, bt, opts) {
       await p.goto(ursprung + pfad, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#ast-liste button', { timeout: 8000 });
       return { c, p, log, errs };
     }
-    async function schicht(p, ast) { await p.locator('#ast-liste button', { hasText: ast }).first().click(); await p.locator('#kasse-liste button').first().click(); await p.click('#schicht-start'); }
+    async function schicht(p, ast) { await p.locator('#ast-liste button', { hasText: ast }).first().click(); await p.click('#schicht-start'); }
     async function wasserBuchen(p, K) {
       await schicht(p, K.ast); await scan(p, K.code); await zumKorb(p);
       const li = p.locator('#korb-liste li', { hasText: 'Trinkwasser' }); await li.locator('input').fill('2'); await li.locator('input').dispatchEvent('change');

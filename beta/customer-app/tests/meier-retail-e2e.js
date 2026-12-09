@@ -40,7 +40,7 @@ let fehler = 0; const ok = (t, p, i) => { console.log((p ? "ok   " : "FAIL ") + 
 ok("Desktop vorher: Meier-Karte 000123-07 mit Rest 8 kg", /000123-07/.test(vorher) && /Weizenmehl 8 kg 0 kg 8 kg/.test(vorher), vorher.slice(150, 330));
   const r = await c.newPage(); r.on("pageerror", e => errs.push("retail " + e));
   await r.goto(base + "/beta/retail-app/", { waitUntil: "networkidle" });
-  await r.locator("#ast-liste button", { hasText: "Netto" }).first().click(); await r.locator("#kasse-liste button").nth(0).click(); await r.click("#schicht-start");
+  await r.locator("#ast-liste button", { hasText: "Netto" }).first().click(); await r.click("#schicht-start");
   await r.click('[data-geh="karte"]'); await r.click("#scan-kamera");
   let info = "";
   try { await r.waitForFunction(() => /Haushalt Meier/.test((document.getElementById("person-info") || {}).textContent || ""), null, { timeout: 25000 }); info = n(await r.textContent("#person-info")); }

@@ -4,10 +4,11 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v35";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v36";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
+  var KASSE = 1;   // feste Kassennummer im Ereignis (Demo: eine Kasse, keine Auswahl)
   var NAMEN = "foodallo.retail.einwohner.v1";
   var ABGLEICH = "foodallo.retail.abgleich.v1";
   var SCHEMA_DATEI = "../schema/foodallo-core.schema.v1.2.json";   // verbindliches Prüfschema v1.2
@@ -26,7 +27,7 @@
   function istDemoBestand(t) { t = String(t || ""); return t.indexOf(DEMO_BESTAND) === 0 || t.indexOf(DEMO_BESTAND_KARTEN) === 0; }
 
   var stamm = null, seedGutscheine = [], personenSeed = [], schema = null, testRezepte = [], ereignisse = [], zustand = null;
-  var schicht = null, wahl = { ast: null, kasse: null }, namen = {};
+  var schicht = null, wahl = { ast: null }, namen = {};
   var vorgang = null, rezeptVorgang = null, wePositionen = [], weArtikel = null, korrektur = null, stornoBuchung = null, journalAlle = false;
   var kameraStrom = null, kameraZiel = null;
   var demo = null, demoNamen = [];
@@ -225,8 +226,8 @@
       ereignisse.forEach(function (e) {
         if (da[e.ereignis_id] || gemeinsamIds[e.ereignis_id] || e.quelle_system !== R.QUELLE) return;
         var x = abgleichEintrag(e); if (!x) return;
-        // Kasse ist nicht Teil des Ereignisses: bei neuen Buchungen aus der laufenden Schicht übernehmen, bei übernommenen Altbuchungen null
-        if (schicht && x.ausgabestelle_id === schicht.ast && Date.parse(x.zeit) >= Date.parse(schicht.beginn)) x.kasse = schicht.kasse;
+        // feste Kasse nur bei neuen Buchungen aus der laufenden Schicht, bei übernommenen Altbuchungen null
+        if (schicht && x.ausgabestelle_id === schicht.ast && Date.parse(x.zeit) >= Date.parse(schicht.beginn)) x.kasse = KASSE;
         da[e.ereignis_id] = true; neu.push(x);
       });
       if (!neu.length) return;
@@ -760,7 +761,6 @@
 
   function kopf() {
     $("k-name").textContent = stellenName(ast());
-    $("k-kasse").textContent = "Kasse " + schicht.kasse;
     $("stoerung").hidden = !(!istApotheke() && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
   }
 
@@ -781,20 +781,12 @@
       b.addEventListener("click", function () { wahl.ast = a.ausgabestelle_id; zeigeSchicht(); });
       box.appendChild(b);
     });
-    var kb = $("kasse-liste"); kb.innerHTML = "";
-    for (var i = 1; i <= 6; i++) (function (n) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "kasse"; b.textContent = String(n); b.setAttribute("role", "radio"); b.setAttribute("aria-label", "Kasse " + n);
-      b.setAttribute("aria-checked", wahl.kasse === n ? "true" : "false");
-      b.addEventListener("click", function () { wahl.kasse = n; zeigeSchicht(); });
-      kb.appendChild(b);
-    })(i);
-    $("schicht-start").disabled = !(wahl.ast && wahl.kasse);
+    $("schicht-start").disabled = !wahl.ast;
   }
 
   function schichtBeginnen() {
-    if (!(wahl.ast && wahl.kasse)) { meldung("schicht-meldung", ["Bitte Ausgabestelle und Kasse wählen.", "Beides antippen, dann „Schicht beginnen“."]); return; }
-    schicht = { ast: wahl.ast, kasse: wahl.kasse, beginn: K.zeitBerlin() };
+    if (!wahl.ast) { meldung("schicht-meldung", ["Bitte Ausgabestelle wählen.", "Antippen, dann „Schicht beginnen“."]); return; }
+    schicht = { ast: wahl.ast, beginn: K.zeitBerlin() };
     localStorage.setItem(SCHICHT, JSON.stringify(schicht));
     kopf(); geh("start");
   }
@@ -802,7 +794,7 @@
   function schichtBeenden() {
     var offen = offeneBuchungen().length;
     if (offen && !confirm(offen + " Buchungen sind noch nicht als Datei gespeichert. Sie bleiben auf dem Gerät gespeichert. Schicht trotzdem beenden?")) return;
-    localStorage.removeItem(SCHICHT); schicht = null; wahl = { ast: null, kasse: null };
+    localStorage.removeItem(SCHICHT); schicht = null; wahl = { ast: null };
     zeigeSchicht(); geh("schicht");
   }
 
@@ -1054,7 +1046,7 @@
   function zeigeBeleg(b) {
     var a = ast();
     var html = "<div class='beleg-kopf'><img src='icons/logo-farbe-900.png' alt='FoodAllo' width='180' height='39'>" +
-      "<p><strong>" + esc(stellenName(a)) + "</strong><br>" + esc(adresse(a)) + "<br>Kasse " + esc(schicht.kasse) + " · " + esc(datumLang(b.zeit)) + ", " + esc(uhrzeit(b.zeit)) + " Uhr</p></div>" +
+      "<p><strong>" + esc(stellenName(a)) + "</strong><br>" + esc(adresse(a)) + "<br>" + esc(datumLang(b.zeit)) + ", " + esc(uhrzeit(b.zeit)) + " Uhr</p></div>" +
       "<h1 class='beleg-titel'><span class='haken-ok' aria-hidden='true'>&#10003;</span> " + esc(b.titel) + "</h1><ul class='beleg-posten'>" +
       b.posten.map(function (p) { return "<li><span>" + esc(art(p.artikel_id).bezeichnung_de) + "</span><strong>" + esc((p.plus ? "+" : "") + menge(p.menge, p.einheit)) + "</strong></li>"; }).join("") + "</ul>" +
       "<dl class='beleg-daten'>" + (b.zeilen || []).map(function (z) { return "<dt>" + esc(z[0]) + "</dt><dd>" + esc(z[1]) + "</dd>"; }).join("") + "</dl>" +
@@ -1285,7 +1277,7 @@
 
   function zeigeEinstellungen() {
     var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = offeneBuchungen().length, n = Object.keys(namen).length;
-    $("e-ast").innerHTML = "<strong>" + esc(stellenName(a)) + "</strong> · Kasse " + esc(schicht.kasse);
+    $("e-ast").innerHTML = "<strong>" + esc(stellenName(a)) + "</strong>";
     $("e-adresse").textContent = (TYP[a.typ] || "Ausgabestelle") + " · " + adresse(a) + " · Schicht seit " + uhrzeit(schicht.beginn) + " Uhr";
     $("e-sync").textContent = (ab ? "Letzter Abgleich: " + zeitText(ab) : "Noch nicht abgeglichen") + " · " + (offen ? offen + (offen === 1 ? " Buchung" : " Buchungen") + " noch nicht als Datei gespeichert" : "alle Buchungen als Datei gespeichert");
     $("e-einwohner-stand").textContent = register.length ? "Melderegister: " + register.length + " Einträge, davon " + n + " einem Haushalt zugeordnet." : "Kein Melderegister geladen – Namen erscheinen als „Name nicht hinterlegt“.";
