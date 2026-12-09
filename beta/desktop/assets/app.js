@@ -35,37 +35,37 @@
     ROLE_STADT_FROHBURG: {
       name: "Musterstadt", amt: "Pass- und Meldebehörde",
       arbeitsplaetze: ["Sachbearbeitung Meldewesen", "Ausgabe Lebensmittelkarten"],
-      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen"],
+      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen", "demoreset"],
       gebiet: "Musterstadt"
     },
     ROLE_LRA_LK_LEIPZIG: {
       name: "Landratsamt Landkreis Leipzig", amt: "",
       arbeitsplaetze: ["Versorgung, Bestands- und Ausgabeübersicht", "Katastrophenschutz"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Landkreis Leipzig"
     },
     ROLE_LDS: {
       name: "Landesdirektion Sachsen", amt: "",
       arbeitsplaetze: ["Versorgung, Bestands- und Ausgabeübersicht", "Katastrophenschutz"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Freistaat Sachsen"
     },
     ROLE_SMI: {
       name: "Sächsisches Staatsministerium des Innern", amt: "",
       arbeitsplaetze: ["Lagezentrum", "Bevölkerungsschutz"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Freistaat Sachsen"
     },
     ROLE_BMLEH: {
       name: "Bundesministerium für Landwirtschaft, Ernährung und Heimat", amt: "",
       arbeitsplaetze: ["Ernährungsnotfallvorsorge", "Bestands- und Ausgabeübersicht"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Bundesgebiet"
     },
     ROLE_BLE: {
       name: "Bundesanstalt für Landwirtschaft und Ernährung", amt: "",
       arbeitsplaetze: ["Ernährungsnotfallvorsorge", "Bestands- und Ausgabeübersicht"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
       gebiet: "Bundesgebiet"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Arbeitskorb Identitätsprüfung", schalter: "Erfassung am Schalter", haushalte: "Haushalte", karten: "Lebensmittelkarten",
     register: "Melderegister", ausgabestellen: "Ausgabestellen", uebersicht: "Bestands- und Ausgabeübersicht", stoerungen: "Versorgungsstörungen",
-    bestaende: "Bestände"
+    bestaende: "Bestände", demoreset: "Demowerte auf Server zurücksetzen"
   };
 
   var state = {
@@ -811,6 +811,48 @@
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
   }
 
+  /* ---------- Demowerte auf Server zurücksetzen ---------- */
+  var resetErgebnis = null; /* { art: "ok" | "fehler", text, detail } bleibt beim Wechsel der Ansicht erhalten */
+  function resetFehlerText(e) {
+    if (e && e.art === "inaktiv") return "Auf diesem Gerät ist der Server-Abgleich nicht aktiv (lokale Ansicht). Es wurde nichts zurückgesetzt.";
+    if (e && e.art === "offline") return "Der Demo-Server ist nicht erreichbar (" + (e.meldung || "keine Verbindung") + "). Es wurde nichts zurückgesetzt. Bitte die Verbindung prüfen und erneut versuchen.";
+    if (e && e.status === 429) return "Zurücksetzen ist nur einmal je 5 Minuten möglich. Bitte in " + (e.wartezeit ? e.wartezeit + " Sekunden" : "einigen Minuten") + " erneut versuchen. Es wurde nichts zurückgesetzt.";
+    return "Der Server hat das Zurücksetzen abgelehnt (HTTP " + (e && e.status ? e.status : "?") + "). Es wurde nichts zurückgesetzt.";
+  }
+  function renderDemoReset(host) {
+    var sv = ABG && ABG.server ? ABG.server() : { aktiv: false }, aktiv = !!sv.aktiv;
+    var zustand = !aktiv ? "Server-Abgleich auf diesem Gerät nicht aktiv" : (sv.verbunden ? "verbunden" + (sv.generation != null ? " · Generation " + sv.generation : "") : "derzeit nicht verbunden");
+    var html = seitenTitel(ANSICHT_TITEL.demoreset, "Nur für Vorführungen · fiktive Daten");
+    html += "<div class='karte' id='demoreset'><p>Setzt die Demowerte auf dem Demo-Server in den Anfangszustand zurück. Danach sind bereits eingelöste Demo-Lebensmittelkarten " +
+      "(heute zum Beispiel Meier und Becker) wieder offen und können erneut vorgeführt werden.</p>" +
+      "<ul class='reset-liste'><li>Betroffen sind ausschließlich Demodaten (fiktive Daten, Musterstadt) auf dem Demo-Server dieser Sprachfassung. Es werden keine echten Daten berührt.</li>" +
+      "<li>Vor dem Zurücksetzen legt der Server automatisch eine Sicherung an (die letzten 20 bleiben erhalten).</li>" +
+      "<li>Die Retail App und die Customer App erkennen das Zurücksetzen beim nächsten Abgleich selbst und verwerfen ihre lokalen Buchungen. Diese Desktopversion liest danach neu vom Server.</li>" +
+      "<li>Es gibt keine automatische Rücksetzung; der Server erlaubt höchstens eine Zurücksetzung je 5 Minuten.</li></ul>" +
+      "<p><strong>Server-Abgleich:</strong> <span id='demoreset-zustand'>" + esc(zustand) + "</span></p>" +
+      "<p><button type='button' class='primaer' id='demoreset-start'" + (aktiv ? "" : " disabled") + ">Demowerte zurücksetzen …</button></p>" +
+      "<div id='demoreset-ergebnis' role='status' aria-live='polite'>" + (resetErgebnis ? "<div class='reset-meldung " + resetErgebnis.art + "'><strong>" + esc(resetErgebnis.text) + "</strong>" + (resetErgebnis.detail ? "<br><span class='klein'>" + esc(resetErgebnis.detail) + "</span>" : "") + "</div>" : "") + "</div></div>" +
+      "<div class='reset-dialog-hintergrund' id='demoreset-dialog' role='dialog' aria-modal='true' aria-labelledby='demoreset-dialog-titel' hidden><div class='reset-dialog'>" +
+      "<h2 id='demoreset-dialog-titel'>Demowerte wirklich zurücksetzen?</h2>" +
+      "<p>Alle Demo-Buchungen und Einlösungen auf dem Server werden zurückgesetzt. Eine Sicherung wird automatisch angelegt. Das gilt für alle Geräte, die mit diesem Demo-Server verbunden sind.</p>" +
+      "<label class='reset-haken'><input type='checkbox' id='demoreset-haken'> Ja, ich möchte die Demowerte auf dem Server jetzt zurücksetzen.</label>" +
+      "<p class='reset-knoepfe'><button type='button' id='demoreset-abbruch'>Abbrechen</button> <button type='button' class='primaer' id='demoreset-ok' disabled>Jetzt zurücksetzen</button></p></div></div>";
+    host.innerHTML = html;
+    var dlg = $("demoreset-dialog"), haken = $("demoreset-haken"), ok = $("demoreset-ok"), start = $("demoreset-start");
+    function zu() { dlg.hidden = true; haken.checked = false; ok.disabled = true; start.focus(); }
+    start.onclick = function () { dlg.hidden = false; haken.checked = false; ok.disabled = true; haken.focus(); };
+    haken.onchange = function () { ok.disabled = !haken.checked; };
+    $("demoreset-abbruch").onclick = zu;
+    dlg.onkeydown = function (ev) { if (ev.key === "Escape") zu(); };
+    ok.onclick = function () {
+      if (!haken.checked) return;
+      ok.disabled = true; $("demoreset-abbruch").disabled = true; ok.textContent = "Setze zurück …";
+      ABG.zuruecksetzen().then(function (r) {
+        resetErgebnis = { art: "ok", text: "Zurückgesetzt um " + abgUhr(r.zeit) + " Uhr, Generation " + r.generation, detail: "Der Server hat vorher eine Sicherung angelegt. Retail App und Customer App übernehmen das Zurücksetzen beim nächsten Abgleich." };
+      }, function (e) { resetErgebnis = { art: "fehler", text: resetFehlerText(e), detail: "" }; }).then(function () { if (state.ansicht === "demoreset") render(); });
+    };
+  }
+
   /* ---------- Haushalte ---------- */
   function renderHaushalte(host) {
     if (!darfFaelle()) { host.innerHTML = seitenTitel(ANSICHT_TITEL.haushalte) + sperre(NUR_MB); return; }
@@ -1162,6 +1204,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
     });
