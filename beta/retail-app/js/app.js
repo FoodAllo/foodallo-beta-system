@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v36";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v37";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -253,6 +253,8 @@
   var SERVER_HERKUNFT = "https://foodallo.github.io", SERVER_TEST = "foodallo.abgleich.server.test";
   var SERVER_ZUSTAND = "foodallo.abgleich.retail.server.v1";
   var SERVER_STAPEL = 100, SERVER_TAKT = 60000, SERVER_PAUSE_MIN = 30000, SERVER_PAUSE_MAX = 900000, SERVER_ZEITLIMIT = 15000;
+  var resetEpoche = 0;   // zählt Demo-Zurücksetzungen: Antworten aus einer früheren Epoche werden verworfen
+  var GEN_KOPF = "X-FoodAllo-Generation";
   var srv = { aktiv: false, laeuft: false, pause: 0, stufe: 0, stapel: SERVER_STAPEL, gesperrt: null, plan: null, timer: null };
   function srvZustand() {
     var z = ladeJson(SERVER_ZUSTAND, null);
@@ -264,6 +266,45 @@
   function srvSpeichern(z) { try { localStorage.setItem(SERVER_ZUSTAND, JSON.stringify(z)); } catch (e) { /* Speicher voll: später erneut senden ist unschädlich */ } }
   function srvOffen(z) {
     return abgleichLesen().ereignisse.filter(function (x) { return x && x.ereignis_id && !z.bestaetigt[x.ereignis_id] && !z.abgelehnt[x.ereignis_id]; });
+  }
+  /* ---------- Demo-Zurücksetzung auf dem Server (Vertrag: ABGLEICH-SERVER.md, „Demowerte zurücksetzen“) ----------
+     GET /v1/status liefert „generation“ (ganze Zahl ab 1). Die zuletzt gesehene Generation liegt in SERVER_ZUSTAND (je Sprache ein eigener Schlüssel).
+     Erste gesehene Generation = Ausgangswert, es wird nichts verworfen; fehlt „generation“ (älterer Server), wird nichts verworfen.
+     Nur wenn eine gespeicherte Generation vorhanden ist und der Server eine andere meldet (oder POST mit 409 antwortet), werden eigene Buchungen,
+     Warteschlange, Bestätigungsstand und Zwischenspeicher dieser Sprache verworfen und neu ab seit=0 gelesen. Alte Buchungen werden nie erneut gesendet. */
+  function istGen(g) { return typeof g === "number" && isFinite(g) && g >= 1 && Math.floor(g) === g; }
+  function srvGeneration() { var g = srvZustand().generation; return istGen(g) ? g : null; }
+  function generationPruefen(g) {   // true, wenn dadurch zurückgesetzt wurde
+    if (!istGen(g)) return false;
+    var z = srvZustand();
+    if (!istGen(z.generation)) { z.generation = g; srvSpeichern(z); return false; }
+    if (z.generation === g) return false;
+    demoZuruecksetzen(g); return true;
+  }
+  function demoZuruecksetzen(neueGen) {
+    resetEpoche++;
+    if (srv.plan) { clearTimeout(srv.plan); srv.plan = null; }
+    srv.laeuft = false; srv.pause = 0; srv.stufe = 0; srv.stapel = SERVER_STAPEL; srv.gesperrt = null;
+    var z = { bestaetigt: {}, abgelehnt: {} }; if (istGen(neueGen)) z.generation = neueGen;
+    try { localStorage.removeItem(ABGLEICH_SPEICHER); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH); } catch (e) { /* ohne Speicher */ }
+    srvSpeichern(z);
+    ereignisse = []; gescanntJeBuchung = {}; fremd.fehlerZeit = 0; fremd.pause = 0; fremd.laeuft = null; fremd.statusPruefung = 0;
+    fremdZuruecksetzen();
+    vorgang = null; rezeptVorgang = null; wePositionen = []; weArtikel = null; korrektur = null; stornoBuchung = null;
+    try { localStorage.setItem(SPEICHER, "[]"); } catch (e) { /* ohne Speicher */ }
+    if (zustand) neuBerechnen();
+    var ep = resetEpoche;
+    var hinweis = $("demo-reset");
+    if (hinweis) { hinweis.hidden = false; hinweis.textContent = "Die Demodaten auf dem Server wurden zurückgesetzt. Lokale Buchungen dieses Geräts wurden verworfen."; setTimeout(function () { if (ep === resetEpoche) hinweis.hidden = true; }, 20000); }
+    var fertig = function () {
+      if (ep !== resetEpoche || !zustand) return;
+      if (fremd.ereignisse.length) neuBerechnen();
+      if (schicht) { kopf(); if (!$("s-schicht").hidden) { /* Schichtbeginn bleibt */ } else geh("start", true); }
+      srvAnzeige(); fremdHolen();
+    };
+    if (!zustand) return;
+    startbestandSicherstellen().then(function () { return abgleichen(true); }).then(fertig, fertig);
+    if (schicht) { kopf(); if ($("s-schicht").hidden) geh("start", true); }
   }
   function srvAnzeige() {
     var el = $("e-server"); if (!el) return;
@@ -281,7 +322,13 @@
     srv.pause = Date.now() + ms; srvAnzeige();
   }
   function srvAntwort(a, stapel) {
-    var s = a.status, z = srvZustand(), ids = {}, n = 0;
+    var s = a.status, z, ids = {}, n = 0;
+    if (s === 409 && a.json && typeof a.json === "object" && a.json.fehler === "generation") {   // Server wurde zurückgesetzt: nichts erneut senden
+      var gen = istGen(a.json.generation) ? a.json.generation : null;
+      if (gen !== null && srvGeneration() === gen) { srvPause(null); return; }   // schon auf diesem Stand: nicht in Schleife senden
+      demoZuruecksetzen(gen); return;
+    }
+    z = srvZustand();
     stapel.forEach(function (x) { ids[x.ereignis_id] = true; });
     if ((s === 200 || s === 207 || s === 422) && a.json && typeof a.json === "object") {
       (Array.isArray(a.json.angenommen) ? a.json.angenommen : []).concat(Array.isArray(a.json.doppelt) ? a.json.doppelt : []).forEach(function (id) {
@@ -311,14 +358,16 @@
     if (!offen.length) { srvAnzeige(); return; }
     var stapel = offen.slice(0, srv.stapel), ctl = typeof AbortController === "function" ? new AbortController() : null, t = null;
     srv.laeuft = true;
+    var ep = resetEpoche, gen = srvGeneration(), kopfZeilen = { "Content-Type": "application/json" };
+    if (gen !== null) kopfZeilen[GEN_KOPF] = String(gen);
     if (ctl) t = setTimeout(function () { ctl.abort(); }, SERVER_ZEITLIMIT);
     fetch(serverBasis() + "/v1/ereignisse", {
-      method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined,
+      method: "POST", headers: kopfZeilen, cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined,
       body: JSON.stringify({ schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, ereignisse: stapel })
     }).then(function (r) {
       return r.text().then(function (txt) { var j = null; try { j = JSON.parse(txt); } catch (e) { j = null; } return { status: r.status, json: j, retry: r.headers.get("Retry-After") }; });
-    }).then(function (a) { clearTimeout(t); srv.laeuft = false; srvAntwort(a, stapel); },
-      function () { clearTimeout(t); srv.laeuft = false; srvPause(null); });
+    }).then(function (a) { clearTimeout(t); if (ep !== resetEpoche) return; srv.laeuft = false; srvAntwort(a, stapel); },
+      function () { clearTimeout(t); if (ep !== resetEpoche) return; srv.laeuft = false; srvPause(null); });
   }
   function serverPlanen() {   // nach neuen Einträgen kurz bündeln, dann senden
     if (!srv.aktiv || srv.plan) return;
@@ -462,28 +511,37 @@
       return d;
     }, function (e) { clearTimeout(t); throw e; });
   }
-  function fremdStatusPruefen(grenze) {   // Datenbank des Servers zurückgesetzt (Stand kleiner als der eigene Lesestand)? Dann Cache verwerfen
-    if (!fremd.seit || Date.now() - fremd.statusPruefung < FREMD_RESET_PRUEFUNG) return Promise.resolve(false);
+  /* Vor jedem Lesen: GET /v1/status. Neue Generation = Demo-Zurücksetzung (siehe oben). Ohne „generation“ (älterer Server): Stand kleiner als der
+     eigene Lesestand = Datenbank zurückgesetzt, dann nur der Zwischenspeicher (wie bisher). */
+  function fremdStatusPruefen(grenze) {
     fremd.statusPruefung = Date.now();
     var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, grenze) : null;
     return fetch(serverBasis() + "/v1/status", { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { clearTimeout(t); if (d && typeof d.stand === "number" && d.stand < fremd.seit) { fremdZuruecksetzen(); return true; } return false; }, function () { clearTimeout(t); return false; });
+      .then(function (d) {
+        clearTimeout(t);
+        if (!d || typeof d !== "object") return false;
+        if (istGen(d.generation)) { if (generationPruefen(d.generation)) return true; }
+        if (typeof d.stand === "number" && fremd.seit && d.stand < fremd.seit) { fremdZuruecksetzen(); return true; }
+        return false;
+      }, function () { clearTimeout(t); return false; });
   }
   function fremdLauf(grenze) {
-    var seiten = 0, geaendert = false;
+    var seiten = 0, geaendert = false, ep = resetEpoche;
     function weiter() {
       return fremdSeite(grenze).then(function (d) {
+        if (ep !== resetEpoche) throw new Error("Zurückgesetzt");   // Antwort gehört zur Zeit vor einer Demo-Zurücksetzung
         if (fremdAufnehmen(d)) geaendert = true;
         if (d.stand > fremd.seit) fremd.seit = d.stand;
         fremd.aktualisiert = K.zeitBerlin(); fremdSpeichern();
         if (d.weitere && ++seiten < FREMD_SEITEN) return weiter();
       });
     }
-    return fremdStatusPruefen(grenze).then(function (zurueck) { if (zurueck) geaendert = true; return weiter(); }).then(function () {
+    return fremdStatusPruefen(grenze).then(function (zurueck) { ep = resetEpoche; if (zurueck) geaendert = true; return weiter(); }).then(function () {
       fremd.fehlerZeit = 0; fremd.letzteOk = Date.now();
       if (geaendert && zustand) neuBerechnen();
       fremdAnzeige(); return { ok: true, geaendert: geaendert };
     }, function () {
+      if (ep !== resetEpoche) return { ok: false, zurueckgesetzt: true };
       fremd.fehlerZeit = Date.now();
       if (geaendert && zustand) neuBerechnen();
       fremdAnzeige(); return { ok: false };
@@ -494,7 +552,10 @@
     if (!srv.aktiv) return Promise.resolve({ ok: false, aus: true });
     if (navigator.onLine === false) { fremdAnzeige(); return Promise.resolve({ ok: false }); }
     if (!fremd.laeuft && Date.now() < fremd.pause) return Promise.resolve({ ok: false });
-    if (!fremd.laeuft) fremd.laeuft = fremdLauf(kurz ? FREMD_ZEITLIMIT_KURZ : FREMD_ZEITLIMIT).then(function (r) { fremd.laeuft = null; return r; }, function () { fremd.laeuft = null; return { ok: false }; });
+    if (!fremd.laeuft) {
+      var lauf = fremdLauf(kurz ? FREMD_ZEITLIMIT_KURZ : FREMD_ZEITLIMIT).then(function (r) { if (fremd.laeuft === lauf) fremd.laeuft = null; return r; }, function () { if (fremd.laeuft === lauf) fremd.laeuft = null; return { ok: false }; });
+      fremd.laeuft = lauf;
+    }
     if (!kurz) return fremd.laeuft;
     return Promise.race([fremd.laeuft, new Promise(function (res) { setTimeout(function () { res({ ok: false, zeit: true }); }, FREMD_ZEITLIMIT_KURZ); })]);
   }
@@ -880,7 +941,9 @@
     if (!srv.aktiv) return scanWeiter(r);
     if (scanWartet) return;
     scanWartet = true; meldung("scan-meldung", ["Stand wird mit anderen Geräten abgeglichen …"], "hinweis");   // höchstens FREMD_ZEITLIMIT_KURZ
-    vorEinloesung().then(function () { scanWartet = false; scanWeiter(r); }, function () { scanWartet = false; scanWeiter(r); });
+    var ep0 = resetEpoche;   // Demo-Zurücksetzung während des Abgleichs: Vorgang ist verworfen, nicht weiterführen
+    function weiter() { scanWartet = false; if (ep0 !== resetEpoche || !vorgang) return; scanWeiter(r); }
+    vorEinloesung().then(weiter, weiter);
   }
   var scanWartet = false, korbWartet = false;
   function scanWeiter(r) {
@@ -996,7 +1059,9 @@
     if (!srv.aktiv) return korbBuchenJetzt();
     if (korbWartet) return;
     korbWartet = true; $("korb-buchen").disabled = true;
-    vorEinloesung(true).then(function () { korbWartet = false; korbKnopf(); korbBuchenJetzt(); }, function () { korbWartet = false; korbKnopf(); korbBuchenJetzt(); });
+    var ep0 = resetEpoche;   // Demo-Zurücksetzung während des Abgleichs: Vorgang ist verworfen, nicht buchen
+    function weiter() { korbWartet = false; if (ep0 !== resetEpoche || !vorgang) return; korbKnopf(); korbBuchenJetzt(); }
+    vorEinloesung(true).then(weiter, weiter);
   }
   function korbBuchenJetzt() {
     var ids = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; });
