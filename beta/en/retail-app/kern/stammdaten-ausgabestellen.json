@@ -1,0 +1,519 @@
+{
+  "titel": "FoodAllo – master data distribution points Sampletown (English demonstration, single source)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
+  "hinweise": [
+    "Derived from the German demonstration master data (OpenStreetMap, ODbL 1.0): same IDs FA-R-14729140-NNNN, shop types, roles and count.",
+    "Names and addresses of all distribution points are fictitious; place names Sampletown and Sample Village, postcode 12345.",
+    "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "Fresh Market",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/1336530156"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "Value Supermarket",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/23241670"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Meadow Mill Lane",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "Discount Market",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/23241683"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Riverside",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "Budget Foods",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/134419359"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Meadow Mill Lane",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "Village Shop",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "grundlagen_8_1",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/229042511"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Station Square",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      },
+      "anzeigename": "Village Shop Sample Village"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "Corner Grocery",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6514993285"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "Market Square Pharmacy",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/260739204"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "Sun Pharmacy",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/260739159"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Friendship Street",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "Country Pharmacy",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/338359143"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Village Green",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "Village Bakery",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6433536353"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Unity Street",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "Market Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300274"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "Peace Street Bakery",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/320088123"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Peace Street",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "Pond Lane Bakery",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/678171241"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Pond Lane",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "Village Green Bakery",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/755858439"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Village Green",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "Town Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/266498478"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "Riverside Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/5693123384"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Riverside",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "Station Road Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/13289256924"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "Fine Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300347"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Park Street",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "Farm Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/807292725"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "No address in OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "Sampletown Butcher",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6515013751"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Market Square",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "Butcher (no name in OpenStreetMap)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300227"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "No address in OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "Drinks Barn",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/397581931"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Old Town Road",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "Drinks Depot",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/24489562"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Castle Road",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "Discount Drinks",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/5693123385"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Riverside",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "Crooked Dyke Farm",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/1231865298"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "No address in OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "Chemist",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/13257305099"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Station Road",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "Sampletown"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "Kiosk (no name in OpenStreetMap)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300783"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "No address in OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "Wholesale Market",
+      "ortsteil": "Sample Village",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/7535457499"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Hill Road",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "Sampletown",
+        "ortsteil": "Sample Village"
+      }
+    }
+  ]
+}
