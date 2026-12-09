@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v34";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v35";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -1380,25 +1380,36 @@
   }
 
   /* ---------- Kamera (wo der Browser Codes erkennen kann) ---------- */
-  /* Kamera: hohe Auflösung, Rückkamera, Dauerfokus wo möglich. Erkennung in js/scanner.js (BarcodeDetector nur mit
-     unterstützten Formaten, sonst bzw. nach ~2 s ohne Treffer zxing aus js/vendor). */
-  var kameraStopScan = null;
-  function kameraStart(zielInput, absenden, meldeId) {
+  /* Kamera: Hauptkamera hinten (nicht Ultraweitwinkel), ca. 1920×1080, Dauerfokus wo die Kamera es meldet, Zoom 1× (Knopf 1,5×/2×)
+     (js/scanner.js oeffneKamera). Erkennung in js/scanner.js (BarcodeDetector nur mit unterstützten Formaten, sonst bzw. nach
+     ~1,5 s ohne Treffer zxing aus js/vendor). Das Eingabefeld für die Nummer bleibt immer sichtbar und nutzbar. */
+  var kameraStopScan = null, kameraTipp = null, kameraLauf = 0, KAMERA_SPEICHER = "foodallo.retail.kamera.v1";
+  function kameraGespeichert() { try { return localStorage.getItem(KAMERA_SPEICHER) || null; } catch (e) { return null; } }
+  function kameraMerken(id) { try { if (id) localStorage.setItem(KAMERA_SPEICHER, id); else localStorage.removeItem(KAMERA_SPEICHER); } catch (e) { /* ohne Speicher */ } }
+  function kameraStart(zielInput, absenden, meldeId, wahl) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.FAScanner) return meldung(meldeId, M.kameraFehlt);
+    var formate = zielInput && zielInput.id === "rezept-eingabe" ? "alle" : "1d";
     kameraStop();
-    kameraZiel = { input: zielInput, absenden: absenden };
+    var lauf = ++kameraLauf;
+    kameraZiel = { input: zielInput, absenden: absenden, meldeId: meldeId };
     var box = $("kamera"); zielInput.parentNode.insertBefore(box, zielInput.nextSibling); box.hidden = false;
     $("kamera-status").textContent = "Kamera wird gestartet …"; $("kamera-diagnose").textContent = "";
-    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(function (strom) {
-      if (box.hidden) { strom.getTracks().forEach(function (t) { t.stop(); }); return; }
-      kameraStrom = strom;
-      var spur = strom.getVideoTracks()[0], kann = spur && spur.getCapabilities ? spur.getCapabilities() : {};
-      var extra = {};
-      if (kann.focusMode && kann.focusMode.indexOf("continuous") >= 0) extra.focusMode = "continuous";
-      if (kann.zoom && kann.zoom.max >= 1.5) extra.zoom = Math.max(kann.zoom.min || 1, Math.min(1.5, kann.zoom.max));
-      if (extra.focusMode || extra.zoom) spur.applyConstraints({ advanced: [extra] }).catch(function () {});
-      var v = $("kamera-video"); v.srcObject = strom; var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+    $("kamera-wechseln").hidden = true; $("kamera-zoom").hidden = true;
+    wahl = wahl || {};
+    var gewuenscht = wahl.deviceId || kameraGespeichert();
+    window.FAScanner.oeffneKamera({ deviceId: gewuenscht, zoom: wahl.zoom }).then(function (k) {
+      if (box.hidden || lauf !== kameraLauf) { k.strom.getTracks().forEach(function (t) { t.stop(); }); return; }
+      kameraStrom = k.strom; kameraZiel.kamera = k;
+      if (wahl.deviceId) kameraMerken(wahl.deviceId);
+      var hinten = window.FAScanner.rueckkameras(k.geraete);
+      $("kamera-wechseln").hidden = hinten.length < 2;
+      var zk = k.kann && k.kann.zoom;
+      if (zk && zk.max > 1) { $("kamera-zoom").hidden = false; $("kamera-zoom").textContent = "Zoom " + String(Math.round((k.extra.zoom || 1) * 10) / 10).replace(".", ",") + "×"; }
+      var v = $("kamera-video"); v.srcObject = k.strom; var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
       $("kamera-status").textContent = "Suche Strichcode …";
+      kameraTipp = setTimeout(function () {
+        if (lauf === kameraLauf && !box.hidden) $("kamera-status").textContent = "Noch kein Strichcode erkannt – in der Customer App „Groß anzeigen“ antippen, Abstand 15–25 cm, ggf. Zoom oder Kamera wechseln. Oder die Nummer oben eintippen.";
+      }, 8000);
       // Nur geprüfte und zweimal gleich gelesene Codes kommen hier an (js/scanner.js); Fehllesungen landen nie im Eingabefeld
       kameraStopScan = window.FAScanner.starte(v, function (w) {
         var z = kameraZiel; if (!z || !window.FAScanner.plausibel(w)) return;
@@ -1406,17 +1417,37 @@
       }, function (st, wert) {
         if (st === "zxing-fehlt") $("kamera-status").textContent = "Erkennung nicht verfügbar – bitte Nummer eintippen.";
         if (st === "verworfen" && wert >= 3) $("kamera-status").textContent = "Strichcode noch nicht sicher gelesen – ruhig halten, etwas Abstand ändern oder „Groß anzeigen“ nutzen.";
-        if (st === "erkennung") kameraDiagnose(spur, v, wert, extra);
-      });
-    }).catch(function () { kameraStop(); meldung(meldeId, M.kameraFehlt); });
+        if (st === "erkennung") kameraDiagnose(k.spur, v, wert, k.extra);
+      }, { formate: formate });
+    }).catch(function () { if (lauf !== kameraLauf) return; kameraStop(); meldung(meldeId, M.kameraFehlt); zielInput.focus(); });
+  }
+  /* Nächste Rückkamera (Telefone mit Haupt-, Ultraweitwinkel- und Telekamera); die Wahl wird auf diesem Gerät gemerkt */
+  function kameraWechseln() {
+    var z = kameraZiel; if (!z || !z.kamera) return;
+    var hinten = window.FAScanner.rueckkameras(z.kamera.geraete); if (hinten.length < 2) return;
+    var i = hinten.map(function (d) { return d.deviceId; }).indexOf(z.kamera.deviceId);
+    var naechste = hinten[(i + 1) % hinten.length].deviceId;
+    kameraStart(z.input, z.absenden, z.meldeId, { deviceId: naechste });
+  }
+  /* Zoom 1× → 1,5× → 2× → 1× (nur bis zum Höchstwert der Kamera) */
+  function kameraZoom() {
+    var z = kameraZiel; if (!z || !z.kamera || !z.kamera.spur) return;
+    var k = z.kamera, zk = k.kann.zoom || {}, jetzt = k.extra.zoom || 1, stufen = [1, 1.5, 2].filter(function (x) { return x <= (zk.max || 1); });
+    var n = stufen.filter(function (x) { return x > jetzt + 0.01; })[0] || stufen[0] || 1;
+    var e = window.FAScanner.kameraEinstellen(k.spur, n); k.extra.zoom = e.extra.zoom || n;
+    $("kamera-zoom").textContent = "Zoom " + String(Math.round(k.extra.zoom * 10) / 10).replace(".", ",") + "×";
+    kameraDiagnose(k.spur, $("kamera-video"), "", k.extra);
   }
   /* Kleine Diagnosezeile für Tests am echten Telefon: Erkennungsweg, Bildgröße, Fokus/Zoom */
   function kameraDiagnose(spur, v, weg, extra) {
     var s = spur && spur.getSettings ? spur.getSettings() : {}, d = $("kamera-diagnose"); if (!d) return;
+    if (weg) d.dataset.weg = weg; weg = d.dataset.weg || "";
     var g = (s.width && s.height) ? s.width + "×" + s.height : (v.videoWidth ? v.videoWidth + "×" + v.videoHeight : "");
     d.textContent = "Erkennung: " + weg + (g ? " · Bild " + g : "") + (extra.focusMode ? " · Dauerfokus" : "") + (extra.zoom ? " · Zoom " + extra.zoom : "");
   }
   function kameraStop() {
+    kameraLauf++;
+    if (kameraTipp) { clearTimeout(kameraTipp); kameraTipp = null; }
     if (kameraStopScan) { kameraStopScan(); kameraStopScan = null; }
     if (kameraStrom) kameraStrom.getTracks().forEach(function (t) { t.stop(); });
     kameraStrom = null; var k = $("kamera"); if (k) k.hidden = true;
@@ -1484,6 +1515,8 @@
     }
     $("kamera-stop").addEventListener("click", kameraStop);
     $("kamera-tippen").addEventListener("click", function () { var z = kameraZiel; kameraStop(); if (z) z.input.focus(); });
+    $("kamera-wechseln").addEventListener("click", kameraWechseln);
+    $("kamera-zoom").addEventListener("click", kameraZoom);
     window.addEventListener("online", netz); window.addEventListener("offline", netz);
     window.addEventListener("popstate", function (e) {
       var s = e.state && e.state.s;
