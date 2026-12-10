@@ -34,7 +34,7 @@ If `/status` is missing (404), fails or has no integer `generation`, nothing is 
 
 ## Service worker
 
-`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-4`. `/v1/`, `/en/v1/`, `/de/v1/` and
+`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-5`. `/v1/`, `/en/v1/`, `/de/v1/` and
 cross-origin requests are never cached. Local storage and IndexedDB names carry an `en` marker, so the English and German apps do not share state on one origin.
 
 ## Data

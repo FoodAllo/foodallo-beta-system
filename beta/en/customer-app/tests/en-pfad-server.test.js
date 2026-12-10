@@ -55,7 +55,7 @@ const rest = (p, sel) => p.evaluate(s => { const t = document.querySelector(s + 
     await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(1000);
     ok(bn + ": can be redeemed again after the reset (36 litres)", (await rest(p, ".lk-zusatzkarte")) === "36 litres", await rest(p, ".lk-zusatzkarte"));
     const cacheKeys = await p.evaluate(async () => { const out = []; for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) out.push(n + " " + new URL(r.url).pathname); } return out; });
-    ok(bn + ": cache foodallo-customer-app-en-4 only, no /v1/ entries, nothing outside /en/customer-app/", cacheKeys.length > 10 && cacheKeys.every(k => /^foodallo-customer-app-en-4 \/en\/customer-app\//.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.slice(0, 2).join(" | "));
+    ok(bn + ": cache foodallo-customer-app-en-5 only, no /v1/ entries, nothing outside /en/customer-app/", cacheKeys.length > 10 && cacheKeys.every(k => /^foodallo-customer-app-en-5 \/en\/customer-app\//.test(k)) && !cacheKeys.some(k => /\/v1\//.test(k)), cacheKeys.slice(0, 2).join(" | "));
     const keys = await p.evaluate(() => Object.keys(localStorage));
     ok(bn + ": own storage keys (\"foodallo.customer.en.\"), none of the German ones", keys.some(k => k.startsWith("foodallo.customer.en.")) && !keys.some(k => /^foodallo\.customer\.(session|local_persons|seeded_period)/.test(k)), keys.join(","));
     await c.setOffline(true);

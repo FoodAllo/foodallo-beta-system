@@ -4,7 +4,7 @@ const ERLAUBTE_NAMEN = ["Müller", "Meier", "Becker", "Schulze"];
 // Common German UI words (whole words, case-insensitive). Words that are identical in English (Status, Person, Demonstration, Insulin, ...) are not listed.
 const DEUTSCHE_WOERTER = ("der die das den dem des und oder nicht sie ihr ihre ihren ihrem ihrer ein eine einen einem für mit bei von zum zur auf aus nach über unter wird werden ist sind noch keine kein bitte " +
   "hilfe anmelden abmelden anmeldung anmeldenummer geheimzahl gutschein gutscheine karte karten lebensmittel lebensmittelkarte woche wochen abholung abgeholt abholen haushalt haushalts menge mengen artikel " +
-  "geschäft geschäfte apotheke rezept trinkwasser versorgung versorgungsstörung störung familie musterstadt musterdorf musterstraße meldebehörde ausweis ausweisnummer zurück schließen prüfung prüfen gültig " +
+  "geschäft geschäfte apotheke apotheken rezept trinkwasser versorgung versorgungsstörung störung familie musterstadt musterdorf musterstraße meldebehörde ausweis ausweisnummer zurück schließen prüfung prüfen gültig " +
   "montag dienstag mittwoch donnerstag freitag samstag sonntag liter rollen strichcode kartennummer erwachsene kinder säuglinge bis diese dieser dieses wie wo warum ich meine mein nur auch dann wenn sobald später " +
   "schauen nehmen gehen identität bestätigt geprüft behörde übung zusätzlich zusätzliche zusatzkarte verfallen offen bereits bleibt dürfen nachname anschrift hinweis beta-version einlösen einlösung abmeldung " +
   "januar februar märz mai juni juli oktober dezember uhr herr frau personen gemeinsamen datenbestand").split(" ").filter(Boolean);

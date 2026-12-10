@@ -360,7 +360,7 @@
       html += "</li>";
     });
     html += "</ul>";
-    html += "<h3>Apotheken</h3>";
+    html += "<h3>Pharmacies</h3>";
     html += "<p>You can only get insulin at a pharmacy and only with a prescription:</p>";
     html += "<ul class='stellen-list'>";
     (opts.apotheken || []).forEach(function (s) {
