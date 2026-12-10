@@ -5,8 +5,8 @@
   "lizenz": "© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
   "hinweise": [
     "Derived from the German demonstration master data (OpenStreetMap, ODbL 1.0): same IDs FA-R-14729140-NNNN, shop types, roles and count.",
-    "Names and addresses of all distribution points are fictitious; place names Sampletown and Sample Village, postcode 12345.",
-    "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority."
+    "Names and addresses of all distribution points are fictional; place names Sampletown and Sample Village, postcode 12345.",
+    "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority."
   ],
   "ausgabestellen": [
     {

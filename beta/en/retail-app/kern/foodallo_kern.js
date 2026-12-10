@@ -1,4 +1,4 @@
-/* FoodAllo shared core (English build): event model, rules and checks. Demonstration with fictitious data. */
+/* FoodAllo shared core (English build): event model, rules and checks. Demonstration with fictional data. */
 (function (root, factory) {
   var k = factory();
   if (typeof module === "object" && module.exports) module.exports = k;

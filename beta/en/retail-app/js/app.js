@@ -1,10 +1,10 @@
-/* FoodAllo Retail App (English, beta) – user interface for till staff. Demonstration with fictitious data.
+/* FoodAllo Retail App (English, beta) – user interface for till staff. Demonstration with fictional data.
    Business logic: shared core kern/foodallo_kern.js (FAKern) and js/retail.js (FARetail). Internal identifiers and field names of the
    synchronisation protocol (schema foodallo.abgleich.retail, version 1) are unchanged. Generated from the German app (beta/retail-app). */
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "en-v1";
+  var APP_VERSION = "en-v2";
   var SPEICHER = "foodallo.retail.ereignisse.v1.en";
   var EXPORTIERT = "foodallo.retail.exportiert.v1.en";
   var SCHICHT = "foodallo.retail.schicht.v2.en";

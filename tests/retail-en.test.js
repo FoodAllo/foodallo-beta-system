@@ -74,6 +74,14 @@ function dateien(dir, acc) { for (const e of fs.readdirSync(dir, { withFileTypes
   ok('A manifest: lang en-GB, scope ./, start_url ./index.html', mf.lang === 'en-GB' && mf.scope === './' && mf.start_url === './index.html');
   const gm = JSON.parse(fs.readFileSync(path.join(ROOT, 'beta', 'retail-app', 'manifest.webmanifest'), 'utf8'));
   ok('A manifest differs from the German app (name, lang)', mf.lang !== gm.lang && mf.name !== gm.name);
+  // David's decision 10.12.2026 09:29: uniformly "fictional data" (and "distribution point") in the English build
+  const ALT = 'fict' + 'itious'; const NEU = 'fict' + 'ional';
+  const fict = []; let fictN = 0; let fictAll = 0;
+  for (const f of dateien(APP, []).filter(f => !/\.(png|ico|jpg|webp|gif)$/i.test(f))) { const t = fs.readFileSync(f, 'utf8'); const n = (t.match(new RegExp(ALT, 'gi')) || []).length; fictAll += n; if (n) fict.push(path.relative(ROOT, f) + ': ' + n); fictN += (t.match(new RegExp(NEU, 'gi')) || []).length; }
+  ok('A 0 occurrences of "' + ALT + '" in beta/en/retail-app/ (all text files incl. vendor)', fictAll === 0, fict.join(', '));
+  const hinweis = 'Demonstration with fictional data, not in use by any authority';
+  ok('A "' + hinweis + '" in index.html (demo notice and footer)', (html.split(hinweis).length - 1) >= 2, String(html.split(hinweis).length - 1));
+  ok('A "fictional" present in the English files (' + fictN + ')', fictN >= 2);
 })();
 
 (async () => {
@@ -136,7 +144,7 @@ function dateien(dir, acc) { for (const e of fs.readdirSync(dir, { withFileTypes
   await p.click('#k-einstellungen'); await p.waitForSelector('#s-einstellungen:not([hidden])');
   await p.evaluate(() => { document.querySelector('details.test').open = true; }); await p.click('#e-testdaten'); await p.waitForTimeout(500);
   pruefe('B settings with test data', await text()); await shot('09-settings');
-  ok('B settings: version en-v1', /Version en-v1/.test(await text()));
+  ok('B settings: version en-v2', /Version en-v2/.test(await text()));
   // pharmacy
   await p.locator('#s-einstellungen button', { hasText: 'End shift' }).first().click(); await p.waitForSelector('#s-schicht:not([hidden])', { timeout: 5000 });
   let apo = false;

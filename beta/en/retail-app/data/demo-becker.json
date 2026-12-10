@@ -1,5 +1,5 @@
 {
-  "hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "demo": true,
   "version": 1,
   "familie": "Becker",
@@ -8,9 +8,9 @@
   "code_anzeige": "FA-PK-14729140-900001-77",
   "code_barcode": "FAPK1472914090000177",
   "barcode_symbologie": "code39",
-  "pruefziffer_verfahren": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "pruefziffer_verfahren": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "gueltigkeit": "laufende_woche_mo_so_berlin",
-  "gueltigkeit_hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "gueltigkeit_hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "periode_id_vorlage": "FA-PER-{MONTAG_YYYYMMDD}",
   "gutschein_id_vorlage": "FA-V-{MONTAG_YYYYMMDD}-900001",
   "kanal": "papier",
@@ -102,7 +102,7 @@
       "personen_anzahl": 3
     }
   ],
-  "trinkwasser": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "trinkwasser": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "ausgabestellen": [
     "FA-R-14729140-0001",
     "FA-R-14729140-0002",
@@ -111,5 +111,5 @@
     "FA-R-14729140-0005",
     "FA-R-14729140-0006"
   ],
-  "ausgabestellen_hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority."
+  "ausgabestellen_hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority."
 }

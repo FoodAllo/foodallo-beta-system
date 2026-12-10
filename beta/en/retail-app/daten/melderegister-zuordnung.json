@@ -1,8 +1,8 @@
 {
-  "titel": "Mapping fictitious population register → person_id / haushalt_id",
-  "hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
-  "herkunft": "Desktop population register (fictitious)",
-  "quelle": "Population register list, fictitious",
+  "titel": "Mapping fictional population register → person_id / haushalt_id",
+  "hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+  "herkunft": "Desktop population register (fictional)",
+  "quelle": "Population register list, fictional",
   "quelle_datei": "data/melderegister/melderegister_sampletown.json",
   "fiktiv": true,
   "ags": "14729140",

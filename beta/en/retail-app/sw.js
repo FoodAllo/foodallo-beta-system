@@ -1,4 +1,4 @@
-var CACHE = "foodallo-retail-en-v1";
+var CACHE = "foodallo-retail-en-v2";
 var HUELLE = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/retail.js", "./js/scanner.js", "./js/app.js", "./js/vendor/zxing-library-0.23.0.min.js",
   "./daten/artikel.json", "kern/stammdaten-ausgabestellen.json", "./daten/demo-gutscheine.json", "./daten/anfangsbestand.jsonl", "./daten/demo-rezeptnachweise.json", "./daten/demo-personen.json", "./daten/desktop-karten.json", "./daten/melderegister-zuordnung.json", "data/melderegister/melderegister_sampletown.json",

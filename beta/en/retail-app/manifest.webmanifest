@@ -1,7 +1,7 @@
 {
   "name": "FoodAllo Distribution",
   "short_name": "FoodAllo",
-  "description": "Distribution at the till and incoming goods for distribution points. Demonstration with fictitious data.",
+  "description": "Distribution at the till and incoming goods for distribution points. Demonstration with fictional data.",
   "lang": "en-GB",
   "start_url": "./index.html",
   "scope": "./",

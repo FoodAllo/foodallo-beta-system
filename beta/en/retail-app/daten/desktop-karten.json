@@ -1,7 +1,7 @@
 {
-  "hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "version": 1,
-  "regel": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority.",
+  "regel": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
   "stoerungen": [
     {
       "ereignis_id": "FA-E-bfb9b602-dbde-5229-be18-765939c15e6f",
@@ -16,7 +16,7 @@
         "beginn": "2026-11-17T08:00:00+01:00",
         "ende": null,
         "stelle": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
-        "hinweis": "Demonstration with fictitious data (Sampletown, postcode 12345), not in use by any authority."
+        "hinweis": "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority."
       },
       "schema_version": 1
     }
