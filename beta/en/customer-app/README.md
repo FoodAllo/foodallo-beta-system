@@ -34,13 +34,13 @@ If `/status` is missing (404), fails or has no integer `generation`, nothing is 
 
 ## Service worker
 
-`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-3`. `/v1/`, `/en/v1/`, `/de/v1/` and
+`sw.js` has its own scope (this directory) and its own cache, `foodallo-customer-app-en-4`. `/v1/`, `/en/v1/`, `/de/v1/` and
 cross-origin requests are never cached. Local storage and IndexedDB names carry an `en` marker, so the English and German apps do not share state on one origin.
 
 ## Data
 
 Copied unchanged from the German app: `data/ereignislog.jsonl`, `data/ereignislog.js` (shared demonstration event log) and `kern/foodallo_kern.js` (shared rule core).
-English display copies: issuing points (`data/ausgabestellen.json`), article names, the fictitious population register and the demonstration families.
+English display copies: issuing points (`data/ausgabestellen.json`), article names, the fictional population register and the demonstration families.
 
 ## Map data
 

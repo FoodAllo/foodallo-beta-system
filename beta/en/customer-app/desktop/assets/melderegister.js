@@ -1,7 +1,7 @@
-/* Fictitious population register for the English demonstration (same structure as the German one). */
+/* Fictional population register for the English demonstration (same structure as the German one). */
 window.MELDEREGISTER = {
  "titel": "Population register Sampletown",
- "quelle": "Fictitious population register (demonstration)",
+ "quelle": "Fictional population register (demonstration)",
 
  "fiktiv": true,
  "platzhalter": false,

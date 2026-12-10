@@ -782,7 +782,7 @@
       lokal: Abgleich.groesser(retailLokalFuer(karte.haushalt_id, periode), externFuer(karte, periode)),
       abgeholtHinweis: "\u201cAlready collected\u201d shows the collections in the shared data set and those booked in this browser in the Retail App.",
       trinkwasserHinweis: "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.",
-      schlussHinweis: "This card belongs to a fictitious family and is for demonstration only."
+      schlussHinweis: "This card belongs to a fictional family and is for demonstration only."
     });
   }
 
@@ -812,7 +812,7 @@
       abgeholtHinweis: "\u201cAlready collected\u201d shows the collections on this drinking water ration card in the shared data set and those booked in this browser in the Retail App.",
       mengenHinweis: "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card." +
         (verfallen ? " The supply disruption has ended, so this drinking water ration card is no longer valid." : ""),
-      schlussHinweis: "This card belongs to a fictitious family and is for demonstration only."
+      schlussHinweis: "This card belongs to a fictional family and is for demonstration only."
     });
   }
 

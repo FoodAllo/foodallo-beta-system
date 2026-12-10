@@ -84,7 +84,7 @@ ok("no forbidden words (free, kostenlos, ready to use, startklar, no profit moti
 const code = alle.filter(p => p.endsWith(".js") && !KERN_AUSNAHME(p)).map(p => fs.readFileSync(p, "utf8")).join("\n");
 ok('code uses "en-GB" and no "de-DE"/"de" locale', /toLocaleString\("en-GB"/.test(code) && /toLocaleDateString\("en-GB"/.test(code) && !/"de-DE"|'de-DE'|toLocale\w*\("de"/.test(code));
 const sw = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
-ok("service worker: own cache foodallo-customer-app-en-3, no German cache name", /const CACHE = "foodallo-customer-app-en-3"/.test(sw) && !/public-\d+/.test(sw));
+ok("service worker: own cache foodallo-customer-app-en-4, no German cache name", /const CACHE = "foodallo-customer-app-en-4"/.test(sw) && !/public-\d+/.test(sw));
 ok("service worker: /v1/, /de/v1/ and /en/v1/ never cached", /\^\\\/\(de\\\/\|en\\\/\)\?v1\\\//.test(sw));
 ok("service worker caches nothing outside this directory (only ./ paths)", [...sw.matchAll(/^\s+"(\.[^"]*)",?$/gm)].length > 20 && !/"\.\.\//.test(sw));
 ok("app code loads nothing from ../ (self-contained, easy to move)", !/["']\.\.\//.test(code.replace(/\.\.\/customer-app/g, "")));
@@ -131,6 +131,16 @@ for (const p of alle.filter(text)) { // app files only, without tests/
 ok("0x voucher as text in all files of beta/en/customer-app/ (internal protocol types, module file name, DOM/CSS names and JS identifiers excepted)", wTreffer.length === 0, wTreffer.join(", "));
 ok('0x "not in use at any authority" in beta/en/customer-app/', aTreffer.length === 0, aTreffer.join(", "));
 ok('0x "Desktop App" in beta/en/customer-app/', dTreffer2.length === 0, dTreffer2.join(", "));
+
+// 6c) English terminology (David, 10.12.2026 09:29): "distribution point" instead of "collection point", "fictional" instead of "fictitious"
+const cpTreffer = [], fiTreffer = [];
+for (const p of alle.filter(text)) { // app files only, without tests/
+  const t = fs.readFileSync(p, "utf8");
+  const cp = t.match(/collection[\s-]+points?/gi); if (cp) cpTreffer.push(rel(p) + " (" + cp.length + ")");
+  const fi = t.match(/fictitious/gi); if (fi) fiTreffer.push(rel(p) + " (" + fi.length + ")");
+}
+ok('0x "collection point(s)" in beta/en/customer-app/ (without tests/)', cpTreffer.length === 0, cpTreffer.join(", "));
+ok('0x "fictitious" in beta/en/customer-app/ (without tests/)', fiTreffer.length === 0, fiTreffer.join(", "));
 
 // 7) the German app and the other apps are untouched (compared with the last commit, only if git is available)
 try {

@@ -1,5 +1,5 @@
 {
-  "hinweis": "Shared demonstration data set: digital food ration card of the Meier family for the Customer App and Retail App. Fictitious family. The Meier family is in the fictitious population register (household 000123, persons 000014 to 000017, identity confirmed) and in the demonstration event log. The card is the digital form of the household's regular weekly food ration card. Card number as in the Desktop version: regular card = serial number of the household, synthetic, not in the event log.",
+  "hinweis": "Shared demonstration data set: digital food ration card of the Meier family for the Customer App and Retail App. Fictional family. The Meier family is in the fictional population register (household 000123, persons 000014 to 000017, identity confirmed) and in the demonstration event log. The card is the digital form of the household's regular weekly food ration card. Card number as in the Desktop version: regular card = serial number of the household, synthetic, not in the event log.",
   "demo": true,
   "version": 1,
   "familie": "Meier",

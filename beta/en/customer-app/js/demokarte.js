@@ -331,7 +331,7 @@
       '<p class="hint">The quantities apply to the whole household and per week, for example one roll of toilet paper per person. ' +
       esc(opts.trinkwasserHinweis || "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.") + "</p>");
     html += "<p>How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.</p>";
-    html += '<p class="hint">' + esc(opts.schlussHinweis || "This card belongs to a fictitious family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.") + "</p>";
+    html += '<p class="hint">' + esc(opts.schlussHinweis || "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.") + "</p>";
     html += "</section>";
     return html;
   }
