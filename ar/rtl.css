@@ -1,0 +1,35 @@
+/* FoodAllo – arabische Seiten (/ar/): Anpassungen für die Leserichtung von rechts nach links.
+   Ergänzt ../start.css (Startseite) bzw. ../css/site.css (Erklärseiten); diese bleiben unverändert. */
+html[dir="rtl"] body{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif;line-height:1.75}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{line-height:1.45}
+html[dir="rtl"] .lead{line-height:1.8}
+/* Lateinische Namen und Adressen bleiben links-nach-rechts und sauber abgegrenzt */
+html[dir="rtl"] bdi[dir="ltr"]{unicode-bidi:isolate}
+
+/* Startseite: nummerierte Schritte */
+html[dir="rtl"] .flow-schritte li{padding-left:0;padding-right:2rem}
+html[dir="rtl"] .flow-schritte li::before{left:auto;right:0}
+@media(max-width:759px){
+  html[dir="rtl"] .flow-senkrecht li{padding:.6rem 3rem .6rem .8rem}
+  html[dir="rtl"] .flow-senkrecht .nr{left:auto;right:.75rem}
+}
+/* Startseite: farbiger Rand der Anwendungskarten auf der rechten Seite */
+html[dir="rtl"] .apps a{border-left-width:1px;border-right-width:6px}
+html[dir="rtl"] .app-customer a{border-right-color:var(--orange)}
+html[dir="rtl"] .app-retail a{border-right-color:var(--green)}
+html[dir="rtl"] .app-desktop a{border-right-color:var(--blue)}
+
+/* Erklärseiten: Schrittnummern rechts, Regel-Kasten mit Rand rechts */
+html[dir="rtl"] .steps li{padding:.65rem 2.6rem .65rem .85rem}
+html[dir="rtl"] .steps li::before{left:auto;right:.75rem}
+html[dir="rtl"] .rule{border-left:0;border-right:4px solid var(--primary)}
+html[dir="rtl"] .app-intro{text-align:right}
+
+/* Hinweis zur Sprache der interaktiven Demo */
+.sprachhinweis{background:#fff7ea;border:2px dashed #e8963c;border-radius:.85rem;padding:1rem 1.15rem;margin:1.25rem 0 0}
+.sprachhinweis h2,.sprachhinweis h3{margin:0 0 .35rem;font-size:1.1rem}
+.sprachhinweis p{margin:.35rem 0}
+.sprachhinweis .btns,.btns-ar{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
+.btn-ar{display:inline-block;padding:.55rem 1rem;border-radius:.5rem;border:1px solid #2f3a22;background:#2f3a22;color:#f4f7ec;font-weight:600;text-decoration:none}
+.btn-ar.sek{background:transparent;color:#2f3a22}
+.btn-ar:hover,.btn-ar:focus{opacity:.88}
