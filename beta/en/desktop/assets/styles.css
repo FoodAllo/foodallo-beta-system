@@ -202,3 +202,6 @@ tr.retail-kopf td { background: var(--akzent-hell); }
 .reset-haken { display: block; margin: 12px 0; font-weight: 600; }
 .reset-knoepfe { text-align: right; margin-bottom: 0; }
 @media print { .reset-dialog-hintergrund { display: none !important; } }
+.filterzeile { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 8px; }
+td.engpass-leer, td.engpass-krit { background: var(--krit-bg); color: #7a1c16; font-weight: 600; }
+td.engpass-gering { background: var(--warn-bg); color: #5c4200; font-weight: 600; }
