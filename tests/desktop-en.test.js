@@ -11,7 +11,7 @@ function ok(name, pass, info) { console.log(pass ? 'OK  ' : 'FAIL', name, pass ?
 const SERVERCODE = process.env.FA_SERVERCODE || '/workspace/foodallo/demo-server/abgleich_server.py';
 const HOST = 'https://demo.foodallo.com';
 const DEUTSCH = /[äöüÄÖÜß„“]|\b(und|oder|nicht|der|die|das|den|dem|des|mit|für|bei|vom|zum|zur|eine?|einer|ist|sind|wird|werden|noch|keine?|Haushalt\w*|Karte\w*|Lebensmittel\w*|Gutschein\w*|Ausgabe\w*|Bestand|Bestände|Anschrift|Abgleich|Störung\w*|Prüfung\w*|Antrag|Anträge|Stadt|Landkreis|Landratsamt|Gemeinde\w*|Freistaat|Sachsen|Leipzig|Frohburg|Muster\w*|Uhr|Zeitraum|Woche|Personen|Anmeldung|Anmelden|Abmelden|Drucken|Ware|Reichweite|Tage|Meldebehörde|Behörde|Einwohner\w*|Trinkwasser|Zusatzkarte|Vorgang|Bitte|Datum|Ausweis\w*|Bundesministerium|Bundesanstalt|Landesdirektion|Staatsministerium|Filiale\w*|Abholung\w*|abgeholt|gedruckt|Entwurf|offen|bestätigt|abgelehnt|ausstehend|erfasst|Verlauf|Hinweis\w*)\b/g;
-const VERBOTEN = /\bfree\b|ready to use|no profit motive|not a commercial offer|startklar|kostenlos|\bsituation\b/gi;
+const VERBOTEN = /\bfree\b|ready to use|no profit motive|not a commercial offer|startklar|kostenlos|\bsituation\b|fictitious|collection points?|\bconcept\b|konzept/gi;  // + 12.12.2026: FoodAllo is a system, never a "concept"
 const FALSCH = /\b(food|water) card\b|ration-card|rationcard|\bRationcard\b/gi;
 const funde = (t, re) => Array.from(new Set((t.match(re) || [])));
 const montag = (() => { const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10).replace(/-/g, ''); })();

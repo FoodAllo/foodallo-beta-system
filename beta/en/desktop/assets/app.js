@@ -996,6 +996,43 @@
   }
   function kz(wert, text, klasse) { return "<div class='kennzahl " + (klasse || "") + "'><div class='wert'>" + wert + "</div><div class='txt'>" + esc(text) + "</div></div>"; }
   function aktiveStoerungen(r) { return stoerungen().filter(function (s) { return !s.ende && Z.agsImRaum(r, s.p.ags); }); }
+  /* Engpässe an Ausgabestellen: Reichweite je Stelle = Bestand geteilt durch den gleichmäßigen Anteil der durchschnittlichen Tagesausgabe
+     (10. bis 17.11.2026, wie die Reichweite oben) auf alle Stellen mit Bestandsmeldung dieser Ware. Nur Lesen, keine Schemaänderung. */
+  var ENG_T = { titel: "Shortages at distribution points", kpi: "Distribution points with shortage", keine: "No shortages: all reported stock lasts at least 3 days by calculation.",
+    ware: "Goods", gesamt: "Distribution points reporting stock", leer: "without stock", krit: "Coverage under 1.5 days", gering: "Coverage under 3 days",
+    nur: "Show only distribution points with a shortage", anzahl: "distribution points with shortage", tage: "days",
+    hinweis: "Coverage per distribution point: stock divided by an even share of the average daily distribution from 10 to 17 November 2026 (approximation, scenario data). Each distribution point counts per item only at its most severe level.",
+    legende: "Highlighted: without stock or coverage under 1.5 days (red), coverage under 3 days (yellow)." };
+  var engNur = false;
+  function tagesausgabe(art) {
+    var s = 0;
+    D.buchungen.forEach(function (b) { var t = String(b.zeit).slice(0, 10); if (b.artikel_id === art && t >= W.datum("2026-11-10") && t <= W.datum("2026-11-17")) s += Number(b.menge) || 0; });
+    return s / 7;
+  }
+  function engpaesse() {
+    var n = {}, res = [];
+    D.bestaende.forEach(function (b) { n[b.artikel_id] = (n[b.artikel_id] || 0) + 1; });
+    D.bestaende.forEach(function (b) {
+      var st = stelleById(b.ausgabestelle_id), m = Number(b.menge) || 0, tag = tagesausgabe(b.artikel_id) / n[b.artikel_id], rw = tag > 0 ? m / tag : null, stufe = "";
+      if (!st) return;
+      if (m <= 0) stufe = "leer"; else if (rw != null && rw < 1.5) stufe = "krit"; else if (rw != null && rw < 3) stufe = "gering";
+      if (stufe) res.push({ st: st, art: b.artikel_id, rw: rw, stufe: stufe });
+    });
+    return res;
+  }
+  function engpassKarte(eng) {
+    var h = "<div class='karte' id='engpass-karte'><h2>" + ENG_T.titel + "</h2>";
+    if (!eng.length) return h + "<p class='klein' id='engpass-nichts'>" + ENG_T.keine + "</p></div>";
+    h += "<table id='engpass-tabelle'><thead><tr><th>" + ENG_T.ware + "</th><th class='num'>" + ENG_T.gesamt + "</th><th class='num'>" + ENG_T.leer + "</th><th class='num'>" + ENG_T.krit + "</th><th class='num'>" + ENG_T.gering + "</th></tr></thead><tbody>";
+    BESTAND_ARTIKEL.forEach(function (id) {
+      var gesamt = D.bestaende.filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
+      eng.forEach(function (e) { if (e.art === id) z[e.stufe]++; });
+      if (!gesamt) return;
+      h += "<tr data-ware='" + id + "'><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + gesamt + "</td>" +
+        ["leer", "krit", "gering"].map(function (k) { return "<td class='num" + (z[k] ? " engpass-" + k : "") + "' data-stufe='" + k + "'>" + z[k] + "</td>"; }).join("") + "</tr>";
+    });
+    return h + "</tbody></table><p class='hinweis'>" + ENG_T.hinweis + "</p></div>";
+  }
   function renderLage(host) {
     var r = Z.rolle(state.rolle), c = kohorte(), d = ds(), aktiv = aktiveStoerungen(r);
     var html = seitenTitel("Stock and distribution overview " + d.gebiet, esc(d.name) + " · as of " + datumZeit(jetztBerlin()));
@@ -1011,6 +1048,9 @@
     k += kz(fallzahl(c.offen + c.ausstehend), "Check open or application pending", (c.offen + c.ausstehend) ? "warn" : "");
     k += kz(fallzahl(c.karten), "Food ration cards (paper)");
     k += kz(String(aktiv.length), "Active supply disruptions", aktiv.length ? "krit" : "");
+    var eng = engpaesse(), engStellen = {}, engKrit = false;
+    eng.forEach(function (e) { engStellen[e.st.ausgabestelle_id] = 1; if (e.stufe !== "gering") engKrit = true; });
+    k += kz(String(Object.keys(engStellen).length), ENG_T.kpi, engKrit ? "krit" : eng.length ? "warn" : "");
     if (r.ebene === "bund" && r.darf_kreis_als_kennzahl && darfKennzahl(Z.AGS_LK_LEIPZIG, "kreis")) k += kz(fallzahl(c.haushalte, Z.AGS_LK_LEIPZIG), "Sample District: participating households");
     html += "<div class='kennzahlen'>" + k + "</div>";
 
@@ -1039,6 +1079,7 @@
     html += "</tbody></table><p class='hinweis'>Scenario data from synthetic households, not the people and households above. Distribution from the Retail App is shown in separate rows below; it is not deducted from the scenario stock. Coverage: stock divided by the average daily distribution of the previous seven days.</p></div>";
     html += "<div class='karte'><h2>Distribution per day</h2>" + (darfKennzahl(Z.AGS_FROHBURG, r.aggregationsebene) ? chart(zeitreihe()) + "<p class='hinweis'>Scenario data.</p>" : "<p class='klein'>Not available.</p>") + "</div></div>";
 
+    html += engpassKarte(eng);
     var hinw = [];
     ["wheat_flour", "rice", "oil", "toilet_paper", "insulin"].forEach(function (id) {
       var rw = reichweite(id);
@@ -1079,16 +1120,22 @@
     if (darfStellen()) {
       html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>Distribution point</th><th>Type</th><th>Address</th><th>Distribution</th>" +
         BESTAND_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
-      liste.slice().sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "en"); }).forEach(function (st) {
+      var engMap = {}, engIds = {}, engListe = engpaesse();
+      engListe.forEach(function (e) { engMap[e.st.ausgabestelle_id + "|" + e.art] = e.stufe; engIds[e.st.ausgabestelle_id] = 1; });
+      html = html.replace("<div class='karte'>", "<div class='karte'><p class='filterzeile'><label><input type='checkbox' id='engpass-nur'" + (engNur ? " checked" : "") + "> " + ENG_T.nur + "</label> <span class='klein' id='engpass-anzahl'>" +
+        Object.keys(engIds).length + " " + ENG_T.anzahl + "</span></p><p class='hinweis'>" + ENG_T.legende + "</p>");
+      liste.filter(function (st) { return !engNur || engIds[st.ausgabestelle_id]; }).sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "en"); }).forEach(function (st) {
         var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
         html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc(typLabel(st.typ)) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.rolle === "kern_insulin" ? "Insulin" : istKern(st) ? "Food and hygiene articles" : "not included") + "</td>" +
           BESTAND_ARTIKEL.map(function (id) {
             var b = D.bestaende.filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
-            return "<td class='num'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
+            var sf = engMap[st.ausgabestelle_id + "|" + id];
+            return "<td class='num" + (sf ? " engpass-" + sf : "") + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
           }).join("") + "</tr>";
       });
       html += "</tbody></table><p class='hinweis'>Stock: scenario data. Distribution points: fictional names and addresses. No partnership with any business.</p></div>";
       host.innerHTML = html;
+      $("engpass-nur").onchange = function () { engNur = $("engpass-nur").checked; renderAusgabestellen(host); };
       return;
     }
     var typen = {}, kern = 0;
