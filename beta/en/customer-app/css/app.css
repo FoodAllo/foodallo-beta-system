@@ -329,7 +329,7 @@ footer.app-foot {
 .lk-scan-hinweis { font-size: 0.85rem; font-weight: 600; }
 html.lk-gross-offen, html.lk-gross-offen body { overflow: hidden; }
 .lk-gross { position: fixed; inset: 0; z-index: 1000; background: #fff; color: #000; color-scheme: light; }
-.lk-gross-zu { position: absolute; top: 4px; right: 6px; z-index: 2; font: inherit; font-weight: 700; font-size: 0.85rem; line-height: 1; height: 34px; padding: 0 0.7rem; border-radius: 999px; border: 2px solid #000; background: #fff; color: #000; }
+.lk-gross-zu { position: absolute; top: 0; right: 6px; z-index: 2; font: inherit; font-weight: 700; font-size: 0.85rem; line-height: 1; height: 44px; min-width: 44px; min-height: 44px; padding: 0 0.7rem; border-radius: 999px; border: 2px solid #000; background: #fff; color: #000; }
 .lk-gross-tipp { position: absolute; top: 12px; left: 8px; margin: 0; font-size: 0.75rem; line-height: 1.2; color: #000; max-width: calc(100% - 8.5rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lk-gross-box { position: absolute; background: transparent; }
 .lk-gross-code { display: block; position: absolute; }

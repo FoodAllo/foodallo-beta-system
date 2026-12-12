@@ -148,6 +148,8 @@
     gross = null;
     window.removeEventListener("resize", grossLayout);
     document.removeEventListener("keydown", g.taste);
+    if (g.sicht) document.removeEventListener("visibilitychange", g.sicht);
+    (g.hintergrund || []).forEach(function (c) { c.inert = false; });
     if (g.sperre && g.sperre.release) g.sperre.release().catch(function () {});
     if (g.el.parentNode) g.el.parentNode.removeChild(g.el);
     document.documentElement.classList.remove("lk-gross-offen");
@@ -166,15 +168,38 @@
     el.innerHTML = '<button type="button" class="lk-gross-zu" aria-label="Close">✕ Close</button>' +
       '<p class="lk-gross-tipp">Turn the screen brightness up · Tap to close</p><div class="lk-gross-box"></div>';
     document.body.appendChild(el);
+    // Block the background for keyboard and screen readers while the barcode is shown large
+    var hintergrund = [];
+    if ("inert" in HTMLElement.prototype) Array.prototype.forEach.call(document.body.children, function (x) { if (x !== el && !x.inert) { x.inert = true; hintergrund.push(x); } });
     document.documentElement.classList.add("lk-gross-offen");
-    gross = { el: el, box: el.querySelector(".lk-gross-box"), code: code, nummer: nummer || "", zurueck: ausloeser, sperre: null };
-    gross.taste = function (ev) { if (ev.key === "Escape") grossSchliessen(); };
+    gross = { el: el, box: el.querySelector(".lk-gross-box"), code: code, nummer: nummer || "", zurueck: ausloeser, sperre: null, hintergrund: hintergrund };
+    gross.taste = function (ev) {
+      if (ev.key === "Escape" || ev.key === "Esc") { ev.preventDefault(); grossSchliessen(); return; }
+      if (ev.key !== "Tab" || !gross) return;
+      // Keep focus inside the dialog (only button: "Close")
+      var liste = Array.prototype.filter.call(gross.el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled; });
+      if (!liste.length) { ev.preventDefault(); return; }
+      var erste = liste[0], letzte = liste[liste.length - 1], aktiv = document.activeElement;
+      if (!gross.el.contains(aktiv)) { ev.preventDefault(); (ev.shiftKey ? letzte : erste).focus(); }
+      else if (ev.shiftKey && aktiv === erste) { ev.preventDefault(); letzte.focus(); }
+      else if (!ev.shiftKey && aktiv === letzte) { ev.preventDefault(); erste.focus(); }
+    };
     el.addEventListener("click", grossSchliessen);
     document.addEventListener("keydown", gross.taste);
     window.addEventListener("resize", grossLayout);
     grossLayout();
     el.querySelector(".lk-gross-zu").focus();
     var g = gross;
+    // The browser releases the wake lock when the page is hidden: request it again when the page returns
+    g.sicht = function () {
+      if (!gross || gross !== g || document.hidden) return;
+      try {
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          navigator.wakeLock.request("screen").then(function (s) { if (gross === g) g.sperre = s; else s.release(); }).catch(function () {});
+        }
+      } catch (e) { /* ohne Wake Lock weiter */ }
+    };
+    document.addEventListener("visibilitychange", g.sicht);
     try {
       if (navigator.wakeLock && navigator.wakeLock.request) {
         navigator.wakeLock.request("screen").then(function (s) { if (gross === g) g.sperre = s; else s.release(); }).catch(function () {});

@@ -84,7 +84,7 @@ ok("no forbidden words (free, kostenlos, ready to use, startklar, no profit moti
 const code = alle.filter(p => p.endsWith(".js") && !KERN_AUSNAHME(p)).map(p => fs.readFileSync(p, "utf8")).join("\n");
 ok('code uses "en-GB" and no "de-DE"/"de" locale', /toLocaleString\("en-GB"/.test(code) && /toLocaleDateString\("en-GB"/.test(code) && !/"de-DE"|'de-DE'|toLocale\w*\("de"/.test(code));
 const sw = fs.readFileSync(path.join(APP, "sw.js"), "utf8");
-ok("service worker: own cache foodallo-customer-app-en-5, no German cache name", /const CACHE = "foodallo-customer-app-en-5"/.test(sw) && !/public-\d+/.test(sw));
+ok("service worker: own cache foodallo-customer-app-en-6, no German cache name", /const CACHE = "foodallo-customer-app-en-6"/.test(sw) && !/public-\d+/.test(sw));
 ok("service worker: /v1/, /de/v1/ and /en/v1/ never cached", /\^\\\/\(de\\\/\|en\\\/\)\?v1\\\//.test(sw));
 ok("service worker caches nothing outside this directory (only ./ paths)", [...sw.matchAll(/^\s+"(\.[^"]*)",?$/gm)].length > 20 && !/"\.\.\//.test(sw));
 ok("app code loads nothing from ../ (self-contained, easy to move)", !/["']\.\.\//.test(code.replace(/\.\.\/customer-app/g, "")));
@@ -142,10 +142,19 @@ for (const p of alle.filter(text)) { // app files only, without tests/
 ok('0x "collection point(s)" in beta/en/customer-app/ (without tests/)', cpTreffer.length === 0, cpTreffer.join(", "));
 ok('0x "fictitious" in beta/en/customer-app/ (without tests/)', fiTreffer.length === 0, fiTreffer.join(", "));
 
-// 7) the German app and the other apps are untouched (compared with the last commit, only if git is available)
+// 6d) System name rule (since 11.12.2026): no "Konzept"/"concept" outside technical foodallo-open-concept URLs, in beta/en/customer-app/ and beta/customer-app/
+const kTreffer = [];
+for (const wurzel of [APP, DE]) for (const p of walkFiles(wurzel, [])) {
+  if (!/\.(js|json|jsonl|html|css|md|webmanifest|txt)$/.test(p)) continue;
+  const t = fs.readFileSync(p, "utf8").replace(/foodallo-open-concept/gi, " ");
+  const m = t.match(new RegExp("kon" + "zept|" + "conc" + "ept", "gi"));  // split so this test file does not match itself if (m) kTreffer.push(path.relative(REPO, p) + " (" + m.length + ")");
+}
+ok('0x "Konzept"/"concept" outside foodallo-open-concept URLs in beta/en/customer-app/ and beta/customer-app/ (incl. tests)', kTreffer.length === 0, kTreffer.join(", "));
+
+// 7) Kern, Retail, Desktop, website and shared data are untouched (compared with the last commit, only if git is available); beta/customer-app is excluded because DE and EN are changed together
 try {
-  const diff = cp.execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "beta/customer-app", "beta/kern", "beta/data", "beta/retail-app", "beta/desktop", "beta/schema", "beta/README.md", "index.html", "customer-app.html", "desktop.html", "retail-app.html"], { encoding: "utf8" }).trim();
-  ok("German app, Kern, Retail, Desktop and shared data: no changes in the working copy", diff === "", diff.split("\n").slice(0, 5).join(" | "));
+  const diff = cp.execFileSync("git", ["-C", REPO, "status", "--porcelain", "--", "beta/kern", "beta/data", "beta/retail-app", "beta/desktop", "beta/schema", "beta/README.md", "index.html", "customer-app.html", "desktop.html", "retail-app.html"], { encoding: "utf8" }).trim();
+  ok("Kern, Retail, Desktop and shared data: no changes in the working copy", diff === "", diff.split("\n").slice(0, 5).join(" | "));
 } catch (e) { console.log("skip git check: " + e.message.split("\n")[0]); }
 console.log((fails ? "FAIL " : "") + "FAILS " + fails + " (" + n + " checks)");
 process.exit(fails ? 1 : 0);
