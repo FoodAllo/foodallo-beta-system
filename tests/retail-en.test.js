@@ -144,7 +144,7 @@ function dateien(dir, acc) { for (const e of fs.readdirSync(dir, { withFileTypes
   await p.click('#k-einstellungen'); await p.waitForSelector('#s-einstellungen:not([hidden])');
   await p.evaluate(() => { document.querySelector('details.test').open = true; }); await p.click('#e-testdaten'); await p.waitForTimeout(500);
   pruefe('B settings with test data', await text()); await shot('09-settings');
-  ok('B settings: version en-v2', /Version en-v2/.test(await text()));
+  ok('B settings: version en-v3', /Version en-v3/.test(await text()));
   // pharmacy
   await p.locator('#s-einstellungen button', { hasText: 'End shift' }).first().click(); await p.waitForSelector('#s-schicht:not([hidden])', { timeout: 5000 });
   let apo = false;

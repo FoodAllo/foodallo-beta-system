@@ -22,7 +22,7 @@
     </div>
     <button type="button" class="kopf-menue" id="k-einstellungen" aria-label="Einstellungen">&#9881;</button>
   </header>
-  <p id="netz" class="netz" role="status" hidden></p>
+  <p id="netz" class="netz" role="status" aria-live="polite" hidden><span id="netz-text"></span> <button type="button" id="netz-senden" class="netz-knopf" hidden>Jetzt senden</button></p>
   <p id="fremd-stand" class="stand-hinweis" role="status" hidden></p>
   <p id="demo-reset" class="stand-hinweis" role="status" hidden></p>
   <div id="stoerung" class="banner" role="status" hidden>Versorgungsstörung Trinkwasser gemeldet – Trinkwasser darf ausgegeben werden.</div>
@@ -201,7 +201,7 @@
         <p class="leise klein">Speichert die Buchungen dieses Geräts als Datei. In dieser Beta wird die Datei nur auf diesem Gerät gespeichert und von keiner anderen Stelle eingelesen.</p>
         <label class="datei-knopf zweit">Melderegister laden<input type="file" id="e-einwohner" accept=".json,.csv,text/csv,application/json" hidden></label>
         <p id="e-einwohner-stand" class="leise klein"></p>
-        <p class="leise klein">Retail App <span data-app-version>Version v37</span></p>
+        <p class="leise klein">Retail App <span data-app-version>Version v38</span></p>
       </div>
       <details class="karte test">
         <summary>Testbetrieb</summary>
@@ -213,7 +213,7 @@
     </section>
   </main>
 
-  <footer class="fuss"><span class="beta">Beta</span> <span class="app-version" data-app-version>Version v37</span> · <span class="hinweis-fiktiv">Demonstration mit fiktiven Daten, nicht im Einsatz bei einer Behörde.</span><br>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap-Mitwirkende</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">Open Database License (ODbL) 1.0</a>. Ortsnamen durch Musterstadt und Musterdorf ersetzt.</footer>
+  <footer class="fuss"><span class="beta">Beta</span> <span class="app-version" data-app-version>Version v38</span> · <span class="hinweis-fiktiv">Demonstration mit fiktiven Daten, nicht im Einsatz bei einer Behörde.</span><br>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap-Mitwirkende</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">Open Database License (ODbL) 1.0</a>. Ortsnamen durch Musterstadt und Musterdorf ersetzt.</footer>
 
   <script src="../kern/foodallo_kern.js"></script>
   <script src="js/retail.js"></script>

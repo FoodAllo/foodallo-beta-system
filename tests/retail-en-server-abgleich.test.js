@@ -167,7 +167,18 @@ async function lauf(br, bt, opts) {
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version en-v2'), /Version en-v2/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version en-v3'), /Version en-v3/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+  }
+  { // 15 sichtbarer Sendestatus (v38 / en-v3): offen = Banner + Knopf, offline = Hinweis mit Anzahl, alles gesendet = verborgen
+    const { c, p, errs } = await neu(b, 2, () => 'abbruch'); await warte(p);
+    const t1 = await p.textContent('#netz-text'), sicht1 = await p.isVisible('#netz'), kn1 = await p.isVisible('#netz-senden');
+    ok(T('15 EN unsent bookings online: banner visible with count and button'), sicht1 && /^2 transaction\(s\) not yet sent to the server\./.test(t1.trim()) && kn1 && (await p.textContent('#netz-senden')).trim() === 'Send now', t1);
+    ok(T('15 EN banner is touch-sized and sticky'), await p.evaluate(() => { const k = document.getElementById('netz-senden').getBoundingClientRect(), s = getComputedStyle(document.getElementById('netz')); return k.height >= 44 && s.position === 'sticky'; }));
+    await c.setOffline(true); await p.waitForTimeout(300);
+    const t2 = await p.textContent('#netz-text'); ok(T('15 EN offline: offline text plus count, no button'), /^Offline/.test(t2.trim()) && /2 transaction\(s\) not yet sent to the server\./.test(t2) && !(await p.isVisible('#netz-senden')), t2);
+    ok(T('15 EN no page errors'), errs.length === 0, errs.join('|')); await c.close();
+    const g = await neu(b, 2, alleOk); await warte(g.p, 2000);
+    ok(T('15 EN all sent: banner hidden'), !(await g.p.isVisible('#netz')) && (await g.p.textContent('#netz-text')) === '', await g.p.textContent('#netz-text')); await g.c.close();
   }
   await b.close();
 }

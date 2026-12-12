@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "en-v2";
+  var APP_VERSION = "en-v3";
   var SPEICHER = "foodallo.retail.ereignisse.v1.en";
   var EXPORTIERT = "foodallo.retail.exportiert.v1.en";
   var SCHICHT = "foodallo.retail.schicht.v2.en";
@@ -202,7 +202,7 @@
     var d = ladeJson(ABGLEICH_SPEICHER, null);
     return d && d.schema === ABGLEICH_SCHEMA && Array.isArray(d.ereignisse) ? d : { schema: ABGLEICH_SCHEMA, version: ABGLEICH_VERSION, aktualisiert: null, ereignisse: [] };
   }
-  function abgleichSchreiben() { abgleichLokal(); serverPlanen(); }
+  function abgleichSchreiben() { abgleichLokal(); serverPlanen(); netz(); }
   function abgleichLokal() {
     if (!zustand) return;
     try {
@@ -281,6 +281,7 @@
     if (schicht) { kopf(); if ($("s-schicht").hidden) geh("start", true); }
   }
   function srvAnzeige() {
+    netz();
     var el = $("e-server"); if (!el) return;
     if (!srv.aktiv) { el.textContent = ""; return; }
     var z = srvZustand(), off = srvOffen(z).length, best = Object.keys(z.bestaetigt).length, abg = Object.keys(z.abgelehnt).length;
@@ -764,10 +765,16 @@
     $("stoerung").hidden = !(!istApotheke() && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
   }
 
-  function netz() {
-    var on = navigator.onLine;
-    $("netz").hidden = on;
-    $("netz").textContent = on ? "" : "Offline – transactions are saved on the device.";
+  function netz() {   // sichtbarer Sendestatus: offline / noch nicht gesendet (mit Knopf) / pausiert; verborgen, wenn alles gesendet ist
+    var el = $("netz"), tx = $("netz-text"), kn = $("netz-senden"); if (!el || !tx || !kn) return;
+    var on = navigator.onLine !== false, n = 0;
+    try { if (srv.aktiv) n = srvOffen(srvZustand()).length; } catch (e) { n = 0; }
+    var text = "", knopf = false, warn = false;
+    if (!on) { text = "Offline – transactions are saved on the device." + (n ? " " + n + " transaction(s) not yet sent to the server." : ""); }
+    else if (srv.gesperrt && n) { text = "Sending paused (response " + srv.gesperrt + "). Reload the page. Pending: " + n; warn = true; }
+    else if (n) { text = n + " transaction(s) not yet sent to the server."; knopf = true; warn = true; }
+    el.hidden = !text; el.classList.toggle("offen", warn && on);
+    tx.textContent = text; kn.hidden = !knopf;
   }
 
   function zeigeSchicht() {
@@ -1493,7 +1500,7 @@
     $("kamera-tippen").addEventListener("click", function () { var z = kameraZiel; kameraStop(); if (z) z.input.focus(); });
     $("kamera-wechseln").addEventListener("click", kameraWechseln);
     $("kamera-zoom").addEventListener("click", kameraZoom);
-    window.addEventListener("online", netz); window.addEventListener("offline", netz);
+    window.addEventListener("online", netz); window.addEventListener("offline", netz); if ($("netz-senden")) $("netz-senden").addEventListener("click", function () { serverSenden("online"); fremdHolen(); });
     window.addEventListener("popstate", function (e) {
       var s = e.state && e.state.s;
       if (!schicht) return geh("schicht", true);
