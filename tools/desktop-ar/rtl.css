@@ -1,0 +1,31 @@
+/* FoodAllo Arabic Desktop (/ar/desktop/): right-to-left adjustments on top of styles.css (unchanged copy of /de/).
+   Generated into beta/ar/desktop/assets/rtl.css by tools/desktop-ar/bauen.py. Logical properties put borders,
+   alignment and spacing on the reading side (right in RTL). */
+html[dir="rtl"] body { font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", Arial, "DejaVu Sans", sans-serif; line-height: 1.6; }
+html[dir="rtl"] .skip { left: auto; right: -999px; }
+html[dir="rtl"] .skip:focus { right: 8px; }
+html[dir="rtl"] th, html[dir="rtl"] td { text-align: start; }
+html[dir="rtl"] .num { text-align: end; }
+html[dir="rtl"] .kennzahl.warn, html[dir="rtl"] .kennzahl.krit, html[dir="rtl"] .kennzahl.ok { border-left: 1px solid var(--rand); }
+html[dir="rtl"] .kennzahl.warn { border-inline-start: 4px solid var(--warn); }
+html[dir="rtl"] .kennzahl.krit { border-inline-start: 4px solid var(--krit); }
+html[dir="rtl"] .kennzahl.ok { border-inline-start: 4px solid var(--ok); }
+html[dir="rtl"] .liste-hinweis li { border-left: 0; border-inline-start: 3px solid var(--warn); }
+html[dir="rtl"] .liste-hinweis li.krit { border-inline-start-color: var(--krit); }
+html[dir="rtl"] .abholung { border-left: 0; border-inline-start: 3px solid var(--akzent); }
+html[dir="rtl"] .reset-meldung { border-left-width: 1px; border-inline-start-width: 4px; }
+html[dir="rtl"] .reset-liste { margin: 8px 18px 14px 0; }
+html[dir="rtl"] .reset-knoepfe { text-align: end; }
+html[dir="rtl"] nav.reiter .zahl { margin-left: 0; margin-inline-start: 6px; }
+html[dir="rtl"] .swatch { margin-right: 0; margin-inline-end: 4px; }
+html[dir="rtl"] .ergaenzt { margin-left: 0; margin-inline-start: 4px; }
+html[dir="rtl"] .karten-vermerk { margin-left: 0; margin-inline-start: 8px; letter-spacing: 0; }
+html[dir="rtl"] .beta { letter-spacing: 0; }
+html[dir="rtl"] .karten-fuss { text-align: end; }
+html[dir="rtl"] .wasserzeichen { letter-spacing: .1em; }
+/* Codes, barcodes and card numbers stay left-to-right inside the Arabic card */
+html[dir="rtl"] .karten-code, html[dir="rtl"] .barcode-wrap, html[dir="rtl"] .kartennummer { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: start; }
+/* A6 card: barcode rotated on the physical right edge, content to its left (physical positions, same as /de/) */
+html[dir="rtl"] .kartenblatt.a6 { padding-right: calc(10px + 21mm); padding-left: 10px; }
+@media print { html[dir="rtl"] body.format-a6 .kartenblatt { padding: 0 21mm 0 0; } }
