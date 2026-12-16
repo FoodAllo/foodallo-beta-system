@@ -1,0 +1,89 @@
+{
+  "ags_wohnsitz": "14729140",
+  "ags_kreis": "14729",
+  "gebiet_kommune": "بلدة العينة",
+  "gebiet_kreis": "منطقة العينة",
+  "einwohner_amtlich_2025_12_31": {
+    "frohburg": 11975,
+    "landkreis_leipzig": 259516,
+    "quelle": "مكتب الإحصاء الرسمي، أعداد السكان حتى 31 ديسمبر 2025"
+  },
+  "planungsannahme_organigramm_keine_statistik": {
+    "annahme": true,
+    "unabhaengig": true,
+    "anteil_vulnerabel": 0.1,
+    "anteil_ohne_smartphone": 0.1,
+    "ueberschneidung_anteil": 0.0,
+    "frohburg_einwohner": 11975,
+    "frohburg_vulnerabel_gerundet": 1198,
+    "frohburg_ohne_smartphone_gerundet": 1198,
+    "frohburg_beides_gerundet": 0,
+    "frohburg_nur_vulnerabel": 1198,
+    "frohburg_nur_ohne_smartphone": 1198,
+    "frohburg_union": 2396,
+    "demo_register": {
+      "personen": 10,
+      "vulnerabel": [
+        "FA-P-14729140-000004"
+      ],
+      "ohne_smartphone": [
+        "FA-P-14729140-000003"
+      ],
+      "beides": [],
+      "hinweis": "10 أشخاص، 10 % لكل فئة، التداخل 0 وفقاً لـ ⁦ueberschneidung_anteil⁩. مستقل: يمكن أن يحمل الشخص العلامتين معاً إذا رُفعت النسبة."
+    },
+    "hinweis": "ليست إحصاءات رسمية. يمكن ضبط التداخل (0 ... الحد الأدنى من النصيبين)."
+  },
+  "stelle_mock": {
+    "stelle": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
+    "behoerde_amtlich": "إدارة بلدية بلدة العينة، جهة التسجيل المحلية",
+    "rolle_id": "ROLE_STADT_FROHBURG",
+    "anschrift": "ساحة السوق 13–15، بلدة العينة 12345",
+    "verfahren": "synthetisch",
+    "hinweis": "لا يوجد سجل سكان حقيقي ولا اتصال بأي جهة رسمية. تكتب نسخة ⁦Desktop⁩ الحدث ⁦IDENTITY_VERIFIED⁩ بصفة جهة التسجيل المحلية؛ وهذا التطبيق يقرأ الحدث فقط."
+  },
+  "kern_ausgabestellen_demo": [
+    "FA-R-14729140-0001",
+    "FA-R-14729140-0002",
+    "FA-R-14729140-0003",
+    "FA-R-14729140-0004",
+    "FA-R-14729140-0005",
+    "FA-R-14729140-0006",
+    "FA-R-14729140-0007",
+    "FA-R-14729140-0008",
+    "FA-R-14729140-0009"
+  ],
+  "geteilte_gutscheine": [
+    "FA-V-20261116-000001",
+    "FA-V-20261116-000002",
+    "FA-V-20261116-000003",
+    "FA-V-20261116-000004",
+    "FA-V-20261116-000005",
+    "FA-V-20261116-000006",
+    "FA-V-20261116-000007"
+  ],
+  "trinkwasser": {
+    "annahme": true,
+    "nur_bei_stoerung": true,
+    "stoerung_art": "trinkwasser",
+    "je_person_tag_l": 2,
+    "je_person_periode_l": 14,
+    "periode_tage": 7,
+    "quelle": "توصية الحماية المدنية، افتراض تخطيطي",
+    "ereignisse": [
+      "SUPPLY_DISRUPTION_DECLARED",
+      "SUPPLY_DISRUPTION_ENDED"
+    ],
+    "hinweis": "لا توجد علامة انقطاع محلية. يتوفر ماء الشرب فقط ما دام هناك ⁦SUPPLY_DISRUPTION⁩ نشط من نوع ماء الشرب للرمز ⁦AGS⁩ في سجل الأحداث المشترك. ولا تكتب الأحداث إلا نسخة ⁦Desktop⁩."
+  },
+  "toilettenpapier": {
+    "annahme": true,
+    "je_person_periode_rollen": 1,
+    "quelle": "افتراض تخطيطي"
+  },
+  "bezug": "haushalt",
+  "hinweis_gutschein": "المرجع هو الأسرة دائماً. الحصة الأساسية = مجموع حصص أفراد الأسرة. ويمكن لكل فرد مؤكد في الأسرة الاستلام. ولا يُسند ⁦gutschein_id⁩ إلا من نسخة ⁦Desktop⁩ (⁦VOUCHER_ISSUED⁩). ولا يُكتب ⁦IDENTITY_VERIFIED⁩ إلا من نسخة ⁦Desktop⁩ (جهة التسجيل المحلية)؛ ويكتب تطبيق ⁦Customer App⁩ الحدث ⁦PERSON_REGISTERED⁩ (نسخة عرض تجريبي محلية فقط).",
+  "optionen": {
+    "v12": true
+  }
+}

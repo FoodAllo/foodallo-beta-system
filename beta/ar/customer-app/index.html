@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8963c">
+  <meta name="color-scheme" content="only light">
+  <meta name="description" content="FoodAllo: بطاقة الحصص للأغذية ومستلزمات النظافة، وعند الحاجة ماء الشرب، في بلدة العينة. نسخة تجريبية.">
+  <title>FoodAllo – بلدة العينة</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">تخطٍّ إلى المحتوى</a>
+  <div id="online-banner" hidden role="status"></div>
+  <p class="demo-banner">عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية</p>
+
+  <header class="app-header">
+    <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
+    <div class="header-text">
+      <h1>FoodAllo</h1>
+      <p>بلدة العينة</p>
+    </div>
+    <div class="header-actions">
+      <span id="who" hidden></span>
+      <button type="button" class="btn ghost" id="btn-help">المساعدة</button>
+      <button type="button" class="btn ghost" id="btn-logout" hidden>تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section data-view="login">
+      <div class="card login-card">
+        <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
+        <h2>تسجيل الدخول</h2>
+        <p class="lede">سجّل الدخول برقم التسجيل ورمز <bdi dir="ltr">PIN</bdi> الخاص بك. بعد تأكيد هويتك ستظهر لك بطاقة الحصص الخاصة بأسرتك.</p>
+        <form id="login-form" autocomplete="on">
+          <label for="person-id">رقم التسجيل</label>
+          <input id="person-id" name="username" dir="ltr" autocomplete="username" spellcheck="false" required>
+          <label for="pin">PIN</label>
+          <input id="pin" name="password" dir="ltr" type="password" autocomplete="current-password" required>
+          <button type="submit" class="btn primary">تسجيل الدخول</button>
+        </form>
+        <p id="login-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-eid">تسجيل الدخول ببطاقة الهوية الإلكترونية</button>
+        <button type="button" class="btn linkish" id="btn-melde">التسجيل عبر جهة التسجيل المحلية</button>
+        <button type="button" class="btn linkish" id="btn-register">التسجيل لأول مرة</button>
+        <div class="besucher-zugang">
+          <p class="besucher-label">لتجربة هذا العرض التجريبي. تم التحقق من أسرتي <bdi dir="ltr">Meier</bdi> و<bdi dir="ltr">Becker</bdi>، ولديهما بطاقة الحصص الغذائية نفسها على الهاتف الذكي. أما أسرة <bdi dir="ltr">Mueller</bdi> فما زالت تنتظر التحقق من الهوية لدى جهة التسجيل المحلية. في هذا العرض التجريبي تنطبق بطاقات الحصص الغذائية دائماً على الأسبوع الحالي، من الاثنين إلى الأحد. ويمكن لـجهة التسجيل المحلية طباعة بطاقات الحصص الغذائية لجميع الأسر في نسخة <bdi dir="ltr">Desktop</bdi>.</p>
+          <button type="button" class="btn" id="btn-besucher-meier">جرّب بصفة أسرة <bdi dir="ltr">Meier</bdi> (بطاقة الحصص الغذائية)</button>
+          <button type="button" class="btn" id="btn-besucher-mueller">جرّب بصفة أسرة <bdi dir="ltr">Mueller</bdi> (التحقق من الهوية قيد الانتظار)</button>
+          <button type="button" class="btn" id="btn-besucher-becker">جرّب بصفة أسرة <bdi dir="ltr">Becker</bdi> (بطاقة الحصص الغذائية)</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="eid" hidden>
+      <div class="card">
+        <h2>تسجيل الدخول ببطاقة الهوية الإلكترونية</h2>
+        <p class="lede" id="eid-standin"></p>
+        <form id="eid-form">
+          <label for="eid-nachname">اسم العائلة</label>
+          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="eid-ausweis">رقم بطاقة الهوية</label>
+          <input id="eid-ausweis" name="ausweis" dir="ltr" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">التحقق من بيانات بطاقة الهوية (تشغيل تجريبي)</button>
+        </form>
+        <p id="eid-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-eid">العودة إلى تسجيل الدخول</button>
+      </div>
+    </section>
+
+    <section data-view="melde" hidden>
+      <div class="card">
+        <h2>التسجيل عبر جهة التسجيل المحلية</h2>
+        <p class="lede">سجّل هنا إذا لم تكن بطاقة هويتك مزودة بوظيفة الهوية الإلكترونية. بعد ذلك توجّه شخصياً إلى جهة التسجيل المحلية في بلدة العينة للتحقق من هويتك.</p>
+        <form id="melde-form">
+          <label for="melde-nachname">اسم العائلة</label>
+          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="melde-ausweis">رقم بطاقة الهوية</label>
+          <input id="melde-ausweis" name="ausweis" dir="ltr" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">حفظ التسجيل</button>
+        </form>
+        <p id="melde-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-melde">العودة إلى تسجيل الدخول</button>
+      </div>
+    </section>
+
+    <section data-view="register" hidden>
+      <div class="card">
+        <h2>التسجيل لأول مرة</h2>
+        <p class="lede">سجّل هنا إذا كنت تستخدم التطبيق لأول مرة. بعد ذلك تتحقق جهة التسجيل المحلية في بلدة العينة من هويتك. وعندئذ فقط تظهر بطاقة الحصص الخاصة بك.</p>
+        <form id="register-form">
+          <label for="reg-alter">إلى أي فئة عمرية تنتمي؟</label>
+          <select id="reg-alter" required>
+            <option value="adult" selected>البالغون</option>
+            <option value="elderly">كبار السن</option>
+            <option value="child">الأطفال</option>
+            <option value="infant">الرضّع</option>
+          </select>
+          <label for="reg-kanal">كيف تريد استخدام بطاقة الحصص؟</label>
+          <select id="reg-kanal" required>
+            <option value="app" selected>بهذا التطبيق</option>
+            <option value="papier">بـبطاقة الحصص الغذائية (على الورق)</option>
+          </select>
+          <button type="submit" class="btn primary">إرسال التسجيل</button>
+        </form>
+        <p id="reg-error" class="error" hidden role="alert"></p>
+        <div id="reg-result" hidden></div>
+        <button type="button" class="btn linkish" id="btn-back-login">العودة إلى تسجيل الدخول</button>
+      </div>
+    </section>
+
+    <section data-view="help" hidden>
+      <div id="help-root"></div>
+      <button type="button" class="btn linkish" id="btn-back-help">رجوع</button>
+    </section>
+
+    <section data-view="app" hidden>
+      <div id="voucher-root"></div>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <p class="beta">نسخة تجريبية</p>
+    <p class="demo-hinweis">عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية</p>
+    <p class="map-credit">بيانات الخريطة: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">المساهمون في <bdi dir="ltr">OpenStreetMap</bdi></a>، <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">ترخيص قاعدة البيانات المفتوحة</a></p>
+  </footer>
+
+  <noscript>
+    <p class="noscript">يحتاج هذا التطبيق إلى <bdi dir="ltr">JavaScript</bdi> في متصفحك.</p>
+  </noscript>
+
+  <script src="./kern/foodallo_kern.js"></script>
+  <script src="./data/ereignislog.js"></script>
+  <script src="js/voucher.js"></script>
+  <script src="js/woche.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/code39.js"></script>
+  <script src="js/abgleich.js"></script>
+  <script src="js/demokarte.js"></script>
+  <script src="./desktop/assets/melderegister.js"></script>
+  <script src="js/melderegister.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
