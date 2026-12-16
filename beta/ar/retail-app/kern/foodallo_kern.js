@@ -1,4 +1,4 @@
-/* FoodAllo shared core (English build): event model, rules and checks. Demonstration with fictional data. */
+/* FoodAllo shared core (Arabic build, identical rules; only the display separators of formatiereOrt/anzeigeNameEindeutig use the Arabic comma): event model, rules and checks. Demonstration with fictional data. */
 (function (root, factory) {
   var k = factory();
   if (typeof module === "object" && module.exports) module.exports = k;
@@ -82,7 +82,7 @@
     var kern = (ort + zusatz + " " + PLZ_ANZEIGE).trim();
     if (mitStrasse !== false && (d.strasse || d.hausnummer)) {
       var strasse = [d.hausnummer, d.strasse].filter(function (x) { return String(x || "").trim(); }).join(" ").trim();
-      return kern ? strasse + ", " + kern : strasse;
+      return kern ? strasse + "، " + kern : strasse;
     }
     return kern;
   }
@@ -105,7 +105,7 @@
     var d = anschriftVon(eintrag);
     var strasse = [d.strasse, d.hausnummer].filter(function (x) { return String(x || "").trim(); }).join(" ").trim();
     if (!strasse) return titel;
-    return titel + ", " + strasse;
+    return titel + "، " + strasse;
   }
 
   function papierkartenCode(pkId) {

@@ -125,11 +125,11 @@
   function einheit(e, n) { return (n === 1 && EINHEIT_1[e]) || EINHEIT[e] || ""; }
   function menge(x, e) { return zahl(x) + " " + einheit(e, Number(x)); }
   function zahlEin(v) { var n = parseFloat(String(v || "").replace(",", ".")); return isFinite(n) ? n : 0; }
-  function datum(d) { return WOCHENTAG[d.getDay()] + ", " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  function datum(d) { return WOCHENTAG[d.getDay()] + "، " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
   function uhrzeit(z) { var d = new Date(z); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
   function datumLang(z) { return new Date(z).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }); }
   function heute(z) { return new Date(z).toDateString() === new Date().toDateString(); }
-  function zeitText(z) { return (heute(z) ? "اليوم" : datumLang(z)) + ", " + uhrzeit(z) + ""; }
+  function zeitText(z) { return (heute(z) ? "اليوم" : datumLang(z)) + "، " + uhrzeit(z) + ""; }
   function kurzNr(id) { return String(id || "").replace(/[^0-9A-Za-z]/g, "").slice(-6); }
   function belegNr(bid) { return String(bid || "").slice(-4).toUpperCase(); }
   function art(id) { return zustand.artikel[id]; }
@@ -288,7 +288,7 @@
     var el = $("e-server"); if (!el) return;
     if (!srv.aktiv) { el.textContent = ""; return; }
     var z = srvZustand(), off = srvOffen(z).length, best = Object.keys(z.bestaetigt).length, abg = Object.keys(z.abgelehnt).length;
-    el.textContent = "المزامنة المشتركة (خادم العرض التجريبي): " + best + " مؤكدة، " + off + " قيد الانتظار" + (abg ? ", " + abg + " مرفوضة" : "") +
+    el.textContent = "المزامنة المشتركة (خادم العرض التجريبي): " + best + " مؤكدة، " + off + " قيد الانتظار" + (abg ? "، " + abg + " مرفوضة" : "") +
       (srv.gesperrt ? ". الإرسال متوقف حتى إعادة التحميل (الاستجابة " + srv.gesperrt + ")." : (off && navigator.onLine === false ? ". سيتم الإرسال فور عودة الجهاز إلى الاتصال." : ".")) +
       " الأجهزة الأخرى: " + fremd.zaehlt + " عملية استلام محتسبة" + (fremd.aktualisiert ? "، حتى الساعة " + uhrzeit(fremd.aktualisiert) : "") + "." +
       (fremd.ueberzogen.length ? " تنبيه: " + fremd.ueberzogen.length + " بند/بنود تم تجاوز رصيدها على عدة أجهزة دون اتصال (مُعلَّمة للمراجعة)." : "");
@@ -728,7 +728,7 @@
     ms.forEach(function (p) { var n = namen[p]; if (n && n.nachname) zaehl[n.nachname] = (zaehl[n.nachname] || 0) + 1; });
     Object.keys(zaehl).forEach(function (k) { if (!best || zaehl[k] > zaehl[best]) best = k; });
     if (!best) return "الأسرة (الاسم غير مسجل)";
-    return "الأسرة " + best + ", " + ms.length + (ms.length === 1 ? " شخص" : " أشخاص");
+    return "الأسرة " + best + "، " + ms.length + (ms.length === 1 ? " شخص" : " أشخاص");
   }
 
   function baueNamen(eintraege, zuordnung) {
@@ -1043,7 +1043,7 @@
       zeilen: [["المستلم", personName(vorgang.person_id, vorgang.person_nr)], ["الأسرة", haushaltName(gn.haushalt_id).replace(/^الأسرة /, "")],
         [gutscheinWort(gn), "رقم " + kurzNr(karte ? (vorgang.gescannt || gn.papierkarte_id) : gn.gutschein_id)],
         ["الإيصال", belegNr(posten[0].buchung_id)]],
-      fuss: rest.length ? "ما زال متاحاً هذا الأسبوع: " + rest.join(", ") + "." : "تم استلام كل شيء لهذا الأسبوع.",
+      fuss: rest.length ? "ما زال متاحاً هذا الأسبوع: " + rest.join("، ") + "." : "تم استلام كل شيء لهذا الأسبوع.",
       hinweis: istDemoGutschein(gn.gutschein_id) ? "بطاقة تجريبية: يُحفظ الصرف على هذا الجهاز فقط." : (karte ? "يرجى التوقيع بالأحرف الأولى على الكميات المسلَّمة في بطاقة الحصص الغذائية الورقية." : null),
       weiter: ["العميل التالي", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
@@ -1052,7 +1052,7 @@
   function zeigeBeleg(b) {
     var a = ast();
     var html = "<div class='beleg-kopf'><img src='icons/logo-farbe-900.png' alt='FoodAllo' width='180' height='39'>" +
-      "<p><strong>" + esc(stellenName(a)) + "</strong><br>" + esc(adresse(a)) + "<br>" + esc(datumLang(b.zeit)) + ", " + esc(uhrzeit(b.zeit)) + "</p></div>" +
+      "<p><strong>" + esc(stellenName(a)) + "</strong><br>" + esc(adresse(a)) + "<br>" + esc(datumLang(b.zeit)) + "، " + esc(uhrzeit(b.zeit)) + "</p></div>" +
       "<h1 class='beleg-titel'><span class='haken-ok' aria-hidden='true'>&#10003;</span> " + esc(b.titel) + "</h1><ul class='beleg-posten'>" +
       b.posten.map(function (p) { return "<li><span>" + esc(art(p.artikel_id).bezeichnung_de) + "</span><strong>" + esc((p.plus ? "+" : "") + menge(p.menge, p.einheit)) + "</strong></li>"; }).join("") + "</ul>" +
       "<dl class='beleg-daten'>" + (b.zeilen || []).map(function (z) { return "<dt>" + esc(z[0]) + "</dt><dd>" + codes(esc(z[1])) + "</dd>"; }).join("") + "</dl>" +
@@ -1172,7 +1172,7 @@
     var neu = wePositionen.map(function (p) { var e = art(p.artikel_id).einheit; return art(p.artikel_id).bezeichnung_de + " " + menge(vorher[p.artikel_id], e) + " → " + menge(bestand(p.artikel_id).menge, e); });
     wePositionen = []; weArtikel = null; $("we-lieferschein").value = ""; $("we-lieferant").value = ""; meldung("we-meldung", null);
     zeigeBeleg({ titel: "تم تسجيل البضائع الواردة", zeit: jetzt, posten: posten,
-      zeilen: [["إشعار التسليم", ls]].concat(lf ? [["المورّد", lf]] : []), fuss: "المخزون الآن: " + neu.join(", ") + ".",
+      zeilen: [["إشعار التسليم", ls]].concat(lf ? [["المورّد", lf]] : []), fuss: "المخزون الآن: " + neu.join("، ") + ".",
       weiter: ["تسجيل توريد آخر", function () { geh("wareneingang"); }] });
   }
 
