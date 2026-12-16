@@ -25,11 +25,3 @@ html[dir="rtl"] .steps li::before{left:auto;right:.75rem}
 html[dir="rtl"] .rule{border-left:0;border-right:4px solid var(--primary)}
 html[dir="rtl"] .app-intro{text-align:right}
 
-/* Hinweis zur Sprache der interaktiven Demo */
-.sprachhinweis{background:#fff7ea;border:2px dashed #e8963c;border-radius:.85rem;padding:1rem 1.15rem;margin:1.25rem 0 0}
-.sprachhinweis h2,.sprachhinweis h3{margin:0 0 .35rem;font-size:1.1rem}
-.sprachhinweis p{margin:.35rem 0}
-.sprachhinweis .btns,.btns-ar{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
-.btn-ar{display:inline-block;padding:.55rem 1rem;border-radius:.5rem;border:1px solid #2f3a22;background:#2f3a22;color:#f4f7ec;font-weight:600;text-decoration:none}
-.btn-ar.sek{background:transparent;color:#2f3a22}
-.btn-ar:hover,.btn-ar:focus{opacity:.88}
