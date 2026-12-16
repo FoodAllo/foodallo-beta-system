@@ -23,6 +23,9 @@ const pruefe = (name, text) => {
   ok(name + ": no German leftovers", d.length === 0, d.join(","));
   ok(name + ": no English leftovers", e.length === 0, e.join(",") + " | " + (e.length ? text.slice(Math.max(0, text.search(ENGLISCH) - 40), text.search(ENGLISCH) + 60).replace(/\n/g, " ") : ""));
   ok(name + ": no forbidden words", v.length === 0, v.join(","));
+  const alt = R.alteVarianten(text);
+  ok(name + ": no old term variants (brief terms)", alt.length === 0, alt.join(","));
+  ok(name + ": no voucher/Gutschein/قسيمة", !/voucher|gutschein|قسيمة|قسائم/i.test(text));
   ok(name + ": no dd.mm.yyyy dates, no German units, no Arabic-Indic digits", !/\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(text) && !/\b(Liter|Rolle|Rollen|Kilogramm)\b/.test(text) && !/[\u0660-\u0669]/.test(text), (text.match(/\b\d{1,2}\.\d{1,2}\.\d{4}\b|\b(Liter|Rolle|Rollen|Kilogramm)\b|[\u0660-\u0669]/) || [""])[0]);
 };
 const keinUeberlauf = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -41,11 +44,11 @@ const keinUeberlauf = p => p.evaluate(() => document.documentElement.scrollWidth
   const statisch = (await p.evaluate(() => [document.title, document.body.textContent.replace(/\s+/g, " ")].join("\n"))).replace(/[\u2066-\u2069]/g, "");
   pruefe(bn + " page (all sections, title)", statisch);
   const titel = (await p.title()).replace(/[\u2066-\u2069]/g, "");
-  ok(bn + ': title "FoodAllo – بلدة العينة"', titel === "FoodAllo – بلدة العينة", titel);
+  ok(bn + ': title "FoodAllo – مدينة نموذجية"', titel === "FoodAllo – مدينة نموذجية", titel);
   pruefe(bn + " login", await sammle(p, "main")); await shot("login");
   ok(bn + ": no horizontal overflow at 360 px (login)", await keinUeberlauf(p));
   const besucher = (await p.$$eval(".besucher-zugang button", x => x.map(e => e.textContent.trim()))).map(s => s.replace(/[\u2066-\u2069]/g, ""));
-  ok(bn + ": the three visitor buttons read (بطاقة الحصص الغذائية) / (التحقق من الهوية قيد الانتظار) / (بطاقة الحصص الغذائية)", JSON.stringify(besucher) === JSON.stringify(["جرّب بصفة أسرة Meier (بطاقة الحصص الغذائية)", "جرّب بصفة أسرة Mueller (التحقق من الهوية قيد الانتظار)", "جرّب بصفة أسرة Becker (بطاقة الحصص الغذائية)"]), besucher.join(" | "));
+  ok(bn + ": the three visitor buttons read (بطاقة الحصص الغذائية) / (بانتظار التحقق) / (بطاقة الحصص الغذائية)", JSON.stringify(besucher) === JSON.stringify(["جرّب بصفة أسرة Meier (بطاقة الحصص الغذائية)", "جرّب بصفة أسرة Mueller (بانتظار التحقق)", "جرّب بصفة أسرة Becker (بطاقة الحصص الغذائية)"]), besucher.join(" | "));
   ok(bn + ": login inputs for sign-in number and PIN are left-to-right", await p.evaluate(() => getComputedStyle(document.getElementById("person-id")).direction === "ltr" && getComputedStyle(document.getElementById("pin")).direction === "ltr"));
   // login error
   await p.fill("#person-id", "nobody"); await p.fill("#pin", "0"); await p.click("#login-form button[type=submit]"); await p.waitForTimeout(500);
@@ -72,15 +75,15 @@ const keinUeberlauf = p => p.evaluate(() => document.documentElement.scrollWidth
   // Müller
   await p.click("#btn-besucher-mueller"); await p.waitForTimeout(800);
   const mt = await sammle(p, "main"); pruefe(bn + " Müller (authentication pending)", mt); await shot("mueller-pending");
-  ok(bn + ": Müller has no food ration card and is told the details are being checked", !(await p.$(".lebensmittelkarte")) && /يجري التحقق من بياناتك/.test(mt));
+  ok(bn + ": Müller has no food ration card and is told the details are being checked", !(await p.$(".lebensmittelkarte")) && /بياناتك قيد المراجعة/.test(mt));
   await p.click("#btn-logout"); await p.waitForTimeout(300);
   // Meier
   await p.click("#btn-besucher-meier"); await p.waitForSelector(".lk-zusatzkarte"); await p.waitForTimeout(1000);
   const me = await sammle(p, "main"); pruefe(bn + " Meier (food ration card, drinking water ration card, issuing points)", me); await shot("meier-cards");
   const who = (await p.innerText("#who")).replace(/[\u2066-\u2069]/g, "");
-  ok(bn + ": Meier greeting Arabic, card titles, Arabic date (e.g. 7 ديسمبر 2026), units لتر/كغ", /مرحباً، أسرة Meier/.test(who) && /بطاقة الحصص الغذائية/.test(me) && /بطاقة حصص لماء الشرب/.test(me) && new RegExp("سارية هذا الأسبوع: من الاثنين، \\d{1,2} (" + MONATE + ") \\d{4} إلى الأحد، \\d{1,2} (" + MONATE + ") \\d{4}").test(me) && /56 لتر/.test(me) && /8 كغ/.test(me), who + " | " + (me.match(/سارية هذا الأسبوع[^\n]*/) || [""])[0]);
+  ok(bn + ": Meier greeting Arabic, card titles, Arabic date (e.g. 7 ديسمبر 2026), units لتر/كغ", /مرحباً، أسرة Meier/.test(who) && /بطاقة الحصص الغذائية/.test(me) && /بطاقة حصص مياه الشرب/.test(me) && new RegExp("سارية هذا الأسبوع: من الاثنين، \\d{1,2} (" + MONATE + ") \\d{4} إلى الأحد، \\d{1,2} (" + MONATE + ") \\d{4}").test(me) && /56 لتر/.test(me) && /8 كغ/.test(me), who + " | " + (me.match(/سارية هذا الأسبوع[^\n]*/) || [""])[0]);
   ok(bn + ": column headings تم استلامه / المتاح بعد (in the card markup; at 360 px the تم استلامه column is hidden by the responsive table, as in the English app)", await p.evaluate(() => { const h = [...document.querySelectorAll(".lk-tabelle thead th")].map(e => e.textContent.trim()); return h.includes("تم استلامه") && h.includes("المتاح بعد"); }));
-  ok(bn + ": issuing points are Arabic (بلدة العينة 12345, صيدلية) and table starts on the right", /بلدة العينة 12345/.test(me) && /صيدلية/.test(me) && !/Musterstadt|Sampletown/.test(me) && await p.evaluate(() => { const th = document.querySelector(".lk-tabelle tbody th"); const num = document.querySelector(".lk-tabelle tbody td.num"); return th.getBoundingClientRect().right > num.getBoundingClientRect().right && getComputedStyle(th).textAlign === "right"; }));
+  ok(bn + ": distribution points are Arabic (مدينة نموذجية 12345, صيدلية) and table starts on the right", /مدينة نموذجية 12345/.test(me) && /صيدلية/.test(me) && !/Musterstadt|Sampletown/.test(me) && await p.evaluate(() => { const th = document.querySelector(".lk-tabelle tbody th"); const num = document.querySelector(".lk-tabelle tbody td.num"); return th.getBoundingClientRect().right > num.getBoundingClientRect().right && getComputedStyle(th).textAlign === "right"; }));
   ok(bn + ": no horizontal overflow at 360 px (Meier)", await keinUeberlauf(p));
   // barcode geometry: container LTR, SVG not mirrored, bars start at the left quiet zone
   const bc = await p.evaluate(() => [...document.querySelectorAll(".lk-strichcode-platz")].map(pl => { const svg = pl.querySelector("svg"); const codes = svg ? [...svg.querySelectorAll("rect")].map(r => +r.getAttribute("x")) : []; return { dir: getComputedStyle(pl).direction, svgDir: svg ? getComputedStyle(svg).direction : null, transform: svg ? getComputedStyle(svg).transform : null, label: svg ? svg.getAttribute("aria-label") : "", code: pl.getAttribute("data-code"), breite: svg ? svg.getBoundingClientRect().width : 0, platz: pl.getBoundingClientRect().width }; }));

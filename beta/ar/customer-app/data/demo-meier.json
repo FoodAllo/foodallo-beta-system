@@ -17,19 +17,19 @@
   "gutschein_id_vorlage": "FA-V-{MONTAG_YYYYMMDD}-000229",
   "gutschein_quelle": "⁦VOUCHER_ISSUED⁩ في سجل أحداث العرض التجريبي لتطبيق ⁦Customer App⁩ ونسخة ⁦Desktop⁩ (عادي، القناة ⁦app⁩)، ويُنقل إلى الأسبوع الحالي عبر ربط الأسابيع",
   "zusatz_gutschein_id_vorlage": "FA-V-{MONTAG_YYYYMMDD}-000227",
-  "zusatz_gutschein_hinweis": "ماء الشرب بسبب انقطاع الإمدادات (56 لتراً لـ 4 أشخاص): بطاقة حصص لماء الشرب إضافية ومنفصلة، وليست في بطاقة الحصص الغذائية",
+  "zusatz_gutschein_hinweis": "مياه الشرب بسبب انقطاع الإمدادات (56 لتراً لـ 4 أشخاص): بطاقة حصص مياه الشرب إضافية ومنفصلة، وليست في بطاقة الحصص الغذائية",
   "zusatz_papierkarte_id": "FA-PK-14729140-000068",
   "zusatz_code_anzeige": "FA-PK-14729140-000068-75",
   "zusatz_code_barcode": "FAPK1472914000006875",
-  "zusatz_karte_hinweis": "بطاقة حصص لماء الشرب المطبوعة من نسخة ⁦Desktop⁩ (الرقم التالي المتاح بعد السجل). وتظهر في تطبيق ⁦Customer App⁩ كبطاقة حصص لماء الشرب خاصة بها مع رمز شريطي.",
+  "zusatz_karte_hinweis": "بطاقة حصص مياه الشرب المطبوعة من نسخة ⁦Desktop⁩ (الرقم التالي المتاح بعد السجل). وتظهر في تطبيق ⁦Customer App⁩ كبطاقة حصص مياه الشرب خاصة بها مع رمز شريطي.",
   "kanal": "app",
   "ags": "14729140",
   "anschrift": {
-    "strasse": "شارع العينة",
+    "strasse": "شارع نموذجي",
     "hausnummer": "2",
     "plz": "12345",
-    "ort": "بلدة العينة",
-    "ortsteil": "قرية العينة"
+    "ort": "مدينة نموذجية",
+    "ortsteil": "قرية نموذجية"
   },
   "personen": [
     {

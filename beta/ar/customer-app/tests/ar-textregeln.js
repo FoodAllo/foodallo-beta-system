@@ -16,7 +16,29 @@ const RE_DEUTSCH = new RegExp("(?<![\\p{L}\\p{N}_-])(" + DEUTSCHE_WOERTER.join("
 const RE_UMLAUT = /[äöüÄÖÜß]/g;
 // Forbidden words: the list of the English variant plus the forbidden Arabic word for a system design (FoodAllo is a system, never a design)
 const VERBOTEN = [/\bfree\b/i, /kostenlos/i, /ready to use/i, /startklar/i, /no profit motive/i, /kein gewinnziel/i, /not a commercial offer/i, /(?<![\p{L}\p{N}_])osm(?![\p{L}\p{N}_])/iu, /BF Leipzig/i, /sslip/i,
-  /مفهوم/, /مفاهيم/, /كونسبت/];
+  /مفهوم/, /مفاهيم/, /كونسبت/, /مجاني/];
+// Terms from the brief (16 Dec 2026). Required terms must be used; old variants must not appear any more.
+const BEGRIFFE = {
+  systemname: "FoodAllo – نظام للتأهب الغذائي في حالات الطوارئ",
+  demoHinweis: "عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية",
+  stadt: "مدينة نموذجية",
+  ortsteil: "قرية نموذجية",
+  strasse: "شارع نموذجي",
+  kreis: "منطقة نموذجية",
+  punkt: "نقطة توزيع",
+  punkte: "نقاط التوزيع",
+  karte: "بطاقة حصص غذائية",
+  karteBestimmt: "بطاقة الحصص الغذائية",
+  wasserKarte: "بطاقة حصص مياه الشرب",
+  wasser: "مياه الشرب",
+  behoerde: "مكتب التسجيل المدني",
+  verwaltung: "الإدارة البلدية",
+  wartend: ["قيد المراجعة", "بانتظار التحقق"]
+};
+// Old variants and words that must no longer appear (voucher/Gutschein only count as visible text, see ar-text-scan)
+const ALTE_VARIANTEN = [/العينة/, /ماء الشرب/, /بطاقة حصص لمياه/, /جهة التسجيل المحلية/, /جهة التسجيل/, /التحقق من الهوية قيد الانتظار/, /يجري التحقق من بياناتك/, /قيد التحقق/,
+  /بلدة نموذجية/, /Sampletown/i, /Sampleville/i, /Musterstadt/i, /قسيمة/, /قسائم/];
+function alteVarianten(s) { return ALTE_VARIANTEN.filter(r => r.test(String(s))).map(r => String(s).match(r)[0]); }
 function ohneNamen(s) { let t = String(s); for (const n of ERLAUBTE_NAMEN.slice().sort((a, b) => b.length - a.length)) t = t.split(n).join(" "); return t; }
 function deutscheReste(s) {
   const t = ohneNamen(s), out = new Set();
@@ -32,4 +54,4 @@ function lateinReste(s) {
 }
 function verbotene(s) { return VERBOTEN.filter(r => r.test(String(s))).map(String); }
 function hatArabisch(s) { return /[\u0600-\u06FF]/.test(String(s)); }
-module.exports = { ERLAUBTE_NAMEN, DEUTSCHE_WOERTER, RE_DEUTSCH, VERBOTEN, deutscheReste, lateinReste, verbotene, ohneNamen, hatArabisch };
+module.exports = { BEGRIFFE, ALTE_VARIANTEN, alteVarianten, ERLAUBTE_NAMEN, DEUTSCHE_WOERTER, RE_DEUTSCH, VERBOTEN, deutscheReste, lateinReste, verbotene, ohneNamen, hatArabisch };

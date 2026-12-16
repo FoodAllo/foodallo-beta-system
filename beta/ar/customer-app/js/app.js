@@ -781,7 +781,7 @@
       positionen: pos,
       lokal: Abgleich.groesser(retailLokalFuer(karte.haushalt_id, periode), externFuer(karte, periode)),
       abgeholtHinweis: "يعرض «تم استلامه» عمليات الاستلام في مجموعة البيانات المشتركة وتلك التي سُجّلت في هذا المتصفح في تطبيق ⁦Retail App⁩.",
-      trinkwasserHinweis: "لا يتوفر ماء الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص لماء الشرب منفصلة.",
+      trinkwasserHinweis: "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص مياه الشرب منفصلة.",
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط."
     });
   }
@@ -805,13 +805,13 @@
       UI: UI,
       zusatzkarte: true,
       idSuffix: "-zusatz",
-      titel: "بطاقة حصص لماء الشرب",
+      titel: "بطاقة حصص مياه الشرب",
       statusText: verfallen ? "منتهية الصلاحية" : null,
-      positionen: [{ artikel_id: "water", bezeichnung: "ماء الشرب", einheit: "L", je_person: n ? Math.round(menge / n * 1000) / 1000 : menge, zugeteilt_max: menge, eingeloest: 0 }],
+      positionen: [{ artikel_id: "water", bezeichnung: "مياه الشرب", einheit: "L", je_person: n ? Math.round(menge / n * 1000) / 1000 : menge, zugeteilt_max: menge, eingeloest: 0 }],
       lokal: externZusatz(karte, periode),
-      abgeholtHinweis: "يعرض «تم استلامه» عمليات الاستلام على بطاقة حصص لماء الشرب هذه في مجموعة البيانات المشتركة وتلك التي سُجّلت في هذا المتصفح في تطبيق ⁦Retail App⁩.",
-      mengenHinweis: "لا يتوفر ماء الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، للأسرة كلها في بطاقة حصص لماء الشرب هذه." +
-        (verfallen ? " انتهى انقطاع الإمدادات، ولذلك لم تعد بطاقة حصص لماء الشرب هذه سارية." : ""),
+      abgeholtHinweis: "يعرض «تم استلامه» عمليات الاستلام على بطاقة حصص مياه الشرب هذه في مجموعة البيانات المشتركة وتلك التي سُجّلت في هذا المتصفح في تطبيق ⁦Retail App⁩.",
+      mengenHinweis: "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، للأسرة كلها في بطاقة حصص مياه الشرب هذه." +
+        (verfallen ? " انتهى انقطاع الإمدادات، ولذلك لم تعد بطاقة حصص مياه الشرب هذه سارية." : ""),
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط."
     });
   }

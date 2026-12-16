@@ -146,10 +146,40 @@ ok("icons identical to the English copy", fs.readdirSync(path.join(APP, "icons")
 // 7) English wording leftovers that must not appear as text: voucher
 ok("0x voucher as text (internal protocol, file, DOM/CSS and JS names excepted)", alle.filter(text).every(p => { let t = rd(p); for (const r of [/VOUCHER_[A-Z_]*/g, /voucher\.js/gi, /voucher-root/gi, /voucher-head/gi, /class=(["'])card voucher\1/gi, /\b(?:FoodAllo|render|build|derive|desktop|shared)Vouchers?(?:For|Status)?\b/g]) t = t.replace(r, " "); return !/voucher/i.test(t); }));
 
+// 7b) terms from the brief: required terms present, old variants absent (all files of the app incl. README, data notes and tests)
+const alleText = alle.filter(text); // app files without tests (the tests name the old variants themselves)
+const inhalt = f => rd(f).replace(/\\u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)));
+const gesamt = alle.filter(text).map(inhalt).join("\n");
+const B = R.BEGRIFFE;
+const pflicht = [["system name", B.systemname], ["demo notice", B.demoHinweis], ["city " + B.stadt, B.stadt], ["district " + B.ortsteil, B.ortsteil], ["street " + B.strasse, B.strasse],
+  ["distribution point " + B.punkt + " (or " + "نقطة التوزيع)", B.punkt], ["distribution points " + B.punkte, B.punkte], ["food ration card (definite) " + B.karteBestimmt, B.karteBestimmt],
+  ["drinking water ration card " + B.wasserKarte, B.wasserKarte], ["drinking water " + B.wasser, B.wasser], ["civil registration office " + B.behoerde, B.behoerde],
+  ["municipal administration " + B.verwaltung, B.verwaltung], ["pending " + B.wartend[0], B.wartend[0]], ["pending " + B.wartend[1], B.wartend[1]]];
+const fehlend = pflicht.filter(([, s]) => !gesamt.includes(s) && !(s === B.punkt && gesamt.includes("نقطة التوزيع"))).map(([n]) => n);
+ok("brief terms are used (" + pflicht.length + " terms: system name, demo notice, city, district, street, distribution points, food ration card, drinking water ration card, registration office, municipal administration, pending)", fehlend.length === 0, fehlend.join(", "));
+ok("system name in the page description and the manifest description", inhalt(path.join(APP, "index.html")).includes(B.systemname) && man.description.includes(B.systemname));
+ok('demo notice in the page: "' + B.demoHinweis + '"', inhalt(path.join(APP, "index.html")).includes(B.demoHinweis));
+ok("city with postcode: مدينة نموذجية 12345", gesamt.includes("مدينة نموذجية 12345"));
+const altTreffer = [];
+for (const p of alleText) { const a = R.alteVarianten(inhalt(p).replace(/foodallo-open-concept/gi, " ")); if (a.length) altTreffer.push(rel(p) + " " + [...new Set(a)].join(",")); }
+ok("old variants no longer appear (former city/district names with العينة, ماء الشرب, جهة التسجيل, old pending wording, قسيمة, Sampletown ...) in " + alleText.length + " files incl. tests", altTreffer.length === 0, altTreffer.join(" || "));
+const qTreffer = [];
+for (const p of alle.filter(text)) {
+  let t = inhalt(p);
+  for (const r of [/VOUCHER_[A-Z_]*/g, /voucher\.js/gi, /voucher-root/gi, /voucher-head/gi, /class=(["'])card voucher\1/gi, /\b(?:FoodAllo|render|build|derive|desktop|shared)Vouchers?(?:For|Status)?\b/g, /\bgutschein[a-z_]*/gi]) t = t.replace(r, " ");
+  let sichtbarTeile;
+  if (p.endsWith(".js")) sichtbarTeile = tokens(t).map(x => x[1]);
+  else if (p.endsWith(".json")) { sichtbarTeile = []; const w = x => { if (Array.isArray(x)) x.forEach(w); else if (x && typeof x === "object") Object.values(x).forEach(w); else if (typeof x === "string") sichtbarTeile.push(x); }; w(JSON.parse(t)); }
+  else sichtbarTeile = [t.replace(/<[^>]+>/g, " ")];
+  const m = sichtbarTeile.filter(s => /[\u0600-\u06FF]/.test(s) && /voucher|gutschein|قسيمة|قسائم/i.test(s));
+  if (m.length) qTreffer.push(rel(p) + " " + m[0].slice(0, 60));
+}
+ok("0x voucher, Gutschein or قسيمة in visible (Arabic) text", qTreffer.length === 0, qTreffer.join(" || "));
+
 // 8) only beta/ar/customer-app/ changed
 try {
-  const diff = cp.execFileSync("git", ["-C", REPO, "status", "--porcelain", "-uall"], { encoding: "utf8" }).trim().split("\n").filter(Boolean);
-  const fremd = diff.filter(l => !l.slice(3).startsWith("beta/ar/customer-app/"));
+  const diff = cp.execFileSync("git", ["-C", REPO, "status", "--porcelain", "-uall"], { encoding: "utf8" }).split("\n").filter(l => l.trim()).map(l => l.trim());
+  const fremd = diff.filter(l => !l.replace(/^\S+\s+/, "").startsWith("beta/ar/customer-app/"));
   ok("only files under beta/ar/customer-app/ are new or changed", fremd.length === 0, fremd.slice(0, 5).join(" | "));
 } catch (e) { console.log("skip git check: " + e.message.split("\n")[0]); }
 console.log((fails ? "FAIL " : "") + "FAILS " + fails + " (" + n + " checks)");

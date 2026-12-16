@@ -270,7 +270,7 @@
   function anschriftText(a) {
     if (!a) return "";
     var teil = a.ortsteil && a.ortsteil !== a.ort ? " (" + a.ortsteil + ")" : "";
-    return [[a.strasse, a.hausnummer].filter(Boolean).join(" "), ((a.ort || "بلدة العينة") + " " + (a.plz || "12345") + teil).trim()].filter(Boolean).join(", ");
+    return [[a.strasse, a.hausnummer].filter(Boolean).join(" "), ((a.ort || "مدينة نموذجية") + " " + (a.plz || "12345") + teil).trim()].filter(Boolean).join(", ");
   }
 
   function render(opts) {
@@ -312,7 +312,7 @@
     var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
     html += '<header class="lk-kopf">';
     html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "بطاقة الحصص الغذائية") + ' <span class="lk-vermerk">عرض تجريبي</span></h2>';
-    html += '<p class="lk-amt">بلدة العينة · جهة التسجيل المحلية</p>';
+    html += '<p class="lk-amt">مدينة نموذجية · مكتب التسجيل المدني</p>';
     html += "</header>";
     html += '<p class="lk-status">الحالة: ' + (opts.statusText ? '<span class="pill status-gueltig">' + esc(opts.statusText) + "</span>" : '<span class="pill status-gueltig">سارية</span>') +
       (alles ? ' <span class="pill status-ausgeschoepft">تم استلام الكل</span>' : (irgendwas ? ' <span class="pill status-teilweise_eingeloest">تم الاستلام جزئياً</span>' : "")) + "</p>";
@@ -354,8 +354,8 @@
     html += "</tbody></table>";
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">تنطبق الكميات على الأسرة كلها ولكل أسبوع، مثلاً لفة واحدة من ورق المرحاض لكل شخص. ' +
-      esc(opts.trinkwasserHinweis || "لا يتوفر ماء الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص لماء الشرب منفصلة.") + "</p>");
-    html += "<p>طريقة استخدام البطاقة: اعرض البطاقة في المتجر. يمسح المتجر الرمز الشريطي أو يُدخل رقم البطاقة.</p>";
+      esc(opts.trinkwasserHinweis || "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص مياه الشرب منفصلة.") + "</p>");
+    html += "<p>طريقة استخدام البطاقة: اعرض البطاقة في نقطة التوزيع. تمسح نقطة التوزيع الرمز الشريطي أو يُدخل رقم البطاقة.</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط. يسجّل تطبيق \u2066Retail App\u2069 عمليات الاستلام على هذه البطاقة على الجهاز المعني فقط، وليس في مجموعة البيانات المشتركة.") + "</p>";
     html += "</section>";
     return html;

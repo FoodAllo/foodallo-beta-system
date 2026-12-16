@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8963c">
   <meta name="color-scheme" content="only light">
-  <meta name="description" content="FoodAllo: بطاقة الحصص للأغذية ومستلزمات النظافة، وعند الحاجة ماء الشرب، في بلدة العينة. نسخة تجريبية.">
-  <title>FoodAllo – بلدة العينة</title>
+  <meta name="description" content="FoodAllo – نظام للتأهب الغذائي في حالات الطوارئ: بطاقة الحصص للأغذية ومستلزمات النظافة، وعند الحاجة مياه الشرب، في مدينة نموذجية. نسخة تجريبية.">
+  <title>FoodAllo – مدينة نموذجية</title>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -25,7 +25,7 @@
     <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
     <div class="header-text">
       <h1>FoodAllo</h1>
-      <p>بلدة العينة</p>
+      <p>مدينة نموذجية</p>
     </div>
     <div class="header-actions">
       <span id="who" hidden></span>
@@ -49,12 +49,12 @@
         </form>
         <p id="login-error" class="error" hidden role="alert"></p>
         <button type="button" class="btn linkish" id="btn-eid">تسجيل الدخول ببطاقة الهوية الإلكترونية</button>
-        <button type="button" class="btn linkish" id="btn-melde">التسجيل عبر جهة التسجيل المحلية</button>
+        <button type="button" class="btn linkish" id="btn-melde">التسجيل عبر مكتب التسجيل المدني</button>
         <button type="button" class="btn linkish" id="btn-register">التسجيل لأول مرة</button>
         <div class="besucher-zugang">
-          <p class="besucher-label">لتجربة هذا العرض التجريبي. تم التحقق من أسرتي <bdi dir="ltr">Meier</bdi> و<bdi dir="ltr">Becker</bdi>، ولديهما بطاقة الحصص الغذائية نفسها على الهاتف الذكي. أما أسرة <bdi dir="ltr">Mueller</bdi> فما زالت تنتظر التحقق من الهوية لدى جهة التسجيل المحلية. في هذا العرض التجريبي تنطبق بطاقات الحصص الغذائية دائماً على الأسبوع الحالي، من الاثنين إلى الأحد. ويمكن لـجهة التسجيل المحلية طباعة بطاقات الحصص الغذائية لجميع الأسر في نسخة <bdi dir="ltr">Desktop</bdi>.</p>
+          <p class="besucher-label">لتجربة هذا العرض التجريبي. تم التحقق من أسرتي <bdi dir="ltr">Meier</bdi> و<bdi dir="ltr">Becker</bdi>، ولديهما بطاقة الحصص الغذائية نفسها على الهاتف الذكي. أما أسرة <bdi dir="ltr">Mueller</bdi> فما زالت تنتظر التحقق من الهوية لدى مكتب التسجيل المدني. في هذا العرض التجريبي تنطبق بطاقات الحصص الغذائية دائماً على الأسبوع الحالي، من الاثنين إلى الأحد. ويمكن لمكتب التسجيل المدني طباعة بطاقات الحصص الغذائية لجميع الأسر في نسخة <bdi dir="ltr">Desktop</bdi>.</p>
           <button type="button" class="btn" id="btn-besucher-meier">جرّب بصفة أسرة <bdi dir="ltr">Meier</bdi> (بطاقة الحصص الغذائية)</button>
-          <button type="button" class="btn" id="btn-besucher-mueller">جرّب بصفة أسرة <bdi dir="ltr">Mueller</bdi> (التحقق من الهوية قيد الانتظار)</button>
+          <button type="button" class="btn" id="btn-besucher-mueller">جرّب بصفة أسرة <bdi dir="ltr">Mueller</bdi> (بانتظار التحقق)</button>
           <button type="button" class="btn" id="btn-besucher-becker">جرّب بصفة أسرة <bdi dir="ltr">Becker</bdi> (بطاقة الحصص الغذائية)</button>
         </div>
       </div>
@@ -78,8 +78,8 @@
 
     <section data-view="melde" hidden>
       <div class="card">
-        <h2>التسجيل عبر جهة التسجيل المحلية</h2>
-        <p class="lede">سجّل هنا إذا لم تكن بطاقة هويتك مزودة بوظيفة الهوية الإلكترونية. بعد ذلك توجّه شخصياً إلى جهة التسجيل المحلية في بلدة العينة للتحقق من هويتك.</p>
+        <h2>التسجيل عبر مكتب التسجيل المدني</h2>
+        <p class="lede">سجّل هنا إذا لم تكن بطاقة هويتك مزودة بوظيفة الهوية الإلكترونية. بعد ذلك توجّه شخصياً إلى مكتب التسجيل المدني في مدينة نموذجية للتحقق من هويتك.</p>
         <form id="melde-form">
           <label for="melde-nachname">اسم العائلة</label>
           <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
@@ -95,7 +95,7 @@
     <section data-view="register" hidden>
       <div class="card">
         <h2>التسجيل لأول مرة</h2>
-        <p class="lede">سجّل هنا إذا كنت تستخدم التطبيق لأول مرة. بعد ذلك تتحقق جهة التسجيل المحلية في بلدة العينة من هويتك. وعندئذ فقط تظهر بطاقة الحصص الخاصة بك.</p>
+        <p class="lede">سجّل هنا إذا كنت تستخدم التطبيق لأول مرة. بعد ذلك تتحقق مكتب التسجيل المدني في مدينة نموذجية من هويتك. وعندئذ فقط تظهر بطاقة الحصص الخاصة بك.</p>
         <form id="register-form">
           <label for="reg-alter">إلى أي فئة عمرية تنتمي؟</label>
           <select id="reg-alter" required>

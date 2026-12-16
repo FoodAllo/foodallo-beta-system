@@ -1,8 +1,8 @@
 {
   "ags_wohnsitz": "14729140",
   "ags_kreis": "14729",
-  "gebiet_kommune": "بلدة العينة",
-  "gebiet_kreis": "منطقة العينة",
+  "gebiet_kommune": "مدينة نموذجية",
+  "gebiet_kreis": "منطقة نموذجية",
   "einwohner_amtlich_2025_12_31": {
     "frohburg": 11975,
     "landkreis_leipzig": 259516,
@@ -36,11 +36,11 @@
   },
   "stelle_mock": {
     "stelle": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
-    "behoerde_amtlich": "إدارة بلدية بلدة العينة، جهة التسجيل المحلية",
+    "behoerde_amtlich": "الإدارة البلدية لمدينة نموذجية، مكتب التسجيل المدني",
     "rolle_id": "ROLE_STADT_FROHBURG",
-    "anschrift": "ساحة السوق 13–15، بلدة العينة 12345",
+    "anschrift": "ساحة السوق 13–15، مدينة نموذجية 12345",
     "verfahren": "synthetisch",
-    "hinweis": "لا يوجد سجل سكان حقيقي ولا اتصال بأي جهة رسمية. تكتب نسخة ⁦Desktop⁩ الحدث ⁦IDENTITY_VERIFIED⁩ بصفة جهة التسجيل المحلية؛ وهذا التطبيق يقرأ الحدث فقط."
+    "hinweis": "لا يوجد سجل سكان حقيقي ولا اتصال بأي جهة رسمية. تكتب نسخة ⁦Desktop⁩ الحدث ⁦IDENTITY_VERIFIED⁩ بصفة مكتب التسجيل المدني؛ وهذا التطبيق يقرأ الحدث فقط."
   },
   "kern_ausgabestellen_demo": [
     "FA-R-14729140-0001",
@@ -74,7 +74,7 @@
       "SUPPLY_DISRUPTION_DECLARED",
       "SUPPLY_DISRUPTION_ENDED"
     ],
-    "hinweis": "لا توجد علامة انقطاع محلية. يتوفر ماء الشرب فقط ما دام هناك ⁦SUPPLY_DISRUPTION⁩ نشط من نوع ماء الشرب للرمز ⁦AGS⁩ في سجل الأحداث المشترك. ولا تكتب الأحداث إلا نسخة ⁦Desktop⁩."
+    "hinweis": "لا توجد علامة انقطاع محلية. تتوفر مياه الشرب فقط ما دام هناك ⁦SUPPLY_DISRUPTION⁩ نشط من نوع مياه الشرب للرمز ⁦AGS⁩ في سجل الأحداث المشترك. ولا تكتب الأحداث إلا نسخة ⁦Desktop⁩."
   },
   "toilettenpapier": {
     "annahme": true,
@@ -82,7 +82,7 @@
     "quelle": "افتراض تخطيطي"
   },
   "bezug": "haushalt",
-  "hinweis_gutschein": "المرجع هو الأسرة دائماً. الحصة الأساسية = مجموع حصص أفراد الأسرة. ويمكن لكل فرد مؤكد في الأسرة الاستلام. ولا يُسند ⁦gutschein_id⁩ إلا من نسخة ⁦Desktop⁩ (⁦VOUCHER_ISSUED⁩). ولا يُكتب ⁦IDENTITY_VERIFIED⁩ إلا من نسخة ⁦Desktop⁩ (جهة التسجيل المحلية)؛ ويكتب تطبيق ⁦Customer App⁩ الحدث ⁦PERSON_REGISTERED⁩ (نسخة عرض تجريبي محلية فقط).",
+  "hinweis_gutschein": "المرجع هو الأسرة دائماً. الحصة الأساسية = مجموع حصص أفراد الأسرة. ويمكن لكل فرد مؤكد في الأسرة الاستلام. ولا يُسند ⁦gutschein_id⁩ إلا من نسخة ⁦Desktop⁩ (⁦VOUCHER_ISSUED⁩). ولا يُكتب ⁦IDENTITY_VERIFIED⁩ إلا من نسخة ⁦Desktop⁩ (مكتب التسجيل المدني)؛ ويكتب تطبيق ⁦Customer App⁩ الحدث ⁦PERSON_REGISTERED⁩ (نسخة عرض تجريبي محلية فقط).",
   "optionen": {
     "v12": true
   }

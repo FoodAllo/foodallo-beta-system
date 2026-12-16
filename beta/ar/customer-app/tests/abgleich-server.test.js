@@ -111,7 +111,7 @@ const mehl = async p => ((await rest(p)).find(r => r.artikel === "دقيق ال�
       body: JSON.stringify({ schema: "foodallo.abgleich.retail", version: 1, stand: 1, weitere: false, ereignisse: [ereignis(KARTEN.meier, "ausgabe")] }) }));
     const p = await c.newPage(); await p.goto(base + "/beta/ar/customer-app/", { waitUntil: "networkidle" });
     await p.click("#btn-besucher-mueller"); await p.waitForTimeout(1200); await p.evaluate(() => window.dispatchEvent(new Event("focus"))); await p.waitForTimeout(500);
-    ok(bn + " mueller: keine Lebensmittelkarte, Authentifizierung steht aus", !(await p.$(".lebensmittelkarte")) && /يجري التحقق من بياناتك/.test(await p.innerText("#voucher-root")));
+    ok(bn + " mueller: keine Lebensmittelkarte, Authentifizierung steht aus", !(await p.$(".lebensmittelkarte")) && /بياناتك قيد المراجعة/.test(await p.innerText("#voucher-root")));
     await b.close();
   }
   console.log("FAILS " + fehler); process.exit(fehler ? 1 : 0);
