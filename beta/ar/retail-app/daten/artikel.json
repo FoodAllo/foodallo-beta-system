@@ -1,0 +1,66 @@
+{
+  "hinweis": "أصناف العرض التجريبي للمتاجر (المقترح المشترك v1.1). القيم الأساسية لكل شخص ولكل فترة من 7 أيام؛ مياه الشرب فقط أثناء انقطاع إمداد قائم. يُحتفظ باسم الحقل bezeichnung_de للتوافق، ويحمل التسمية العربية. عرض تجريبي ببيانات افتراضية (المدينة النموذجية، الرمز البريدي 12345)، غير مستخدم لدى أي جهة رسمية.",
+  "schema_revision": "1.1-gemeinsam",
+  "artikel": [
+    {
+      "artikel_id": "wheat_flour",
+      "bezeichnung_de": "دقيق القمح",
+      "einheit": "kg",
+      "gruppe": "staple",
+      "abgabekanal": "einzelhandel",
+      "rezeptpflicht": false,
+      "periode_basis_vorschlag": 2.0,
+      "annahme": false
+    },
+    {
+      "artikel_id": "rice",
+      "bezeichnung_de": "أرز",
+      "einheit": "kg",
+      "gruppe": "staple",
+      "abgabekanal": "einzelhandel",
+      "rezeptpflicht": false,
+      "periode_basis_vorschlag": 1.2,
+      "annahme": false
+    },
+    {
+      "artikel_id": "oil",
+      "bezeichnung_de": "زيت الطهي",
+      "einheit": "L",
+      "gruppe": "staple",
+      "abgabekanal": "einzelhandel",
+      "rezeptpflicht": false,
+      "periode_basis_vorschlag": 0.35,
+      "annahme": false
+    },
+    {
+      "artikel_id": "water",
+      "bezeichnung_de": "مياه الشرب",
+      "einheit": "L",
+      "gruppe": "staple",
+      "abgabekanal": "einzelhandel",
+      "rezeptpflicht": false,
+      "periode_basis_vorschlag": 14,
+      "annahme": true,
+      "nur_bei_stoerung": "trinkwasser"
+    },
+    {
+      "artikel_id": "toilet_paper",
+      "bezeichnung_de": "ورق التواليت",
+      "einheit": "rolle",
+      "gruppe": "nonfood_hygiene",
+      "abgabekanal": "einzelhandel",
+      "rezeptpflicht": false,
+      "periode_basis_vorschlag": 1,
+      "annahme": true
+    },
+    {
+      "artikel_id": "insulin",
+      "bezeichnung_de": "الإنسولين",
+      "einheit": "IE",
+      "gruppe": "nonfood_pharma",
+      "abgabekanal": "apotheke",
+      "rezeptpflicht": true,
+      "periode_basis_vorschlag": null
+    }
+  ]
+}

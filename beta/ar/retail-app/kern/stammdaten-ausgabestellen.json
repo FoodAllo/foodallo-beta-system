@@ -1,0 +1,519 @@
+{
+  "titel": "FoodAllo – البيانات الأساسية لنقاط التوزيع في المدينة النموذجية (عرض تجريبي بالعربية، مصدر واحد)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "© المساهمون في OpenStreetMap، ترخيص قاعدة البيانات المفتوحة (ODbL) 1.0",
+  "hinweise": [
+    "مشتقة من البيانات الأساسية للعرض التجريبي الألماني (OpenStreetMap، ODbL 1.0): نفس المعرّفات FA-R-14729140-NNNN وأنواع المتاجر والأدوار والعدد.",
+    "أسماء جميع نقاط التوزيع وعناوينها افتراضية؛ أسماء الأماكن: المدينة النموذجية والقرية النموذجية، الرمز البريدي 12345.",
+    "عرض تجريبي ببيانات افتراضية (المدينة النموذجية، الرمز البريدي 12345)، غير مستخدم لدى أي جهة رسمية."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "سوق الطازج",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/1336530156"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "طريق المحطة",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "سوبرماركت التوفير",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/23241670"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "درب طاحونة المرج",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "سوق الخصم",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/23241683"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "أغذية اقتصادية",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/134419359"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "درب طاحونة المرج",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "متجر القرية",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "grundlagen_8_1",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/229042511"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "ساحة المحطة",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      },
+      "anzeigename": "متجر القرية (القرية النموذجية)"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "بقالة الزاوية",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6514993285"
+      ],
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "صيدلية ساحة السوق",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/260739204"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "صيدلية الشمس",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/260739159"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "شارع الصداقة",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "صيدلية الريف",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "osm_ref": [
+        "node/338359143"
+      ],
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "ساحة القرية",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "مخبز القرية",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6433536353"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع الوحدة",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "مخبز السوق",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300274"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "مخبز شارع السلام",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/320088123"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع السلام",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "مخبز درب البركة",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/678171241"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "درب البركة",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "مخبز ساحة القرية",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/755858439"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة القرية",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "مخبز البلدة",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/266498478"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "مخبز ضفة النهر",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/5693123384"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "مخبز طريق المحطة",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/13289256924"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق المحطة",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "المخبز الفاخر",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300347"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع الحديقة",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "مخبز المزرعة",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/807292725"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "لا يوجد عنوان في OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "ملحمة المدينة النموذجية",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/6515013751"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "ملحمة (بلا اسم في OpenStreetMap)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300227"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "لا يوجد عنوان في OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "مخزن المشروبات",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/397581931"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق البلدة القديمة",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "مستودع المشروبات",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/24489562"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق القلعة",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "مشروبات مخفّضة",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/5693123385"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "مزرعة السدّ المعوجّ",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "way/1231865298"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "لا يوجد عنوان في OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "محل مستحضرات العناية",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/13257305099"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق المحطة",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "المدينة النموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "كشك (بلا اسم في OpenStreetMap)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/262300783"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "لا يوجد عنوان في OpenStreetMap."
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "سوق الجملة",
+      "ortsteil": "القرية النموذجية",
+      "ortsteil_quelle": "osm_addr_suburb",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "osm_ref": [
+        "node/7535457499"
+      ],
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق التلة",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "المدينة النموذجية",
+        "ortsteil": "القرية النموذجية"
+      }
+    }
+  ]
+}
