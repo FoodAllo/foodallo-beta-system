@@ -1,0 +1,456 @@
+{
+  "titel": "⁦FoodAllo⁩ – نقاط التوزيع في مدينة نموذجية (مصدر واحد، نسخة عرض عربية)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "بيانات الخريطة © المساهمون في ⁦OpenStreetMap⁩، ترخيص قاعدة البيانات المفتوحة (⁦ODbL⁩) 1.0",
+  "hinweise": [
+    "نسخة عرض عربية من البيانات الأساسية المشتركة لنقاط التوزيع. المعرّفات والأنواع والأدوار والترتيب مطابقة للبيانات الأساسية الألمانية؛ وتُعرض الأسماء وأسماء الشوارع بالعربية للبلدة الافتراضية مدينة نموذجية.",
+    "مواقع مسجلة علناً على الخريطة؛ لا توجد شراكة تعاقدية. جميع المدخلات الـ 28 نشطة؛ ويحدد الدور نقاط التوزيع الأساسية التسع: ⁦core⁩ (6 متاجر أغذية) و⁦core_insulin⁩ (3 صيدليات)، والباقي إضافي.",
+    "استُبدلت أسماء الأماكن مدينة نموذجية وقرية نموذجية. عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "إيديكا",
+      "anzeigename": "إيديكا",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "إيديكا",
+      "adresse": {
+        "strasse": "شارع المحطة",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "ليدل",
+      "anzeigename": "ليدل",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "ليدل",
+      "adresse": {
+        "strasse": "طريق طاحونة المرج",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "نيتو ماركن-ديسكاونت",
+      "anzeigename": "نيتو ماركن-ديسكاونت",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "نيتو ماركن-ديسكاونت",
+      "adresse": {
+        "strasse": "ممشى ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "نورما",
+      "anzeigename": "نورما",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "نورما",
+      "adresse": {
+        "strasse": "طريق طاحونة المرج",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "تانته إنسو مدينة نموذجية",
+      "anzeigename": "تانته إنسو مدينة نموذجية",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "ساحة المحطة",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "بقالة فيشر",
+      "anzeigename": "بقالة فيشر",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "صيدلية ساحة السوق",
+      "anzeigename": "صيدلية ساحة السوق",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "صيدلية الشمس",
+      "anzeigename": "صيدلية الشمس",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "شارع الصداقة",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "صيدلية ريف مدينة نموذجية",
+      "anzeigename": "صيدلية ريف مدينة نموذجية",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "ساحة السوق العليا",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "مخبز كلاوس",
+      "anzeigename": "مخبز كلاوس",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع الوحدة",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "مخبز فرانك",
+      "anzeigename": "مخبز فرانك",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "مخبز كفيزينسكي",
+      "anzeigename": "مخبز كفيزينسكي",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع السلام",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "مخبز رايسه، سد البركة 3",
+      "anzeigename": "مخبز رايسه، سد البركة 3",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "سد البركة",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "مخبز رايسه، ساحة السوق العليا 6",
+      "anzeigename": "مخبز رايسه، ساحة السوق العليا 6",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق العليا",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "مخبز رايسه، ساحة السوق 4",
+      "anzeigename": "مخبز رايسه، ساحة السوق 4",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "إميل رايمان، ممشى ضفة النهر 4",
+      "anzeigename": "إميل رايمان، ممشى ضفة النهر 4",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "إميل رايمان",
+      "adresse": {
+        "strasse": "ممشى ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "إميل رايمان، شارع المحطة 54",
+      "anzeigename": "إميل رايمان، شارع المحطة 54",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "إميل رايمان",
+      "adresse": {
+        "strasse": "شارع المحطة",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "مخبز غريزر الفاخر",
+      "anzeigename": "مخبز غريزر الفاخر",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "شارع الطاحونة القديمة",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "فيتر",
+      "anzeigename": "فيتر",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "العنوان غير معروف بعد"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "ملحمة مدينة نموذجية",
+      "anzeigename": "ملحمة مدينة نموذجية",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "ساحة السوق",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "ملحمة (بدون اسم)",
+      "anzeigename": "ملحمة (بدون اسم)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "العنوان غير معروف بعد"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "مخزن المشروبات",
+      "anzeigename": "مخزن المشروبات",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "الطريق الشرقي",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "هوستر",
+      "anzeigename": "هوستر",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق الصقر",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "نيتو لخصم المشروبات",
+      "anzeigename": "نيتو لخصم المشروبات",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "نيتو لخصم المشروبات",
+      "adresse": {
+        "strasse": "ممشى ضفة النهر",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "السد الملتوي",
+      "anzeigename": "السد الملتوي",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "العنوان غير معروف بعد"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "روسمان",
+      "anzeigename": "روسمان",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "روسمان",
+      "adresse": {
+        "strasse": "شارع المحطة",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "مدينة نموذجية"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "كشك (بدون اسم)",
+      "anzeigename": "كشك (بدون اسم)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "العنوان غير معروف بعد"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "إنومار",
+      "anzeigename": "إنومار",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "طريق القرية",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "مدينة نموذجية",
+        "ortsteil": "قرية نموذجية"
+      }
+    }
+  ]
+}

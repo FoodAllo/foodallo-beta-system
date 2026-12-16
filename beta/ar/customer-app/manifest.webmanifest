@@ -1,0 +1,38 @@
+{
+  "name": "⁦FoodAllo⁩ – مدينة نموذجية",
+  "short_name": "FoodAllo",
+  "description": "FoodAllo – نظام للتأهب الغذائي في حالات الطوارئ: بطاقة الحصص للأغذية ومستلزمات النظافة، وعند الحاجة مياه الشرب، في مدينة نموذجية. نسخة تجريبية.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#e8963c",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "dir": "rtl"
+}
