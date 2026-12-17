@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Retail App – FoodAllo – Système bêta</title>
+<meta name="description" content="Retail App : distribution en caisse, carte de rationnement papier, reçu, réception de marchandises et stock pour les magasins et les pharmacies." />
+<link rel="canonical" href="https://demo.foodallo.com/fr/retail-app.html" />
+<meta property="og:site_name" content="FoodAllo – Système bêta" />
+<meta property="og:title" content="Retail App – FoodAllo – Système bêta" />
+<meta property="og:description" content="Retail App : distribution en caisse, carte de rationnement papier, reçu, réception de marchandises et stock pour les magasins et les pharmacies." />
+<link rel="icon" type="image/png" href="../img/logo/favicon-32.png" />
+<link rel="stylesheet" href="../css/site.css" />
+</head>
+<body>
+<div class="banner"><span>FoodAllo – Système bêta · Démonstration avec des données fictives, utilisée par aucune autorité</span></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="../img/logo/logo-header.png" alt="FoodAllo – vers la page d’accueil française" width="156" height="48" /></a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="./">Le système</a>
+      <a href="customer-app.html">Customer App</a>
+      <a href="retail-app.html" aria-current="page">Retail App</a>
+      <a href="desktop.html">Desktop</a>
+      <a href="https://foodallo.github.io/foodallo-open-concept/">Règle et vue d’ensemble du système</a>
+    </nav>
+  </header>
+</div>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">Retail App · pour les magasins et les pharmacies</p>
+    <h1>Distribuer et déclarer le stock – à la caisse.</h1>
+    <p class="lead">La Retail App enregistre chaque distribution sur la carte de rationnement (numérique ou papier) et sur le stock du magasin. Il est impossible de remettre plus que la quantité restante. Une tâche par écran, de grands boutons pour le téléphone.</p>
+    <p class="status">Démonstration avec des données fictives, utilisée par aucune autorité</p>
+  </section>
+  <section>
+    <div class="app-intro">
+      <div>
+        <h2>Comment ça marche</h2>
+        <ol class="steps"><li><strong>Commencer le service</strong> – choisir le point de distribution.</li><li><strong>Saisir la carte de rationnement</strong> – scanner le code de la Customer App ou saisir le numéro de la carte de rationnement papier.</li><li><strong>Qui effectue le retrait ?</strong> – vérifier la pièce d’identité et choisir la personne qui retire. Les personnes non confirmées sont refusées.</li><li><strong>Distribution</strong> – pour chaque article, l’application indique ce qui reste disponible, limité par le solde de la carte de rationnement et par le stock. Tout est enregistré en une fois.</li><li><strong>Reçu</strong> – avec les articles, les quantités et ce qui reste disponible cette semaine ; impression possible.</li><li><strong>Stock</strong> – enregistrer les réceptions avec le bon de livraison, compter et corriger le stock, consulter et annuler les opérations du jour.</li><li><strong>Pharmacie</strong> – insuline uniquement sur ordonnance valable et après vérification de la pièce d’identité.</li></ol>
+      </div>
+      <div>
+        <div class="betabox">
+          <h3>Essayer la démonstration</h3>
+          <p><a class="btn primary" href="retail-app/">Ouvrir la Retail App</a></p><p>Accès de test dans l’application : ouvrez le mode test dans les paramètres et chargez les données de test.</p><p class="fine">La Retail App enregistre les distributions sur le serveur de démonstration partagé (données fictives). La Customer App et le Desktop lisent ces données.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <p class="rule"><strong>La règle de base</strong><span class="formula">L’attribution est la plus petite valeur entre le besoin, le quota de base et le stock restant.</span></p>
+    <div class="btns"><a class="btn secondary" href="./">← Retour au système</a></div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="line">
+      <span>FoodAllo · Répartition équitable des denrées alimentaires et des biens essentiels · pour le bien commun</span>
+      <span><a href="./">Le système</a> · <a href="customer-app.html">Customer App</a> · <a href="retail-app.html">Retail App</a> · <a href="desktop.html">Desktop</a> · <a href="https://foodallo.github.io/foodallo-open-concept/">Règle et vue d’ensemble du système</a> · <a href="https://x.com/food_allo" rel="noopener">@food_allo</a></span>
+    </div>
+    <p class="fine" style="margin-top:.9rem;max-width:52rem">Toutes les personnes, tous les foyers, toutes les cartes de rationnement et tous les stocks des vues de démonstration sont fictifs. Aucun partenariat avec les magasins affichés. Noms et adresses des magasins : fictifs, sur la base de données © contributeurs d’OpenStreetMap, disponibles sous Open Database License (ODbL), <a href="https://www.openstreetmap.org/copyright" rel="noopener">openstreetmap.org/copyright</a>. Nom de lieu et code postal remplacés pour la démonstration par Ville-Exemple et 12345.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr-FR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FoodAllo Distribution</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.ico" sizes="any">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="kopf" id="kopf" hidden>
+    <button type="button" class="kopf-logo" id="k-start" aria-label="Vers la page d’accueil">
+      <img src="icons/logo-farbe-900.png" alt="FoodAllo" width="132" height="28">
+    </button>
+    <div class="kopf-ort">
+      <strong id="k-name">–</strong>
+    </div>
+    <button type="button" class="kopf-menue" id="k-einstellungen" aria-label="Paramètres">&#9881;</button>
+  </header>
+  <p id="netz" class="netz" role="status" aria-live="polite" hidden><span id="netz-text"></span> <button type="button" id="netz-senden" class="netz-knopf" hidden>Envoyer maintenant</button></p>
+  <p id="fremd-stand" class="stand-hinweis" role="status" hidden></p>
+  <p id="demo-reset" class="stand-hinweis" role="status" hidden></p>
+  <div id="stoerung" class="banner" role="status" hidden>Perturbation de l’approvisionnement en eau potable déclarée – l’eau potable peut être distribuée.</div>
+
+  <main id="main">
+    
+    <section id="s-schicht" class="screen dunkel">
+      <img class="logo-dunkel-grund" src="icons/logo-farbe-900.png" alt="FoodAllo" width="260" height="56">
+      <p class="hinweis-fiktiv">Démonstration avec des données fictives, utilisée par aucune autorité</p>
+      <h1>Commencer le service</h1>
+      <p class="schritt">Choisir le point de distribution</p>
+      <div id="ast-liste" class="auswahl" role="radiogroup" aria-label="Point de distribution"></div>
+      <div id="schicht-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="schicht-start" class="gross primaer" disabled>Commencer le service</button>
+    </section>
+
+    
+    <section id="s-start" class="screen" hidden>
+      <h1 class="vh">Page d’accueil</h1>
+      <div class="kacheln">
+        <button type="button" class="kachel haupt" data-geh="gutschein" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9638;</span>Utiliser une carte de rationnement<small>Scanner le code dans l’application</small></button>
+        <button type="button" class="kachel" data-geh="karte" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9636;</span>Carte de rationnement papier<small>Saisir une carte de rationnement (papier)</small></button>
+        <button type="button" class="kachel haupt" data-geh="rezept" data-nur="apotheke"><span class="k-icon" aria-hidden="true">&#10010;</span>Insuline sur ordonnance<small>Scanner le justificatif d’ordonnance</small></button>
+        <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Réception de marchandises<small>Enregistrer une livraison</small></button>
+        <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Stock<small>consulter et corriger</small></button>
+        <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Opérations du jour<small>consulter et annuler</small></button>
+      </div>
+    </section>
+
+    
+    <section id="s-scan" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Annuler</button>
+      <h1 id="scan-titel">Utiliser une carte de rationnement</h1>
+      <p id="scan-anleitung" class="leise">Scannez le code dans l’application du client ou saisissez le numéro de la carte de rationnement.</p>
+      <form id="f-scan" autocomplete="off" novalidate>
+        <label for="scan-eingabe" id="scan-label">Numéro de carte de rationnement</label>
+        <input id="scan-eingabe" class="gross-eingabe" inputmode="text" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="scan-kamera" class="gross zweit" hidden>&#128247; Scanner avec la caméra</button>
+        <div id="kamera" class="kamera" hidden>
+          <div class="kamera-bild"><video id="kamera-video" playsinline muted autoplay></video><div class="kamera-band" aria-hidden="true"></div></div>
+          <p class="kamera-hinweis"><strong>Tenez le code-barres à l’horizontale dans le cadre, à environ 15–20 cm.</strong> <span id="kamera-status" class="leise"></span><br><small id="kamera-diagnose" class="kamera-diagnose leise"></small></p>
+          <div class="kamera-knoepfe"><button type="button" id="kamera-tippen" class="zweit">Saisir le numéro</button><button type="button" id="kamera-zoom" class="zweit" hidden>Zoom</button><button type="button" id="kamera-wechseln" class="zweit" hidden>Changer de caméra</button><button type="button" id="kamera-stop" class="zweit">Fermer la caméra</button></div>
+        </div>
+        <div id="scan-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" class="gross primaer">Continuer</button>
+      </form>
+    </section>
+
+    
+    <section id="s-person" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="scan-zurueck">&#8592; Autre carte de rationnement</button>
+      <h1>Qui effectue le retrait ?</h1>
+      <p id="person-info" class="info-zeile"></p>
+      <p class="leise">Vérifiez la pièce d’identité et touchez la personne qui effectue le retrait.</p>
+      <div id="person-liste" class="auswahl"></div>
+      <button type="button" id="person-fremd" class="gross zweit">La personne ne figure pas dans la liste</button>
+      <div id="person-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korb" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="person">&#8592; Autre personne</button>
+      <h1>Distribution</h1>
+      <p id="korb-info" class="info-zeile"></p>
+      <ul id="korb-liste" class="korb"></ul>
+      <div id="korb-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korb-buchen" class="gross primaer" disabled>Enregistrer la distribution</button>
+    </section>
+
+    
+    <section id="s-rezept" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Annuler</button>
+      <h1>Insuline sur ordonnance</h1>
+      <form id="f-rezept" autocomplete="off" novalidate>
+        <label for="rezept-eingabe">Scanner le justificatif d’ordonnance</label>
+        <input id="rezept-eingabe" class="gross-eingabe" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="rezept-kamera" class="gross zweit" hidden>&#128247; Scanner avec la caméra</button>
+        <button type="submit" class="gross zweit">Vérifier l’ordonnance</button>
+      </form>
+      <div id="rezept-meldung" class="meldung" aria-live="polite"></div>
+      <div id="rezept-ergebnis" hidden>
+        <div id="rezept-karte" class="karte"></div>
+        <label class="haken"><input type="checkbox" id="rezept-ausweis"> Pièce d’identité vérifiée : la personne qui effectue le retrait est titulaire de l’ordonnance.</label>
+        <label for="rezept-menge">Quantité à délivrer (unités)</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-100" aria-label="moins">&minus;</button><input id="rezept-menge" type="number" inputmode="numeric" min="0" step="100"><button type="button" data-schritt="100" aria-label="plus">+</button></div>
+        <div class="schnell"><button type="button" data-menge="300">300</button><button type="button" data-menge="1000">1,000</button><button type="button" data-menge="max">Tout le restant</button></div>
+        <button type="button" id="rezept-buchen" class="gross primaer" disabled>Enregistrer la délivrance</button>
+      </div>
+    </section>
+
+    
+    <section id="s-beleg" class="screen" hidden>
+      <div id="beleg" class="beleg"></div>
+      <button type="button" class="gross primaer" id="beleg-weiter">Client suivant</button>
+      <button type="button" class="gross zweit" id="beleg-drucken">Imprimer le reçu</button>
+      <button type="button" class="gross zweit" id="beleg-start">Vers la page d’accueil</button>
+    </section>
+
+    
+    <section id="s-wareneingang" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Page d’accueil</button>
+      <h1>Réception de marchandises</h1>
+      <label for="we-lieferschein">Numéro du bon de livraison</label>
+      <input id="we-lieferschein" class="gross-eingabe" maxlength="40" inputmode="text" autocomplete="off">
+      <label for="we-lieferant">Fournisseur (facultatif)</label>
+      <input id="we-lieferant" maxlength="60" autocomplete="off">
+      <p class="schritt">Touchez un article</p>
+      <div id="we-artikel" class="artikelwahl"></div>
+      <div id="we-eingabe" hidden>
+        <label for="we-menge" id="we-menge-label">Quantité livrée</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="moins">&minus;</button><input id="we-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="plus">+</button></div>
+        <button type="button" id="we-hinzu" class="gross zweit">Ajouter la ligne</button>
+      </div>
+      <ul id="we-positionen" class="positionen"></ul>
+      <div id="we-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="we-buchen" class="gross primaer" disabled>Enregistrer la réception</button>
+    </section>
+
+    
+    <section id="s-bestand" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Page d’accueil</button>
+      <h1>Stock</h1>
+      <ul id="bestand-liste" class="bestand"></ul>
+      <div id="bestand-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korrektur" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="bestand">&#8592; Stock</button>
+      <h1 id="korr-titel">Corriger le stock</h1>
+      <p id="korr-info" class="info-zeile"></p>
+      <label for="korr-menge" id="korr-menge-label">Quantité comptée</label>
+      <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="moins">&minus;</button><input id="korr-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="plus">+</button></div>
+      <fieldset id="korr-gruende" class="gruende"><legend>Motif</legend></fieldset>
+      <label for="korr-notiz">Remarque (facultatif)</label>
+      <input id="korr-notiz" maxlength="120" autocomplete="off">
+      <div id="korr-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korr-buchen" class="gross primaer">Enregistrer la correction</button>
+    </section>
+
+    
+    <section id="s-journal" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Page d’accueil</button>
+      <h1>Opérations du jour</h1>
+      <ul id="journal-liste" class="journal"></ul>
+      <button type="button" id="journal-aelter" class="zweit">Afficher les opérations plus anciennes</button>
+      <div id="journal-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-storno" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="journal">&#8592; Opérations</button>
+      <h1>Annuler la distribution</h1>
+      <p id="storno-info" class="info-zeile"></p>
+      <fieldset id="storno-gruende" class="gruende"><legend>Motif</legend></fieldset>
+      <div id="storno-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="storno-buchen" class="gross gefahr-knopf">Annuler l’opération</button>
+    </section>
+
+    
+    <section id="s-einstellungen" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Page d’accueil</button>
+      <h1>Paramètres</h1>
+      <div class="karte">
+        <h2>Point de distribution</h2>
+        <p id="e-ast"></p>
+        <p id="e-adresse" class="leise"></p>
+        <button type="button" id="e-schicht-ende" class="gross zweit">Terminer le service</button>
+      </div>
+      <div class="karte">
+        <h2>Données</h2>
+        <p id="e-sync" class="leise"></p>
+        <p id="e-server" class="leise klein" aria-live="polite"></p>
+        <button type="button" id="e-abgleich" class="gross zweit">Synchroniser maintenant</button>
+        <button type="button" id="e-export" class="gross zweit">Enregistrer les opérations dans un fichier</button>
+        <p class="leise klein">Enregistre les opérations de cet appareil dans un fichier. Dans cette version bêta, le fichier est uniquement enregistré sur cet appareil et n’est lu par aucun autre service.</p>
+        <label class="datei-knopf zweit">Charger le registre de la population<input type="file" id="e-einwohner" accept=".json,.csv,text/csv,application/json" hidden></label>
+        <p id="e-einwohner-stand" class="leise klein"></p>
+        <p class="leise klein">Retail App <span data-app-version>Version fr-v1</span></p>
+      </div>
+      <details class="karte test">
+        <summary>Mode test</summary>
+        <button type="button" id="e-testdaten" class="zweit">Charger les données de test</button>
+        <div id="e-testcodes" class="testcodes"></div>
+        <button type="button" id="e-loeschen" class="zweit gefahr">Supprimer les opérations de cet appareil</button>
+      </details>
+      <div id="e-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="fuss"><span class="beta">Bêta</span> <span class="app-version" data-app-version>Version fr-v1</span> · <span class="hinweis-fiktiv">Démonstration avec des données fictives, utilisée par aucune autorité.</span><br>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">contributeurs d’OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">Open Database License (ODbL) 1.0</a>. Noms de lieux remplacés par Ville-Exemple et Village-Exemple ; les noms et adresses des points de distribution sont fictifs.</footer>
+
+  <script src="kern/foodallo_kern.js"></script>
+  <script src="js/retail.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

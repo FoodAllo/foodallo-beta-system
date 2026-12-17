@@ -1,0 +1,1881 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "foodallo-core.schema.v1.2.json",
+  "x-status": "verbindlich, angenommen Festlegung",
+  "x-schema_version": "1.2",
+  "$ref": "#/$defs/Ereignis",
+  "$defs": {
+    "schema_version": {
+      "const": 1
+    },
+    "zeitstempel": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?([+-]\\d{2}:\\d{2}|Z)$"
+    },
+    "ags": {
+      "type": "string",
+      "pattern": "^\\d{8}$"
+    },
+    "einheit": {
+      "enum": [
+        "kg",
+        "L",
+        "rolle",
+        "IE",
+        "pack"
+      ]
+    },
+    "artikel_id": {
+      "enum": [
+        "wheat_flour",
+        "rice",
+        "oil",
+        "water",
+        "toilet_paper",
+        "insulin"
+      ]
+    },
+    "menge_positiv": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "menge_nichtnegativ": {
+      "type": "number",
+      "minimum": 0
+    },
+    "quelle_system": {
+      "enum": [
+        "customer_app",
+        "retail_app",
+        "desktop",
+        "meldebehoerde_mock",
+        "allokation"
+      ]
+    },
+    "id_person": {
+      "type": "string",
+      "pattern": "^FA-P-\\d{8}-\\d{6}$"
+    },
+    "id_haushalt": {
+      "type": "string",
+      "pattern": "^FA-HH-\\d{8}-\\d{6}$"
+    },
+    "id_gutschein": {
+      "type": "string",
+      "pattern": "^FA-V-\\d{8}-\\d{6}$"
+    },
+    "id_periode": {
+      "type": "string",
+      "pattern": "^FA-PER-\\d{8}$"
+    },
+    "id_ausgabestelle": {
+      "type": "string",
+      "pattern": "^FA-R-\\d{8}-\\d{4}$"
+    },
+    "id_bestand": {
+      "type": "string",
+      "pattern": "^FA-S-FA-R-\\d{8}-\\d{4}-[a-z_]+$"
+    },
+    "id_buchung": {
+      "type": "string",
+      "pattern": "^FA-X-\\S+$"
+    },
+    "id_wareneingang": {
+      "type": "string",
+      "pattern": "^FA-W-\\S+$"
+    },
+    "id_ereignis": {
+      "type": "string",
+      "pattern": "^FA-E-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "Verifikation": {
+      "type": "object",
+      "required": [
+        "status",
+        "stelle",
+        "verfahren",
+        "zeit"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "offen",
+            "bestaetigt",
+            "abgelehnt"
+          ]
+        },
+        "stelle": {
+          "type": "string"
+        },
+        "verfahren": {
+          "const": "synthetisch"
+        },
+        "zeit": {
+          "$ref": "#/$defs/zeitstempel"
+        }
+      }
+    },
+    "Person": {
+      "type": "object",
+      "required": [
+        "person_id",
+        "haushalt_id",
+        "ags_wohnsitz",
+        "altersgruppe",
+        "kanal",
+        "verifikation",
+        "anzeigename_demo"
+      ],
+      "properties": {
+        "person_id": {
+          "$ref": "#/$defs/id_person"
+        },
+        "haushalt_id": {
+          "$ref": "#/$defs/id_haushalt"
+        },
+        "ags_wohnsitz": {
+          "$ref": "#/$defs/ags"
+        },
+        "altersgruppe": {
+          "enum": [
+            "infant",
+            "child",
+            "adult",
+            "elderly"
+          ]
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "infant",
+              "child",
+              "elderly",
+              "immobile",
+              "displaced",
+              "no_digital"
+            ]
+          }
+        },
+        "kanal": {
+          "enum": [
+            "app",
+            "papier",
+            "proxy",
+            "schalter"
+          ]
+        },
+        "verifikation": {
+          "$ref": "#/$defs/Verifikation"
+        },
+        "anzeigename_demo": {
+          "type": "string",
+          "pattern": "^Person \\d{6}$"
+        }
+      }
+    },
+    "Haushalt": {
+      "type": "object",
+      "required": [
+        "haushalt_id",
+        "ags",
+        "groesse",
+        "person_ids"
+      ],
+      "properties": {
+        "haushalt_id": {
+          "$ref": "#/$defs/id_haushalt"
+        },
+        "ags": {
+          "$ref": "#/$defs/ags"
+        },
+        "groesse": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "person_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_person"
+          }
+        }
+      }
+    },
+    "Artikel": {
+      "type": "object",
+      "required": [
+        "artikel_id",
+        "bezeichnung_de",
+        "einheit",
+        "gruppe",
+        "abgabekanal",
+        "rezeptpflicht"
+      ],
+      "properties": {
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "bezeichnung_de": {
+          "type": "string"
+        },
+        "einheit": {
+          "$ref": "#/$defs/einheit"
+        },
+        "gruppe": {
+          "enum": [
+            "staple",
+            "nonfood_hygiene",
+            "nonfood_pharma"
+          ]
+        },
+        "abgabekanal": {
+          "enum": [
+            "einzelhandel",
+            "apotheke",
+            "beide"
+          ]
+        },
+        "rezeptpflicht": {
+          "type": "boolean"
+        },
+        "periode_basis_vorschlag": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "annahme": {
+          "type": "boolean"
+        },
+        "nur_bei_stoerung": {
+          "$ref": "#/$defs/stoerung_art"
+        }
+      }
+    },
+    "GutscheinPosition": {
+      "type": "object",
+      "required": [
+        "artikel_id",
+        "bedarf",
+        "basiskontingent",
+        "zugeteilt_max",
+        "eingeloest",
+        "rest"
+      ],
+      "properties": {
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "bedarf": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "basiskontingent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "zugeteilt_max": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eingeloest": {
+          "$ref": "#/$defs/menge_nichtnegativ"
+        },
+        "rest": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "personen_anzahl": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Gutschein": {
+      "type": "object",
+      "required": [
+        "gutschein_id",
+        "periode_id",
+        "bezug",
+        "haushalt_id",
+        "kanal",
+        "positionen",
+        "status",
+        "ausstellungsort"
+      ],
+      "properties": {
+        "gutschein_id": {
+          "$ref": "#/$defs/id_gutschein"
+        },
+        "periode_id": {
+          "$ref": "#/$defs/id_periode"
+        },
+        "bezug": {
+          "const": "haushalt"
+        },
+        "person_id": {
+          "type": "null"
+        },
+        "haushalt_id": {
+          "$ref": "#/$defs/id_haushalt"
+        },
+        "kanal": {
+          "enum": [
+            "app",
+            "papier"
+          ]
+        },
+        "positionen": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/GutscheinPosition"
+          }
+        },
+        "status": {
+          "enum": [
+            "ausgestellt",
+            "teilweise_eingeloest",
+            "ausgeschoepft",
+            "storniert",
+            "abgelaufen"
+          ]
+        },
+        "papierkarte_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id_papierkarte"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ausstellungsort": {
+          "$ref": "#/$defs/id_ausstellungsort"
+        },
+        "anlass": {
+          "enum": [
+            "regulaer",
+            "stoerung"
+          ],
+          "default": "regulaer"
+        },
+        "stoerung_id": {
+          "$ref": "#/$defs/id_stoerung"
+        },
+        "ags": {
+          "$ref": "#/$defs/ags"
+        }
+      },
+      "allOf": [
+        {
+          "x-regel": "V2 stoerung_id exactly when anlass=stoerung; V6 disruption ration card only items with nur_bei_stoerung; V7 regular ration card no nur_bei_stoerung quantity; V10 ags required with anlass=stoerung.",
+          "if": {
+            "properties": {
+              "anlass": {
+                "const": "stoerung"
+              }
+            },
+            "required": [
+              "anlass"
+            ]
+          },
+          "then": {
+            "required": [
+              "stoerung_id",
+              "ags"
+            ],
+            "properties": {
+              "positionen": {
+                "items": {
+                  "properties": {
+                    "artikel_id": {
+                      "enum": [
+                        "water"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kanal": {
+                      "const": "papier"
+                    }
+                  },
+                  "required": [
+                    "kanal"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "papierkarte_id"
+                  ],
+                  "properties": {
+                    "papierkarte_id": {
+                      "$ref": "#/$defs/id_papierkarte"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "properties": {
+              "stoerung_id": false,
+              "positionen": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "artikel_id": {
+                        "enum": [
+                          "water"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "artikel_id"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "zugeteilt_max": {
+                        "const": 0
+                      },
+                      "rest": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Adresse": {
+      "type": "object",
+      "properties": {
+        "strasse": {
+          "type": "string"
+        },
+        "hausnummer": {
+          "type": "string"
+        },
+        "plz": {
+          "type": "string"
+        },
+        "ort": {
+          "type": "string"
+        },
+        "ortsteil": {
+          "type": "string"
+        }
+      }
+    },
+    "Ausgabestelle": {
+      "type": "object",
+      "required": [
+        "ausgabestelle_id",
+        "ags",
+        "name",
+        "typ",
+        "abgabekanal",
+        "quelle",
+        "aktiv"
+      ],
+      "properties": {
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "ags": {
+          "$ref": "#/$defs/ags"
+        },
+        "name": {
+          "type": "string"
+        },
+        "typ": {
+          "enum": [
+            "supermarket",
+            "convenience",
+            "bakery",
+            "butcher",
+            "farm",
+            "beverages",
+            "pharmacy",
+            "chemist",
+            "kiosk",
+            "wholesale",
+            "sonstige"
+          ]
+        },
+        "abgabekanal": {
+          "enum": [
+            "einzelhandel",
+            "apotheke"
+          ]
+        },
+        "adresse": {
+          "$ref": "#/$defs/Adresse"
+        },
+        "osm_ref": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quelle": {
+          "type": "string"
+        },
+        "aktiv": {
+          "type": "boolean"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "rolle": {
+          "enum": [
+            "kern",
+            "kern_insulin",
+            "ergaenzend_register"
+          ]
+        },
+        "osm_name_vorhanden": {
+          "type": "boolean"
+        },
+        "adresse_hinweis": {
+          "type": "string"
+        },
+        "ortsteil": {
+          "type": "string"
+        },
+        "ortsteil_quelle": {
+          "enum": [
+            "osm_addr_suburb",
+            "grundlagen_8_1"
+          ]
+        },
+        "name_quelle": {
+          "type": "string"
+        }
+      }
+    },
+    "Lagerbestand": {
+      "type": "object",
+      "required": [
+        "bestand_id",
+        "ausgabestelle_id",
+        "artikel_id",
+        "menge",
+        "einheit",
+        "stand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bestand_id": {
+          "$ref": "#/$defs/id_bestand"
+        },
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "menge": {
+          "$ref": "#/$defs/menge_nichtnegativ"
+        },
+        "einheit": {
+          "$ref": "#/$defs/einheit"
+        },
+        "stand": {
+          "$ref": "#/$defs/zeitstempel"
+        }
+      }
+    },
+    "Ausgabebuchung": {
+      "type": "object",
+      "required": [
+        "buchung_id",
+        "ausgabestelle_id",
+        "artikel_id",
+        "menge",
+        "zeit",
+        "kanal",
+        "rezept_ref",
+        "status"
+      ],
+      "properties": {
+        "buchung_id": {
+          "$ref": "#/$defs/id_buchung"
+        },
+        "gutschein_id": {
+          "$ref": "#/$defs/id_gutschein"
+        },
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "menge": {
+          "$ref": "#/$defs/menge_positiv"
+        },
+        "einheit": {
+          "$ref": "#/$defs/einheit"
+        },
+        "zeit": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "kanal": {
+          "enum": [
+            "retail_app",
+            "papier_abgleich"
+          ]
+        },
+        "rezept_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "verbindlich",
+            "storniert"
+          ]
+        },
+        "haushalt_id": {
+          "$ref": "#/$defs/id_haushalt"
+        },
+        "einloesende_person_id": {
+          "$ref": "#/$defs/id_person"
+        },
+        "rezept_id": {
+          "$ref": "#/$defs/id_rezept"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "gutschein_id"
+          ]
+        },
+        {
+          "required": [
+            "rezept_id",
+            "einloesende_person_id"
+          ],
+          "properties": {
+            "artikel_id": {
+              "const": "insulin"
+            },
+            "rezept_ref": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Wareneingang": {
+      "type": "object",
+      "required": [
+        "wareneingang_id",
+        "ausgabestelle_id",
+        "artikel_id",
+        "menge",
+        "zeit",
+        "status"
+      ],
+      "properties": {
+        "wareneingang_id": {
+          "$ref": "#/$defs/id_wareneingang"
+        },
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "menge": {
+          "$ref": "#/$defs/menge_positiv"
+        },
+        "einheit": {
+          "$ref": "#/$defs/einheit"
+        },
+        "zeit": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "lieferhinweis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "status": {
+          "enum": [
+            "verbindlich",
+            "storniert"
+          ]
+        }
+      }
+    },
+    "Behoerdenrolle": {
+      "type": "object",
+      "required": [
+        "rolle_id",
+        "behoerde_amtlich",
+        "ebene",
+        "sicht",
+        "darf_personendaten_sehen",
+        "darf_papierkarten_erzeugen"
+      ],
+      "properties": {
+        "rolle_id": {
+          "enum": [
+            "ROLE_STADT_FROHBURG",
+            "ROLE_LRA_LK_LEIPZIG",
+            "ROLE_LDS",
+            "ROLE_SMI",
+            "ROLE_BMLEH",
+            "ROLE_BLE"
+          ]
+        },
+        "behoerde_amtlich": {
+          "type": "string"
+        },
+        "ebene": {
+          "enum": [
+            "kommune",
+            "kreis",
+            "land",
+            "bund"
+          ]
+        },
+        "sicht": {
+          "type": "object"
+        },
+        "darf_personendaten_sehen": {
+          "type": "boolean"
+        },
+        "darf_papierkarten_erzeugen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Rezept": {
+      "type": "object",
+      "required": [
+        "rezept_id",
+        "person_id",
+        "gueltig_von",
+        "gueltig_bis",
+        "artikel_id",
+        "menge",
+        "status"
+      ],
+      "properties": {
+        "rezept_id": {
+          "$ref": "#/$defs/id_rezept"
+        },
+        "gueltig_von": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "gueltig_bis": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "artikel_id": {
+          "const": "insulin"
+        },
+        "menge": {
+          "$ref": "#/$defs/menge_positiv"
+        },
+        "status": {
+          "enum": [
+            "gueltig",
+            "eingeloest",
+            "abgelaufen",
+            "gesperrt"
+          ]
+        },
+        "person_id": {
+          "$ref": "#/$defs/id_person"
+        },
+        "einheit": {
+          "const": "IE"
+        },
+        "verfahren": {
+          "const": "synthetisch"
+        }
+      }
+    },
+    "Regelnachweis": {
+      "type": "object",
+      "required": [
+        "angefragt",
+        "grundquote",
+        "restbestand",
+        "zugeteilt"
+      ],
+      "properties": {
+        "angefragt": {
+          "$ref": "#/$defs/menge_positiv"
+        },
+        "grundquote": {
+          "$ref": "#/$defs/menge_nichtnegativ"
+        },
+        "restbestand": {
+          "$ref": "#/$defs/menge_nichtnegativ"
+        },
+        "zugeteilt": {
+          "$ref": "#/$defs/menge_positiv"
+        },
+        "basiskontingent": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "formel": {
+          "type": "string"
+        },
+        "quote_art": {
+          "enum": [
+            "grundquote",
+            "rezept"
+          ]
+        }
+      }
+    },
+    "payload_PERSON_REGISTERED": {
+      "type": "object",
+      "required": [
+        "person"
+      ],
+      "properties": {
+        "person": {
+          "$ref": "#/$defs/Person"
+        },
+        "haushalt": {
+          "$ref": "#/$defs/Haushalt"
+        },
+        "kanal": {
+          "enum": [
+            "app",
+            "papier"
+          ]
+        }
+      }
+    },
+    "payload_PERSON_VERIFIED": {
+      "type": "object",
+      "required": [
+        "person_id",
+        "verifikation"
+      ],
+      "properties": {
+        "person_id": {
+          "$ref": "#/$defs/id_person"
+        },
+        "verifikation": {
+          "$ref": "#/$defs/Verifikation"
+        }
+      },
+      "deprecated": true
+    },
+    "payload_ALLOCATION_RUN_COMPLETED": {
+      "type": "object",
+      "required": [
+        "periode_id"
+      ],
+      "properties": {
+        "periode_id": {
+          "$ref": "#/$defs/id_periode"
+        }
+      }
+    },
+    "payload_VOUCHER_ISSUED": {
+      "type": "object",
+      "required": [
+        "gutschein"
+      ],
+      "properties": {
+        "gutschein": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Gutschein"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "ausgestellt"
+                },
+                "positionen": {
+                  "items": {
+                    "properties": {
+                      "eingeloest": {
+                        "const": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "payload_PAPER_CARD_RENDERED": {
+      "type": "object",
+      "required": [
+        "papierkarte_id",
+        "gutschein_id"
+      ],
+      "properties": {
+        "papierkarte_id": {
+          "type": "string"
+        },
+        "gutschein_id": {
+          "$ref": "#/$defs/id_gutschein"
+        },
+        "code_anzeige": {
+          "type": "string",
+          "pattern": "^FA-PK-\\d{8}-\\d{6}-\\d{2}$"
+        },
+        "code_barcode": {
+          "type": "string",
+          "pattern": "^FAPK\\d{16}$"
+        },
+        "pruefziffer_verfahren": {
+          "const": "ISO 7064 Mod 97-10"
+        }
+      }
+    },
+    "payload_PAPER_CARD_PRINTED": {
+      "type": "object",
+      "required": [
+        "papierkarte_id",
+        "gutschein_id"
+      ],
+      "properties": {
+        "papierkarte_id": {
+          "type": "string"
+        },
+        "gutschein_id": {
+          "$ref": "#/$defs/id_gutschein"
+        },
+        "code_anzeige": {
+          "type": "string",
+          "pattern": "^FA-PK-\\d{8}-\\d{6}-\\d{2}$"
+        },
+        "code_barcode": {
+          "type": "string",
+          "pattern": "^FAPK\\d{16}$"
+        },
+        "pruefziffer_verfahren": {
+          "const": "ISO 7064 Mod 97-10"
+        }
+      }
+    },
+    "payload_REDEMPTION_POSTED": {
+      "type": "object",
+      "required": [
+        "ausgabebuchung"
+      ],
+      "properties": {
+        "ausgabebuchung": {
+          "$ref": "#/$defs/Ausgabebuchung"
+        },
+        "regel": {
+          "$ref": "#/$defs/Regelnachweis"
+        }
+      }
+    },
+    "payload_REDEMPTION_REVERSED": {
+      "type": "object",
+      "required": [
+        "buchung_id",
+        "begruendung"
+      ],
+      "properties": {
+        "buchung_id": {
+          "$ref": "#/$defs/id_buchung"
+        },
+        "begruendung": {
+          "type": "string",
+          "minLength": 3
+        }
+      }
+    },
+    "payload_STOCK_RECEIPT_POSTED": {
+      "type": "object",
+      "required": [
+        "wareneingang"
+      ],
+      "properties": {
+        "wareneingang": {
+          "$ref": "#/$defs/Wareneingang"
+        }
+      }
+    },
+    "payload_STOCK_ADJUSTED": {
+      "type": "object",
+      "required": [
+        "ausgabestelle_id",
+        "artikel_id",
+        "menge_neu",
+        "begruendung"
+      ],
+      "properties": {
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "artikel_id": {
+          "$ref": "#/$defs/artikel_id"
+        },
+        "menge_neu": {
+          "$ref": "#/$defs/menge_nichtnegativ"
+        },
+        "einheit": {
+          "$ref": "#/$defs/einheit"
+        },
+        "begruendung": {
+          "type": "string",
+          "minLength": 3
+        },
+        "anlass": {
+          "type": "string",
+          "enum": [
+            "anfangsbestand",
+            "inventur",
+            "korrektur",
+            "sonstige"
+          ]
+        },
+        "stand": {
+          "$ref": "#/$defs/zeitstempel"
+        }
+      }
+    },
+    "payload_PRESCRIPTION_CHECKED": {
+      "type": "object",
+      "required": [
+        "rezept",
+        "ausgabestelle_id"
+      ],
+      "properties": {
+        "rezept": {
+          "$ref": "#/$defs/Rezept"
+        },
+        "ausgabestelle_id": {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        "nachweis_pruefung": {
+          "enum": [
+            "demo_pruefsumme"
+          ]
+        }
+      }
+    },
+    "payload_PERIOD_CLOSED": {
+      "type": "object",
+      "required": [
+        "periode_id"
+      ],
+      "properties": {
+        "periode_id": {
+          "$ref": "#/$defs/id_periode"
+        }
+      }
+    },
+    "Ereignis": {
+      "type": "object",
+      "required": [
+        "ereignis_id",
+        "typ",
+        "zeit_ereignis",
+        "zeit_empfang",
+        "quelle_system",
+        "payload",
+        "schema_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ereignis_id": {
+          "$ref": "#/$defs/id_ereignis"
+        },
+        "typ": {
+          "enum": [
+            "PERSON_REGISTERED",
+            "PERSON_VERIFIED",
+            "IDENTITY_VERIFIED",
+            "ALLOCATION_RUN_COMPLETED",
+            "VOUCHER_ISSUED",
+            "PAPER_CARD_RENDERED",
+            "PAPER_CARD_PRINTED",
+            "REDEMPTION_POSTED",
+            "REDEMPTION_REVERSED",
+            "STOCK_RECEIPT_POSTED",
+            "STOCK_ADJUSTED",
+            "PRESCRIPTION_CHECKED",
+            "PERIOD_CLOSED",
+            "SUPPLY_DISRUPTION_DECLARED",
+            "SUPPLY_DISRUPTION_ENDED"
+          ]
+        },
+        "zeit_ereignis": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "zeit_empfang": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/zeitstempel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quelle_system": {
+          "$ref": "#/$defs/quelle_system"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/schema_version"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PERSON_REGISTERED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PERSON_REGISTERED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PERSON_VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PERSON_VERIFIED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "IDENTITY_VERIFIED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_IDENTITY_VERIFIED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "ALLOCATION_RUN_COMPLETED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_ALLOCATION_RUN_COMPLETED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "VOUCHER_ISSUED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_VOUCHER_ISSUED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PAPER_CARD_RENDERED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PAPER_CARD_RENDERED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PAPER_CARD_PRINTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PAPER_CARD_PRINTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "REDEMPTION_POSTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_REDEMPTION_POSTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "REDEMPTION_REVERSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_REDEMPTION_REVERSED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "STOCK_RECEIPT_POSTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_STOCK_RECEIPT_POSTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "STOCK_ADJUSTED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_STOCK_ADJUSTED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PRESCRIPTION_CHECKED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PRESCRIPTION_CHECKED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "PERIOD_CLOSED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_PERIOD_CLOSED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "SUPPLY_DISRUPTION_DECLARED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_SUPPLY_DISRUPTION_DECLARED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "typ": {
+                "const": "SUPPLY_DISRUPTION_ENDED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/payload_SUPPLY_DISRUPTION_ENDED"
+              }
+            }
+          }
+        },
+        {
+          "x-regel": "Quellenregel",
+          "if": {
+            "properties": {
+              "typ": {
+                "enum": [
+                  "VOUCHER_ISSUED",
+                  "IDENTITY_VERIFIED",
+                  "SUPPLY_DISRUPTION_DECLARED",
+                  "SUPPLY_DISRUPTION_ENDED",
+                  "ALLOCATION_RUN_COMPLETED",
+                  "PAPER_CARD_RENDERED",
+                  "PAPER_CARD_PRINTED",
+                  "PERIOD_CLOSED"
+                ]
+              }
+            },
+            "required": [
+              "typ"
+            ]
+          },
+          "then": {
+            "properties": {
+              "quelle_system": {
+                "const": "desktop"
+              }
+            }
+          }
+        },
+        {
+          "x-regel": "Quellenregel (V15: an payload.kanal gebunden)",
+          "if": {
+            "properties": {
+              "typ": {
+                "enum": [
+                  "PERSON_REGISTERED"
+                ]
+              }
+            },
+            "required": [
+              "typ"
+            ]
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "payload": {
+                  "properties": {
+                    "kanal": {
+                      "const": "papier"
+                    }
+                  },
+                  "required": [
+                    "kanal"
+                  ]
+                }
+              },
+              "required": [
+                "payload"
+              ]
+            },
+            "then": {
+              "properties": {
+                "quelle_system": {
+                  "const": "desktop"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "quelle_system": {
+                  "const": "customer_app"
+                }
+              }
+            }
+          }
+        },
+        {
+          "x-regel": "Quellenregel",
+          "if": {
+            "properties": {
+              "typ": {
+                "enum": [
+                  "REDEMPTION_POSTED",
+                  "PRESCRIPTION_CHECKED",
+                  "STOCK_RECEIPT_POSTED",
+                  "STOCK_ADJUSTED",
+                  "REDEMPTION_REVERSED"
+                ]
+              }
+            },
+            "required": [
+              "typ"
+            ]
+          },
+          "then": {
+            "properties": {
+              "quelle_system": {
+                "const": "retail_app"
+              }
+            }
+          }
+        }
+      ],
+      "x-quellenregel": {
+        "VOUCHER_ISSUED": "desktop",
+        "IDENTITY_VERIFIED": "desktop (registration office role, verifikation.stelle FA-AUTH-…)",
+        "SUPPLY_DISRUPTION_DECLARED": "desktop",
+        "SUPPLY_DISRUPTION_ENDED": "desktop",
+        "PERSON_REGISTERED": "customer_app with kanal=app or without kanal (legacy); desktop with kanal=papier (recorded at the registration office counter) – v1.2 proposal V15",
+        "REDEMPTION_POSTED": "retail_app (also paper cards; booked in retail, kanal papier_abgleich)",
+        "PRESCRIPTION_CHECKED": "retail_app",
+        "STOCK_RECEIPT_POSTED": "retail_app",
+        "STOCK_ADJUSTED": "retail_app",
+        "REDEMPTION_REVERSED": "retail_app",
+        "PERSON_VERIFIED": "deprecated – not to be written by any system, read only (alias for IDENTITY_VERIFIED)",
+        "ALLOCATION_RUN_COMPLETED": "desktop",
+        "PAPER_CARD_RENDERED": "desktop",
+        "PAPER_CARD_PRINTED": "desktop",
+        "PERIOD_CLOSED": "desktop"
+      },
+      "x-schreibverbot": {
+        "PERSON_VERIFIED": "deprecated; read only. Writing systems check before appending (core: pruefe_schreibrecht / pruefeSchreibrecht)."
+      },
+      "x-paper-card-typen": {
+        "typen": [
+          "PAPER_CARD_RENDERED",
+          "PAPER_CARD_PRINTED"
+        ],
+        "hinweis": "PAPER_CARD_* means only these types; there is no PAPER_CARD_CREATED."
+      }
+    },
+    "id_papierkarte": {
+      "type": "string",
+      "pattern": "^FA-PK-(0[1-9]|1[0-6])\\d{6}-\\d{6}$"
+    },
+    "id_behoerde": {
+      "type": "string",
+      "pattern": "^FA-AUTH-[A-Z0-9-]+$"
+    },
+    "id_ausstellungsort": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id_ausgabestelle"
+        },
+        {
+          "$ref": "#/$defs/id_behoerde"
+        }
+      ]
+    },
+    "id_rezept": {
+      "type": "string",
+      "pattern": "^FA-RX-\\d{8}-\\d{6}$"
+    },
+    "periode": {
+      "type": "object",
+      "required": [
+        "periode_id"
+      ],
+      "properties": {
+        "periode_id": {
+          "$ref": "#/$defs/id_periode"
+        },
+        "zuschnitt": {
+          "const": "Mo-So"
+        },
+        "tage": {
+          "const": 7
+        }
+      }
+    },
+    "annahmen": {
+      "type": "object",
+      "properties": {
+        "toilet_paper": {
+          "type": "object",
+          "properties": {
+            "annahme": {
+              "const": true
+            },
+            "je_person_periode": {
+              "const": 1
+            },
+            "einheit": {
+              "const": "rolle"
+            }
+          }
+        },
+        "water": {
+          "type": "object",
+          "properties": {
+            "annahme": {
+              "const": true
+            },
+            "nur_bei_stoerung": {
+              "const": true
+            },
+            "je_person_tag": {
+              "const": 2
+            },
+            "je_person_periode": {
+              "const": 14
+            },
+            "einheit": {
+              "const": "L"
+            },
+            "quelle": {
+              "const": "BBK"
+            }
+          }
+        },
+        "bevoelkerung": {
+          "type": "object",
+          "properties": {
+            "annahme": {
+              "const": true
+            },
+            "unabhaengig": {
+              "const": true
+            },
+            "anteil_vulnerabel": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.1
+            },
+            "anteil_ohne_smartphone": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.1
+            },
+            "ueberschneidung_anteil": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0
+            }
+          }
+        }
+      }
+    },
+    "payload_IDENTITY_VERIFIED": {
+      "type": "object",
+      "required": [
+        "person_id",
+        "verifikation"
+      ],
+      "properties": {
+        "person_id": {
+          "$ref": "#/$defs/id_person"
+        },
+        "verifikation": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Verifikation"
+            },
+            {
+              "properties": {
+                "stelle": {
+                  "$ref": "#/$defs/id_behoerde"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "id_stoerung": {
+      "type": "string",
+      "pattern": "^FA-SD-\\d{8}-\\d{6}$"
+    },
+    "stoerung_art": {
+      "enum": [
+        "trinkwasser"
+      ]
+    },
+    "payload_SUPPLY_DISRUPTION_DECLARED": {
+      "type": "object",
+      "required": [
+        "stoerung_id",
+        "ags",
+        "art",
+        "beginn"
+      ],
+      "properties": {
+        "stoerung_id": {
+          "$ref": "#/$defs/id_stoerung"
+        },
+        "ags": {
+          "$ref": "#/$defs/ags"
+        },
+        "art": {
+          "$ref": "#/$defs/stoerung_art"
+        },
+        "beginn": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "ende": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/zeitstempel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stelle": {
+          "$ref": "#/$defs/id_behoerde"
+        },
+        "hinweis": {
+          "type": "string"
+        }
+      }
+    },
+    "payload_SUPPLY_DISRUPTION_ENDED": {
+      "type": "object",
+      "required": [
+        "stoerung_id",
+        "ags",
+        "ende"
+      ],
+      "properties": {
+        "stoerung_id": {
+          "$ref": "#/$defs/id_stoerung"
+        },
+        "ags": {
+          "$ref": "#/$defs/ags"
+        },
+        "ende": {
+          "$ref": "#/$defs/zeitstempel"
+        },
+        "stelle": {
+          "$ref": "#/$defs/id_behoerde"
+        }
+      }
+    },
+    "Papierkarte": {
+      "type": "object",
+      "required": [
+        "papierkarte_id",
+        "gutschein_id"
+      ],
+      "properties": {
+        "papierkarte_id": {
+          "$ref": "#/$defs/id_papierkarte"
+        },
+        "gutschein_id": {
+          "$ref": "#/$defs/id_gutschein"
+        },
+        "haushalt_id": {
+          "$ref": "#/$defs/id_haushalt"
+        },
+        "periode_id": {
+          "$ref": "#/$defs/id_periode"
+        },
+        "code_anzeige": {
+          "type": "string",
+          "pattern": "^FA-PK-\\d{8}-\\d{6}-\\d{2}$"
+        },
+        "code_barcode": {
+          "type": "string",
+          "pattern": "^FAPK\\d{16}$"
+        },
+        "pruefziffer_verfahren": {
+          "const": "ISO 7064 Mod 97-10"
+        },
+        "status": {
+          "enum": [
+            "erzeugt",
+            "gedruckt"
+          ]
+        },
+        "ausstellungsort": {
+          "$ref": "#/$defs/id_ausstellungsort"
+        },
+        "hinweis": {
+          "type": "string"
+        }
+      }
+    },
+    "Gebietskennzahl": {
+      "type": "object",
+      "required": [
+        "ags",
+        "stichtag",
+        "foodallo_datenstatus"
+      ],
+      "properties": {
+        "ags": {
+          "$ref": "#/$defs/ags"
+        },
+        "stichtag": {
+          "type": "string",
+          "format": "date"
+        },
+        "einwohner": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "einwohner_quelle": {
+          "type": "string"
+        },
+        "foodallo_datenstatus": {
+          "enum": [
+            "vorhanden",
+            "keine_daten"
+          ]
+        },
+        "haushalte_teilnehmend": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "haushalte_versorgt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fallzahl": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "foodallo_datenstatus": {
+                "const": "keine_daten"
+              }
+            },
+            "required": [
+              "foodallo_datenstatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "ags": {
+                "$ref": "#/$defs/ags"
+              },
+              "stichtag": {
+                "type": "string",
+                "format": "date"
+              },
+              "einwohner": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "einwohner_quelle": {
+                "type": "string"
+              },
+              "foodallo_datenstatus": {
+                "enum": [
+                  "vorhanden",
+                  "keine_daten"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  },
+  "description": "FoodAllo core schema v1.2 (English build: German descriptions removed, validation rules unchanged)."
+}

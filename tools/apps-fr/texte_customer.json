@@ -1,0 +1,990 @@
+[
+[
+"FoodAllo: ration card for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.",
+"FoodAllo : carte de rationnement pour les denrées alimentaires, les articles d’hygiène et, si nécessaire, l’eau potable à Ville-Exemple. Version bêta."
+],
+[
+"FoodAllo – Sampletown",
+"FoodAllo – Ville-Exemple"
+],
+[
+"Skip to content",
+"Aller au contenu"
+],
+[
+"Demonstration with fictional data, not in use by any authority",
+"Démonstration avec des données fictives, utilisée par aucune autorité"
+],
+[
+"Sampletown",
+"Ville-Exemple"
+],
+[
+"Help",
+"Aide"
+],
+[
+"Sign out",
+"Se déconnecter"
+],
+[
+"Sign in",
+"Se connecter"
+],
+[
+"Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the ration card for your household.",
+"Connectez-vous avec votre numéro de connexion et votre code PIN. Dès que votre identité est confirmée, vous voyez la carte de rationnement de votre foyer."
+],
+[
+"Sign-in number",
+"Numéro de connexion"
+],
+[
+"PIN",
+"Code PIN"
+],
+[
+"Sign in with online ID card",
+"Se connecter avec la carte d’identité en ligne"
+],
+[
+"Register via the registration office",
+"S’inscrire auprès du service des résidents"
+],
+[
+"Register for the first time",
+"Première inscription"
+],
+[
+"To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Mueller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop version.",
+"Pour essayer cette démonstration. Les familles Meier et Becker ont été vérifiées et ont la même carte de rationnement sur leur smartphone. La famille Mueller attend encore l’authentification par le service des résidents. Dans cette démonstration, les cartes de rationnement valent toujours pour la semaine en cours, du lundi au dimanche. Le service des résidents peut imprimer les cartes de rationnement de toutes les familles dans la version Desktop."
+],
+[
+"Try as the Meier family (food ration card)",
+"Essayer en tant que famille Meier (carte de rationnement)"
+],
+[
+"Try as the Mueller family (authentication pending)",
+"Essayer en tant que famille Mueller (authentification en attente)"
+],
+[
+"Try as the Becker family (food ration card)",
+"Essayer en tant que famille Becker (carte de rationnement)"
+],
+[
+"Surname",
+"Nom"
+],
+[
+"ID card number",
+"Numéro de la carte d’identité"
+],
+[
+"Check ID card details (practice run)",
+"Vérifier les données de la carte d’identité (exercice)"
+],
+[
+"Back to sign-in",
+"Retour à la connexion"
+],
+[
+"Register here if your ID card has no online ID function. Afterwards, have your identity checked in person at the Sampletown registration office.",
+"Inscrivez-vous ici si votre carte d’identité n’a pas de fonction d’identité en ligne. Faites ensuite vérifier votre identité en personne au service des résidents de Ville-Exemple."
+],
+[
+"Save registration",
+"Enregistrer l’inscription"
+],
+[
+"Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your ration card appear.",
+"Inscrivez-vous ici si vous utilisez l’application pour la première fois. Le service des résidents de Ville-Exemple vérifiera ensuite votre identité. Votre carte de rationnement n’apparaîtra qu’après cette vérification."
+],
+[
+"Which age group do you belong to?",
+"À quelle tranche d’âge appartenez-vous ?"
+],
+[
+"Adults",
+"Adultes"
+],
+[
+"Older people",
+"Personnes âgées"
+],
+[
+"Children",
+"Enfants"
+],
+[
+"Infants",
+"Nourrissons"
+],
+[
+"How would you like to use the ration card?",
+"Comment souhaitez-vous utiliser la carte de rationnement ?"
+],
+[
+"With this app",
+"Avec cette application"
+],
+[
+"With a food ration card (on paper)",
+"Avec une carte de rationnement (papier)"
+],
+[
+"Submit registration",
+"Envoyer l’inscription"
+],
+[
+"Back",
+"Retour"
+],
+[
+"Beta version",
+"Version bêta"
+],
+[
+"Map data: ©",
+"Données cartographiques : ©"
+],
+[
+"OpenStreetMap contributors",
+"contributeurs d’OpenStreetMap"
+],
+[
+"This app needs JavaScript in your browser.",
+"Cette application nécessite JavaScript dans votre navigateur."
+],
+[
+"Could not load ",
+"Impossible de charger "
+],
+[
+"None of the sources could be reached: ",
+"Aucune des sources n’a pu être atteinte : "
+],
+[
+"<section class=\"card warn\"><h2>Notice</h2><p>",
+"<section class=\"card warn\"><h2>Remarque</h2><p>"
+],
+[
+"\\u201cAlready collected\\u201d shows the collections in the shared data set and those booked in this browser in the Retail App.",
+"\\u00ab\\u00a0Déjà retiré\\u00a0\\u00bb indique les retraits du jeu de données partagé et ceux enregistrés dans ce navigateur dans la Retail App."
+],
+[
+"Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.",
+"L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement : 2 litres par personne et par jour (14 litres par personne et par semaine), sur une carte d’eau potable distincte."
+],
+[
+"This card belongs to a fictional family and is for demonstration only.",
+"Cette carte appartient à une famille fictive et sert uniquement à la démonstration."
+],
+[
+"Drinking water ration card",
+"Carte d’eau potable"
+],
+[
+"Expired",
+"Expirée"
+],
+[
+"Drinking water",
+"Eau potable"
+],
+[
+"\\u201cAlready collected\\u201d shows the collections on this drinking water ration card in the shared data set and those booked in this browser in the Retail App.",
+"\\u00ab\\u00a0Déjà retiré\\u00a0\\u00bb indique les retraits sur cette carte d’eau potable dans le jeu de données partagé et ceux enregistrés dans ce navigateur dans la Retail App."
+],
+[
+"Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card.",
+"L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement : 2 litres par personne et par jour (14 litres par personne et par semaine), pour tout le foyer sur cette carte d’eau potable."
+],
+[
+" The supply disruption has ended, so this drinking water ration card is no longer valid.",
+" La perturbation de l’approvisionnement est terminée ; cette carte d’eau potable n’est donc plus valable."
+],
+[
+"Person ",
+"Personne "
+],
+[
+"The registration could not be saved. Please try again later.",
+"L’inscription n’a pas pu être enregistrée. Veuillez réessayer plus tard."
+],
+[
+"Large barcode, card number ",
+"Grand code-barres, numéro de carte "
+],
+[
+"<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"Close\">✕ Close</button>",
+"<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"Fermer\">✕ Fermer</button>"
+],
+[
+"<p class=\"lk-gross-tipp\">Turn the screen brightness up · Tap to close</p><div class=\"lk-gross-box\"></div>",
+"<p class=\"lk-gross-tipp\">Augmentez la luminosité de l’écran · Touchez pour fermer</p><div class=\"lk-gross-box\"></div>"
+],
+[
+"Close",
+"Fermer"
+],
+[
+"Food ration card",
+"Carte de rationnement"
+],
+[
+" <span class=\"lk-vermerk\">Demonstration</span></h2>",
+" <span class=\"lk-vermerk\">Démonstration</span></h2>"
+],
+[
+"<p class=\"lk-amt\">Sampletown · Registration office</p>",
+"<p class=\"lk-amt\">Ville-Exemple · Service des résidents</p>"
+],
+[
+"<p class=\"lk-status\">Status: ",
+"<p class=\"lk-status\">Statut : "
+],
+[
+"<span class=\"pill status-gueltig\">Valid</span>",
+"<span class=\"pill status-gueltig\">Valable</span>"
+],
+[
+" <span class=\"pill status-ausgeschoepft\">All collected</span>",
+" <span class=\"pill status-ausgeschoepft\">Tout retiré</span>"
+],
+[
+" <span class=\"pill status-teilweise_eingeloest\">Partly collected</span>",
+" <span class=\"pill status-teilweise_eingeloest\">Partiellement retiré</span>"
+],
+[
+"<p class=\"lk-gueltig\">Valid this week: Monday, ",
+"<p class=\"lk-gueltig\">Valable cette semaine : du lundi "
+],
+[
+" to Sunday, ",
+" au dimanche "
+],
+[
+"<p class=\"hint\">In this demonstration, the card always applies to the current week, Monday to Sunday.</p>",
+"<p class=\"hint\">Dans cette démonstration, la carte vaut toujours pour la semaine en cours, du lundi au dimanche.</p>"
+],
+[
+"<div><dt>Household</dt><dd>",
+"<div><dt>Foyer</dt><dd>"
+],
+[
+"<div><dt>Address</dt><dd>",
+"<div><dt>Adresse</dt><dd>"
+],
+[
+"<div><dt>People in the household</dt><dd>",
+"<div><dt>Personnes du foyer</dt><dd>"
+],
+[
+"<p class=\"lk-code-label\">Card number</p>",
+"<p class=\"lk-code-label\">Numéro de carte</p>"
+],
+[
+"\" title=\"Show large\">",
+"\" title=\"Afficher en grand\">"
+],
+[
+"\"><span class=\"lk-gross-knopf-titel\">Show large</span>",
+"\"><span class=\"lk-gross-knopf-titel\">Afficher en grand</span>"
+],
+[
+"<span class=\"lk-scan-hinweis\">To scan, please tap \\u201cShow large\\u201d</span></button>",
+"<span class=\"lk-scan-hinweis\">Pour scanner, touchez \\u00ab\\u00a0Afficher en grand\\u00a0\\u00bb</span></button>"
+],
+[
+"<h3 class=\"lk-h3\">Quantities for this week</h3>",
+"<h3 class=\"lk-h3\">Quantités pour cette semaine</h3>"
+],
+[
+"\\u201cAlready collected\\u201d shows the collections booked in this browser in the Retail App.",
+"\\u00ab\\u00a0Déjà retiré\\u00a0\\u00bb indique les retraits enregistrés dans ce navigateur dans la Retail App."
+],
+[
+"\"><thead><tr><th scope=\"col\">Item</th><th scope=\"col\" class=\"num\">You may collect</th>",
+"\"><thead><tr><th scope=\"col\">Article</th><th scope=\"col\" class=\"num\">Vous pouvez retirer</th>"
+],
+[
+"<th scope=\"col\" class=\"num\">Already collected</th><th scope=\"col\" class=\"num\">Remaining</th></tr></thead><tbody>",
+"<th scope=\"col\" class=\"num\">Déjà retiré</th><th scope=\"col\" class=\"num\">Reste</th></tr></thead><tbody>"
+],
+[
+" per person</span></th>",
+" par personne</span></th>"
+],
+[
+"<p class=\"hint\">The quantities apply to the whole household and per week, for example one roll of toilet paper per person. ",
+"<p class=\"hint\">Les quantités valent pour tout le foyer et par semaine, par exemple un rouleau de papier toilette par personne. "
+],
+[
+"<p>How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.</p>",
+"<p>Utilisation de la carte : montrez la carte au magasin. Le magasin scanne le code-barres ou saisit le numéro de carte.</p>"
+],
+[
+"This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.",
+"Cette carte appartient à une famille fictive et sert uniquement à la démonstration. La Retail App enregistre les retraits sur cette carte uniquement sur l’appareil concerné, pas dans le jeu de données partagé."
+],
+[
+"FAKern.pruefeSchreibrecht is not loaded. Please start the app from the server root (kern/foodallo_kern.js).",
+"FAKern.pruefeSchreibrecht n’est pas chargé. Veuillez démarrer l’application depuis la racine du serveur (kern/foodallo_kern.js)."
+],
+[
+"Write permission denied: ",
+"Droit d’écriture refusé : "
+],
+[
+"The Customer App must not write PERSON_REGISTERED with payload.kanal=papier.",
+"La Customer App ne doit pas écrire PERSON_REGISTERED avec payload.kanal=papier."
+],
+[
+"international units",
+"unités internationales"
+],
+[
+"Supermarket",
+"Supermarché"
+],
+[
+"Grocery shop",
+"Épicerie"
+],
+[
+"Pharmacy",
+"Pharmacie"
+],
+[
+"Drugstore",
+"Droguerie"
+],
+[
+"Kiosk",
+"Kiosque"
+],
+[
+"Butcher",
+"Boucherie"
+],
+[
+"Bakery",
+"Boulangerie"
+],
+[
+"Beverage shop",
+"Magasin de boissons"
+],
+[
+"Farm shop",
+"Magasin de ferme"
+],
+[
+"Wholesale",
+"Commerce de gros"
+],
+[
+"Ready to collect",
+"Prêt au retrait"
+],
+[
+"Partly collected",
+"Partiellement retiré"
+],
+[
+"All collected",
+"Tout retiré"
+],
+[
+"No longer valid",
+"N’est plus valable"
+],
+[
+"The week is over",
+"La semaine est terminée"
+],
+[
+"Under review",
+"En cours de vérification"
+],
+[
+"Confirmed",
+"Confirmé"
+],
+[
+"Not confirmed",
+"Non confirmé"
+],
+[
+"Your account",
+"Votre compte"
+],
+[
+"Hello",
+"Bonjour"
+],
+[
+"international unit",
+"unité internationale"
+],
+[
+"Open",
+"Ouvert"
+],
+[
+"Shop",
+"Magasin"
+],
+[
+"13–15 Market Square, Sampletown 12345",
+"13–15 place du Marché, 12345 Ville-Exemple"
+],
+[
+"These quantities apply for one week, Monday to Sunday.",
+"Ces quantités valent pour une semaine, du lundi au dimanche."
+],
+[
+"These quantities apply from ",
+"Ces quantités valent à partir du "
+],
+[
+" (one week, Monday to Sunday).",
+" (une semaine, du lundi au dimanche)."
+],
+[
+"<h2>Your details are being checked</h2>",
+"<h2>Vos données sont en cours de vérification</h2>"
+],
+[
+"<p>You signed in using an online ID card practice run. No real ID card service was called.</p>",
+"<p>Vous vous êtes connecté avec un exercice de carte d’identité en ligne. Aucun service d’identité réel n’a été appelé.</p>"
+],
+[
+"<p>The Sampletown registration office still has to confirm your identity. The app itself does not confirm your identity. Please check again later.</p>",
+"<p>Le service des résidents de Ville-Exemple doit encore confirmer votre identité. L’application ne confirme pas elle-même votre identité. Veuillez revenir plus tard.</p>"
+],
+[
+"<p>Your registration has been saved. Please go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, to have your identity checked. Bring an identity document.</p>",
+"<p>Votre inscription a été enregistrée. Veuillez vous rendre au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple, pour faire vérifier votre identité. Apportez une pièce d’identité.</p>"
+],
+[
+"<p>Please check the app again later. Once the check is complete, your ration card will appear here.</p>",
+"<p>Veuillez consulter de nouveau l’application plus tard. Dès que la vérification est terminée, votre carte de rationnement apparaît ici.</p>"
+],
+[
+"<p>The Sampletown registration office is checking your identity.</p>",
+"<p>Le service des résidents de Ville-Exemple vérifie votre identité.</p>"
+],
+[
+"<p>This may take a while. Please check again later.</p>",
+"<p>Cela peut prendre un certain temps. Veuillez revenir plus tard.</p>"
+],
+[
+"<p>Once the check is complete, your ration card will appear here.</p>",
+"<p>Dès que la vérification est terminée, votre carte de rationnement apparaît ici.</p>"
+],
+[
+"<h2>People in your household</h2>",
+"<h2>Personnes de votre foyer</h2>"
+],
+[
+"<p>These people belong to your household:</p>",
+"<p>Ces personnes font partie de votre foyer :</p>"
+],
+[
+"<h2>Your identity could not be confirmed</h2>",
+"<h2>Votre identité n’a pas pu être confirmée</h2>"
+],
+[
+"<p>You cannot use a ration card at the moment.</p>",
+"<p>Vous ne pouvez pas utiliser de carte de rationnement pour le moment.</p>"
+],
+[
+"<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown 12345. ",
+"<p>Veuillez vous adresser au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple. "
+],
+[
+"Bring an identity document.</p>",
+"Apportez une pièce d’identité.</p>"
+],
+[
+"<p>If the check succeeds later, your ration card will appear here.</p>",
+"<p>Si la vérification aboutit plus tard, votre carte de rationnement apparaîtra ici.</p>"
+],
+[
+"<h2>Your ration card is not here yet</h2>",
+"<h2>Votre carte de rationnement n’est pas encore disponible</h2>"
+],
+[
+"<p>Your identity has been confirmed. The ration card for your household is still being issued.</p>",
+"<p>Votre identité a été confirmée. La carte de rationnement de votre foyer est en cours d’émission.</p>"
+],
+[
+"<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>",
+"<p>Dans cette démonstration, les cartes de rationnement émises valent toujours pour la semaine en cours, du lundi au dimanche.</p>"
+],
+[
+"<p>Please check again later. You do not need to do anything else.</p>",
+"<p>Veuillez revenir plus tard. Vous n’avez rien d’autre à faire.</p>"
+],
+[
+"<p>Your registration has been saved. The Sampletown registration office is now checking your details. ",
+"<p>Votre inscription a été enregistrée. Le service des résidents de Ville-Exemple vérifie maintenant vos données. "
+],
+[
+"Please check again later to see whether your ration card is ready. Remember your PIN.</p>",
+"Veuillez revenir plus tard pour voir si votre carte de rationnement est prête. Retenez bien votre code PIN.</p>"
+],
+[
+"<h2>You use a food ration card</h2>",
+"<h2>Vous utilisez une carte de rationnement papier</h2>"
+],
+[
+"<p>The quantities on the food ration card are the same as in the app. ",
+"<p>Les quantités sur la carte de rationnement papier sont les mêmes que dans l’application. "
+],
+[
+"You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+"Vous pouvez obtenir la carte au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple.</p>"
+],
+[
+"<p>Your card number is: <strong>",
+"<p>Votre numéro de carte est : <strong>"
+],
+[
+"Item",
+"Article"
+],
+[
+" <span class=\"typ\">Additional because of a supply disruption</span>",
+" <span class=\"typ\">Supplément dû à une perturbation de l’approvisionnement</span>"
+],
+[
+"<div><dt>You may collect</dt><dd>",
+"<div><dt>Vous pouvez retirer</dt><dd>"
+],
+[
+"<div><dt>Already collected</dt><dd>",
+"<div><dt>Déjà retiré</dt><dd>"
+],
+[
+"<div><dt>Remaining</dt><dd><strong>",
+"<div><dt>Reste</dt><dd><strong>"
+],
+[
+"<div class=\"bar\" role=\"progressbar\" aria-label=\"Already collected: ",
+"<div class=\"bar\" role=\"progressbar\" aria-label=\"Déjà retiré : "
+],
+[
+" per cent\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"",
+" pour cent\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\""
+],
+[
+"Additional drinking water ration card because of a supply disruption",
+"Carte d’eau potable supplémentaire due à une perturbation de l’approvisionnement"
+],
+[
+"Food ration card for your household",
+"Carte de rationnement de votre foyer"
+],
+[
+"<p>Your ration card number: <strong>",
+"<p>Votre numéro de carte de rationnement : <strong>"
+],
+[
+"<p>Status: <span class=\"pill status-",
+"<p>Statut : <span class=\"pill status-"
+],
+[
+"<p>The quantities apply to your whole household (",
+"<p>Les quantités valent pour tout votre foyer ("
+],
+[
+" people). Every confirmed person in the household may collect.</p>",
+" personnes). Chaque personne confirmée du foyer peut effectuer le retrait.</p>"
+],
+[
+"<p>The quantities apply to your whole household. Every confirmed person in the household may collect.</p>",
+"<p>Les quantités valent pour tout votre foyer. Chaque personne confirmée du foyer peut effectuer le retrait.</p>"
+],
+[
+"<p>The quantities apply per person and week, for example one roll of toilet paper per person. ",
+"<p>Les quantités valent par personne et par semaine, par exemple un rouleau de papier toilette par personne. "
+],
+[
+"Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on an additional drinking water ration card.</p>",
+"L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement : 2 litres par personne et par jour (14 litres par personne et par semaine), sur une carte d’eau potable supplémentaire.</p>"
+],
+[
+"<p class=\"stoerung\">This drinking water ration card has expired because the supply disruption has ended.</p>",
+"<p class=\"stoerung\">Cette carte d’eau potable a expiré car la perturbation de l’approvisionnement est terminée.</p>"
+],
+[
+"<p class=\"stoerung\">This drinking water ration card applies in addition because the drinking water supply is currently restricted.</p>",
+"<p class=\"stoerung\">Cette carte d’eau potable s’applique en plus, car l’approvisionnement en eau potable est actuellement restreint.</p>"
+],
+[
+"<p>Valid until ",
+"<p>Valable jusqu’au "
+],
+[
+"<p>Valid until the end of the supply disruption.</p>",
+"<p>Valable jusqu’à la fin de la perturbation de l’approvisionnement.</p>"
+],
+[
+"<p class=\"stoerung\">Because of a disruption to the drinking water supply, you can collect additional drinking water.</p>",
+"<p class=\"stoerung\">En raison d’une perturbation de l’approvisionnement en eau potable, vous pouvez retirer de l’eau potable supplémentaire.</p>"
+],
+[
+"<h2>Insulin and prescription</h2>",
+"<h2>Insuline et ordonnance</h2>"
+],
+[
+"<p>You have a valid prescription. You can only get insulin at a pharmacy in Sampletown or Sampleville. ",
+"<p>Vous avez une ordonnance valable. Vous ne pouvez obtenir de l’insuline que dans une pharmacie de Ville-Exemple ou de Village-Exemple. "
+],
+[
+"Only you may redeem the prescription, not other people in your household.</p>",
+"Vous seul pouvez utiliser l’ordonnance, pas les autres personnes de votre foyer.</p>"
+],
+[
+"<p>Quantity: ",
+"<p>Quantité : "
+],
+[
+"<p>The prescription is valid from ",
+"<p>L’ordonnance est valable du "
+],
+[
+"<p>You can only get insulin with a prescription and only at a pharmacy. ",
+"<p>Vous ne pouvez obtenir de l’insuline qu’avec une ordonnance et uniquement en pharmacie. "
+],
+[
+"There is currently no valid prescription on file for you.</p>",
+"Aucune ordonnance valable n’est actuellement enregistrée pour vous.</p>"
+],
+[
+"<h2>Where you can collect</h2>",
+"<h2>Où retirer</h2>"
+],
+[
+"<p>You can get food and toilet paper at these shops in Sampletown and Sampleville:</p>",
+"<p>Vous pouvez obtenir des denrées alimentaires et du papier toilette dans ces magasins de Ville-Exemple et de Village-Exemple :</p>"
+],
+[
+"<p>You can only get insulin at a pharmacy and only with a prescription:</p>",
+"<p>Vous ne pouvez obtenir de l’insuline qu’en pharmacie et uniquement avec une ordonnance :</p>"
+],
+[
+"</strong> <span class='typ'>Pharmacy</span>",
+"</strong> <span class='typ'>Pharmacie</span>"
+],
+[
+"<h2>Help and frequently asked questions</h2>",
+"<h2>Aide et questions fréquentes</h2>"
+],
+[
+"<h3>How do I sign in?</h3>",
+"<h3>Comment me connecter ?</h3>"
+],
+[
+"<p>Enter your sign-in number and your PIN. You get the sign-in number from the registration office. ",
+"<p>Saisissez votre numéro de connexion et votre code PIN. Vous recevez le numéro de connexion du service des résidents. "
+],
+[
+"If you do not have an account yet, choose “Register for the first time” on the sign-in screen.</p>",
+"Si vous n’avez pas encore de compte, choisissez « Première inscription » sur l’écran de connexion.</p>"
+],
+[
+"<h3>Why can I not see a ration card?</h3>",
+"<h3>Pourquoi ne vois-je pas de carte de rationnement ?</h3>"
+],
+[
+"<p>First, the Sampletown registration office checks your identity. ",
+"<p>Le service des résidents de Ville-Exemple vérifie d’abord votre identité. "
+],
+[
+"This may take a while. After that, the ration card for your household is issued. Please check again later.</p>",
+"Cela peut prendre un certain temps. Ensuite, la carte de rationnement de votre foyer est émise. Veuillez revenir plus tard.</p>"
+],
+[
+"<h3>My identity was not confirmed. What can I do?</h3>",
+"<h3>Mon identité n’a pas été confirmée. Que puis-je faire ?</h3>"
+],
+[
+"<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345. Bring an identity document.</p>",
+"<p>Rendez-vous au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple. Apportez une pièce d’identité.</p>"
+],
+[
+"<h3>Where do I collect food?</h3>",
+"<h3>Où retirer les denrées alimentaires ?</h3>"
+],
+[
+"<p>At the shops listed in the app under “Where you can collect”. ",
+"<p>Dans les magasins indiqués dans l’application sous « Où retirer ». "
+],
+[
+"Show your ration card in the app (your ration card number) or your food ration card there. The shop books the collection, not this app.</p>",
+"Présentez-y votre carte de rationnement dans l’application (votre numéro de carte) ou votre carte de rationnement papier. C’est le magasin qui enregistre le retrait, pas cette application.</p>"
+],
+[
+"<h3>How do I get insulin?</h3>",
+"<h3>Comment obtenir de l’insuline ?</h3>"
+],
+[
+"<p>Insulin is only available at a pharmacy and only with a prescription. Only the person the prescription was issued for may redeem it.</p>",
+"<p>L’insuline n’est disponible qu’en pharmacie et uniquement avec une ordonnance. Seule la personne pour qui l’ordonnance a été établie peut l’utiliser.</p>"
+],
+[
+"<h3>How are the quantities calculated?</h3>",
+"<h3>Comment les quantités sont-elles calculées ?</h3>"
+],
+[
+"<p>The quantities apply to the whole household and for one week, Monday to Sunday. ",
+"<p>Les quantités valent pour tout le foyer et pour une semaine, du lundi au dimanche. "
+],
+[
+"Toilet paper, for example: one roll per person per week. ",
+"Papier toilette, par exemple : un rouleau par personne et par semaine. "
+],
+[
+"Drinking water is only available during a supply disruption, on an additional drinking water ration card: 2 litres per person per day, so 14 litres per person per week.</p>",
+"L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement, sur une carte d’eau potable supplémentaire : 2 litres par personne et par jour, soit 14 litres par personne et par semaine.</p>"
+],
+[
+"<h3>Why is drinking water on the ration card?</h3>",
+"<h3>Pourquoi l’eau potable figure-t-elle sur la carte de rationnement ?</h3>"
+],
+[
+"<p>Drinking water is only available during a supply disruption, on an additional drinking water ration card. ",
+"<p>L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement, sur une carte d’eau potable supplémentaire. "
+],
+[
+"The quantity is 2 litres per person per day, so 14 litres per person per week. ",
+"La quantité est de 2 litres par personne et par jour, soit 14 litres par personne et par semaine. "
+],
+[
+"If there is no drinking water on a ration card, nothing additional is currently planned.</p>",
+"S’il n’y a pas d’eau potable sur une carte de rationnement, aucun supplément n’est prévu actuellement.</p>"
+],
+[
+"<h3>I do not have the app, only a food ration card.</h3>",
+"<h3>Je n’ai pas l’application, seulement une carte de rationnement papier.</h3>"
+],
+[
+"<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+"<p>Les quantités sont les mêmes que dans l’application. Vous pouvez obtenir la carte de rationnement papier au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple.</p>"
+],
+[
+"<h3>The app will not go online.</h3>",
+"<h3>L’application ne se connecte pas.</h3>"
+],
+[
+"<p>Your most recently saved details remain visible. You can still collect at the shop. ",
+"<p>Vos dernières données enregistrées restent visibles. Vous pouvez toujours effectuer un retrait au magasin. "
+],
+[
+"New checks and new ration cards appear as soon as the connection is back.</p>",
+"Les nouvelles vérifications et les nouvelles cartes de rationnement apparaissent dès que la connexion est rétablie.</p>"
+],
+[
+"<h3>How do I sign in with the online ID card?</h3>",
+"<h3>Comment me connecter avec la carte d’identité en ligne ?</h3>"
+],
+[
+"<p>If your ID card has the online ID function, you can use the practice route in the app. ",
+"<p>Si votre carte d’identité dispose de la fonction d’identité en ligne, vous pouvez utiliser le parcours d’exercice dans l’application. "
+],
+[
+"This is a local practice run. No real ID card service is called. The registration office still has to confirm your identity afterwards.</p>",
+"Il s’agit d’un exercice local. Aucun service d’identité réel n’est appelé. Le service des résidents doit ensuite encore confirmer votre identité.</p>"
+],
+[
+"<h3>My ID card has no online function.</h3>",
+"<h3>Ma carte d’identité n’a pas de fonction en ligne.</h3>"
+],
+[
+"<p>Then register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.</p>",
+"<p>Inscrivez-vous alors auprès du service des résidents. Rendez-vous au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple, avec une pièce d’identité.</p>"
+],
+[
+"<h3>I use a food ration card and no app.</h3>",
+"<h3>J’utilise une carte de rationnement papier et pas d’application.</h3>"
+],
+[
+"<p>Then this app is not intended for you. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+"<p>Cette application n’est alors pas prévue pour vous. Vous pouvez obtenir la carte de rationnement papier au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple.</p>"
+],
+[
+"You are currently offline. Your most recently saved details remain visible. You can still collect at the shop.",
+"Vous êtes actuellement hors ligne. Vos dernières données enregistrées restent visibles. Vous pouvez toujours effectuer un retrait au magasin."
+],
+[
+"Sign-in failed. Please check your sign-in number and your PIN.",
+"La connexion a échoué. Veuillez vérifier votre numéro de connexion et votre code PIN."
+],
+[
+"The PIN is incorrect. Please check what you entered.",
+"Le code PIN est incorrect. Veuillez vérifier votre saisie."
+],
+[
+"This app currently applies only to people resident in Sampletown.",
+"Cette application ne s’applique actuellement qu’aux personnes résidant à Ville-Exemple."
+],
+[
+"The data could not be loaded. Please open the app via the local server. Notes are in the guide.",
+"Les données n’ont pas pu être chargées. Veuillez ouvrir l’application via le serveur local. Les remarques se trouvent dans le guide."
+],
+[
+"The list of shops could not be loaded completely. A saved copy is being used.",
+"La liste des magasins n’a pas pu être chargée entièrement. Une copie enregistrée est utilisée."
+],
+[
+"The current state could not be loaded completely. The most recently saved details are shown.",
+"L’état actuel n’a pas pu être chargé entièrement. Les dernières données enregistrées sont affichées."
+],
+[
+"This is a local practice run. No real ID card service is called. Your details stay on this device.",
+"Il s’agit d’un exercice local. Aucun service d’identité réel n’est appelé. Vos données restent sur cet appareil."
+],
+[
+"The practice run was successful. The registration office still has to confirm your identity. The app itself does not confirm your identity.",
+"L’exercice a réussi. Le service des résidents doit encore confirmer votre identité. L’application ne confirme pas elle-même votre identité."
+],
+[
+"Your ID card has no online ID function. Please register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.",
+"Votre carte d’identité n’a pas de fonction d’identité en ligne. Veuillez vous inscrire auprès du service des résidents. Rendez-vous au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple, avec une pièce d’identité."
+],
+[
+"You use a food ration card. This app is not intended for you. You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.",
+"Vous utilisez une carte de rationnement papier. Cette application n’est pas prévue pour vous. Vous pouvez obtenir la carte au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple."
+],
+[
+"No one was found for these details. Please check the surname and ID card number or contact the Sampletown registration office.",
+"Aucune personne trouvée pour ces données. Veuillez vérifier le nom et le numéro de carte d’identité ou vous adresser au service des résidents de Ville-Exemple."
+],
+[
+"Your registration has been saved. An official identifier is not yet in the population register. The app therefore cannot yet assign a ration card.",
+"Votre inscription a été enregistrée. Aucun identifiant officiel ne figure encore au registre de la population. L’application ne peut donc pas encore attribuer de carte de rationnement."
+],
+[
+"computeGranted expects three finite numbers (need, base_quota, remaining_stock)",
+"computeGranted attend trois nombres finis (need, base_quota, remaining_stock)"
+],
+[
+"computeGranted: negative quantities are not allowed",
+"computeGranted : les quantités négatives ne sont pas autorisées"
+],
+[
+"computeInsulinGranted expects finite numbers",
+"computeInsulinGranted attend des nombres finis"
+],
+[
+"computeInsulinGranted: negative quantities are not allowed",
+"computeInsulinGranted : les quantités négatives ne sont pas autorisées"
+],
+[
+"Invalid date",
+"Date non valable"
+],
+[
+"person_id does not have the form FA-P-{AGS}-{6 digits}: ",
+"person_id n’a pas la forme FA-P-{AGS}-{6 chiffres} : "
+],
+[
+"municipality/AGS must have 8 digits",
+"la commune/AGS doit comporter 8 chiffres"
+],
+[
+"serial number must have 6 digits",
+"le numéro de série doit comporter 6 chiffres"
+],
+[
+"householdQuota expects personenAnzahl >= 1",
+"householdQuota attend personenAnzahl >= 1"
+],
+[
+"household is required (reference: household)",
+"le foyer est obligatoire (référence : foyer)"
+],
+[
+"gutschein_id is required and is only assigned by the desktop version (form FA-V-YYYYMMDD-NNNNNN)",
+"gutschein_id est obligatoire et n’est attribué que par la version Desktop (forme FA-V-AAAAMMJJ-NNNNNN)"
+],
+[
+"Household without people",
+"Foyer sans personnes"
+],
+[
+"ausstellungsort must be FA-R-... or FA-AUTH-...",
+"ausstellungsort doit être FA-R-... ou FA-AUTH-..."
+],
+[
+"papierkarte_id does not have the form FA-PK-<municipality>-<serial>",
+"papierkarte_id n’a pas la forme FA-PK-<commune>-<numéro>"
+],
+[
+"No paper card known.",
+"Aucune carte papier connue."
+],
+[
+"Paper card is assigned to several ration cards.",
+"La carte papier est attribuée à plusieurs cartes de rationnement."
+],
+[
+": not allowed",
+" : non autorisé"
+],
+[
+": type ",
+" : type "
+],
+[
+": must be ",
+" : doit être "
+],
+[
+": not in ",
+" : absent de "
+],
+[
+": pattern ",
+" : motif "
+],
+[
+": too short",
+" : trop court"
+],
+[
+": too long",
+" : trop long"
+],
+[
+": required field ",
+" : champ obligatoire "
+],
+[
+": unexpected field ",
+" : champ inattendu "
+],
+[
+": too few entries",
+" : trop peu d’entrées"
+],
+[
+": matches no alternative",
+" : ne correspond à aucune alternative"
+],
+[
+": not exactly one alternative",
+" : ne correspond pas à exactement une alternative"
+],
+[
+"Shares must be within [0, 1]",
+"Les parts doivent être comprises dans [0, 1]"
+],
+[
+"Overlap must not exceed the smaller of the two groups",
+"Le chevauchement ne doit pas dépasser le plus petit des deux groupes"
+]
+]

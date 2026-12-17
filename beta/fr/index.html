@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Français · FoodAllo – Système bêta : Customer App, Retail App, Desktop</title>
+<meta name="description" content="FoodAllo, système de préparation alimentaire d’urgence : Customer App, Retail App et Desktop avec un journal d’événements partagé. Démonstration avec des données fictives.">
+<link rel="icon" type="image/png" href="../img/logo/favicon-32.png">
+<link rel="stylesheet" href="../start.css">
+<link rel="alternate" hreflang="de" href="../de/">
+<link rel="alternate" hreflang="en" href="../en/">
+<link rel="alternate" hreflang="ar" href="../ar/">
+<link rel="alternate" hreflang="fr" href="../fr/">
+</head>
+<body>
+<div class="banner">FoodAllo – Système bêta · Démonstration avec des données fictives, utilisée par aucune autorité</div>
+
+<!-- Language selector at the top. Content comes from sprachen.json (bauen.py). -->
+<nav class="sprachwahl" aria-labelledby="sprachwahl-titel">
+  <div class="wrap sprachwahl-innen">
+    <a class="logo-link" href="../"><img class="logo" src="../img/logo/logo-header.png" alt="FoodAllo – vers le choix de la langue" width="156" height="48"></a>
+    <div class="sprachwahl-wahl">
+      <span class="sprachwahl-titel" id="sprachwahl-titel">Langue</span>
+      <ul class="sprachen">
+        <li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li>
+        <li><a href="../en/" lang="en" hreflang="en">English</a></li>
+        <li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li>
+        <li><a href="../fr/" lang="fr" hreflang="fr" aria-current="page">Français</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="kopf">
+    <p class="kicker">Français · Ville-Exemple 12345</p>
+    <h1>FoodAllo – Système bêta</h1>
+    <p class="lead">Système de préparation alimentaire d’urgence. Une seule règle – sur le téléphone, à la caisse du magasin et sur papier. Trois applications la mettent en pratique et restent synchronisées grâce à un journal d’événements partagé.</p>
+  </header>
+
+  <section id="ablauf" aria-labelledby="ablauf-titel">
+    <h2 id="ablauf-titel">Comment ça marche</h2>
+    <div class="flow">
+      <svg class="flow-bild" viewBox="0 0 1000 250" role="img" aria-labelledby="flow-svg-titel">
+      <title id="flow-svg-titel">Comment ça marche</title>
+      <defs><marker id="flow-pfeil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3a342c"/></marker></defs>
+      <style>
+      .fs-t1{font:700 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#1c1a16}
+      .fs-t2{font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#3a342c}
+      .fs-t3{font:600 12.5px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#5c6b3a}
+      .fs-num{font:700 13px system-ui,sans-serif;fill:#fff}
+      .fs-bar{font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:#f4f7ec}
+      </style>
+      <g>
+      <rect x="10" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#e8963c" stroke-width="2.5"/>
+      <circle cx="100" cy="30" r="13" fill="#a65300"/><text x="100" y="35" text-anchor="middle" class="fs-num">1</text>
+      <text x="100" y="70" class="fs-t1" text-anchor="middle">Résident</text>
+      <text x="100" y="95" class="fs-t2" text-anchor="middle">s’inscrit via :</text>
+      <text x="100" y="119" class="fs-t3" style="fill:#a65300" text-anchor="middle">Customer App ou guichet</text>
+      <line x1="100" y1="134" x2="100" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="210" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#1f4e79" stroke-width="2.5"/>
+      <circle cx="300" cy="30" r="13" fill="#1f4e79"/><text x="300" y="35" text-anchor="middle" class="fs-num">2</text>
+      <text x="300" y="70" class="fs-t1" text-anchor="middle">Commune</text>
+      <text x="300" y="95" class="fs-t2" text-anchor="middle">confirme la personne</text>
+      <text x="300" y="119" class="fs-t3" style="fill:#1f4e79" text-anchor="middle">Desktop</text>
+      <line x1="300" y1="134" x2="300" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="410" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#5c554b" stroke-width="2.5"/>
+      <circle cx="500" cy="30" r="13" fill="#5c554b"/><text x="500" y="35" text-anchor="middle" class="fs-num">3</text>
+      <text x="500" y="70" class="fs-t1" text-anchor="middle">Carte de rationnement</text>
+      <text x="500" y="95" class="fs-t2" text-anchor="middle">numérique ou sur <a class="pdf-link" href="/media/foodallo-papierkarte-beispiel-fr.pdf" target="_blank" rel="noopener" title="Ouvrir l’exemple de carte papier (PDF)">papier</a></text>
+      <text x="500" y="119" class="fs-t3" style="fill:#5c554b" text-anchor="middle">pour le foyer</text>
+      <line x1="500" y1="134" x2="500" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="610" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#2e7d32" stroke-width="2.5"/>
+      <circle cx="700" cy="30" r="13" fill="#2e7d32"/><text x="700" y="35" text-anchor="middle" class="fs-num">4</text>
+      <text x="700" y="70" class="fs-t1" text-anchor="middle">Magasin / pharmacie</text>
+      <text x="700" y="95" class="fs-t2" text-anchor="middle">distribue,</text>
+      <text x="700" y="119" class="fs-t3" style="fill:#1b5e20" text-anchor="middle">déclare le stock · Retail App</text>
+      <line x1="700" y1="134" x2="700" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <g>
+      <rect x="810" y="30" width="180" height="104" rx="14" fill="#fffdf8" stroke="#1f4e79" stroke-width="2.5"/>
+      <circle cx="900" cy="30" r="13" fill="#1f4e79"/><text x="900" y="35" text-anchor="middle" class="fs-num">5</text>
+      <text x="900" y="70" class="fs-t1" text-anchor="middle">Vue d’ensemble</text>
+      <text x="900" y="95" class="fs-t2" text-anchor="middle">Stocks et distributions</text>
+      <text x="900" y="119" class="fs-t3" style="fill:#1f4e79" text-anchor="middle">Desktop</text>
+      <line x1="900" y1="134" x2="900" y2="186" stroke="#c9bea9" stroke-width="2" stroke-dasharray="5 4"/>
+      </g>
+      <path d="M193 82 L215 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M393 82 L415 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M593 82 L615 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/><path d="M793 82 L815 82" stroke="#3a342c" stroke-width="2.5" marker-end="url(#flow-pfeil)"/>
+      <rect x="10" y="186" width="980" height="52" rx="12" fill="#3a342c"/>
+      <text x="500" y="218" class="fs-bar" text-anchor="middle">Un format de données commun : chaque inscription, distribution et livraison est enregistrée de la même façon</text>
+      </svg>
+      <!-- Vertical version of the flow diagram for narrow screens (same content as the image above) -->
+      <div class="flow-senkrecht">
+        <ol>
+          <li class="f-customer"><span class="nr">1</span><strong>Résident</strong><span>s’inscrit via :</span><em>Customer App ou guichet</em></li>
+          <li class="f-desktop"><span class="nr">2</span><strong>Commune</strong><span>confirme la personne</span><em>Desktop</em></li>
+          <li class="f-papier"><span class="nr">3</span><strong>Carte de rationnement</strong><span>numérique ou sur <a class="pdf-link" href="/media/foodallo-papierkarte-beispiel-fr.pdf" target="_blank" rel="noopener" title="Ouvrir l’exemple de carte papier (PDF)">papier</a></span><em>pour le foyer</em></li>
+          <li class="f-retail"><span class="nr">4</span><strong>Magasin / pharmacie</strong><span>distribue,</span><em>déclare le stock · Retail App</em></li>
+          <li class="f-desktop"><span class="nr">5</span><strong>Vue d’ensemble</strong><span>Stocks et distributions</span><em>Desktop</em></li>
+        </ol>
+        <p class="flow-band">Un format de données commun : chaque inscription, distribution et livraison est enregistrée de la même façon</p>
+      </div>
+      <ol class="flow-schritte">
+        <li><strong>S’inscrire</strong><span>Dans la Customer App ou au guichet de la commune.</span></li>
+        <li><strong>Confirmer</strong><span>La commune vérifie la personne et émet une carte de rationnement pour le foyer, numérique ou sur <a class="pdf-link" href="/media/foodallo-papierkarte-beispiel-fr.pdf" target="_blank" rel="noopener" title="Ouvrir l’exemple de carte papier (PDF)">papier</a>.</span></li>
+        <li><strong>Distribuer</strong><span>Le magasin vérifie qui effectue le retrait et ne remet jamais plus que la quantité restante.</span></li>
+        <li><strong>Déclarer le stock</strong><span>Le magasin enregistre les livraisons et les corrections dans la Retail App.</span></li>
+        <li><strong>Vue d’ensemble</strong><span>Le Desktop affiche la vue d’ensemble des stocks et des distributions – à partir du niveau départemental, uniquement des totaux.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="video" aria-labelledby="video-titel">
+    <h2 id="video-titel">Courte vidéo : FoodAllo en 75 secondes</h2>
+    <p class="klein">Vidéo en anglais, sous-titres en français.</p>
+    <video controls preload="none" playsinline poster="/media/foodallo-erklaervideo-2-en.jpg" width="1920" height="1080" style="display:block;width:100%;max-width:48rem;height:auto;aspect-ratio:16/9;margin:0 auto;background:#1c1a16;border-radius:.6rem">
+      <source src="/media/foodallo-erklaervideo-2-en.mp4" type="video/mp4">
+      <track kind="subtitles" srclang="fr" label="Français" src="/media/foodallo-erklaervideo-2-fr.vtt" default>
+      <track kind="subtitles" srclang="en" label="English" src="/media/foodallo-erklaervideo-2-en.vtt">
+      <a href="/media/foodallo-erklaervideo-2-en.mp4" download>Télécharger la vidéo (MP4, 8,5 Mo)</a>
+    </video>
+  </section>
+
+  <section id="apps" aria-labelledby="apps-titel">
+    <h2 id="apps-titel">Les trois applications</h2>
+    <ul class="apps">
+      <li class="app-customer"><a href="customer-app/"><strong>Customer App</strong><span>Pour les résidents : s’inscrire, voir la carte de rationnement du foyer, savoir ce qui peut encore être retiré.</span></a></li>
+      <li class="app-retail"><a href="retail-app/"><strong>Retail App</strong><span>Pour les magasins et les pharmacies : vérifier la carte de rationnement, distribuer, enregistrer le stock.</span></a></li>
+      <li class="app-desktop"><a href="desktop/"><strong>Desktop</strong><span>Pour les autorités communales, départementales, régionales et nationales : confirmer les inscriptions, imprimer les cartes de rationnement, vue d’ensemble des stocks et des distributions.</span></a></li>
+    </ul>
+    <p class="status" id="status" aria-live="polite" data-laden="Synchronisation partagée : vérification …" data-ok="Synchronisation partagée : accessible, {n} événements dans le journal (données fictives)." data-fehler="Synchronisation partagée : actuellement inaccessible. Les applications fonctionnent alors comme avant dans le même navigateur.">Synchronisation partagée : vérification …</p>
+    <p class="status">À propos de chaque application : <a href="customer-app.html">Customer App</a> · <a href="retail-app.html">Retail App</a> · <a href="desktop.html">Desktop</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="klein">Toutes les personnes, tous les foyers, toutes les cartes de rationnement et tous les stocks sont fictifs. Nom de lieu et code postal remplacés pour la démonstration par Ville-Exemple et 12345. Aucune donnée réelle.</p>
+    <p class="klein"><a href="../">Choix de la langue</a> · <a href="https://foodallo.github.io/foodallo-open-concept/">Règle et description du système</a> · Version de la page : <span id="stand">–</span></p>
+  </div>
+</footer>
+<script src="start.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodAllo · Gestion de l’approvisionnement alimentaire (bêta)</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logos/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/logos/favicon-64.png">
+<link rel="stylesheet" href="assets/styles.css?v=20261217-fr1">
+</head>
+<body>
+<a class="skip" href="#inhalt">Aller au contenu</a>
+
+<!-- Connexion (choix du poste de travail) -->
+<section id="anmeldung" class="anmeldung" hidden>
+  <div class="anmeldung-box">
+    <img class="anmeldung-logo" src="assets/logos/logo_transparent_background.png" alt="FoodAllo">
+    <h1>Gestion de l’approvisionnement alimentaire <span class="beta">Bêta</span></h1>
+    <form id="anmeldeform" autocomplete="off" novalidate>
+      <label for="dienststelle">Autorité</label>
+      <select id="dienststelle" name="dienststelle" autocomplete="off"></select>
+      <label for="arbeitsplatz">Poste de travail</label>
+      <select id="arbeitsplatz" name="arbeitsplatz" autocomplete="off"></select>
+      <label for="kennung">Identifiant</label>
+      <input id="kennung" type="text" placeholder="p. ex. agent1" maxlength="40">
+      <button type="submit" class="primaer" id="btn-anmelden">Se connecter</button>
+    </form>
+    <p class="demo-hinweis" id="demo-hinweis-anmeldung" role="note">Démonstration avec des données fictives, utilisée par aucune autorité</p>
+    <p class="anmeldung-fuss">Version bêta · données fictives</p>
+  </div>
+</section>
+
+<!-- Espace de travail -->
+<div id="oberflaeche" hidden>
+<header class="kopf">
+  <div class="kopf-links">
+    <img class="kopf-logo" src="assets/logos/logo-header.png" alt="FoodAllo" width="156" height="48">
+    <div>
+      <div class="titel">Gestion de l’approvisionnement alimentaire <span class="beta">Bêta</span></div>
+      <div class="untertitel" id="kopf-dienststelle"></div>
+    </div>
+  </div>
+  <div class="kopf-rechts">
+    <div class="kopf-nutzer" id="kopf-nutzer"></div>
+    <div class="kopf-stand" id="kopf-stand"></div>
+    <div class="kopf-abgleich no-print offline" id="kopf-abgleich" role="status" aria-live="polite" data-zustand="aus"></div>
+    <button type="button" id="btn-abmelden">Se déconnecter</button>
+  </div>
+</header>
+<div class="demo-hinweis demo-band no-print" id="demo-hinweis" role="note">Démonstration avec des données fictives, utilisée par aucune autorité</div>
+<nav class="reiter" aria-label="Domaines"><ul id="nav-liste"></ul></nav>
+<main id="inhalt"></main>
+<footer class="fuss">
+  <span>Version bêta · données fictives</span>
+  <span id="fuss-zusatz"></span>
+</footer>
+</div>
+
+<script src="assets/amtlich.js?v=20261217-fr1"></script>
+<script src="assets/daten.js?v=20261217-fr1"></script>
+<script src="assets/stammdaten_ausgabestellen.js?v=20261217-fr1"></script>
+<script src="assets/ereignislog.js?v=20261217-fr1"></script>
+<script src="assets/melderegister.js?v=20261217-fr1"></script>
+<script src="assets/demo_becker.js?v=20261217-fr1"></script>
+<script src="assets/woche.js?v=20261217-fr1"></script>
+<script src="assets/abgleich.js?v=20261217-fr1"></script>
+<script src="assets/zugriff.js?v=20261217-fr1"></script>
+<script src="assets/karten.js?v=20261217-fr1"></script>
+<script src="assets/app.js?v=20261217-fr1"></script>
+</body>
+</html>

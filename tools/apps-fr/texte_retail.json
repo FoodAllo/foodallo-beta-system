@@ -1,0 +1,1442 @@
+[
+[
+"To the start page",
+"Vers la page d’accueil"
+],
+[
+"Settings",
+"Paramètres"
+],
+[
+"Send now",
+"Envoyer maintenant"
+],
+[
+"Drinking water supply disruption declared – drinking water may be handed out.",
+"Perturbation de l’approvisionnement en eau potable déclarée – l’eau potable peut être distribuée."
+],
+[
+"Demonstration with fictional data, not in use by any authority",
+"Démonstration avec des données fictives, utilisée par aucune autorité"
+],
+[
+"Start shift",
+"Commencer le service"
+],
+[
+"Choose distribution point",
+"Choisir le point de distribution"
+],
+[
+"Distribution point",
+"Point de distribution"
+],
+[
+"Start page",
+"Page d’accueil"
+],
+[
+"Redeem ration card",
+"Utiliser une carte de rationnement"
+],
+[
+"Scan the code in the app",
+"Scanner le code dans l’application"
+],
+[
+"Food ration card",
+"Carte de rationnement papier"
+],
+[
+"Record a food ration card (paper)",
+"Saisir une carte de rationnement (papier)"
+],
+[
+"Insulin on prescription",
+"Insuline sur ordonnance"
+],
+[
+"Scan the prescription record",
+"Scanner le justificatif d’ordonnance"
+],
+[
+"Incoming goods",
+"Réception de marchandises"
+],
+[
+"Book a delivery",
+"Enregistrer une livraison"
+],
+[
+"view and correct",
+"consulter et corriger"
+],
+[
+"Today’s transactions",
+"Opérations du jour"
+],
+[
+"view and cancel",
+"consulter et annuler"
+],
+[
+"&#8592; Cancel",
+"&#8592; Annuler"
+],
+[
+"Scan the code in the customer’s app or type in the ration card number.",
+"Scannez le code dans l’application du client ou saisissez le numéro de la carte de rationnement."
+],
+[
+"Ration card number",
+"Numéro de carte de rationnement"
+],
+[
+"&#128247; Scan with camera",
+"&#128247; Scanner avec la caméra"
+],
+[
+"Hold the barcode horizontally in the frame, about 15–20 cm away.",
+"Tenez le code-barres à l’horizontale dans le cadre, à environ 15–20 cm."
+],
+[
+"Type in number",
+"Saisir le numéro"
+],
+[
+"Switch camera",
+"Changer de caméra"
+],
+[
+"Close camera",
+"Fermer la caméra"
+],
+[
+"Continue",
+"Continuer"
+],
+[
+"&#8592; Other ration card",
+"&#8592; Autre carte de rationnement"
+],
+[
+"Who is collecting?",
+"Qui effectue le retrait ?"
+],
+[
+"Check the ID and tap the person collecting.",
+"Vérifiez la pièce d’identité et touchez la personne qui effectue le retrait."
+],
+[
+"Person is not listed",
+"La personne ne figure pas dans la liste"
+],
+[
+"&#8592; Other person",
+"&#8592; Autre personne"
+],
+[
+"Book distribution",
+"Enregistrer la distribution"
+],
+[
+"Check prescription",
+"Vérifier l’ordonnance"
+],
+[
+"ID checked: the person collecting is the prescription holder.",
+"Pièce d’identité vérifiée : la personne qui effectue le retrait est titulaire de l’ordonnance."
+],
+[
+"Quantity to dispense (units)",
+"Quantité à délivrer (unités)"
+],
+[
+"less",
+"moins"
+],
+[
+"more",
+"plus"
+],
+[
+"All outstanding",
+"Tout le restant"
+],
+[
+"Book dispensing",
+"Enregistrer la délivrance"
+],
+[
+"Next customer",
+"Client suivant"
+],
+[
+"Print receipt",
+"Imprimer le reçu"
+],
+[
+"&#8592; Start page",
+"&#8592; Page d’accueil"
+],
+[
+"Delivery note number",
+"Numéro du bon de livraison"
+],
+[
+"Supplier (optional)",
+"Fournisseur (facultatif)"
+],
+[
+"Tap an item",
+"Touchez un article"
+],
+[
+"Delivered quantity",
+"Quantité livrée"
+],
+[
+"Add line",
+"Ajouter la ligne"
+],
+[
+"Book incoming goods",
+"Enregistrer la réception"
+],
+[
+"Correct stock",
+"Corriger le stock"
+],
+[
+"Counted quantity",
+"Quantité comptée"
+],
+[
+"Reason",
+"Motif"
+],
+[
+"Note (optional)",
+"Remarque (facultatif)"
+],
+[
+"Book correction",
+"Enregistrer la correction"
+],
+[
+"Show older transactions",
+"Afficher les opérations plus anciennes"
+],
+[
+"&#8592; Transactions",
+"&#8592; Opérations"
+],
+[
+"Cancel distribution",
+"Annuler la distribution"
+],
+[
+"Cancel transaction",
+"Annuler l’opération"
+],
+[
+"End shift",
+"Terminer le service"
+],
+[
+"Data",
+"Données"
+],
+[
+"Synchronise now",
+"Synchroniser maintenant"
+],
+[
+"Save transactions as a file",
+"Enregistrer les opérations dans un fichier"
+],
+[
+"Saves the transactions on this device as a file. In this beta the file is only saved on this device and is not read by any other office.",
+"Enregistre les opérations de cet appareil dans un fichier. Dans cette version bêta, le fichier est uniquement enregistré sur cet appareil et n’est lu par aucun autre service."
+],
+[
+"Load population register",
+"Charger le registre de la population"
+],
+[
+"Version en-v3",
+"Version fr-v1"
+],
+[
+"Test mode",
+"Mode test"
+],
+[
+"Load test data",
+"Charger les données de test"
+],
+[
+"Delete transactions on this device",
+"Supprimer les opérations de cet appareil"
+],
+[
+"Beta",
+"Bêta"
+],
+[
+"Demonstration with fictional data, not in use by any authority.",
+"Démonstration avec des données fictives, utilisée par aucune autorité."
+],
+[
+"OpenStreetMap contributors",
+"contributeurs d’OpenStreetMap"
+],
+[
+". Place names replaced by Sampletown and Sample Village; names and addresses of distribution points are fictional.",
+". Noms de lieux remplacés par Ville-Exemple et Village-Exemple ; les noms et adresses des points de distribution sont fictifs."
+],
+[
+"Demo initial stock food ration card Becker",
+"Stock initial de démonstration, carte de rationnement Becker"
+],
+[
+"Demo initial stock food ration cards Meier and Schulze",
+"Stock initial de démonstration, cartes de rationnement Meier et Schulze"
+],
+[
+"Supermarket",
+"Supermarché"
+],
+[
+"Grocery shop",
+"Épicerie"
+],
+[
+"Pharmacy",
+"Pharmacie"
+],
+[
+"Sun",
+"dim."
+],
+[
+"Mon",
+"lun."
+],
+[
+"Tue",
+"mar."
+],
+[
+"Wed",
+"mer."
+],
+[
+"Thu",
+"jeu."
+],
+[
+"Fri",
+"ven."
+],
+[
+"Sat",
+"sam."
+],
+[
+"Stocktake – recounted",
+"Inventaire – recompté"
+],
+[
+"Breakage or spoilage",
+"Casse ou avarie"
+],
+[
+"Shrinkage or theft",
+"Démarque ou vol"
+],
+[
+"Correct a booking error",
+"Corriger une erreur d’enregistrement"
+],
+[
+"Other",
+"Autre"
+],
+[
+"Wrong quantity booked",
+"Mauvaise quantité enregistrée"
+],
+[
+"Wrong item booked",
+"Mauvais article enregistré"
+],
+[
+"Goods returned",
+"Marchandise retournée"
+],
+[
+"Wrong ration card or wrong person",
+"Mauvaise carte de rationnement ou mauvaise personne"
+],
+[
+"Please scan the code or type in the number.",
+"Veuillez scanner le code ou saisir le numéro."
+],
+[
+"The code is shown in the customer’s app under “Food ration card for your household” (your ration card number).",
+"Le code s’affiche dans l’application du client sous « Carte de rationnement de votre foyer » (votre numéro de carte)."
+],
+[
+"Please type in the card number or scan the barcode.",
+"Veuillez saisir le numéro de carte ou scanner le code-barres."
+],
+[
+"The number is printed at the bottom of the food ration card.",
+"Le numéro est imprimé en bas de la carte de rationnement papier."
+],
+[
+"Ration card not found.",
+"Carte de rationnement introuvable."
+],
+[
+"Check the number or scan the code again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+"Vérifiez le numéro ou scannez de nouveau le code. Si le problème persiste, orientez le client vers le service des résidents de l’administration municipale."
+],
+[
+"Food ration card not found.",
+"Carte de rationnement papier introuvable."
+],
+[
+"Check the card number and type it in again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+"Vérifiez le numéro de carte et saisissez-le de nouveau. Si le problème persiste, orientez le client vers le service des résidents de l’administration municipale."
+],
+[
+"This food ration card cannot be matched unambiguously.",
+"Cette carte de rationnement papier ne peut pas être attribuée sans ambiguïté."
+],
+[
+"Please do not hand out any goods and refer the customer to the registration office of the municipal administration.",
+"Ne distribuez aucune marchandise et orientez le client vers le service des résidents de l’administration municipale."
+],
+[
+"The number matches several ration cards.",
+"Le numéro correspond à plusieurs cartes de rationnement."
+],
+[
+"Please scan the code or type in the full number.",
+"Veuillez scanner le code ou saisir le numéro complet."
+],
+[
+"Ration card already fully redeemed.",
+"Carte de rationnement déjà entièrement utilisée."
+],
+[
+"No further distribution is possible this week. The next ration card is valid from Monday.",
+"Aucune autre distribution n’est possible cette semaine. La prochaine carte de rationnement est valable à partir de lundi."
+],
+[
+"This ration card has been cancelled and is no longer valid.",
+"Cette carte de rationnement a été annulée et n’est plus valable."
+],
+[
+"Please do not hand out any goods. Refer the customer to the registration office of the municipal administration.",
+"Ne distribuez aucune marchandise. Orientez le client vers le service des résidents de l’administration municipale."
+],
+[
+"This is a prescription record, not a ration card.",
+"Ceci est un justificatif d’ordonnance, pas une carte de rationnement."
+],
+[
+"Insulin is only available at the pharmacy. Please refer the customer there.",
+"L’insuline n’est disponible qu’en pharmacie. Veuillez y orienter le client."
+],
+[
+"This person does not belong to the household – please check their ID.",
+"Cette personne ne fait pas partie du foyer – veuillez vérifier sa pièce d’identité."
+],
+[
+"Only members of the household may collect. Other people need their own ration card.",
+"Seuls les membres du foyer peuvent effectuer le retrait. Les autres personnes ont besoin de leur propre carte de rationnement."
+],
+[
+"This person’s identity has not been confirmed yet.",
+"L’identité de cette personne n’a pas encore été confirmée."
+],
+[
+"Please do not hand out any goods. The person can have their identity confirmed at the registration office of the municipal administration.",
+"Ne distribuez aucune marchandise. La personne peut faire confirmer son identité au service des résidents de l’administration municipale."
+],
+[
+"Nobody in this household has been confirmed yet.",
+"Personne dans ce foyer n’a encore été confirmé."
+],
+[
+"Drinking water is only available during a declared supply disruption.",
+"L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement déclarée."
+],
+[
+"No disruption is currently declared. Please do not hand out drinking water on this ration card.",
+"Aucune perturbation n’est actuellement déclarée. Ne distribuez pas d’eau potable sur cette carte de rationnement."
+],
+[
+"No quantity selected yet.",
+"Aucune quantité sélectionnée pour l’instant."
+],
+[
+"Use + to enter the quantity per item, then tap “Book distribution”.",
+"Utilisez + pour saisir la quantité par article, puis touchez « Enregistrer la distribution »."
+],
+[
+"Nothing is left for this household this week.",
+"Il ne reste rien pour ce foyer cette semaine."
+],
+[
+"No further distribution possible. The next ration card is valid from Monday.",
+"Aucune autre distribution possible. La prochaine carte de rationnement est valable à partir de lundi."
+],
+[
+"None of it is in stock at the moment.",
+"Cet article n’est pas en stock pour le moment."
+],
+[
+"Please book incoming goods or refer the customer to another distribution point.",
+"Veuillez enregistrer une réception de marchandises ou orienter le client vers un autre point de distribution."
+],
+[
+"Please scan the prescription record.",
+"Veuillez scanner le justificatif d’ordonnance."
+],
+[
+"The code is printed on the prescription record the customer brings along.",
+"Le code est imprimé sur le justificatif d’ordonnance apporté par le client."
+],
+[
+"Prescription record is not valid.",
+"Le justificatif d’ordonnance n’est pas valable."
+],
+[
+"Please scan again. If the problem persists, do not dispense insulin and refer the customer to their doctor’s practice.",
+"Veuillez scanner de nouveau. Si le problème persiste, ne délivrez pas d’insuline et orientez le client vers son cabinet médical."
+],
+[
+"Prescription has already been fully dispensed.",
+"L’ordonnance a déjà été entièrement délivrée."
+],
+[
+"No more insulin on this prescription. A new prescription is needed for more.",
+"Plus d’insuline sur cette ordonnance. Une nouvelle ordonnance est nécessaire."
+],
+[
+"Insulin only to the person named on the prescription.",
+"Insuline uniquement pour la personne nommée sur l’ordonnance."
+],
+[
+"Please check their ID. Collection by other people is not possible.",
+"Veuillez vérifier sa pièce d’identité. Le retrait par d’autres personnes n’est pas possible."
+],
+[
+"Please check the ID first.",
+"Veuillez d’abord vérifier la pièce d’identité."
+],
+[
+"Tick the box if the person collecting is the prescription holder.",
+"Cochez la case si la personne qui effectue le retrait est titulaire de l’ordonnance."
+],
+[
+"Insulin is not in stock at the moment.",
+"L’insuline n’est pas en stock pour le moment."
+],
+[
+"Please book incoming goods or refer the customer to another pharmacy.",
+"Veuillez enregistrer une réception de marchandises ou orienter le client vers une autre pharmacie."
+],
+[
+"Please enter the delivery note number.",
+"Veuillez saisir le numéro du bon de livraison."
+],
+[
+"It is printed at the top of the delivery note.",
+"Il est imprimé en haut du bon de livraison."
+],
+[
+"No line recorded yet.",
+"Aucune ligne saisie pour l’instant."
+],
+[
+"Tap an item, enter the delivered quantity and tap “Add line”.",
+"Touchez un article, saisissez la quantité livrée et touchez « Ajouter la ligne »."
+],
+[
+"Please enter a quantity greater than 0.",
+"Veuillez saisir une quantité supérieure à 0."
+],
+[
+"Use + or the keyboard.",
+"Utilisez + ou le clavier."
+],
+[
+"Please enter a note.",
+"Veuillez saisir une remarque."
+],
+[
+"For “Other”, briefly note why the stock is being corrected.",
+"Pour « Autre », indiquez brièvement pourquoi le stock est corrigé."
+],
+[
+"Please choose a reason.",
+"Veuillez choisir un motif."
+],
+[
+"Tap the matching reason, then book again.",
+"Touchez le motif correspondant, puis enregistrez de nouveau."
+],
+[
+"Synchronisation not possible at the moment.",
+"Synchronisation impossible pour le moment."
+],
+[
+"The synchronisation data cannot be reached. Transactions stay saved on the device. Synchronise again later.",
+"Les données de synchronisation sont injoignables. Les opérations restent enregistrées sur l’appareil. Synchronisez de nouveau plus tard."
+],
+[
+"Drinking water is only available with the additional drinking water ration card.",
+"L’eau potable n’est disponible qu’avec la carte d’eau potable supplémentaire."
+],
+[
+"The supply disruption has been declared. Please scan the code in the customer’s app or the paper drinking water ration card. In the customer’s app it is called “Additional drinking water ration card because of a supply disruption”.",
+"La perturbation de l’approvisionnement a été déclarée. Veuillez scanner le code dans l’application du client ou la carte d’eau potable papier. Dans l’application du client, elle s’appelle « Carte d’eau potable supplémentaire due à une perturbation de l’approvisionnement »."
+],
+[
+"The additional drinking water ration card has expired.",
+"La carte d’eau potable supplémentaire a expiré."
+],
+[
+"The supply disruption has ended, so the remainder has lapsed. Please do not hand out any more drinking water on it.",
+"La perturbation de l’approvisionnement est terminée ; le reste est donc caduc. Ne distribuez plus d’eau potable sur cette carte."
+],
+[
+"Camera not available.",
+"Caméra non disponible."
+],
+[
+"Please type in the number or use the hand-held scanner.",
+"Veuillez saisir le numéro ou utiliser le scanner manuel."
+],
+[
+"Booking not possible.",
+"Enregistrement impossible."
+],
+[
+"Please try again. If it happens again, inform the store management.",
+"Veuillez réessayer. Si cela se reproduit, informez la direction du magasin."
+],
+[
+"No quantity has been released for this item this week yet.",
+"Aucune quantité n’a encore été libérée pour cet article cette semaine."
+],
+[
+"Please try again later.",
+"Veuillez réessayer plus tard."
+],
+[
+"No stock has been recorded for this item yet.",
+"Aucun stock n’a encore été saisi pour cet article."
+],
+[
+"Enter the opening stock under “Stock”, then book again.",
+"Saisissez le stock initial sous « Stock », puis enregistrez de nouveau."
+],
+[
+"Prescription is not valid yet.",
+"L’ordonnance n’est pas encore valable."
+],
+[
+"Please ask the customer to come back on the date shown.",
+"Veuillez demander au client de revenir à la date indiquée."
+],
+[
+"Prescription has expired.",
+"L’ordonnance a expiré."
+],
+[
+"Do not dispense insulin. The customer needs a new prescription.",
+"Ne délivrez pas d’insuline. Le client a besoin d’une nouvelle ordonnance."
+],
+[
+"Insulin only against a prescription record.",
+"Insuline uniquement sur justificatif d’ordonnance."
+],
+[
+"This item is only dispensed at the pharmacy.",
+"Cet article n’est délivré qu’en pharmacie."
+],
+[
+"Please refer the customer to a pharmacy.",
+"Veuillez orienter le client vers une pharmacie."
+],
+[
+"This item is not stocked here.",
+"Cet article n’est pas proposé ici."
+],
+[
+"Please choose another item.",
+"Veuillez choisir un autre article."
+],
+[
+"This ration card is not valid for this week.",
+"Cette carte de rationnement n’est pas valable pour cette semaine."
+],
+[
+"No distribution on this ration card.",
+"Aucune distribution sur cette carte de rationnement."
+],
+[
+"Not enough in stock.",
+"Stock insuffisant."
+],
+[
+"Reduce the quantity or book incoming goods.",
+"Réduisez la quantité ou enregistrez une réception de marchandises."
+],
+[
+"This item is not included on the ration card.",
+"Cet article ne figure pas sur la carte de rationnement."
+],
+[
+"Only hand out the items shown.",
+"Ne distribuez que les articles affichés."
+],
+[
+"Wrong unit.",
+"Mauvaise unité."
+],
+[
+"Enter the quantity in the unit shown.",
+"Saisissez la quantité dans l’unité indiquée."
+],
+[
+"This transaction has already been cancelled.",
+"Cette opération a déjà été annulée."
+],
+[
+"Nothing more to do.",
+"Plus rien à faire."
+],
+[
+"This transaction belongs to another distribution point.",
+"Cette opération appartient à un autre point de distribution."
+],
+[
+"Cancel only where it was booked.",
+"Annulez uniquement là où elle a été enregistrée."
+],
+[
+"Drinking water ration card",
+"Carte d’eau potable"
+],
+[
+"Additional drinking water ration card",
+"Carte d’eau potable supplémentaire"
+],
+[
+"Ration card",
+"Carte de rationnement"
+],
+[
+"The demo data on the server has been reset. Local transactions on this device have been discarded.",
+"Les données de démonstration sur le serveur ont été réinitialisées. Les opérations locales de cet appareil ont été supprimées."
+],
+[
+"Shared synchronisation (demo server): ",
+"Synchronisation partagée (serveur de démonstration) : "
+],
+[
+" Other devices: ",
+" Autres appareils : "
+],
+[
+" redemption(s) taken into account",
+" retrait(s) pris en compte"
+],
+[
+" Attention: ",
+" Attention : "
+],
+[
+" line(s) were over-redeemed on several devices without a connection (flagged for review).",
+" ligne(s) ont été dépassées sur plusieurs appareils sans connexion (signalées pour vérification)."
+],
+[
+"Status as of ",
+"État au "
+],
+[
+" (redemptions on other devices)",
+" (retraits sur d’autres appareils)"
+],
+[
+"Status: not yet synchronised with other devices",
+"État : pas encore synchronisé avec d’autres appareils"
+],
+[
+", week from ",
+", semaine à partir du "
+],
+[
+"Person ",
+"Personne "
+],
+[
+" (name not on file)",
+" (nom non enregistré)"
+],
+[
+"Prescription holder (name not on file)",
+"Titulaire de l’ordonnance (nom non enregistré)"
+],
+[
+"ID ends in ",
+"Pièce d’identité se terminant par "
+],
+[
+"Household (name not on file)",
+"Foyer (nom non enregistré)"
+],
+[
+"Household ",
+"Foyer "
+],
+[
+"Offline – transactions are saved on the device.",
+"Hors ligne – les opérations sont enregistrées sur l’appareil."
+],
+[
+" transaction(s) not yet sent to the server.",
+" opération(s) pas encore envoyée(s) au serveur."
+],
+[
+"Sending paused (response ",
+"Envoi suspendu (réponse "
+],
+[
+"). Reload the page. Pending: ",
+"). Rechargez la page. En attente : "
+],
+[
+"Please choose a distribution point.",
+"Veuillez choisir un point de distribution."
+],
+[
+"Tap it, then tap “Start shift”.",
+"Touchez-le, puis touchez « Commencer le service »."
+],
+[
+" transactions have not been saved as a file yet. They stay saved on the device. End the shift anyway?",
+" opérations n’ont pas encore été enregistrées dans un fichier. Elles restent enregistrées sur l’appareil. Terminer quand même le service ?"
+],
+[
+"Scan the barcode of the food ration card or type in the card number printed at the bottom of the card.",
+"Scannez le code-barres de la carte de rationnement papier ou saisissez le numéro de carte imprimé en bas de la carte."
+],
+[
+"Card number",
+"Numéro de carte"
+],
+[
+"Synchronising with other devices …",
+"Synchronisation avec les autres appareils …"
+],
+[
+"It was valid until ",
+"Elle était valable jusqu’au "
+],
+[
+"Ration card is only valid from ",
+"La carte de rationnement n’est valable qu’à partir du "
+],
+[
+"Please ask the customer to come back from that day.",
+"Veuillez demander au client de revenir à partir de ce jour."
+],
+[
+"Food ration card already fully redeemed.",
+"Carte de rationnement papier déjà entièrement utilisée."
+],
+[
+"No further distribution is possible this week. The next card is valid from Monday.",
+"Aucune autre distribution n’est possible cette semaine. La prochaine carte est valable à partir de lundi."
+],
+[
+" · valid until ",
+" · valable jusqu’au "
+],
+[
+" · demonstration card, redemption on this device only",
+" · carte de démonstration, retrait sur cet appareil uniquement"
+],
+[
+"Identity confirmed",
+"Identité confirmée"
+],
+[
+"Identity not yet confirmed",
+"Identité pas encore confirmée"
+],
+[
+"Additional drinking water ration card expired",
+"Carte d’eau potable supplémentaire expirée"
+],
+[
+"Only with the additional drinking water ration card",
+"Uniquement avec la carte d’eau potable supplémentaire"
+],
+[
+"Only during a declared supply disruption",
+"Uniquement pendant une perturbation de l’approvisionnement déclarée"
+],
+[
+"Not included this week",
+"Non inclus cette semaine"
+],
+[
+"Already collected this week",
+"Déjà retiré cette semaine"
+],
+[
+"Not in stock – no stock recorded",
+"Pas en stock – aucun stock saisi"
+],
+[
+"Sold out",
+"Épuisé"
+],
+[
+"Not yet released this week",
+"Pas encore libéré cette semaine"
+],
+[
+" (no more in stock)",
+" (plus en stock)"
+],
+[
+"<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='less ",
+"<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='moins "
+],
+[
+"' placeholder='0' aria-label='Quantity ",
+"' placeholder='0' aria-label='Quantité "
+],
+[
+"<button type='button' data-d='1' aria-label='more ",
+"<button type='button' data-d='1' aria-label='plus "
+],
+[
+"At most ",
+"Au maximum "
+],
+[
+"No more is available for this household this week or in stock.",
+"Plus rien n’est disponible pour ce foyer cette semaine ou en stock."
+],
+[
+"Book distribution (",
+"Enregistrer la distribution ("
+],
+[
+"Meanwhile, a redemption was made on another device.",
+"Entre-temps, un retrait a été effectué sur un autre appareil."
+],
+[
+"The quantities have been adjusted to the current remainder. Please check and book again.",
+"Les quantités ont été adaptées au reste actuel. Veuillez vérifier et enregistrer de nouveau."
+],
+[
+"Distribution booked",
+"Distribution enregistrée"
+],
+[
+"Collected by",
+"Retiré par"
+],
+[
+"Household",
+"Foyer"
+],
+[
+"Receipt",
+"Reçu"
+],
+[
+"Still available this week: ",
+"Encore disponible cette semaine : "
+],
+[
+"Everything has been collected for this week.",
+"Tout a été retiré pour cette semaine."
+],
+[
+"Demonstration card: the redemption is only saved on this device.",
+"Carte de démonstration : le retrait est enregistré uniquement sur cet appareil."
+],
+[
+"Please initial the quantities handed out on the food ration card.",
+"Veuillez viser les quantités remises sur la carte de rationnement papier."
+],
+[
+"Prescription has expired (valid until ",
+"L’ordonnance a expiré (valable jusqu’au "
+],
+[
+"Prescription is only valid from ",
+"L’ordonnance n’est valable qu’à partir du "
+],
+[
+"The prescription holder’s identity has not been confirmed yet.",
+"L’identité du titulaire de l’ordonnance n’a pas encore été confirmée."
+],
+[
+"Please do not dispense insulin. The person can have their identity confirmed at the registration office of the municipal administration.",
+"Ne délivrez pas d’insuline. La personne peut faire confirmer son identité au service des résidents de l’administration municipale."
+],
+[
+"<p class='ok-zeile'>&#10003; Prescription valid until ",
+"<p class='ok-zeile'>&#10003; Ordonnance valable jusqu’au "
+],
+[
+"<dt>For</dt><dd>",
+"<dt>Pour</dt><dd>"
+],
+[
+"<dt>Prescribed</dt><dd>",
+"<dt>Prescrit</dt><dd>"
+],
+[
+"<dt>Still outstanding</dt><dd><strong>",
+"<dt>Reste à délivrer</dt><dd><strong>"
+],
+[
+"<dt>In stock</dt><dd>",
+"<dt>En stock</dt><dd>"
+],
+[
+"not recorded",
+"non saisi"
+],
+[
+"Dispensing booked",
+"Délivrance enregistrée"
+],
+[
+"Dispensed to",
+"Délivré à"
+],
+[
+"Prescription valid until",
+"Ordonnance valable jusqu’au"
+],
+[
+"Still outstanding on this prescription: ",
+"Reste à délivrer sur cette ordonnance : "
+],
+[
+"The prescription has now been fully dispensed.",
+"L’ordonnance a maintenant été entièrement délivrée."
+],
+[
+"Less was dispensed than requested because no more was outstanding or in stock.",
+"Moins que demandé a été délivré, car il ne restait plus rien à délivrer ou en stock."
+],
+[
+"Delivered quantity ",
+"Quantité livrée "
+],
+[
+"Book incoming goods (",
+"Enregistrer la réception ("
+],
+[
+"For ",
+"Pour "
+],
+[
+": no stock recorded yet.",
+" : aucun stock saisi pour l’instant."
+],
+[
+"First enter the opening stock under “Stock”, then book the delivery.",
+"Saisissez d’abord le stock initial sous « Stock », puis enregistrez la livraison."
+],
+[
+"Delivery note ",
+"Bon de livraison "
+],
+[
+"Incoming goods booked",
+"Réception de marchandises enregistrée"
+],
+[
+"Delivery note",
+"Bon de livraison"
+],
+[
+"Supplier",
+"Fournisseur"
+],
+[
+"Stock now: ",
+"Stock actuel : "
+],
+[
+"Record another delivery",
+"Saisir une autre livraison"
+],
+[
+"<small>sold out</small>",
+"<small>épuisé</small>"
+],
+[
+"</div><button type='button' class='zweit klein-knopf'>Correct</button>",
+"</div><button type='button' class='zweit klein-knopf'>Corriger</button>"
+],
+[
+"</strong><span>Not recorded yet</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>Record opening stock</button>",
+"</strong><span>Pas encore saisi</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>Saisir le stock initial</button>"
+],
+[
+"Record opening stock",
+"Saisir le stock initial"
+],
+[
+" · in the system: ",
+" · dans le système : "
+],
+[
+" · not recorded yet",
+" · pas encore saisi"
+],
+[
+"Quantity on hand",
+"Quantité disponible"
+],
+[
+"<legend>Reason</legend>",
+"<legend>Motif</legend>"
+],
+[
+"Book opening stock",
+"Enregistrer le stock initial"
+],
+[
+"Please enter the quantity.",
+"Veuillez saisir la quantité."
+],
+[
+"0 is also possible if nothing is left.",
+"0 est aussi possible s’il ne reste rien."
+],
+[
+"Opening stock counted",
+"Stock initial compté"
+],
+[
+"Opening stock ",
+"Stock initial "
+],
+[
+"From now on this item can be handed out and delivered.",
+"Désormais, cet article peut être distribué et livré."
+],
+[
+"Reason: ",
+"Motif : "
+],
+[
+"Distribution (ration card)",
+"Distribution (carte de rationnement)"
+],
+[
+"Distribution (food ration card)",
+"Distribution (carte de rationnement papier)"
+],
+[
+"Stock correction",
+"Correction de stock"
+],
+[
+"Opening stock",
+"Stock initial"
+],
+[
+"<li class='leise'>No transactions today yet.</li>",
+"<li class='leise'>Aucune opération aujourd’hui pour l’instant.</li>"
+],
+[
+" · Receipt ",
+" · Reçu "
+],
+[
+"Cancel",
+"Annuler"
+],
+[
+"Cancelled: ",
+"Annulé : "
+],
+[
+"The quantity is available again and back in stock. Take the goods back from the customer.",
+"La quantité est de nouveau disponible et remise en stock. Reprenez la marchandise au client."
+],
+[
+" · shift since ",
+" · service depuis "
+],
+[
+"Last synchronisation: ",
+"Dernière synchronisation : "
+],
+[
+"Not synchronised yet",
+"Pas encore synchronisé"
+],
+[
+" not yet saved as a file",
+" pas encore enregistrée(s) dans un fichier"
+],
+[
+"all transactions saved as a file",
+"toutes les opérations enregistrées dans un fichier"
+],
+[
+"Population register: ",
+"Registre de la population : "
+],
+[
+" entries, of which ",
+" entrées, dont "
+],
+[
+" assigned to a household.",
+" attribuées à un foyer."
+],
+[
+"No population register loaded – names appear as “name not on file”.",
+"Aucun registre de la population chargé – les noms apparaissent comme « nom non enregistré »."
+],
+[
+"Synchronisation complete.",
+"Synchronisation terminée."
+],
+[
+"Some data could not be applied. Please inform the store management.",
+"Certaines données n’ont pas pu être appliquées. Veuillez informer la direction du magasin."
+],
+[
+"All data is up to date.",
+"Toutes les données sont à jour."
+],
+[
+"No new transactions.",
+"Aucune nouvelle opération."
+],
+[
+"All transactions on this device have already been saved as a file.",
+"Toutes les opérations de cet appareil ont déjà été enregistrées dans un fichier."
+],
+[
+" saved as a file.",
+" enregistrée(s) dans un fichier."
+],
+[
+"In this beta the file is not read by any other office. The transactions also stay saved on this device.",
+"Dans cette version bêta, le fichier n’est lu par aucun autre service. Les opérations restent aussi enregistrées sur cet appareil."
+],
+[
+"List loaded: ",
+"Liste chargée : "
+],
+[
+"Assigned names now appear under “Who is collecting?”.",
+"Les noms attribués apparaissent désormais sous « Qui effectue le retrait ? »."
+],
+[
+"The list could not be read.",
+"La liste n’a pas pu être lue."
+],
+[
+"Please use the file provided without changes.",
+"Veuillez utiliser le fichier fourni sans modification."
+],
+[
+"Load test data? Transactions on this device will be deleted.",
+"Charger les données de test ? Les opérations de cet appareil seront supprimées."
+],
+[
+"Test food ration card ",
+"Carte de rationnement papier de test "
+],
+[
+"Test ration card ",
+"Carte de rationnement de test "
+],
+[
+"Test prescription ",
+"Ordonnance de test "
+],
+[
+"Test data loaded.",
+"Données de test chargées."
+],
+[
+"Tap a test code to start a transaction.",
+"Touchez un code de test pour commencer une opération."
+],
+[
+"Delete all transactions on this device? Transactions already saved as a file remain in that file.",
+"Supprimer toutes les opérations de cet appareil ? Les opérations déjà enregistrées dans un fichier restent dans ce fichier."
+],
+[
+"Transactions on this device deleted.",
+"Opérations de cet appareil supprimées."
+],
+[
+"Opening stock has been reloaded.",
+"Le stock initial a été rechargé."
+],
+[
+"Starting camera …",
+"Démarrage de la caméra …"
+],
+[
+"Looking for barcode …",
+"Recherche du code-barres …"
+],
+[
+"No barcode recognised yet – tap “Show large” in the Customer App, keep 15–25 cm away, try Zoom or Switch camera if needed. Or type in the number above.",
+"Aucun code-barres reconnu pour l’instant – touchez « Afficher en grand » dans la Customer App, tenez-vous à 15–25 cm, essayez Zoom ou Changer de caméra si nécessaire. Ou saisissez le numéro ci-dessus."
+],
+[
+"Recognition not available – please type in the number.",
+"Reconnaissance non disponible – veuillez saisir le numéro."
+],
+[
+"Barcode not read reliably yet – hold steady, change the distance slightly or use “Show large”.",
+"Code-barres pas encore lu de façon fiable – tenez l’appareil immobile, modifiez légèrement la distance ou utilisez « Afficher en grand »."
+],
+[
+"Recognition: ",
+"Reconnaissance : "
+],
+[
+" · frame ",
+" · image "
+],
+[
+" · continuous focus",
+" · mise au point continue"
+],
+[
+"<section class='screen'><div class='meldung fehler'><strong>The application could not start.</strong><span>Please reload the page. If that does not help, inform the store management.</span></div></section>",
+"<section class='screen'><div class='meldung fehler'><strong>L’application n’a pas pu démarrer.</strong><span>Veuillez recharger la page. Si cela ne suffit pas, informez la direction du magasin.</span></div></section>"
+],
+[
+"Distribution point unknown.",
+"Point de distribution inconnu."
+],
+[
+"Item unknown.",
+"Article inconnu."
+],
+[
+"Quantity must be greater than 0.",
+"La quantité doit être supérieure à 0."
+],
+[
+"Unit must be ",
+"L’unité doit être "
+],
+[
+" (canonical unit).",
+" (unité canonique)."
+],
+[
+" is only stocked in pharmacies.",
+" n’est proposé qu’en pharmacie."
+],
+[
+" is not stocked here.",
+" n’est pas proposé ici."
+],
+[
+"No initial stock yet for ",
+"Pas encore de stock initial pour "
+],
+[
+"Schema: ",
+"Schéma : "
+],
+[
+"Reason type unknown.",
+"Type de motif inconnu."
+],
+[
+"Quantity must not be negative.",
+"La quantité ne doit pas être négative."
+],
+[
+"Reason missing.",
+"Motif manquant."
+],
+[
+"Initial stock is already set.",
+"Le stock initial est déjà défini."
+],
+[
+"Booking unknown.",
+"Enregistrement inconnu."
+],
+[
+"Booking already cancelled.",
+"Enregistrement déjà annulé."
+],
+[
+"Booking belongs to a different distribution point.",
+"L’enregistrement appartient à un autre point de distribution."
+],
+[
+"Cancellation without a reason.",
+"Annulation sans motif."
+],
+[
+"no browser detector",
+"pas de détecteur du navigateur"
+],
+[
+"browser recognition faulty",
+"reconnaissance du navigateur défectueuse"
+],
+[
+"FAScanner: BarcodeDetector formats",
+"FAScanner : formats BarcodeDetector"
+],
+[
+"browser without Code 39",
+"navigateur sans Code 39"
+],
+[
+"browser (Code 39)",
+"navigateur (Code 39)"
+],
+[
+"zxing (browser recognition faulty)",
+"zxing (reconnaissance du navigateur défectueuse)"
+],
+[
+"browser + zxing",
+"navigateur + zxing"
+],
+[
+"no camera",
+"pas de caméra"
+]
+]

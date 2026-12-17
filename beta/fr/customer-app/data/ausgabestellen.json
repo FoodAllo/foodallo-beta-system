@@ -1,0 +1,456 @@
+{
+  "titel": "FoodAllo – Points de distribution de Ville-Exemple (source unique, copie d’affichage française)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "Données cartographiques © contributeurs d’OpenStreetMap, Open Database Licence (ODbL) 1.0",
+  "hinweise": [
+    "Copie d’affichage française des données de base partagées des points de distribution. Identifiants, types, rôles et ordre sont identiques aux données de base allemandes ; les noms et rues sont fictifs et affichés en français pour la ville fictive de Ville-Exemple.",
+    "Emplacements cartographiés publiquement ; aucun partenariat contractuel. Les 28 entrées sont actives ; le rôle désigne les 9 points de distribution principaux : core (6 magasins d’alimentation) et core_insulin (3 pharmacies), les autres sont complémentaires.",
+    "Noms de lieux remplacés par Ville-Exemple et Village-Exemple. Démonstration avec des données fictives, utilisée par aucune autorité."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "Marché des Prés",
+      "anzeigename": "Marché des Prés",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Marché des Prés",
+      "adresse": {
+        "strasse": "Rue de la Gare",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "Alimentation de la Vallée",
+      "anzeigename": "Alimentation de la Vallée",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Alimentation de la Vallée",
+      "adresse": {
+        "strasse": "Chemin du Moulin",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "Primeur du Coin",
+      "anzeigename": "Primeur du Coin",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Primeur du Coin",
+      "adresse": {
+        "strasse": "Quai de la Rivière",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "Épicerie du Nord",
+      "anzeigename": "Épicerie du Nord",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Épicerie du Nord",
+      "adresse": {
+        "strasse": "Chemin du Moulin",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "Épicerie de Ville-Exemple",
+      "anzeigename": "Épicerie de Ville-Exemple",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Place de la Gare",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "Épicerie de la Place",
+      "anzeigename": "Épicerie de la Place",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Place du Marché",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "Pharmacie du Marché",
+      "anzeigename": "Pharmacie du Marché",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Place du Marché",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "Pharmacie du Soleil",
+      "anzeigename": "Pharmacie du Soleil",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Rue de l’Amitié",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "Pharmacie du Village-Exemple",
+      "anzeigename": "Pharmacie du Village-Exemple",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Haute Place du Marché",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "Boulangerie de l’Union",
+      "anzeigename": "Boulangerie de l’Union",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Rue de l’Union",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "Boulangerie du Marché",
+      "anzeigename": "Boulangerie du Marché",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Place du Marché",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "Boulangerie de la Paix",
+      "anzeigename": "Boulangerie de la Paix",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Rue de la Paix",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "Boulangerie de la Rivière, 3 chemin de l’Étang",
+      "anzeigename": "Boulangerie de la Rivière, 3 chemin de l’Étang",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Chemin de l’Étang",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "Boulangerie de la Rivière, 6 haute place du Marché",
+      "anzeigename": "Boulangerie de la Rivière, 6 haute place du Marché",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Haute Place du Marché",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "Boulangerie de la Rivière, 4 place du Marché",
+      "anzeigename": "Boulangerie de la Rivière, 4 place du Marché",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Place du Marché",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "Boulangerie Croûte Dorée, 4 quai de la Rivière",
+      "anzeigename": "Boulangerie Croûte Dorée, 4 quai de la Rivière",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Boulangerie Croûte Dorée",
+      "adresse": {
+        "strasse": "Quai de la Rivière",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "Boulangerie Croûte Dorée, 54 rue de la Gare",
+      "anzeigename": "Boulangerie Croûte Dorée, 54 rue de la Gare",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Boulangerie Croûte Dorée",
+      "adresse": {
+        "strasse": "Rue de la Gare",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "Pâtisserie des Chênes",
+      "anzeigename": "Pâtisserie des Chênes",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Rue du Vieux Moulin",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "Vetter",
+      "anzeigename": "Vetter",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Adresse pas encore connue"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "Boucherie de Ville-Exemple",
+      "anzeigename": "Boucherie de Ville-Exemple",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Place du Marché",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "Boucherie (sans nom)",
+      "anzeigename": "Boucherie (sans nom)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Adresse pas encore connue"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "Grange aux Boissons",
+      "anzeigename": "Grange aux Boissons",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Route de l’Est",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "Huster",
+      "anzeigename": "Huster",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Route du Faucon",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "Dépôt de Boissons",
+      "anzeigename": "Dépôt de Boissons",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Dépôt de Boissons",
+      "adresse": {
+        "strasse": "Quai de la Rivière",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "Ferme des Prés",
+      "anzeigename": "Ferme des Prés",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Adresse pas encore connue"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "Droguerie de Ville-Exemple",
+      "anzeigename": "Droguerie de Ville-Exemple",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Droguerie de Ville-Exemple",
+      "adresse": {
+        "strasse": "Rue de la Gare",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "Ville-Exemple"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "Kiosque (sans nom)",
+      "anzeigename": "Kiosque (sans nom)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Adresse pas encore connue"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "Grossiste du Village-Exemple",
+      "anzeigename": "Grossiste du Village-Exemple",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Route du Hameau",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "Ville-Exemple",
+        "ortsteil": "Village-Exemple"
+      }
+    }
+  ]
+}

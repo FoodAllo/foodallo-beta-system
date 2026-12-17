@@ -1,0 +1,126 @@
+{
+ "customer-app": [
+  [
+   "js/app.js",
+   "return \"pending\";",
+   "return \"en attente\";"
+  ],
+  [
+   "js/ui.js",
+   "return \"pending\";",
+   "return \"en attente\";"
+  ],
+  [
+   "js/ui.js",
+   "kg: \"kilograms\",",
+   "kg: \"kilogrammes\","
+  ],
+  [
+   "js/ui.js",
+   "rolle: \"rolls\",\n    Rollen: \"rolls\"",
+   "rolle: \"rouleaux\",\n    Rollen: \"rouleaux\""
+  ],
+  [
+   "js/ui.js",
+   "{ litres: \"litre\", kilograms: \"kilogram\", rolls: \"roll\",",
+   "{ litres: \"litre\", kilogrammes: \"kilogramme\", rouleaux: \"rouleau\","
+  ],
+  [
+   "js/ui.js",
+   "\" to \" + formatDateEn(periode.ende_iso_date)",
+   "\" au \" + formatDateEn(periode.ende_iso_date)"
+  ],
+  [
+   "js/ui.js",
+   "\" to \" + escapeHtml(formatDateEn(opts.gueltigBis))",
+   "\" au \" + escapeHtml(formatDateEn(opts.gueltigBis))"
+  ],
+  [
+   "js/demokarte.js",
+   "(Number(v) === 1 ? \"roll\" : \"rolls\")",
+   "(Number(v) === 1 ? \"rouleau\" : \"rouleaux\")"
+  ],
+  [
+   "js/demokarte.js",
+   "\"1\\u00a0roll\"",
+   "\"1\\u00a0rouleau\""
+  ],
+  [
+   "manifest.webmanifest",
+   "Ration card for food, hygiene items and, where needed, drinking water in Ville-Exemple. Beta version.",
+   "Carte de rationnement pour les denrées alimentaires, les articles d’hygiène et, si nécessaire, l’eau potable à Ville-Exemple. Version bêta."
+  ]
+ ],
+ "retail-app": [
+  [
+   "js/app.js",
+   "rolle: \"rolls\", IE: \"units\", pack: \"packs\"",
+   "rolle: \"rouleaux\", IE: \"unités\", pack: \"paquets\""
+  ],
+  [
+   "js/app.js",
+   "{ rolle: \"roll\", pack: \"pack\", IE: \"unit\" }",
+   "{ rolle: \"rouleau\", pack: \"paquet\", IE: \"unité\" }"
+  ],
+  [
+   "js/app.js",
+   "(heute(z) ? \"today\" :",
+   "(heute(z) ? \"aujourd’hui\" :"
+  ],
+  [
+   "js/app.js",
+   "(ms.length === 1 ? \" person\" : \" people\")",
+   "(ms.length === 1 ? \" personne\" : \" personnes\")"
+  ],
+  [
+   "js/app.js",
+   "? \"to \" + menge(e.menge, e2)",
+   "? \"à \" + menge(e.menge, e2)"
+  ],
+  [
+   "js/app.js",
+   "(offen === 1 ? \" transaction\" : \" transactions\")",
+   "(offen === 1 ? \" opération\" : \" opérations\")"
+  ],
+  [
+   "js/app.js",
+   "(offen.length === 1 ? \" transaction\" : \" transactions\")",
+   "(offen.length === 1 ? \" opération\" : \" opérations\")"
+  ],
+  [
+   "js/app.js",
+   "\" confirmed, \" + off + \" pending\" + (abg ? \", \" + abg + \" rejected\" : \"\")",
+   "\" confirmée(s), \" + off + \" en attente\" + (abg ? \", \" + abg + \" refusée(s)\" : \"\")"
+  ],
+  [
+   "js/app.js",
+   "\". Sending paused until reload (response \"",
+   "\". Envoi suspendu jusqu’au rechargement (réponse \""
+  ],
+  [
+   "js/app.js",
+   "\". Will be sent as soon as the device is back online.\"",
+   "\". Envoi dès que l’appareil sera de nouveau en ligne.\""
+  ],
+  [
+   "js/app.js",
+   "\", as of \" + uhrzeit",
+   "\", état à \" + uhrzeit"
+  ],
+  [
+   "js/app.js",
+   "\" items)\"",
+   "\" articles)\""
+  ],
+  [
+   "js/app.js",
+   "\"</strong><span>As of: \"",
+   "\"</strong><span>État : \""
+  ],
+  [
+   "manifest.webmanifest",
+   "Distribution at the till and incoming goods for distribution points. Demonstration with fictional data.",
+   "Distribution en caisse et réception de marchandises pour les points de distribution. Démonstration avec des données fictives."
+  ]
+ ]
+}

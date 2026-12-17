@@ -1,0 +1,594 @@
+[
+[
+"Sampletown",
+"Ville-Exemple"
+],
+[
+"Sample Street",
+"Rue de l’Exemple"
+],
+[
+"Sample Village",
+"Village-Exemple"
+],
+[
+"Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+"Démonstration avec des données fictives (Ville-Exemple, code postal 12345), utilisée par aucune autorité."
+],
+[
+"Sampleville",
+"Village-Exemple"
+],
+[
+"Market Square",
+"Place du Marché"
+],
+[
+"Station Road",
+"Rue de la Gare"
+],
+[
+"Initial stock (fictional demonstration scenario, no stocktake)",
+"Stock initial (scénario de démonstration fictif, pas d’inventaire)"
+],
+[
+"Initial stock (scenario, no stocktake)",
+"Stock initial (scénario, pas d’inventaire)"
+],
+[
+"Head of household",
+"Chef de foyer"
+],
+[
+"Child under 18",
+"Enfant de moins de 18 ans"
+],
+[
+"head of household",
+"chef de foyer"
+],
+[
+"child under 18",
+"enfant de moins de 18 ans"
+],
+[
+"Meadow Mill Lane",
+"Chemin du Moulin"
+],
+[
+"Address not yet known",
+"Adresse pas encore connue"
+],
+[
+"No address in OpenStreetMap.",
+"Pas d’adresse dans OpenStreetMap."
+],
+[
+"Edeka",
+"Marché des Prés"
+],
+[
+"Lidl",
+"Alimentation de la Vallée"
+],
+[
+"Netto Marken-Discount",
+"Primeur du Coin"
+],
+[
+"Riverside Walk",
+"Quai de la Rivière"
+],
+[
+"Norma",
+"Épicerie du Nord"
+],
+[
+"Market Square Pharmacy",
+"Pharmacie du Marché"
+],
+[
+"Sun Pharmacy",
+"Pharmacie du Soleil"
+],
+[
+"Sampletown Butcher",
+"Boucherie de Ville-Exemple"
+],
+[
+"Netto Beverage Discount",
+"Dépôt de Boissons"
+],
+[
+"Rossmann",
+"Droguerie de Ville-Exemple"
+],
+[
+"Person in care",
+"Personne à charge"
+],
+[
+"Desktop issue.",
+"Délivrance Desktop."
+],
+[
+"dependent person",
+"personne à charge"
+],
+[
+"Riverside",
+"Bord de la Rivière"
+],
+[
+"Wheat flour",
+"Farine de blé"
+],
+[
+"Rice",
+"Riz"
+],
+[
+"Cooking oil",
+"Huile alimentaire"
+],
+[
+"Drinking water",
+"Eau potable"
+],
+[
+"Toilet paper",
+"Papier toilette"
+],
+[
+"Insulin",
+"Insuline"
+],
+[
+"Tante Enso Sampletown",
+"Épicerie de Ville-Exemple"
+],
+[
+"Fischer Grocery Store",
+"Épicerie de la Place"
+],
+[
+"Friendship Street",
+"Rue de l’Amitié"
+],
+[
+"Sampletown Country Pharmacy",
+"Pharmacie du Village-Exemple"
+],
+[
+"Upper Market Square",
+"Haute Place du Marché"
+],
+[
+"Claus Bakery",
+"Boulangerie de l’Union"
+],
+[
+"Unity Street",
+"Rue de l’Union"
+],
+[
+"Frank Bakery",
+"Boulangerie du Marché"
+],
+[
+"Kwiezinski Bakery",
+"Boulangerie de la Paix"
+],
+[
+"Peace Street",
+"Rue de la Paix"
+],
+[
+"Reisse Bakery, 3 Pond Embankment",
+"Boulangerie de la Rivière, 3 chemin de l’Étang"
+],
+[
+"Reisse Bakery, 6 Upper Market Square",
+"Boulangerie de la Rivière, 6 haute place du Marché"
+],
+[
+"Reisse Bakery, 4 Market Square",
+"Boulangerie de la Rivière, 4 place du Marché"
+],
+[
+"Emil Reimann, 4 Riverside Walk",
+"Boulangerie Croûte Dorée, 4 quai de la Rivière"
+],
+[
+"Emil Reimann",
+"Boulangerie Croûte Dorée"
+],
+[
+"Emil Reimann, 54 Station Road",
+"Boulangerie Croûte Dorée, 54 rue de la Gare"
+],
+[
+"Grieser Fine Bakery",
+"Pâtisserie des Chênes"
+],
+[
+"Butcher (unnamed)",
+"Boucherie (sans nom)"
+],
+[
+"Beverage Barn",
+"Grange aux Boissons"
+],
+[
+"The Crooked Dyke",
+"Ferme des Prés"
+],
+[
+"Kiosk (unnamed)",
+"Kiosque (sans nom)"
+],
+[
+"InnoMar",
+"Grossiste du Village-Exemple"
+],
+[
+"ISO 7064 Mod 97-10 over AGS (8) + serial number (6), as in Kern papierkartenCode",
+"ISO 7064 Mod 97-10 sur AGS (8) + numéro de série (6), comme dans Kern papierkartenCode"
+],
+[
+"Child over 18",
+"Enfant de plus de 18 ans"
+],
+[
+"child over 18",
+"enfant de plus de 18 ans"
+],
+[
+"Village Green",
+"Place du Village"
+],
+[
+"FoodAllo – Issuing points Sampletown (single source, English display copy)",
+"FoodAllo – Points de distribution de Ville-Exemple (source unique, copie d’affichage française)"
+],
+[
+"Map data © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0",
+"Données cartographiques © contributeurs d’OpenStreetMap, Open Database Licence (ODbL) 1.0"
+],
+[
+"English display copy of the shared issuing-point master data. Identifiers, types, roles and order are identical to the German master data; names and street names are shown in English for the fictional town of Sampletown.",
+"Copie d’affichage française des données de base partagées des points de distribution. Identifiants, types, rôles et ordre sont identiques aux données de base allemandes ; les noms et rues sont fictifs et affichés en français pour la ville fictive de Ville-Exemple."
+],
+[
+"Publicly mapped locations; no contractual partnership. All 28 entries are active; role marks the 9 core issuing points: core (6 food shops) and core_insulin (3 pharmacies), the others are supplementary.",
+"Emplacements cartographiés publiquement ; aucun partenariat contractuel. Les 28 entrées sont actives ; le rôle désigne les 9 points de distribution principaux : core (6 magasins d’alimentation) et core_insulin (3 pharmacies), les autres sont complémentaires."
+],
+[
+"Place names replaced by Sampletown and Sampleville. Demonstration with fictional data, not in use by any authority.",
+"Noms de lieux remplacés par Ville-Exemple et Village-Exemple. Démonstration avec des données fictives, utilisée par aucune autorité."
+],
+[
+"Station Approach",
+"Place de la Gare"
+],
+[
+"Pond Embankment",
+"Chemin de l’Étang"
+],
+[
+"Old Mill Street",
+"Rue du Vieux Moulin"
+],
+[
+"Eastern Road",
+"Route de l’Est"
+],
+[
+"Falcon Road",
+"Route du Faucon"
+],
+[
+"Hamlet Road",
+"Route du Hameau"
+],
+[
+"Scenario values, not a real stock count. Actual shop stocks are unknown and remain open.",
+"Valeurs de scénario, pas un inventaire réel. Les stocks réels des magasins sont inconnus et restent ouverts."
+],
+[
+"Local demonstration only. No real accounts.",
+"Démonstration locale uniquement. Aucun compte réel."
+],
+[
+"Shared demonstration data set: food ration card of the Becker family for the Customer App and Retail App. Fictional family, for showing only. Not in the population register and not in the shared event log. Redemptions are local to the device (Retail) only, never in the shared log.",
+"Jeu de données de démonstration partagé : carte de rationnement de la famille Becker pour la Customer App et la Retail App. Famille fictive, uniquement pour la présentation. Ni dans le registre de la population ni dans le journal partagé des événements. Les retraits restent locaux à l’appareil (Retail), jamais dans le journal partagé."
+],
+[
+"Always valid for the current week, Monday 00:00 to Sunday 23:59 in Europe/Berlin. For this demonstration family only.",
+"Toujours valable pour la semaine en cours, du lundi 00:00 au dimanche 23:59 (Europe/Berlin). Uniquement pour cette famille de démonstration."
+],
+[
+"only during a supply disruption, on a separate drinking water ration card; not provided for the demonstration card",
+"uniquement pendant une perturbation de l’approvisionnement, sur une carte d’eau potable distincte ; non prévu pour la carte de démonstration"
+],
+[
+"Core issuing points with channel retail, see data/ausgabestellen.json (role core).",
+"Points de distribution principaux avec le canal commerce, voir data/ausgabestellen.json (rôle core)."
+],
+[
+"Shared demonstration data set: digital food ration card of the Meier family for the Customer App and Retail App. Fictional family. The Meier family is in the fictional population register (household 000123, persons 000014 to 000017, identity confirmed) and in the demonstration event log. The card is the digital form of the household's regular weekly food ration card. Card number as in the Desktop version: regular card = serial number of the household, synthetic, not in the event log.",
+"Jeu de données de démonstration partagé : carte de rationnement numérique de la famille Meier pour la Customer App et la Retail App. Famille fictive. La famille Meier figure dans le registre fictif de la population (foyer 000123, personnes 000014 à 000017, identité confirmée) et dans le journal de démonstration des événements. La carte est la forme numérique de la carte de rationnement hebdomadaire ordinaire du foyer. Numéro de carte comme dans la version Desktop : carte ordinaire = numéro de série du foyer, synthétique, absent du journal des événements."
+],
+[
+"Checked people receive the food ration card digitally on their smartphone (Customer App). Printing is possible for all families in the Desktop version.",
+"Les personnes vérifiées reçoivent la carte de rationnement sous forme numérique sur leur smartphone (Customer App). L’impression est possible pour toutes les familles dans la version Desktop."
+],
+[
+"Always valid for the current week, Monday 00:00 to Sunday 23:59 in Europe/Berlin.",
+"Toujours valable pour la semaine en cours, du lundi 00:00 au dimanche 23:59 (Europe/Berlin)."
+],
+[
+"VOUCHER_ISSUED in the demonstration event log of the Customer and Desktop version (regular, channel app), shifted into the current week by the weekly mapping",
+"VOUCHER_ISSUED dans le journal de démonstration des événements de la version Customer et Desktop (ordinaire, canal app), décalé dans la semaine en cours par la correspondance hebdomadaire"
+],
+[
+"Drinking water because of a supply disruption (56 litres for 4 people): a separate additional drinking water ration card, not on the food ration card",
+"Eau potable due à une perturbation de l’approvisionnement (56 litres pour 4 personnes) : une carte d’eau potable supplémentaire distincte, pas sur la carte de rationnement"
+],
+[
+"Printed drinking water ration card of the Desktop version (next available number after the log). In the Customer App it appears as its own drinking water ration card with a barcode.",
+"Carte d’eau potable imprimée de la version Desktop (numéro suivant disponible après le journal). Dans la Customer App, elle apparaît comme carte d’eau potable distincte avec code-barres."
+],
+[
+"No pre-filled redemption any more: the ration card shared with the Retail App starts at redeemed=0 / status issued. The Customer App still does not book any redemption itself.",
+"Plus de retrait prérempli : la carte de rationnement partagée avec la Retail App commence à redeemed=0 / statut émis. La Customer App n’enregistre toujours aucun retrait elle-même."
+],
+[
+"Desktop issue. Household 000001, 2 adults. Same ration card number as the Retail seed, now with toilet paper assumption of 2 rolls and reference household.",
+"Délivrance Desktop. Foyer 000001, 2 adultes. Même numéro de carte que dans les données Retail, désormais avec une hypothèse de 2 rouleaux de papier toilette et le foyer comme référence."
+],
+[
+"Desktop issue. Household 000002 (person 000003, paper route). New paper card number, different from the earlier Retail seed.",
+"Délivrance Desktop. Foyer 000002 (personne 000003, voie papier). Nouveau numéro de carte papier, différent des anciennes données Retail."
+],
+[
+"Desktop issue. Household 000003 (person 000002). Insulin is not on the ration card but on the prescription (person_id).",
+"Délivrance Desktop. Foyer 000003 (personne 000002). L’insuline ne figure pas sur la carte de rationnement mais sur l’ordonnance (person_id)."
+],
+[
+"Desktop issue. Household 000004 (person 000004, elderly / vulnerable).",
+"Délivrance Desktop. Foyer 000004 (personne 000004, âgée / vulnérable)."
+],
+[
+"Sample District",
+"Département-Exemple"
+],
+[
+"Official statistics office, population figures as of 31 December 2025",
+"Office statistique officiel, chiffres de population au 31 décembre 2025"
+],
+[
+"10 people, 10 % per group, overlap 0 according to ueberschneidung_anteil. Independent: a person can carry both flags if the share is increased.",
+"10 personnes, 10 % par groupe, chevauchement 0 selon ueberschneidung_anteil. Indépendant : une personne peut porter les deux indicateurs si la part est augmentée."
+],
+[
+"Not official statistics. Overlap is configurable (0 ... minimum of the two shares).",
+"Pas une statistique officielle. Le chevauchement est configurable (0 ... minimum des deux parts)."
+],
+[
+"Municipal administration Sampletown, registration office",
+"Administration municipale de Ville-Exemple, service des résidents"
+],
+[
+"13–15 Market Square, Sampletown 12345",
+"13–15 place du Marché, 12345 Ville-Exemple"
+],
+[
+"No real population register, no authority connection. IDENTITY_VERIFIED is written by the desktop version in the registration office role; this app only reads the event.",
+"Aucun registre réel de la population, aucune connexion à une autorité. IDENTITY_VERIFIED est écrit par la version Desktop dans le rôle du service des résidents ; cette application lit seulement l’événement."
+],
+[
+"Civil protection recommendation, planning assumption",
+"Recommandation de la protection civile, hypothèse de planification"
+],
+[
+"No local disruption flag. Drinking water only while an active SUPPLY_DISRUPTION of type drinking water exists for the AGS in the shared event log. Only the desktop version writes events.",
+"Aucun indicateur local de perturbation. Eau potable uniquement tant qu’une SUPPLY_DISRUPTION active de type eau potable existe pour l’AGS dans le journal partagé des événements. Seule la version Desktop écrit des événements."
+],
+[
+"Planning assumption",
+"Hypothèse de planification"
+],
+[
+"Reference is always household. Base quota = sum per person in the household. Every confirmed household member may redeem. gutschein_id is only assigned by the desktop version (VOUCHER_ISSUED). IDENTITY_VERIFIED is only written by the desktop version (registration office); the Customer App writes PERSON_REGISTERED (local demonstration copy only).",
+"La référence est toujours le foyer. Quota de base = somme par personne du foyer. Chaque membre confirmé du foyer peut effectuer le retrait. gutschein_id n’est attribué que par la version Desktop (VOUCHER_ISSUED). IDENTITY_VERIFIED n’est écrit que par la version Desktop (service des résidents) ; la Customer App écrit PERSON_REGISTERED (copie de démonstration locale uniquement)."
+],
+[
+"person_id is the binding reference. Insulin is not a ration card item.",
+"person_id est la référence contraignante. L’insuline n’est pas un article de la carte de rationnement."
+],
+[
+"Population register Sampletown (fictional)",
+"Registre de la population de Ville-Exemple (fictif)"
+],
+[
+"Items of the retail demo (shared proposal v1.1). Base values per person and 7-day period; drinking water only during an active supply disruption. Field name bezeichnung_de is kept for compatibility and holds the English label. Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+"Articles de la démonstration commerce (proposition commune v1.1). Valeurs de base par personne et période de 7 jours ; eau potable uniquement pendant une perturbation active de l’approvisionnement. Le nom de champ bezeichnung_de est conservé pour la compatibilité et contient le libellé français. Démonstration avec des données fictives (Ville-Exemple, code postal 12345), utilisée par aucune autorité."
+],
+[
+"valid · person 000002 · 1000 IU · 16/11–15/12/2026",
+"valable · personne 000002 · 1000 UI · 16/11–15/12/2026"
+],
+[
+"expired · until 10/11/2026",
+"expirée · jusqu’au 10/11/2026"
+],
+[
+"tampered · quantity changed, checksum does not match",
+"falsifiée · quantité modifiée, la somme de contrôle ne correspond pas"
+],
+[
+"Mapping fictional population register → person_id / haushalt_id",
+"Correspondance registre fictif de la population → person_id / haushalt_id"
+],
+[
+"Desktop population register (fictional)",
+"Registre de la population Desktop (fictif)"
+],
+[
+"Population register list, fictional",
+"Liste du registre de la population, fictive"
+],
+[
+"FoodAllo – master data distribution points Sampletown (English demonstration, single source)",
+"FoodAllo – données de base des points de distribution de Ville-Exemple (démonstration française, source unique)"
+],
+[
+"© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
+"© contributeurs d’OpenStreetMap, Open Database License (ODbL) 1.0"
+],
+[
+"Derived from the German demonstration master data (OpenStreetMap, ODbL 1.0): same IDs FA-R-14729140-NNNN, shop types, roles and count.",
+"Dérivé des données de base allemandes de démonstration (OpenStreetMap, ODbL 1.0) : mêmes identifiants FA-R-14729140-NNNN, types de magasins, rôles et nombre."
+],
+[
+"Names and addresses of all distribution points are fictional; place names Sampletown and Sample Village, postcode 12345.",
+"Les noms et adresses de tous les points de distribution sont fictifs ; noms de lieux Ville-Exemple et Village-Exemple, code postal 12345."
+],
+[
+"Fresh Market",
+"Marché des Prés"
+],
+[
+"Value Supermarket",
+"Alimentation de la Vallée"
+],
+[
+"Discount Market",
+"Primeur du Coin"
+],
+[
+"Budget Foods",
+"Épicerie du Nord"
+],
+[
+"Village Shop",
+"Épicerie du Village"
+],
+[
+"Station Square",
+"Place de la Gare"
+],
+[
+"Village Shop Sample Village",
+"Épicerie du Village-Exemple"
+],
+[
+"Corner Grocery",
+"Épicerie de la Place"
+],
+[
+"Country Pharmacy",
+"Pharmacie de Campagne"
+],
+[
+"Village Bakery",
+"Boulangerie du Village"
+],
+[
+"Market Bakery",
+"Boulangerie du Marché"
+],
+[
+"Peace Street Bakery",
+"Boulangerie de la Paix"
+],
+[
+"Pond Lane Bakery",
+"Boulangerie de l’Étang"
+],
+[
+"Pond Lane",
+"Chemin de l’Étang"
+],
+[
+"Village Green Bakery",
+"Boulangerie de la Place du Village"
+],
+[
+"Town Bakery",
+"Boulangerie de la Ville"
+],
+[
+"Riverside Bakery",
+"Boulangerie de la Rivière"
+],
+[
+"Station Road Bakery",
+"Boulangerie de la Gare"
+],
+[
+"Fine Bakery",
+"Pâtisserie Fine"
+],
+[
+"Park Street",
+"Rue du Parc"
+],
+[
+"Farm Bakery",
+"Boulangerie de la Ferme"
+],
+[
+"Butcher (no name in OpenStreetMap)",
+"Boucherie (pas de nom dans OpenStreetMap)"
+],
+[
+"Drinks Barn",
+"Grange aux Boissons"
+],
+[
+"Old Town Road",
+"Route de la Vieille Ville"
+],
+[
+"Drinks Depot",
+"Dépôt de Boissons"
+],
+[
+"Castle Road",
+"Rue du Château"
+],
+[
+"Discount Drinks",
+"Boissons à Prix Bas"
+],
+[
+"Crooked Dyke Farm",
+"Ferme des Prés"
+],
+[
+"Chemist",
+"Droguerie"
+],
+[
+"Kiosk (no name in OpenStreetMap)",
+"Kiosque (pas de nom dans OpenStreetMap)"
+],
+[
+"Wholesale Market",
+"Grossiste du Village-Exemple"
+],
+[
+"Hill Road",
+"Route de la Colline"
+],
+[
+"Population register Sampletown",
+"Registre de la population de Ville-Exemple"
+],
+[
+"Fictional population register (demonstration)",
+"Registre fictif de la population (démonstration)"
+]
+]
