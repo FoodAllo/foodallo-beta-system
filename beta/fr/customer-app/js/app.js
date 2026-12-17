@@ -861,7 +861,7 @@
     who.hidden = false;
 
     var kartenFamilie = digitaleKarteFuer(person);
-    who.textContent = kartenFamilie ? "Hello, " + kartenFamilie.familie + " family" : UI.begruessung(person);
+    who.textContent = kartenFamilie ? "Bonjour, famille " + kartenFamilie.familie : UI.begruessung(person);
     state.anzeige = { art: "person", person: person };
     await renderVoucher(person);
     state.anzeigeStand = JSON.stringify(kartenStand());
@@ -878,7 +878,7 @@
     showView("app");
     var who = $("#who");
     who.hidden = false;
-    who.textContent = "Hello, " + state.demoKarte.familie + " family";
+    who.textContent = "Bonjour, famille " + state.demoKarte.familie;
     var html = DemoKarte.render({
       demo: state.demoKarte,
       artikel: state.artikel,

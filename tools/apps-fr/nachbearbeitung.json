@@ -49,6 +49,41 @@
    "manifest.webmanifest",
    "Ration card for food, hygiene items and, where needed, drinking water in Ville-Exemple. Beta version.",
    "Carte de rationnement pour les denrées alimentaires, les articles d’hygiène et, si nécessaire, l’eau potable à Ville-Exemple. Version bêta."
+  ],
+  [
+   "js/ui.js",
+   "return \"Hello, \" + anrede + \" \" + nach;",
+   "return \"Bonjour, \" + anrede + \" \" + nach;"
+  ],
+  [
+   "js/ui.js",
+   "return \"Hello, \" + full;",
+   "return \"Bonjour, \" + full;"
+  ],
+  [
+   "js/app.js",
+   "\"Hello, \" + kartenFamilie.familie + \" family\"",
+   "\"Bonjour, famille \" + kartenFamilie.familie"
+  ],
+  [
+   "js/app.js",
+   "\"Hello, \" + state.demoKarte.familie + \" family\"",
+   "\"Bonjour, famille \" + state.demoKarte.familie"
+  ],
+  [
+   "js/demokarte.js",
+   "esc(d.familie) + \" family</dd>",
+   "\"famille \" + esc(d.familie) + \"</dd>"
+  ],
+  [
+   "js/melderegister.js",
+   "return \"Mr\";",
+   "return \"M.\";"
+  ],
+  [
+   "js/melderegister.js",
+   "return \"Ms\";",
+   "return \"Mme\";"
   ]
  ],
  "retail-app": [

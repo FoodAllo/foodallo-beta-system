@@ -141,8 +141,8 @@
     var v = vornameVon(eintrag);
     var ag = (eintrag && eintrag.altersgruppe) || altersgruppeAusGeburtsdatum(eintrag && eintrag.geburtsdatum);
     if (ag === "child" || ag === "infant") return "";
-    if (v === "Martin" || v === "Marvin" || v === "Tom" || v === "Gerhard") return "Mr";
-    if (v === "Sophie" || v === "Helga") return "Ms";
+    if (v === "Martin" || v === "Marvin" || v === "Tom" || v === "Gerhard") return "M.";
+    if (v === "Sophie" || v === "Helga") return "Mme";
     return "";
   }
 

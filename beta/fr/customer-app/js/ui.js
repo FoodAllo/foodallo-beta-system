@@ -80,9 +80,9 @@
     if (!p) return "Bonjour";
     var nach = String(p.nachname || "").trim();
     var anrede = String(p.anrede || "").trim();
-    if (anrede && nach) return "Hello, " + anrede + " " + nach;
+    if (anrede && nach) return "Bonjour, " + anrede + " " + nach;
     var full = personAnzeigeName(p);
-    if (full && full !== "Votre compte") return "Hello, " + full;
+    if (full && full !== "Votre compte") return "Bonjour, " + full;
     return "Bonjour";
   }
 

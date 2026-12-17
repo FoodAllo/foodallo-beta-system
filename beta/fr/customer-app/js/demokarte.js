@@ -322,7 +322,7 @@
     if (opts.formHinweis) html += '<p class="lk-form">' + esc(opts.formHinweis) + "</p>";
 
     html += '<dl class="lk-meta">';
-    html += "<div><dt>Foyer</dt><dd>" + esc(d.familie) + " family</dd></div>";
+    html += "<div><dt>Foyer</dt><dd>" + "famille " + esc(d.familie) + "</dd></div>";
     html += "<div><dt>Adresse</dt><dd>" + esc(anschriftText(d.anschrift)) + "</dd></div>";
     html += "<div><dt>Personnes du foyer</dt><dd>" + esc(String(n)) + " (" +
       personen.map(function (p) { return esc((p.vornamen + " " + p.familienname).trim()); }).join(", ") + ")</dd></div>";
