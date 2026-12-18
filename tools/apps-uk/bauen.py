@@ -49,7 +49,7 @@ def infra(s):
     s = re.sub(r'(["\'])(foodallo[\w.\-]*)\1', key, s)
     s = s.replace('"en-v3"', '"uk-v1"').replace('SPRACHE_PFAD = "/en"', 'SPRACHE_PFAD = "/uk"')
     s = s.replace('DEFAULT_LAND = "en"', 'DEFAULT_LAND = "uk"').replace('var LAND = "en"', 'var LAND = "uk"').replace("(de|en)\\/customer-app", "(de|en|uk)\\/customer-app")
-    s = s.replace('"en-GB"', '"uk-UA"').replace('lang="en-GB"', 'lang="uk"').replace('lang="en"', 'lang="uk"')
+    s = s.replace('lang="en-GB"', 'lang="uk"').replace('lang="en"', 'lang="uk"').replace('"en-GB"', '"uk-UA"')
     for a, n in ORTE: s = s.replace(a, n)
     return s
 
