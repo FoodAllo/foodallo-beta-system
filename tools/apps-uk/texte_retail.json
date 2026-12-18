@@ -1,0 +1,1442 @@
+[
+ [
+  "To the start page",
+  "На головну"
+ ],
+ [
+  "Settings",
+  "Налаштування"
+ ],
+ [
+  "Send now",
+  "Надіслати зараз"
+ ],
+ [
+  "Drinking water supply disruption declared – drinking water may be handed out.",
+  "Оголошено перебій із постачанням питної води – питну воду дозволено видавати."
+ ],
+ [
+  "Demonstration with fictional data, not in use by any authority",
+  "Демонстрація з вигаданими даними, не використовується жодним органом влади"
+ ],
+ [
+  "Start shift",
+  "Почати зміну"
+ ],
+ [
+  "Choose distribution point",
+  "Оберіть пункт видачі"
+ ],
+ [
+  "Distribution point",
+  "Пункт видачі"
+ ],
+ [
+  "Start page",
+  "Головна"
+ ],
+ [
+  "Redeem ration card",
+  "Погасити продовольчу картку"
+ ],
+ [
+  "Scan the code in the app",
+  "Відскануйте код у застосунку"
+ ],
+ [
+  "Food ration card",
+  "Паперова продовольча картка"
+ ],
+ [
+  "Record a food ration card (paper)",
+  "Зафіксувати паперову продовольчу картку"
+ ],
+ [
+  "Insulin on prescription",
+  "Інсулін за рецептом"
+ ],
+ [
+  "Scan the prescription record",
+  "Відскануйте запис рецепта"
+ ],
+ [
+  "Incoming goods",
+  "Надходження товарів"
+ ],
+ [
+  "Book a delivery",
+  "Зафіксувати поставку"
+ ],
+ [
+  "view and correct",
+  "перегляд і коригування"
+ ],
+ [
+  "Today’s transactions",
+  "Операції за сьогодні"
+ ],
+ [
+  "view and cancel",
+  "перегляд і скасування"
+ ],
+ [
+  "&#8592; Cancel",
+  "&#8592; Скасувати"
+ ],
+ [
+  "Scan the code in the customer’s app or type in the ration card number.",
+  "Відскануйте код у застосунку клієнта або введіть номер продовольчої картки."
+ ],
+ [
+  "Ration card number",
+  "Номер продовольчої картки"
+ ],
+ [
+  "&#128247; Scan with camera",
+  "&#128247; Сканувати камерою"
+ ],
+ [
+  "Hold the barcode horizontally in the frame, about 15–20 cm away.",
+  "Тримайте штрихкод горизонтально в рамці на відстані приблизно 15–20 см."
+ ],
+ [
+  "Type in number",
+  "Ввести номер"
+ ],
+ [
+  "Switch camera",
+  "Змінити камеру"
+ ],
+ [
+  "Close camera",
+  "Закрити камеру"
+ ],
+ [
+  "Continue",
+  "Далі"
+ ],
+ [
+  "&#8592; Other ration card",
+  "&#8592; Інша картка"
+ ],
+ [
+  "Who is collecting?",
+  "Хто отримує?"
+ ],
+ [
+  "Check the ID and tap the person collecting.",
+  "Перевірте документ і натисніть на особу, яка отримує."
+ ],
+ [
+  "Person is not listed",
+  "Особи немає у списку"
+ ],
+ [
+  "&#8592; Other person",
+  "&#8592; Інша особа"
+ ],
+ [
+  "Book distribution",
+  "Зафіксувати видачу"
+ ],
+ [
+  "Check prescription",
+  "Перевірити рецепт"
+ ],
+ [
+  "ID checked: the person collecting is the prescription holder.",
+  "Документ перевірено: отримувач є власником рецепта."
+ ],
+ [
+  "Quantity to dispense (units)",
+  "Кількість до видачі (од.)"
+ ],
+ [
+  "less",
+  "менше"
+ ],
+ [
+  "more",
+  "більше"
+ ],
+ [
+  "All outstanding",
+  "Увесь залишок"
+ ],
+ [
+  "Book dispensing",
+  "Зафіксувати видачу"
+ ],
+ [
+  "Next customer",
+  "Наступний клієнт"
+ ],
+ [
+  "Print receipt",
+  "Друкувати чек"
+ ],
+ [
+  "&#8592; Start page",
+  "&#8592; Головна"
+ ],
+ [
+  "Delivery note number",
+  "Номер накладної"
+ ],
+ [
+  "Supplier (optional)",
+  "Постачальник (необов’язково)"
+ ],
+ [
+  "Tap an item",
+  "Натисніть на товар"
+ ],
+ [
+  "Delivered quantity",
+  "Отримана кількість"
+ ],
+ [
+  "Add line",
+  "Додати позицію"
+ ],
+ [
+  "Book incoming goods",
+  "Зафіксувати надходження"
+ ],
+ [
+  "Correct stock",
+  "Скоригувати запас"
+ ],
+ [
+  "Counted quantity",
+  "Порахована кількість"
+ ],
+ [
+  "Reason",
+  "Причина"
+ ],
+ [
+  "Note (optional)",
+  "Примітка (необов’язково)"
+ ],
+ [
+  "Book correction",
+  "Зафіксувати коригування"
+ ],
+ [
+  "Show older transactions",
+  "Показати старіші операції"
+ ],
+ [
+  "&#8592; Transactions",
+  "&#8592; Операції"
+ ],
+ [
+  "Cancel distribution",
+  "Скасувати видачу"
+ ],
+ [
+  "Cancel transaction",
+  "Скасувати операцію"
+ ],
+ [
+  "End shift",
+  "Завершити зміну"
+ ],
+ [
+  "Data",
+  "Дані"
+ ],
+ [
+  "Synchronise now",
+  "Синхронізувати зараз"
+ ],
+ [
+  "Save transactions as a file",
+  "Зберегти операції у файл"
+ ],
+ [
+  "Saves the transactions on this device as a file. In this beta the file is only saved on this device and is not read by any other office.",
+  "Зберігає операції на цьому пристрої у файл. У цій бета-версії файл зберігається лише на цьому пристрої та не зчитується жодною іншою установою."
+ ],
+ [
+  "Load population register",
+  "Завантажити реєстр мешканців"
+ ],
+ [
+  "Version en-v3",
+  "Версія uk-v1"
+ ],
+ [
+  "Test mode",
+  "Тестовий режим"
+ ],
+ [
+  "Load test data",
+  "Завантажити тестові дані"
+ ],
+ [
+  "Delete transactions on this device",
+  "Видалити операції на цьому пристрої"
+ ],
+ [
+  "Beta",
+  "Бета"
+ ],
+ [
+  "Demonstration with fictional data, not in use by any authority.",
+  "Демонстрація з вигаданими даними, не використовується жодним органом влади."
+ ],
+ [
+  "OpenStreetMap contributors",
+  "учасники OpenStreetMap"
+ ],
+ [
+  ". Place names replaced by Sampletown and Sample Village; names and addresses of distribution points are fictional.",
+  ". Назви населених пунктів замінено на Зразкове та Зразківка; назви й адреси пунктів видачі є вигаданими."
+ ],
+ [
+  "Demo initial stock food ration card Becker",
+  "Демо початковий запас продовольча картка Беккер"
+ ],
+ [
+  "Demo initial stock food ration cards Meier and Schulze",
+  "Демо початковий запас продовольчі картки Маєр і Шульц"
+ ],
+ [
+  "Supermarket",
+  "Супермаркет"
+ ],
+ [
+  "Grocery shop",
+  "Продуктова крамниця"
+ ],
+ [
+  "Pharmacy",
+  "Аптека"
+ ],
+ [
+  "Sun",
+  "Нд"
+ ],
+ [
+  "Mon",
+  "Пн"
+ ],
+ [
+  "Tue",
+  "Вт"
+ ],
+ [
+  "Wed",
+  "Ср"
+ ],
+ [
+  "Thu",
+  "Чт"
+ ],
+ [
+  "Fri",
+  "Пт"
+ ],
+ [
+  "Sat",
+  "Сб"
+ ],
+ [
+  "Stocktake – recounted",
+  "Інвентаризація – перераховано"
+ ],
+ [
+  "Breakage or spoilage",
+  "Бій або псування"
+ ],
+ [
+  "Shrinkage or theft",
+  "Нестача або крадіжка"
+ ],
+ [
+  "Correct a booking error",
+  "Виправлення помилки обліку"
+ ],
+ [
+  "Other",
+  "Інше"
+ ],
+ [
+  "Wrong quantity booked",
+  "Зафіксовано неправильну кількість"
+ ],
+ [
+  "Wrong item booked",
+  "Зафіксовано неправильний товар"
+ ],
+ [
+  "Goods returned",
+  "Повернення товару"
+ ],
+ [
+  "Wrong ration card or wrong person",
+  "Неправильна картка або неправильна особа"
+ ],
+ [
+  "Please scan the code or type in the number.",
+  "Відскануйте код або введіть номер."
+ ],
+ [
+  "The code is shown in the customer’s app under “Food ration card for your household” (your ration card number).",
+  "Код відображається в застосунку клієнта в розділі «Продовольча картка вашого домогосподарства» (номер продовольчої картки)."
+ ],
+ [
+  "Please type in the card number or scan the barcode.",
+  "Введіть номер картки або відскануйте штрихкод."
+ ],
+ [
+  "The number is printed at the bottom of the food ration card.",
+  "Номер надруковано внизу паперової продовольчої картки."
+ ],
+ [
+  "Ration card not found.",
+  "Продовольчу картку не знайдено."
+ ],
+ [
+  "Check the number or scan the code again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+  "Перевірте номер або відскануйте код ще раз. Якщо проблема повторюється, скеруйте клієнта до служби обліку мешканців міської адміністрації."
+ ],
+ [
+  "Food ration card not found.",
+  "Паперову продовольчу картку не знайдено."
+ ],
+ [
+  "Check the card number and type it in again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+  "Перевірте номер картки та введіть його знову. Якщо проблема повторюється, скеруйте клієнта до служби обліку мешканців міської адміністрації."
+ ],
+ [
+  "This food ration card cannot be matched unambiguously.",
+  "Цю паперову продовольчу картку неможливо однозначно ідентифікувати."
+ ],
+ [
+  "Please do not hand out any goods and refer the customer to the registration office of the municipal administration.",
+  "Не видавайте товари та скеруйте клієнта до служби обліку мешканців міської адміністрації."
+ ],
+ [
+  "The number matches several ration cards.",
+  "Номер відповідає кільком продовольчим карткам."
+ ],
+ [
+  "Please scan the code or type in the full number.",
+  "Відскануйте код або введіть повний номер."
+ ],
+ [
+  "Ration card already fully redeemed.",
+  "Продовольчу картку вже повністю використано."
+ ],
+ [
+  "No further distribution is possible this week. The next ration card is valid from Monday.",
+  "Цього тижня подальша видача неможлива. Наступна картка дійсна з понеділка."
+ ],
+ [
+  "This ration card has been cancelled and is no longer valid.",
+  "Цю продовольчу картку скасовано, вона більше не дійсна."
+ ],
+ [
+  "Please do not hand out any goods. Refer the customer to the registration office of the municipal administration.",
+  "Не видавайте товари. Скеруйте клієнта до служби обліку мешканців міської адміністрації."
+ ],
+ [
+  "This is a prescription record, not a ration card.",
+  "Це запис рецепта, а не продовольча картка."
+ ],
+ [
+  "Insulin is only available at the pharmacy. Please refer the customer there.",
+  "Інсулін видається лише в аптеці. Скеруйте клієнта туди."
+ ],
+ [
+  "This person does not belong to the household – please check their ID.",
+  "Ця особа не належить до домогосподарства – перевірте документ."
+ ],
+ [
+  "Only members of the household may collect. Other people need their own ration card.",
+  "Отримувати можуть лише члени домогосподарства. Іншим особам потрібна власна продовольча картка."
+ ],
+ [
+  "This person’s identity has not been confirmed yet.",
+  "Особу цього отримувача ще не підтверджено."
+ ],
+ [
+  "Please do not hand out any goods. The person can have their identity confirmed at the registration office of the municipal administration.",
+  "Не видавайте товари. Особа може підтвердити свою особу в службі обліку мешканців міської адміністрації."
+ ],
+ [
+  "Nobody in this household has been confirmed yet.",
+  "У цьому домогосподарстві ще нікого не підтверджено."
+ ],
+ [
+  "Drinking water is only available during a declared supply disruption.",
+  "Питна вода видається лише під час оголошеного перебою з постачанням."
+ ],
+ [
+  "No disruption is currently declared. Please do not hand out drinking water on this ration card.",
+  "Наразі перебій не оголошено. Не видавайте питну воду за цією карткою."
+ ],
+ [
+  "No quantity selected yet.",
+  "Кількість ще не вибрано."
+ ],
+ [
+  "Use + to enter the quantity per item, then tap “Book distribution”.",
+  "За допомогою + вкажіть кількість для кожного товару, потім натисніть «Зафіксувати видачу»."
+ ],
+ [
+  "Nothing is left for this household this week.",
+  "Для цього домогосподарства на цей тиждень залишку немає."
+ ],
+ [
+  "No further distribution possible. The next ration card is valid from Monday.",
+  "Подальша видача неможлива. Наступна картка дійсна з понеділка."
+ ],
+ [
+  "None of it is in stock at the moment.",
+  "Цього товару наразі немає в наявності."
+ ],
+ [
+  "Please book incoming goods or refer the customer to another distribution point.",
+  "Зафіксуйте надходження товарів або скеруйте клієнта до іншого пункту видачі."
+ ],
+ [
+  "Please scan the prescription record.",
+  "Відскануйте запис рецепта."
+ ],
+ [
+  "The code is printed on the prescription record the customer brings along.",
+  "Код надруковано на рецепті, який приносить клієнт."
+ ],
+ [
+  "Prescription record is not valid.",
+  "Запис рецепта недійсний."
+ ],
+ [
+  "Please scan again. If the problem persists, do not dispense insulin and refer the customer to their doctor’s practice.",
+  "Відскануйте ще раз. Якщо проблема повторюється, не видавайте інсулін і скеруйте клієнта до лікаря."
+ ],
+ [
+  "Prescription has already been fully dispensed.",
+  "Рецепт уже повністю використано."
+ ],
+ [
+  "No more insulin on this prescription. A new prescription is needed for more.",
+  "За цим рецептом інсулін більше не видається. Потрібен новий рецепт."
+ ],
+ [
+  "Insulin only to the person named on the prescription.",
+  "Інсулін видається лише особі, зазначеній у рецепті."
+ ],
+ [
+  "Please check their ID. Collection by other people is not possible.",
+  "Перевірте документ. Отримання іншими особами неможливе."
+ ],
+ [
+  "Please check the ID first.",
+  "Спершу перевірте документ."
+ ],
+ [
+  "Tick the box if the person collecting is the prescription holder.",
+  "Поставте позначку, якщо отримувач є власником рецепта."
+ ],
+ [
+  "Insulin is not in stock at the moment.",
+  "Інсуліну наразі немає в наявності."
+ ],
+ [
+  "Please book incoming goods or refer the customer to another pharmacy.",
+  "Зафіксуйте надходження товарів або скеруйте клієнта до іншої аптеки."
+ ],
+ [
+  "Please enter the delivery note number.",
+  "Введіть номер накладної."
+ ],
+ [
+  "It is printed at the top of the delivery note.",
+  "Він надрукований у верхній частині накладної."
+ ],
+ [
+  "No line recorded yet.",
+  "Ще не додано жодної позиції."
+ ],
+ [
+  "Tap an item, enter the delivered quantity and tap “Add line”.",
+  "Натисніть на товар, введіть отриману кількість і натисніть «Додати позицію»."
+ ],
+ [
+  "Please enter a quantity greater than 0.",
+  "Введіть кількість більше 0."
+ ],
+ [
+  "Use + or the keyboard.",
+  "Скористайтеся + або клавіатурою."
+ ],
+ [
+  "Please enter a note.",
+  "Введіть примітку."
+ ],
+ [
+  "For “Other”, briefly note why the stock is being corrected.",
+  "Для причини «Інше» коротко вкажіть підставу коригування запасу."
+ ],
+ [
+  "Please choose a reason.",
+  "Оберіть причину."
+ ],
+ [
+  "Tap the matching reason, then book again.",
+  "Натисніть відповідну причину, потім повторіть запис."
+ ],
+ [
+  "Synchronisation not possible at the moment.",
+  "Синхронізація наразі неможлива."
+ ],
+ [
+  "The synchronisation data cannot be reached. Transactions stay saved on the device. Synchronise again later.",
+  "Дані синхронізації недоступні. Операції залишаються збереженими на пристрої. Спробуйте синхронізувати пізніше."
+ ],
+ [
+  "Drinking water is only available with the additional drinking water ration card.",
+  "Питна вода видається лише за додатковою карткою на питну воду."
+ ],
+ [
+  "The supply disruption has been declared. Please scan the code in the customer’s app or the paper drinking water ration card. In the customer’s app it is called “Additional drinking water ration card because of a supply disruption”.",
+  "Оголошено перебій із постачанням. Відскануйте код у застосунку клієнта або паперову картку на питну воду. У застосунку клієнта вона називається «Додаткова картка на питну воду через перебій із постачанням»."
+ ],
+ [
+  "The additional drinking water ration card has expired.",
+  "Термін дії додаткової картки на питну воду завершився."
+ ],
+ [
+  "The supply disruption has ended, so the remainder has lapsed. Please do not hand out any more drinking water on it.",
+  "Перебій із постачанням усунуто, тому залишок анульовано. Не видавайте більше питну воду за цією карткою."
+ ],
+ [
+  "Camera not available.",
+  "Камера недоступна."
+ ],
+ [
+  "Please type in the number or use the hand-held scanner.",
+  "Введіть номер вручну або скористайтеся ручним сканером."
+ ],
+ [
+  "Booking not possible.",
+  "Неможливо виконати запис."
+ ],
+ [
+  "Please try again. If it happens again, inform the store management.",
+  "Спробуйте ще раз. Якщо помилка повторюється, повідомте керівництво магазину."
+ ],
+ [
+  "No quantity has been released for this item this week yet.",
+  "На цей тиждень ще не затверджено норму для цього товару."
+ ],
+ [
+  "Please try again later.",
+  "Спробуйте ще раз пізніше."
+ ],
+ [
+  "No stock has been recorded for this item yet.",
+  "Для цього товару ще не зафіксовано запас."
+ ],
+ [
+  "Enter the opening stock under “Stock”, then book again.",
+  "Внесіть початковий запас у розділі «Запас», потім повторіть запис."
+ ],
+ [
+  "Prescription is not valid yet.",
+  "Рецепт ще не дійсний."
+ ],
+ [
+  "Please ask the customer to come back on the date shown.",
+  "Попросіть клієнта звернутися з указаної дати."
+ ],
+ [
+  "Prescription has expired.",
+  "Термін дії рецепта минув."
+ ],
+ [
+  "Do not dispense insulin. The customer needs a new prescription.",
+  "Не видавайте інсулін. Клієнту потрібен новий рецепт."
+ ],
+ [
+  "Insulin only against a prescription record.",
+  "Інсулін видається лише за рецептом."
+ ],
+ [
+  "This item is only dispensed at the pharmacy.",
+  "Цей товар видається лише в аптеці."
+ ],
+ [
+  "Please refer the customer to a pharmacy.",
+  "Скеруйте клієнта до аптеки."
+ ],
+ [
+  "This item is not stocked here.",
+  "Цього товару тут немає в асортименті."
+ ],
+ [
+  "Please choose another item.",
+  "Оберіть інший товар."
+ ],
+ [
+  "This ration card is not valid for this week.",
+  "Ця продовольча картка не дійсна на цей тиждень."
+ ],
+ [
+  "No distribution on this ration card.",
+  "Видача за цією карткою неможлива."
+ ],
+ [
+  "Not enough in stock.",
+  "Недостатньо в наявності."
+ ],
+ [
+  "Reduce the quantity or book incoming goods.",
+  "Зменште кількість або зафіксуйте надходження товарів."
+ ],
+ [
+  "This item is not included on the ration card.",
+  "Цей товар не входить до продовольчої картки."
+ ],
+ [
+  "Only hand out the items shown.",
+  "Видавайте лише зазначені товари."
+ ],
+ [
+  "Wrong unit.",
+  "Неправильна одиниця виміру."
+ ],
+ [
+  "Enter the quantity in the unit shown.",
+  "Введіть кількість у зазначеній одиниці виміру."
+ ],
+ [
+  "This transaction has already been cancelled.",
+  "Цю операцію вже скасовано."
+ ],
+ [
+  "Nothing more to do.",
+  "Більше нічого робити не потрібно."
+ ],
+ [
+  "This transaction belongs to another distribution point.",
+  "Ця операція належить до іншого пункту видачі."
+ ],
+ [
+  "Cancel only where it was booked.",
+  "Скасовуйте операцію лише там, де її було зафіксовано."
+ ],
+ [
+  "Drinking water ration card",
+  "Картка на питну воду"
+ ],
+ [
+  "Additional drinking water ration card",
+  "Додаткова картка на питну воду"
+ ],
+ [
+  "Ration card",
+  "Продовольча картка"
+ ],
+ [
+  "The demo data on the server has been reset. Local transactions on this device have been discarded.",
+  "Демо-дані на сервері скинуто. Локальні операції на цьому пристрої видалено."
+ ],
+ [
+  "Shared synchronisation (demo server): ",
+  "Спільна синхронізація (демо-сервер): "
+ ],
+ [
+  " Other devices: ",
+  " Інші пристрої: "
+ ],
+ [
+  " redemption(s) taken into account",
+  " видач(і) враховано"
+ ],
+ [
+  " Attention: ",
+  " Увага: "
+ ],
+ [
+  " line(s) were over-redeemed on several devices without a connection (flagged for review).",
+  " позицій(ї) видано понад норму на кількох пристроях без з’єднання (позначено для перевірки)."
+ ],
+ [
+  "Status as of ",
+  "Станом на "
+ ],
+ [
+  " (redemptions on other devices)",
+  " (видачі на інших пристроях)"
+ ],
+ [
+  "Status: not yet synchronised with other devices",
+  "Статус: ще не синхронізовано з іншими пристроями"
+ ],
+ [
+  ", week from ",
+  ", тиждень з "
+ ],
+ [
+  "Person ",
+  "Особа "
+ ],
+ [
+  " (name not on file)",
+  " (ім’я відсутнє в реєстрі)"
+ ],
+ [
+  "Prescription holder (name not on file)",
+  "Власник рецепта (ім’я відсутнє в реєстрі)"
+ ],
+ [
+  "ID ends in ",
+  "Документ закінчується на "
+ ],
+ [
+  "Household (name not on file)",
+  "Домогосподарство (назва відсутня в реєстрі)"
+ ],
+ [
+  "Household ",
+  "Домогосподарство "
+ ],
+ [
+  "Offline – transactions are saved on the device.",
+  "Офлайн – операції зберігаються на пристрої."
+ ],
+ [
+  " transaction(s) not yet sent to the server.",
+  " операцій(ї) ще не надіслано на сервер."
+ ],
+ [
+  "Sending paused (response ",
+  "Надсилання призупинено (відповідь "
+ ],
+ [
+  "). Reload the page. Pending: ",
+  "). Перезавантажте сторінку. Очікує: "
+ ],
+ [
+  "Please choose a distribution point.",
+  "Оберіть пункт видачі."
+ ],
+ [
+  "Tap it, then tap “Start shift”.",
+  "Натисніть на нього, потім натисніть «Почати зміну»."
+ ],
+ [
+  " transactions have not been saved as a file yet. They stay saved on the device. End the shift anyway?",
+  " операцій ще не збережено у файл. Вони залишаються збереженими на пристрої. Усе одно завершити зміну?"
+ ],
+ [
+  "Scan the barcode of the food ration card or type in the card number printed at the bottom of the card.",
+  "Відскануйте штрихкод паперової продовольчої картки або введіть номер, надрукований у нижній частині картки."
+ ],
+ [
+  "Card number",
+  "Номер картки"
+ ],
+ [
+  "Synchronising with other devices …",
+  "Синхронізація з іншими пристроями …"
+ ],
+ [
+  "It was valid until ",
+  "Дійсна до "
+ ],
+ [
+  "Ration card is only valid from ",
+  "Продовольча картка дійсна лише з "
+ ],
+ [
+  "Please ask the customer to come back from that day.",
+  "Попросіть клієнта звернутися з цієї дати."
+ ],
+ [
+  "Food ration card already fully redeemed.",
+  "Паперову продовольчу картку вже повністю використано."
+ ],
+ [
+  "No further distribution is possible this week. The next card is valid from Monday.",
+  "Цього тижня подальша видача неможлива. Наступна картка дійсна з понеділка."
+ ],
+ [
+  " · valid until ",
+  " · дійсна до "
+ ],
+ [
+  " · demonstration card, redemption on this device only",
+  " · демонстраційна картка, видача лише на цьому пристрої"
+ ],
+ [
+  "Identity confirmed",
+  "Особу підтверджено"
+ ],
+ [
+  "Identity not yet confirmed",
+  "Особу ще не підтверджено"
+ ],
+ [
+  "Additional drinking water ration card expired",
+  "Термін дії додаткової картки на питну воду минув"
+ ],
+ [
+  "Only with the additional drinking water ration card",
+  "Лише за додатковою карткою на питну воду"
+ ],
+ [
+  "Only during a declared supply disruption",
+  "Лише під час оголошеного перебою з постачанням"
+ ],
+ [
+  "Not included this week",
+  "Не включено цього тижня"
+ ],
+ [
+  "Already collected this week",
+  "Уже отримано цього тижня"
+ ],
+ [
+  "Not in stock – no stock recorded",
+  "Немає в наявності – запас не зафіксовано"
+ ],
+ [
+  "Sold out",
+  "Закінчився"
+ ],
+ [
+  "Not yet released this week",
+  "Цього тижня ще не відкрито"
+ ],
+ [
+  " (no more in stock)",
+  " (більше немає в наявності)"
+ ],
+ [
+  "<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='less ",
+  "<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='менше "
+ ],
+ [
+  "' placeholder='0' aria-label='Quantity ",
+  "' placeholder='0' aria-label='Кількість "
+ ],
+ [
+  "<button type='button' data-d='1' aria-label='more ",
+  "<button type='button' data-d='1' aria-label='більше "
+ ],
+ [
+  "At most ",
+  "Максимум "
+ ],
+ [
+  "No more is available for this household this week or in stock.",
+  "Для цього домогосподарства на цей тиждень або на складі більше немає залишку."
+ ],
+ [
+  "Book distribution (",
+  "Зафіксувати видачу ("
+ ],
+ [
+  "Meanwhile, a redemption was made on another device.",
+  "Тим часом на іншому пристрої було виконано видачу."
+ ],
+ [
+  "The quantities have been adjusted to the current remainder. Please check and book again.",
+  "Кількості скориговано відповідно до поточного залишку. Перевірте та зафіксуйте ще раз."
+ ],
+ [
+  "Distribution booked",
+  "Видачу зафіксовано"
+ ],
+ [
+  "Collected by",
+  "Отримав(ла)"
+ ],
+ [
+  "Household",
+  "Домогосподарство"
+ ],
+ [
+  "Receipt",
+  "Чек"
+ ],
+ [
+  "Still available this week: ",
+  "Ще доступно цього тижня: "
+ ],
+ [
+  "Everything has been collected for this week.",
+  "На цей тиждень усе отримано."
+ ],
+ [
+  "Demonstration card: the redemption is only saved on this device.",
+  "Демонстраційна картка: видача зберігається лише на цьому пристрої."
+ ],
+ [
+  "Please initial the quantities handed out on the food ration card.",
+  "Поставте підпис навпроти виданих кількостей на паперовій продовольчій картці."
+ ],
+ [
+  "Prescription has expired (valid until ",
+  "Термін дії рецепта минув (дійсний до "
+ ],
+ [
+  "Prescription is only valid from ",
+  "Рецепт дійсний лише з "
+ ],
+ [
+  "The prescription holder’s identity has not been confirmed yet.",
+  "Особу власника рецепта ще не підтверджено."
+ ],
+ [
+  "Please do not dispense insulin. The person can have their identity confirmed at the registration office of the municipal administration.",
+  "Не видавайте інсулін. Особа може підтвердити свою особу в службі обліку мешканців міської адміністрації."
+ ],
+ [
+  "<p class='ok-zeile'>&#10003; Prescription valid until ",
+  "<p class='ok-zeile'>&#10003; Рецепт дійсний до "
+ ],
+ [
+  "<dt>For</dt><dd>",
+  "<dt>Для</dt><dd>"
+ ],
+ [
+  "<dt>Prescribed</dt><dd>",
+  "<dt>Призначено</dt><dd>"
+ ],
+ [
+  "<dt>Still outstanding</dt><dd><strong>",
+  "<dt>Залишок до видачі</dt><dd><strong>"
+ ],
+ [
+  "<dt>In stock</dt><dd>",
+  "<dt>У наявності</dt><dd>"
+ ],
+ [
+  "not recorded",
+  "не зафіксовано"
+ ],
+ [
+  "Dispensing booked",
+  "Видачу зафіксовано"
+ ],
+ [
+  "Dispensed to",
+  "Видано особі"
+ ],
+ [
+  "Prescription valid until",
+  "Рецепт дійсний до"
+ ],
+ [
+  "Still outstanding on this prescription: ",
+  "Залишок за цим рецептом: "
+ ],
+ [
+  "The prescription has now been fully dispensed.",
+  "Рецепт тепер повністю використано."
+ ],
+ [
+  "Less was dispensed than requested because no more was outstanding or in stock.",
+  "Видано менше, ніж запитано, оскільки залишок за рецептом або на складі менший."
+ ],
+ [
+  "Delivered quantity ",
+  "Отримана кількість "
+ ],
+ [
+  "Book incoming goods (",
+  "Зафіксувати надходження ("
+ ],
+ [
+  "For ",
+  "Для "
+ ],
+ [
+  ": no stock recorded yet.",
+  ": запас ще не зафіксовано."
+ ],
+ [
+  "First enter the opening stock under “Stock”, then book the delivery.",
+  "Спершу внесіть початковий запас у розділі «Запас», потім зафіксуйте поставку."
+ ],
+ [
+  "Delivery note ",
+  "Накладна "
+ ],
+ [
+  "Incoming goods booked",
+  "Надходження зафіксовано"
+ ],
+ [
+  "Delivery note",
+  "Накладна"
+ ],
+ [
+  "Supplier",
+  "Постачальник"
+ ],
+ [
+  "Stock now: ",
+  "Запас зараз: "
+ ],
+ [
+  "Record another delivery",
+  "Зафіксувати ще одну поставку"
+ ],
+ [
+  "<small>sold out</small>",
+  "<small>закінчився</small>"
+ ],
+ [
+  "</div><button type='button' class='zweit klein-knopf'>Correct</button>",
+  "</div><button type='button' class='zweit klein-knopf'>Скоригувати</button>"
+ ],
+ [
+  "</strong><span>Not recorded yet</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>Record opening stock</button>",
+  "</strong><span>Ще не зафіксовано</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>Внести початковий запас</button>"
+ ],
+ [
+  "Record opening stock",
+  "Внести початковий запас"
+ ],
+ [
+  " · in the system: ",
+  " · у системі: "
+ ],
+ [
+  " · not recorded yet",
+  " · ще не зафіксовано"
+ ],
+ [
+  "Quantity on hand",
+  "Фактична кількість"
+ ],
+ [
+  "<legend>Reason</legend>",
+  "<legend>Причина</legend>"
+ ],
+ [
+  "Book opening stock",
+  "Зафіксувати початковий запас"
+ ],
+ [
+  "Please enter the quantity.",
+  "Введіть кількість."
+ ],
+ [
+  "0 is also possible if nothing is left.",
+  "Також можна ввести 0, якщо нічого не залишилося."
+ ],
+ [
+  "Opening stock counted",
+  "Початковий запас пораховано"
+ ],
+ [
+  "Opening stock ",
+  "Початковий запас "
+ ],
+ [
+  "From now on this item can be handed out and delivered.",
+  "Відтепер цей товар можна видавати та приймати."
+ ],
+ [
+  "Reason: ",
+  "Причина: "
+ ],
+ [
+  "Distribution (ration card)",
+  "Видача (продовольча картка)"
+ ],
+ [
+  "Distribution (food ration card)",
+  "Видача (паперова картка)"
+ ],
+ [
+  "Stock correction",
+  "Коригування запасу"
+ ],
+ [
+  "Opening stock",
+  "Початковий запас"
+ ],
+ [
+  "<li class='leise'>No transactions today yet.</li>",
+  "<li class='leise'>Сьогодні операцій ще не було.</li>"
+ ],
+ [
+  " · Receipt ",
+  " · Чек "
+ ],
+ [
+  "Cancel",
+  "Скасувати"
+ ],
+ [
+  "Cancelled: ",
+  "Скасовано: "
+ ],
+ [
+  "The quantity is available again and back in stock. Take the goods back from the customer.",
+  "Кількість знову доступна та повернута до запасу. Заберіть товар у клієнта."
+ ],
+ [
+  " · shift since ",
+  " · зміна з "
+ ],
+ [
+  "Last synchronisation: ",
+  "Остання синхронізація: "
+ ],
+ [
+  "Not synchronised yet",
+  "Ще не синхронізовано"
+ ],
+ [
+  " not yet saved as a file",
+  " ще не збережено у файл"
+ ],
+ [
+  "all transactions saved as a file",
+  "усі операції збережено у файл"
+ ],
+ [
+  "Population register: ",
+  "Реєстр мешканців: "
+ ],
+ [
+  " entries, of which ",
+  " записів, із них "
+ ],
+ [
+  " assigned to a household.",
+  " прив’язано до домогосподарства."
+ ],
+ [
+  "No population register loaded – names appear as “name not on file”.",
+  "Реєстр мешканців не завантажено – імена відображаються як «ім’я відсутнє в реєстрі»."
+ ],
+ [
+  "Synchronisation complete.",
+  "Синхронізацію завершено."
+ ],
+ [
+  "Some data could not be applied. Please inform the store management.",
+  "Деякі дані не вдалося застосувати. Повідомте керівництво магазину."
+ ],
+ [
+  "All data is up to date.",
+  "Усі дані актуальні."
+ ],
+ [
+  "No new transactions.",
+  "Нових операцій немає."
+ ],
+ [
+  "All transactions on this device have already been saved as a file.",
+  "Усі операції на цьому пристрої вже збережено у файл."
+ ],
+ [
+  " saved as a file.",
+  " збережено у файл."
+ ],
+ [
+  "In this beta the file is not read by any other office. The transactions also stay saved on this device.",
+  "У цій бета-версії файл не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."
+ ],
+ [
+  "List loaded: ",
+  "Список завантажено: "
+ ],
+ [
+  "Assigned names now appear under “Who is collecting?”.",
+  "Прив’язані імена тепер відображаються в розділі «Хто отримує?»."
+ ],
+ [
+  "The list could not be read.",
+  "Список не вдалося прочитати."
+ ],
+ [
+  "Please use the file provided without changes.",
+  "Використовуйте наданий файл без змін."
+ ],
+ [
+  "Load test data? Transactions on this device will be deleted.",
+  "Завантажити тестові дані? Операції на цьому пристрої буде видалено."
+ ],
+ [
+  "Test food ration card ",
+  "Тестова паперова картка "
+ ],
+ [
+  "Test ration card ",
+  "Тестова продовольча картка "
+ ],
+ [
+  "Test prescription ",
+  "Тестовий рецепт "
+ ],
+ [
+  "Test data loaded.",
+  "Тестові дані завантажено."
+ ],
+ [
+  "Tap a test code to start a transaction.",
+  "Натисніть тестовий код, щоб почати операцію."
+ ],
+ [
+  "Delete all transactions on this device? Transactions already saved as a file remain in that file.",
+  "Видалити всі операції на цьому пристрої? Операції, вже збережені у файл, залишаться у файлі."
+ ],
+ [
+  "Transactions on this device deleted.",
+  "Операції на цьому пристрої видалено."
+ ],
+ [
+  "Opening stock has been reloaded.",
+  "Початковий запас перезавантажено."
+ ],
+ [
+  "Starting camera …",
+  "Запуск камери …"
+ ],
+ [
+  "Looking for barcode …",
+  "Пошук штрихкоду …"
+ ],
+ [
+  "No barcode recognised yet – tap “Show large” in the Customer App, keep 15–25 cm away, try Zoom or Switch camera if needed. Or type in the number above.",
+  "Штрихкод ще не розпізнано – натисніть «Показати крупно» в Customer App, тримайте на відстані 15–25 см, за потреби змініть масштаб або камеру. Або введіть номер вище."
+ ],
+ [
+  "Recognition not available – please type in the number.",
+  "Розпізнавання недоступне – введіть номер вручну."
+ ],
+ [
+  "Barcode not read reliably yet – hold steady, change the distance slightly or use “Show large”.",
+  "Штрихкод ще не зчитано надійно – тримайте нерухомо, трохи змініть відстань або скористайтеся «Показати крупно»."
+ ],
+ [
+  "Recognition: ",
+  "Розпізнавання: "
+ ],
+ [
+  " · frame ",
+  " · кадр "
+ ],
+ [
+  " · continuous focus",
+  " · безперервний фокус"
+ ],
+ [
+  "<section class='screen'><div class='meldung fehler'><strong>The application could not start.</strong><span>Please reload the page. If that does not help, inform the store management.</span></div></section>",
+  "<section class='screen'><div class='meldung fehler'><strong>Не вдалося запустити застосунок.</strong><span>Перезавантажте сторінку. Якщо це не допомагає, повідомте керівництво магазину.</span></div></section>"
+ ],
+ [
+  "Distribution point unknown.",
+  "Невідомий пункт видачі."
+ ],
+ [
+  "Item unknown.",
+  "Невідомий товар."
+ ],
+ [
+  "Quantity must be greater than 0.",
+  "Кількість має бути більшою за 0."
+ ],
+ [
+  "Unit must be ",
+  "Одиниця виміру має бути "
+ ],
+ [
+  " (canonical unit).",
+  " (канонічна одиниця)."
+ ],
+ [
+  " is only stocked in pharmacies.",
+  " є в асортименті лише в аптеках."
+ ],
+ [
+  " is not stocked here.",
+  " тут немає в асортименті."
+ ],
+ [
+  "No initial stock yet for ",
+  "Ще немає початкового запасу для "
+ ],
+ [
+  "Schema: ",
+  "Схема: "
+ ],
+ [
+  "Reason type unknown.",
+  "Невідомий тип причини."
+ ],
+ [
+  "Quantity must not be negative.",
+  "Кількість не може бути від’ємною."
+ ],
+ [
+  "Reason missing.",
+  "Не вказано причину."
+ ],
+ [
+  "Initial stock is already set.",
+  "Початковий запас уже встановлено."
+ ],
+ [
+  "Booking unknown.",
+  "Невідома операція."
+ ],
+ [
+  "Booking already cancelled.",
+  "Операцію вже скасовано."
+ ],
+ [
+  "Booking belongs to a different distribution point.",
+  "Операція належить до іншого пункту видачі."
+ ],
+ [
+  "Cancellation without a reason.",
+  "Скасування без причини."
+ ],
+ [
+  "no browser detector",
+  "без детектора браузера"
+ ],
+ [
+  "browser recognition faulty",
+  "помилка розпізнавання браузера"
+ ],
+ [
+  "FAScanner: BarcodeDetector formats",
+  "FAScanner: формати BarcodeDetector"
+ ],
+ [
+  "browser without Code 39",
+  "браузер без Code 39"
+ ],
+ [
+  "browser (Code 39)",
+  "браузер (Code 39)"
+ ],
+ [
+  "zxing (browser recognition faulty)",
+  "zxing (помилка розпізнавання браузера)"
+ ],
+ [
+  "browser + zxing",
+  "браузер + zxing"
+ ],
+ [
+  "no camera",
+  "немає камери"
+ ]
+]

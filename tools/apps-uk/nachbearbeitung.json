@@ -1,0 +1,196 @@
+{
+ "customer-app": [
+  [
+   "js/app.js",
+   "return \"pending\";",
+   "return \"очікує\";"
+  ],
+  [
+   "js/ui.js",
+   "return \"pending\";",
+   "return \"очікує\";"
+  ],
+  [
+   "js/ui.js",
+   "kg: \"kilograms\",",
+   "kg: \"кілограмів\","
+  ],
+  [
+   "js/ui.js",
+   "rolle: \"rolls\",\n    Rollen: \"rolls\"",
+   "rolle: \"рулонів\",\n    Rollen: \"рулонів\""
+  ],
+  [
+   "js/ui.js",
+   "\" to \" + formatDateEn(periode.ende_iso_date)",
+   "\" – \" + formatDateEn(periode.ende_iso_date)"
+  ],
+  [
+   "js/ui.js",
+   "\" to \" + escapeHtml(formatDateEn(opts.gueltigBis))",
+   "\" – \" + escapeHtml(formatDateEn(opts.gueltigBis))"
+  ],
+  [
+   "js/demokarte.js",
+   "(Number(v) === 1 ? \"roll\" : \"rolls\")",
+   "(Number(v) === 1 ? \"рулон\" : \"рулонів\")"
+  ],
+  [
+   "js/demokarte.js",
+   "\"1\\u00a0roll\"",
+   "\"1\\u00a0рулон\""
+  ],
+  [
+   "manifest.webmanifest",
+   "Ration card for food, hygiene items and, where needed, drinking water in Зразкове. Beta version.",
+   "Продовольча картка на продукти харчування, засоби гігієни та, за потреби, питну воду в м. Зразкове. Бета-версія."
+  ],
+  [
+   "js/ui.js",
+   "return \"Hello, \" + anrede + \" \" + nach;",
+   "return \"Добрий день, \" + anrede + \" \" + nach;"
+  ],
+  [
+   "js/ui.js",
+   "return \"Hello, \" + full;",
+   "return \"Добрий день, \" + full;"
+  ],
+  [
+   "js/app.js",
+   "\"Hello, \" + kartenFamilie.familie + \" family\"",
+   "\"Добрий день, родина \" + kartenFamilie.familie"
+  ],
+  [
+   "js/app.js",
+   "\"Hello, \" + state.demoKarte.familie + \" family\"",
+   "\"Добрий день, родина \" + state.demoKarte.familie"
+  ],
+  [
+   "js/demokarte.js",
+   "esc(d.familie) + \" family</dd>",
+   "\"родина \" + esc(d.familie) + \"</dd>"
+  ],
+  [
+   "js/melderegister.js",
+   "return \"Mr\";",
+   "return \"Пан\";"
+  ],
+  [
+   "js/melderegister.js",
+   "return \"Ms\";",
+   "return \"Пані\";"
+  ],
+  [
+   "js/ui.js",
+   "L: \"litres\",\n    l: \"litres\",",
+   "L: \"літрів\",\n    l: \"літрів\","
+  ],
+  [
+   "js/ui.js",
+   "{ litres: \"litre\", kilograms: \"kilogram\", rolls: \"roll\",",
+   "{ літрів: \"літр\", кілограмів: \"кілограм\", рулонів: \"рулон\","
+  ],
+  [
+   "js/demokarte.js",
+   "e === \"kg\" ? \"kg\" : (e === \"L\" || e === \"l\") ? (Number(v) === 1 ? \"litre\" : \"litres\")",
+   "e === \"kg\" ? \"кг\" : (e === \"L\" || e === \"l\") ? (Number(v) === 1 ? \"літр\" : \"літрів\")"
+  ]
+ ],
+ "retail-app": [
+  [
+   "js/app.js",
+   "rolle: \"rolls\", IE: \"units\", pack: \"packs\"",
+   "rolle: \"рул.\", IE: \"од.\", pack: \"уп.\""
+  ],
+  [
+   "js/app.js",
+   "{ rolle: \"roll\", pack: \"pack\", IE: \"unit\" }",
+   "{ rolle: \"рул.\", pack: \"уп.\", IE: \"од.\" }"
+  ],
+  [
+   "js/app.js",
+   "(heute(z) ? \"today\" :",
+   "(heute(z) ? \"сьогодні\" :"
+  ],
+  [
+   "js/app.js",
+   "(ms.length === 1 ? \" person\" : \" people\")",
+   "(ms.length === 1 ? \" особа\" : \" осіб\")"
+  ],
+  [
+   "js/app.js",
+   "? \"to \" + menge(e.menge, e2)",
+   "? \"до \" + menge(e.menge, e2)"
+  ],
+  [
+   "js/app.js",
+   "(offen === 1 ? \" transaction\" : \" transactions\")",
+   "(offen === 1 ? \" операція\" : \" операцій\")"
+  ],
+  [
+   "js/app.js",
+   "(offen.length === 1 ? \" transaction\" : \" transactions\")",
+   "(offen.length === 1 ? \" операція\" : \" операцій\")"
+  ],
+  [
+   "js/app.js",
+   "\" confirmed, \" + off + \" pending\" + (abg ? \", \" + abg + \" rejected\" : \"\")",
+   "\" підтверджено, \" + off + \" очікує\" + (abg ? \", \" + abg + \" відхилено\" : \"\")"
+  ],
+  [
+   "js/app.js",
+   "\". Sending paused until reload (response \"",
+   "\". Надсилання призупинено до перезавантаження (відповідь \""
+  ],
+  [
+   "js/app.js",
+   "\". Will be sent as soon as the device is back online.\"",
+   "\". Буде надіслано, щойно пристрій знову з’явиться в мережі.\""
+  ],
+  [
+   "js/app.js",
+   "\", as of \" + uhrzeit",
+   "\", станом на \" + uhrzeit"
+  ],
+  [
+   "js/app.js",
+   "\" items)\"",
+   "\" поз.)\""
+  ],
+  [
+   "js/app.js",
+   "\"</strong><span>As of: \"",
+   "\"</strong><span>Станом на: \""
+  ],
+  [
+   "manifest.webmanifest",
+   "Distribution at the till and incoming goods for distribution points. Demonstration with fictional data.",
+   "Видача на касі та облік надходження товарів для пунктів видачі. Демонстрація з вигаданими даними."
+  ],
+  [
+   "index.html",
+   "<title>FoodAllo Distribution</title>",
+   "<title>FoodAllo · Видача</title>"
+  ],
+  [
+   "index.html",
+   "</span>Stock<small>",
+   "</span>Запаси<small>"
+  ],
+  [
+   "index.html",
+   "<h1>Distribution</h1>",
+   "<h1>Видача</h1>"
+  ],
+  [
+   "index.html",
+   "<h1>Stock</h1>",
+   "<h1>Запаси</h1>"
+  ],
+  [
+   "index.html",
+   "hidden>Zoom</button>",
+   "hidden>Масштаб</button>"
+  ]
+ ]
+}

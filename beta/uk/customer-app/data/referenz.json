@@ -1,0 +1,89 @@
+{
+  "ags_wohnsitz": "14729140",
+  "ags_kreis": "14729",
+  "gebiet_kommune": "Зразкове",
+  "gebiet_kreis": "Зразковий район",
+  "einwohner_amtlich_2025_12_31": {
+    "frohburg": 11975,
+    "landkreis_leipzig": 259516,
+    "quelle": "Статистичні дані, чисельність населення станом на 31 грудня 2025 року"
+  },
+  "planungsannahme_organigramm_keine_statistik": {
+    "annahme": true,
+    "unabhaengig": true,
+    "anteil_vulnerabel": 0.1,
+    "anteil_ohne_smartphone": 0.1,
+    "ueberschneidung_anteil": 0.0,
+    "frohburg_einwohner": 11975,
+    "frohburg_vulnerabel_gerundet": 1198,
+    "frohburg_ohne_smartphone_gerundet": 1198,
+    "frohburg_beides_gerundet": 0,
+    "frohburg_nur_vulnerabel": 1198,
+    "frohburg_nur_ohne_smartphone": 1198,
+    "frohburg_union": 2396,
+    "demo_register": {
+      "personen": 10,
+      "vulnerabel": [
+        "FA-P-14729140-000004"
+      ],
+      "ohne_smartphone": [
+        "FA-P-14729140-000003"
+      ],
+      "beides": [],
+      "hinweis": "10 осіб, 10 % на групу, перетин 0 згідно з ueberschneidung_anteil. Незалежно: особа може мати обидві ознаки за збільшення частки."
+    },
+    "hinweis": "Не є офіційною статистикою. Перетин налаштовується (0 ... мінімум двох часток)."
+  },
+  "stelle_mock": {
+    "stelle": "FA-AUTH-FROHBURG-MELDEBEHOERDE",
+    "behoerde_amtlich": "Міська адміністрація м. Зразкове, служба обліку мешканців",
+    "rolle_id": "ROLE_STADT_FROHBURG",
+    "anschrift": "пл. Ринкова, 13–15, 12345 Зразкове",
+    "verfahren": "synthetisch",
+    "hinweis": "Немає реального реєстру мешканців чи підключення до органів влади. IDENTITY_VERIFIED записує десктоп-версія в ролі служби обліку; цей застосунок лише зчитує подію."
+  },
+  "kern_ausgabestellen_demo": [
+    "FA-R-14729140-0001",
+    "FA-R-14729140-0002",
+    "FA-R-14729140-0003",
+    "FA-R-14729140-0004",
+    "FA-R-14729140-0005",
+    "FA-R-14729140-0006",
+    "FA-R-14729140-0007",
+    "FA-R-14729140-0008",
+    "FA-R-14729140-0009"
+  ],
+  "geteilte_gutscheine": [
+    "FA-V-20261116-000001",
+    "FA-V-20261116-000002",
+    "FA-V-20261116-000003",
+    "FA-V-20261116-000004",
+    "FA-V-20261116-000005",
+    "FA-V-20261116-000006",
+    "FA-V-20261116-000007"
+  ],
+  "trinkwasser": {
+    "annahme": true,
+    "nur_bei_stoerung": true,
+    "stoerung_art": "trinkwasser",
+    "je_person_tag_l": 2,
+    "je_person_periode_l": 14,
+    "periode_tage": 7,
+    "quelle": "Рекомендація цивільного захисту, планове припущення",
+    "ereignisse": [
+      "SUPPLY_DISRUPTION_DECLARED",
+      "SUPPLY_DISRUPTION_ENDED"
+    ],
+    "hinweis": "Без локальної позначки перебою. Питна вода лише поки у спільному журналі подій існує активна подія SUPPLY_DISRUPTION типу питна вода для AGS. Лише десктоп-версія записує події."
+  },
+  "toilettenpapier": {
+    "annahme": true,
+    "je_person_periode_rollen": 1,
+    "quelle": "Планове припущення"
+  },
+  "bezug": "haushalt",
+  "hinweis_gutschein": "Прив’язка завжди до домогосподарства. Базова норма = сума на кожну особу в домогосподарстві. Кожен підтверджений член домогосподарства може отримати продукти. gutschein_id призначається лише десктоп-версією (VOUCHER_ISSUED). IDENTITY_VERIFIED записує лише десктоп-версія; Customer App записує PERSON_REGISTERED (лише локальна демо-копія).",
+  "optionen": {
+    "v12": true
+  }
+}

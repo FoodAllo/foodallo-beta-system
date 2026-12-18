@@ -1,0 +1,456 @@
+{
+  "titel": "FoodAllo – пункти видачі м. Зразкове (єдине джерело, українська версія)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "Картографічні дані © учасники OpenStreetMap, Open Database Licence (ODbL) 1.0",
+  "hinweise": [
+    "Українська копія спільних базових даних пунктів видачі. Ідентифікатори, типи, ролі та порядок ідентичні базовим даним; назви та вулиці вигадані й подані українською для вигаданого міста Зразкове.",
+    "Публічно позначені локації; жодного договірного партнерства. Усі 28 записів активні; роль визначає 9 основних пунктів видачі: core (6 продуктових магазинів) і core_insulin (3 аптеки), інші — додаткові.",
+    "Назви населених пунктів замінено на Зразкове та Зразківка. Демонстрація з вигаданими даними, не використовується жодним органом влади."
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "Луговий маркет",
+      "anzeigename": "Луговий маркет",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Луговий маркет",
+      "adresse": {
+        "strasse": "вул. Вокзальна",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "Продукти Долини",
+      "anzeigename": "Продукти Долини",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Продукти Долини",
+      "adresse": {
+        "strasse": "пров. Луговий",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "Овочева крамниця",
+      "anzeigename": "Овочева крамниця",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Овочева крамниця",
+      "adresse": {
+        "strasse": "вул. Набережна",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "Північний гастроном",
+      "anzeigename": "Північний гастроном",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "Північний гастроном",
+      "adresse": {
+        "strasse": "пров. Луговий",
+        "hausnummer": "8",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "Крамниця Зразкового",
+      "anzeigename": "Крамниця Зразкового",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "пл. Привокзальна",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "Гастроном на Площі",
+      "anzeigename": "Гастроном на Площі",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "пл. Ринкова",
+        "hausnummer": "2",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "Аптека на Ринку",
+      "anzeigename": "Аптека на Ринку",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "пл. Ринкова",
+        "hausnummer": "16",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "Аптека Сонце",
+      "anzeigename": "Аптека Сонце",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "вул. Дружби",
+        "hausnummer": "31",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "Аптека Зразківки",
+      "anzeigename": "Аптека Зразківки",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Верхня Ринкова пл.",
+        "hausnummer": "5",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "Пекарня Єдності",
+      "anzeigename": "Пекарня Єдності",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Єдності",
+        "hausnummer": "1",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "Пекарня на Ринку",
+      "anzeigename": "Пекарня на Ринку",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "пл. Ринкова",
+        "hausnummer": "11",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "Пекарня Миру",
+      "anzeigename": "Пекарня Миру",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Миру",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "Набережна пекарня, вул. Ставкова, 3",
+      "anzeigename": "Набережна пекарня, вул. Ставкова, 3",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Ставкова",
+        "hausnummer": "3",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "Набережна пекарня, Верхня Ринкова пл., 6",
+      "anzeigename": "Набережна пекарня, Верхня Ринкова пл., 6",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Верхня Ринкова пл.",
+        "hausnummer": "6",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "Набережна пекарня, пл. Ринкова, 4",
+      "anzeigename": "Набережна пекарня, пл. Ринкова, 4",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "пл. Ринкова",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "Пекарня Золота Скоринка, вул. Набережна, 4",
+      "anzeigename": "Пекарня Золота Скоринка, вул. Набережна, 4",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Пекарня Золота Скоринка",
+      "adresse": {
+        "strasse": "вул. Набережна",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "Пекарня Золота Скоринка, вул. Вокзальна, 54",
+      "anzeigename": "Пекарня Золота Скоринка, вул. Вокзальна, 54",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Пекарня Золота Скоринка",
+      "adresse": {
+        "strasse": "вул. Вокзальна",
+        "hausnummer": "54",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "Кондитерська на Дубовій",
+      "anzeigename": "Кондитерська на Дубовій",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Старого Млина",
+        "hausnummer": "26",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "Vetter",
+      "anzeigename": "Vetter",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Адреса ще невідома"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "М’ясна крамниця Зразкового",
+      "anzeigename": "М’ясна крамниця Зразкового",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "пл. Ринкова",
+        "hausnummer": "19A",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "М’ясна крамниця (без назви)",
+      "anzeigename": "М’ясна крамниця (без назви)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Адреса ще невідома"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "Склад напоїв",
+      "anzeigename": "Склад напоїв",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Східна",
+        "hausnummer": "2c",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "Huster",
+      "anzeigename": "Huster",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Соколина",
+        "hausnummer": "42",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "Пункт напоїв",
+      "anzeigename": "Пункт напоїв",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Пункт напоїв",
+      "adresse": {
+        "strasse": "вул. Набережна",
+        "hausnummer": "4",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "Фермерська крамниця",
+      "anzeigename": "Фермерська крамниця",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Адреса ще невідома"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "Господарча крамниця Зразкового",
+      "anzeigename": "Господарча крамниця Зразкового",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Господарча крамниця Зразкового",
+      "adresse": {
+        "strasse": "вул. Вокзальна",
+        "hausnummer": "56",
+        "plz": "12345",
+        "ort": "Зразкове"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "Кіоск (без назви)",
+      "anzeigename": "Кіоск (без назви)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "Адреса ще невідома"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "Гуртова база Зразківки",
+      "anzeigename": "Гуртова база Зразківки",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "вул. Хутірська",
+        "hausnummer": "28",
+        "plz": "12345",
+        "ort": "Зразкове",
+        "ortsteil": "Зразківка"
+      }
+    }
+  ]
+}

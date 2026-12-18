@@ -1,0 +1,594 @@
+[
+ [
+  "Sampletown",
+  "Зразкове"
+ ],
+ [
+  "Sample Street",
+  "вул. Зразкова"
+ ],
+ [
+  "Sample Village",
+  "Зразківка"
+ ],
+ [
+  "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+  "Демонстрація з вигаданими даними (Зразкове, індекс 12345), не використовується жодним органом влади."
+ ],
+ [
+  "Sampleville",
+  "Зразківка"
+ ],
+ [
+  "Market Square",
+  "пл. Ринкова"
+ ],
+ [
+  "Station Road",
+  "вул. Вокзальна"
+ ],
+ [
+  "Initial stock (fictional demonstration scenario, no stocktake)",
+  "Початковий запас (вигаданий демонстраційний сценарій, не інвентаризація)"
+ ],
+ [
+  "Initial stock (scenario, no stocktake)",
+  "Початковий запас (сценарій, не інвентаризація)"
+ ],
+ [
+  "Head of household",
+  "Голова домогосподарства"
+ ],
+ [
+  "Child under 18",
+  "Дитина до 18 років"
+ ],
+ [
+  "head of household",
+  "голова домогосподарства"
+ ],
+ [
+  "child under 18",
+  "дитина до 18 років"
+ ],
+ [
+  "Meadow Mill Lane",
+  "пров. Луговий"
+ ],
+ [
+  "Address not yet known",
+  "Адреса ще невідома"
+ ],
+ [
+  "No address in OpenStreetMap.",
+  "Адреси немає в OpenStreetMap."
+ ],
+ [
+  "Edeka",
+  "Луговий маркет"
+ ],
+ [
+  "Lidl",
+  "Продукти Долини"
+ ],
+ [
+  "Netto Marken-Discount",
+  "Овочева крамниця"
+ ],
+ [
+  "Riverside Walk",
+  "вул. Набережна"
+ ],
+ [
+  "Norma",
+  "Північний гастроном"
+ ],
+ [
+  "Market Square Pharmacy",
+  "Аптека на Ринку"
+ ],
+ [
+  "Sun Pharmacy",
+  "Аптека Сонце"
+ ],
+ [
+  "Sampletown Butcher",
+  "М’ясна крамниця Зразкового"
+ ],
+ [
+  "Netto Beverage Discount",
+  "Пункт напоїв"
+ ],
+ [
+  "Rossmann",
+  "Господарча крамниця Зразкового"
+ ],
+ [
+  "Person in care",
+  "Особа під опікою"
+ ],
+ [
+  "Desktop issue.",
+  "Видача в десктоп-версії."
+ ],
+ [
+  "dependent person",
+  "особа під опікою"
+ ],
+ [
+  "Riverside",
+  "Набережна"
+ ],
+ [
+  "Wheat flour",
+  "Пшеничне борошно"
+ ],
+ [
+  "Rice",
+  "Рис"
+ ],
+ [
+  "Cooking oil",
+  "Олія"
+ ],
+ [
+  "Drinking water",
+  "Питна вода"
+ ],
+ [
+  "Toilet paper",
+  "Туалетний папір"
+ ],
+ [
+  "Insulin",
+  "Інсулін"
+ ],
+ [
+  "Tante Enso Sampletown",
+  "Крамниця Зразкового"
+ ],
+ [
+  "Fischer Grocery Store",
+  "Гастроном на Площі"
+ ],
+ [
+  "Friendship Street",
+  "вул. Дружби"
+ ],
+ [
+  "Sampletown Country Pharmacy",
+  "Аптека Зразківки"
+ ],
+ [
+  "Upper Market Square",
+  "Верхня Ринкова пл."
+ ],
+ [
+  "Claus Bakery",
+  "Пекарня Єдності"
+ ],
+ [
+  "Unity Street",
+  "вул. Єдності"
+ ],
+ [
+  "Frank Bakery",
+  "Пекарня на Ринку"
+ ],
+ [
+  "Kwiezinski Bakery",
+  "Пекарня Миру"
+ ],
+ [
+  "Peace Street",
+  "вул. Миру"
+ ],
+ [
+  "Reisse Bakery, 3 Pond Embankment",
+  "Набережна пекарня, вул. Ставкова, 3"
+ ],
+ [
+  "Reisse Bakery, 6 Upper Market Square",
+  "Набережна пекарня, Верхня Ринкова пл., 6"
+ ],
+ [
+  "Reisse Bakery, 4 Market Square",
+  "Набережна пекарня, пл. Ринкова, 4"
+ ],
+ [
+  "Emil Reimann, 4 Riverside Walk",
+  "Пекарня Золота Скоринка, вул. Набережна, 4"
+ ],
+ [
+  "Emil Reimann",
+  "Пекарня Золота Скоринка"
+ ],
+ [
+  "Emil Reimann, 54 Station Road",
+  "Пекарня Золота Скоринка, вул. Вокзальна, 54"
+ ],
+ [
+  "Grieser Fine Bakery",
+  "Кондитерська на Дубовій"
+ ],
+ [
+  "Butcher (unnamed)",
+  "М’ясна крамниця (без назви)"
+ ],
+ [
+  "Beverage Barn",
+  "Склад напоїв"
+ ],
+ [
+  "The Crooked Dyke",
+  "Фермерська крамниця"
+ ],
+ [
+  "Kiosk (unnamed)",
+  "Кіоск (без назви)"
+ ],
+ [
+  "InnoMar",
+  "Гуртова база Зразківки"
+ ],
+ [
+  "ISO 7064 Mod 97-10 over AGS (8) + serial number (6), as in Kern papierkartenCode",
+  "ISO 7064 Mod 97-10 за AGS (8) + серійним номером (6), як у Kern papierkartenCode"
+ ],
+ [
+  "Child over 18",
+  "Дитина старше 18 років"
+ ],
+ [
+  "child over 18",
+  "дитина старше 18 років"
+ ],
+ [
+  "Village Green",
+  "пл. Зразківська"
+ ],
+ [
+  "FoodAllo – Issuing points Sampletown (single source, English display copy)",
+  "FoodAllo – пункти видачі м. Зразкове (єдине джерело, українська версія)"
+ ],
+ [
+  "Map data © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0",
+  "Картографічні дані © учасники OpenStreetMap, Open Database Licence (ODbL) 1.0"
+ ],
+ [
+  "English display copy of the shared issuing-point master data. Identifiers, types, roles and order are identical to the German master data; names and street names are shown in English for the fictional town of Sampletown.",
+  "Українська копія спільних базових даних пунктів видачі. Ідентифікатори, типи, ролі та порядок ідентичні базовим даним; назви та вулиці вигадані й подані українською для вигаданого міста Зразкове."
+ ],
+ [
+  "Publicly mapped locations; no contractual partnership. All 28 entries are active; role marks the 9 core issuing points: core (6 food shops) and core_insulin (3 pharmacies), the others are supplementary.",
+  "Публічно позначені локації; жодного договірного партнерства. Усі 28 записів активні; роль визначає 9 основних пунктів видачі: core (6 продуктових магазинів) і core_insulin (3 аптеки), інші — додаткові."
+ ],
+ [
+  "Place names replaced by Sampletown and Sampleville. Demonstration with fictional data, not in use by any authority.",
+  "Назви населених пунктів замінено на Зразкове та Зразківка. Демонстрація з вигаданими даними, не використовується жодним органом влади."
+ ],
+ [
+  "Station Approach",
+  "пл. Привокзальна"
+ ],
+ [
+  "Pond Embankment",
+  "вул. Ставкова"
+ ],
+ [
+  "Old Mill Street",
+  "вул. Старого Млина"
+ ],
+ [
+  "Eastern Road",
+  "вул. Східна"
+ ],
+ [
+  "Falcon Road",
+  "вул. Соколина"
+ ],
+ [
+  "Hamlet Road",
+  "вул. Хутірська"
+ ],
+ [
+  "Scenario values, not a real stock count. Actual shop stocks are unknown and remain open.",
+  "Сценарні значення, а не реальна інвентаризація. Фактичні запаси магазинів невідомі."
+ ],
+ [
+  "Local demonstration only. No real accounts.",
+  "Лише локальна демонстрація. Реальних облікових записів немає."
+ ],
+ [
+  "Shared demonstration data set: food ration card of the Becker family for the Customer App and Retail App. Fictional family, for showing only. Not in the population register and not in the shared event log. Redemptions are local to the device (Retail) only, never in the shared log.",
+  "Спільний демонстраційний набір даних: продовольча картка родини Беккер для Customer App та Retail App. Вигадана родина лише для демонстрації. Відсутня в реєстрі мешканців і спільному журналі подій. Видачі зберігаються лише локально на пристрої (Retail)."
+ ],
+ [
+  "Always valid for the current week, Monday 00:00 to Sunday 23:59 in Europe/Berlin. For this demonstration family only.",
+  "Завжди дійсна на поточний тиждень, з понеділка 00:00 до неділі 23:59 (Europe/Berlin). Лише для цієї демонстраційної родини."
+ ],
+ [
+  "only during a supply disruption, on a separate drinking water ration card; not provided for the demonstration card",
+  "лише під час перебою з водопостачанням, на окремій картці на питну воду; не передбачено для демонстраційної картки"
+ ],
+ [
+  "Core issuing points with channel retail, see data/ausgabestellen.json (role core).",
+  "Основні пункти видачі з каналом торгівлі, див. data/ausgabestellen.json (роль core)."
+ ],
+ [
+  "Shared demonstration data set: digital food ration card of the Meier family for the Customer App and Retail App. Fictional family. The Meier family is in the fictional population register (household 000123, persons 000014 to 000017, identity confirmed) and in the demonstration event log. The card is the digital form of the household's regular weekly food ration card. Card number as in the Desktop version: regular card = serial number of the household, synthetic, not in the event log.",
+  "Спільний демонстраційний набір даних: цифрова продовольча картка родини Маєр для Customer App та Retail App. Вигадана родина. Родина Маєр є у вигаданому реєстрі мешканців (домогосподарство 000123, особи 000014–000017, особу підтверджено) і в демонстраційному журналі подій. Картка є цифровою формою регулярної тижневої продовольчої картки домогосподарства."
+ ],
+ [
+  "Checked people receive the food ration card digitally on their smartphone (Customer App). Printing is possible for all families in the Desktop version.",
+  "Перевірені особи отримують продовольчу картку в цифровому вигляді на смартфон (Customer App). Друк можливий для всіх родин у десктоп-версії."
+ ],
+ [
+  "Always valid for the current week, Monday 00:00 to Sunday 23:59 in Europe/Berlin.",
+  "Завжди дійсна на поточний тиждень, з понеділка 00:00 до неділі 23:59 (Europe/Berlin)."
+ ],
+ [
+  "VOUCHER_ISSUED in the demonstration event log of the Customer and Desktop version (regular, channel app), shifted into the current week by the weekly mapping",
+  "VOUCHER_ISSUED у демонстраційному журналі подій Customer App і десктоп-версії (регулярний, канал app), зміщений на поточний тиждень"
+ ],
+ [
+  "Drinking water because of a supply disruption (56 litres for 4 people): a separate additional drinking water ration card, not on the food ration card",
+  "Питна вода через перебій із водопостачанням (56 літрів для 4 осіб): окрема додаткова картка на питну воду, не на продовольчій картці"
+ ],
+ [
+  "Printed drinking water ration card of the Desktop version (next available number after the log). In the Customer App it appears as its own drinking water ration card with a barcode.",
+  "Друкована картка на питну воду десктоп-версії (наступний вільний номер після журналу). У Customer App вона відображається як окрема картка на питну воду зі штрихкодом."
+ ],
+ [
+  "No pre-filled redemption any more: the ration card shared with the Retail App starts at redeemed=0 / status issued. The Customer App still does not book any redemption itself.",
+  "Без попередньо заповнених видач: продовольча картка, спільна з Retail App, починається з redeemed=0 / статус видано. Customer App сама не фіксує жодної видачі."
+ ],
+ [
+  "Desktop issue. Household 000001, 2 adults. Same ration card number as the Retail seed, now with toilet paper assumption of 2 rolls and reference household.",
+  "Видача в десктоп-версії. Домогосподарство 000001, 2 дорослих. Той самий номер картки, що й у базових даних Retail, з нормою 2 рулони туалетного паперу на домогосподарство."
+ ],
+ [
+  "Desktop issue. Household 000002 (person 000003, paper route). New paper card number, different from the earlier Retail seed.",
+  "Видача в десктоп-версії. Домогосподарство 000002 (особа 000003, паперовий канал). Новий номер паперової картки."
+ ],
+ [
+  "Desktop issue. Household 000003 (person 000002). Insulin is not on the ration card but on the prescription (person_id).",
+  "Видача в десктоп-версії. Домогосподарство 000003 (особа 000002). Інсулін не входить до продовольчої картки, а видається за рецептом (person_id)."
+ ],
+ [
+  "Desktop issue. Household 000004 (person 000004, elderly / vulnerable).",
+  "Видача в десктоп-версії. Домогосподарство 000004 (особа 000004, особа похилого віку / вразлива категорія)."
+ ],
+ [
+  "Sample District",
+  "Зразковий район"
+ ],
+ [
+  "Official statistics office, population figures as of 31 December 2025",
+  "Статистичні дані, чисельність населення станом на 31 грудня 2025 року"
+ ],
+ [
+  "10 people, 10 % per group, overlap 0 according to ueberschneidung_anteil. Independent: a person can carry both flags if the share is increased.",
+  "10 осіб, 10 % на групу, перетин 0 згідно з ueberschneidung_anteil. Незалежно: особа може мати обидві ознаки за збільшення частки."
+ ],
+ [
+  "Not official statistics. Overlap is configurable (0 ... minimum of the two shares).",
+  "Не є офіційною статистикою. Перетин налаштовується (0 ... мінімум двох часток)."
+ ],
+ [
+  "Municipal administration Sampletown, registration office",
+  "Міська адміністрація м. Зразкове, служба обліку мешканців"
+ ],
+ [
+  "13–15 Market Square, Sampletown 12345",
+  "пл. Ринкова, 13–15, 12345 Зразкове"
+ ],
+ [
+  "No real population register, no authority connection. IDENTITY_VERIFIED is written by the desktop version in the registration office role; this app only reads the event.",
+  "Немає реального реєстру мешканців чи підключення до органів влади. IDENTITY_VERIFIED записує десктоп-версія в ролі служби обліку; цей застосунок лише зчитує подію."
+ ],
+ [
+  "Civil protection recommendation, planning assumption",
+  "Рекомендація цивільного захисту, планове припущення"
+ ],
+ [
+  "No local disruption flag. Drinking water only while an active SUPPLY_DISRUPTION of type drinking water exists for the AGS in the shared event log. Only the desktop version writes events.",
+  "Без локальної позначки перебою. Питна вода лише поки у спільному журналі подій існує активна подія SUPPLY_DISRUPTION типу питна вода для AGS. Лише десктоп-версія записує події."
+ ],
+ [
+  "Planning assumption",
+  "Планове припущення"
+ ],
+ [
+  "Reference is always household. Base quota = sum per person in the household. Every confirmed household member may redeem. gutschein_id is only assigned by the desktop version (VOUCHER_ISSUED). IDENTITY_VERIFIED is only written by the desktop version (registration office); the Customer App writes PERSON_REGISTERED (local demonstration copy only).",
+  "Прив’язка завжди до домогосподарства. Базова норма = сума на кожну особу в домогосподарстві. Кожен підтверджений член домогосподарства може отримати продукти. gutschein_id призначається лише десктоп-версією (VOUCHER_ISSUED). IDENTITY_VERIFIED записує лише десктоп-версія; Customer App записує PERSON_REGISTERED (лише локальна демо-копія)."
+ ],
+ [
+  "person_id is the binding reference. Insulin is not a ration card item.",
+  "person_id є обов’язковою прив’язкою. Інсулін не є позицією продовольчої картки."
+ ],
+ [
+  "Population register Sampletown (fictional)",
+  "Реєстр мешканців м. Зразкове (вигаданий)"
+ ],
+ [
+  "Items of the retail demo (shared proposal v1.1). Base values per person and 7-day period; drinking water only during an active supply disruption. Field name bezeichnung_de is kept for compatibility and holds the English label. Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+  "Товари демонстрації для торгівлі (спільна специфікація v1.1). Базові значення на особу та 7-денний період; питна вода лише під час активного перебою з постачанням. Поле bezeichnung_de збережено для сумісності й містить українську назву. Демонстрація з вигаданими даними (Зразкове, індекс 12345), не використовується жодним органом влади."
+ ],
+ [
+  "valid · person 000002 · 1000 IU · 16/11–15/12/2026",
+  "дійсний · особа 000002 · 1000 ОД · 16.11–15.12.2026"
+ ],
+ [
+  "expired · until 10/11/2026",
+  "прострочений · до 10.11.2026"
+ ],
+ [
+  "tampered · quantity changed, checksum does not match",
+  "змінений · кількість змінено, контрольна сума не збігається"
+ ],
+ [
+  "Mapping fictional population register → person_id / haushalt_id",
+  "Відповідність вигаданого реєстру мешканців → person_id / haushalt_id"
+ ],
+ [
+  "Desktop population register (fictional)",
+  "Десктопний реєстр мешканців (вигаданий)"
+ ],
+ [
+  "Population register list, fictional",
+  "Список реєстру мешканців, вигаданий"
+ ],
+ [
+  "FoodAllo – master data distribution points Sampletown (English demonstration, single source)",
+  "FoodAllo – базові дані пунктів видачі м. Зразкове (українська демонстрація, єдине джерело)"
+ ],
+ [
+  "© OpenStreetMap contributors, Open Database License (ODbL) 1.0",
+  "© учасники OpenStreetMap, Open Database License (ODbL) 1.0"
+ ],
+ [
+  "Derived from the German demonstration master data (OpenStreetMap, ODbL 1.0): same IDs FA-R-14729140-NNNN, shop types, roles and count.",
+  "Створено на основі демонстраційних базових даних (OpenStreetMap, ODbL 1.0): ті самі ідентифікатори FA-R-14729140-NNNN, типи магазинів, ролі та кількість."
+ ],
+ [
+  "Names and addresses of all distribution points are fictional; place names Sampletown and Sample Village, postcode 12345.",
+  "Назви та адреси всіх пунктів видачі є вигаданими; назви населених пунктів Зразкове та Зразківка, індекс 12345."
+ ],
+ [
+  "Fresh Market",
+  "Луговий маркет"
+ ],
+ [
+  "Value Supermarket",
+  "Продукти Долини"
+ ],
+ [
+  "Discount Market",
+  "Овочева крамниця"
+ ],
+ [
+  "Budget Foods",
+  "Північний гастроном"
+ ],
+ [
+  "Village Shop",
+  "Сільська крамниця"
+ ],
+ [
+  "Station Square",
+  "пл. Привокзальна"
+ ],
+ [
+  "Village Shop Sample Village",
+  "Крамниця Зразківки"
+ ],
+ [
+  "Corner Grocery",
+  "Гастроном на Площі"
+ ],
+ [
+  "Country Pharmacy",
+  "Аптека Зразківки"
+ ],
+ [
+  "Village Bakery",
+  "Пекарня Єдності"
+ ],
+ [
+  "Market Bakery",
+  "Пекарня на Ринку"
+ ],
+ [
+  "Peace Street Bakery",
+  "Пекарня Миру"
+ ],
+ [
+  "Pond Lane Bakery",
+  "Ставкова пекарня"
+ ],
+ [
+  "Pond Lane",
+  "вул. Ставкова"
+ ],
+ [
+  "Village Green Bakery",
+  "Пекарня на Площі"
+ ],
+ [
+  "Town Bakery",
+  "Міська пекарня"
+ ],
+ [
+  "Riverside Bakery",
+  "Набережна пекарня"
+ ],
+ [
+  "Station Road Bakery",
+  "Пекарня Золота Скоринка"
+ ],
+ [
+  "Fine Bakery",
+  "Кондитерська на Дубовій"
+ ],
+ [
+  "Park Street",
+  "вул. Паркова"
+ ],
+ [
+  "Farm Bakery",
+  "Фермерська пекарня"
+ ],
+ [
+  "Butcher (no name in OpenStreetMap)",
+  "М’ясна крамниця (без назви)"
+ ],
+ [
+  "Drinks Barn",
+  "Склад напоїв"
+ ],
+ [
+  "Old Town Road",
+  "вул. Староміська"
+ ],
+ [
+  "Drinks Depot",
+  "Пункт напоїв"
+ ],
+ [
+  "Castle Road",
+  "вул. Замкова"
+ ],
+ [
+  "Discount Drinks",
+  "Напої Долини"
+ ],
+ [
+  "Crooked Dyke Farm",
+  "Фермерська крамниця"
+ ],
+ [
+  "Chemist",
+  "Господарча крамниця"
+ ],
+ [
+  "Kiosk (no name in OpenStreetMap)",
+  "Кіоск (без назви)"
+ ],
+ [
+  "Wholesale Market",
+  "Гуртова база Зразківки"
+ ],
+ [
+  "Hill Road",
+  "вул. Пагорбна"
+ ],
+ [
+  "Population register Sampletown",
+  "Реєстр мешканців м. Зразкове"
+ ],
+ [
+  "Fictional population register (demonstration)",
+  "Вигаданий реєстр мешканців (демонстрація)"
+ ]
+]

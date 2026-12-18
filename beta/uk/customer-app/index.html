@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk-UA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8963c">
+  <meta name="color-scheme" content="only light">
+  <meta name="description" content="FoodAllo: продовольча картка на продукти харчування, засоби гігієни та, за потреби, питну воду в м. Зразкове. Бета-версія.">
+  <title>FoodAllo – Зразкове</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Перейти до змісту</a>
+  <div id="online-banner" hidden role="status"></div>
+  <p class="demo-banner">Демонстрація з вигаданими даними, не використовується жодним органом влади</p>
+
+  <header class="app-header">
+    <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
+    <div class="header-text">
+      <h1>FoodAllo</h1>
+      <p>Зразкове</p>
+    </div>
+    <div class="header-actions">
+      <span id="who" hidden></span>
+      <button type="button" class="btn ghost" id="btn-help">Довідка</button>
+      <button type="button" class="btn ghost" id="btn-logout" hidden>Вийти</button>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section data-view="login">
+      <div class="card login-card">
+        <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
+        <h2>Увійти</h2>
+        <p class="lede">Увійдіть за допомогою номера входу та PIN-коду. Після підтвердження вашої особи тут з’явиться продовольча картка вашого домогосподарства.</p>
+        <form id="login-form" autocomplete="on">
+          <label for="person-id">Номер входу</label>
+          <input id="person-id" name="username" autocomplete="username" spellcheck="false" required>
+          <label for="pin">PIN-код</label>
+          <input id="pin" name="password" type="password" autocomplete="current-password" required>
+          <button type="submit" class="btn primary">Увійти</button>
+        </form>
+        <p id="login-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-eid">Увійти через онлайн-ідентифікацію</button>
+        <button type="button" class="btn linkish" id="btn-melde">Зареєструватися через службу обліку</button>
+        <button type="button" class="btn linkish" id="btn-register">Зареєструватися вперше</button>
+        <div class="besucher-zugang">
+          <p class="besucher-label">Для ознайомлення з демонстрацією. Родини Маєр і Беккер уже перевірені й мають одну й ту саму продовольчу картку на смартфоні. Родина Мюллер ще очікує на підтвердження від служби обліку мешканців. У цій демонстрації продовольчі картки завжди діють на поточний тиждень, з понеділка по неділю. Служба обліку може роздрукувати продовольчі картки для всіх родин у десктоп-версії.</p>
+          <button type="button" class="btn" id="btn-besucher-meier">Спробувати як родина Маєр (продовольча картка)</button>
+          <button type="button" class="btn" id="btn-besucher-mueller">Спробувати як родина Мюллер (перевірка триває)</button>
+          <button type="button" class="btn" id="btn-besucher-becker">Спробувати як родина Беккер (продовольча картка)</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-view="eid" hidden>
+      <div class="card">
+        <h2>Увійти через онлайн-ідентифікацію</h2>
+        <p class="lede" id="eid-standin"></p>
+        <form id="eid-form">
+          <label for="eid-nachname">Прізвище</label>
+          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="eid-ausweis">Номер посвідчення особи</label>
+          <input id="eid-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">Перевірити дані посвідчення (навчальний режим)</button>
+        </form>
+        <p id="eid-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-eid">Назад до входу</button>
+      </div>
+    </section>
+
+    <section data-view="melde" hidden>
+      <div class="card">
+        <h2>Зареєструватися через службу обліку</h2>
+        <p class="lede">Зареєструйтеся тут, якщо ваше посвідчення особи не має функції онлайн-ідентифікації. Після цього пройдіть особисту перевірку в службі обліку мешканців м. Зразкове.</p>
+        <form id="melde-form">
+          <label for="melde-nachname">Прізвище</label>
+          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
+          <label for="melde-ausweis">Номер посвідчення особи</label>
+          <input id="melde-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
+          <button type="submit" class="btn primary">Зберегти реєстрацію</button>
+        </form>
+        <p id="melde-error" class="error" hidden role="alert"></p>
+        <button type="button" class="btn linkish" id="btn-back-melde">Назад до входу</button>
+      </div>
+    </section>
+
+    <section data-view="register" hidden>
+      <div class="card">
+        <h2>Зареєструватися вперше</h2>
+        <p class="lede">Зареєструйтеся тут, якщо ви користуєтеся застосунком уперше. Після цього служба обліку мешканців м. Зразкове перевірить вашу особу. Лише після підтвердження з’явиться ваша продовольча картка.</p>
+        <form id="register-form">
+          <label for="reg-alter">До якої вікової групи ви належите?</label>
+          <select id="reg-alter" required>
+            <option value="adult" selected>Дорослі</option>
+            <option value="elderly">Особи похилого віку</option>
+            <option value="child">Діти</option>
+            <option value="infant">Малюки</option>
+          </select>
+          <label for="reg-kanal">Як ви бажаєте користуватися продовольчою карткою?</label>
+          <select id="reg-kanal" required>
+            <option value="app" selected>У цьому застосунку</option>
+            <option value="papier">За паперовою продовольчою карткою</option>
+          </select>
+          <button type="submit" class="btn primary">Надіслати реєстрацію</button>
+        </form>
+        <p id="reg-error" class="error" hidden role="alert"></p>
+        <div id="reg-result" hidden></div>
+        <button type="button" class="btn linkish" id="btn-back-login">Назад до входу</button>
+      </div>
+    </section>
+
+    <section data-view="help" hidden>
+      <div id="help-root"></div>
+      <button type="button" class="btn linkish" id="btn-back-help">Назад</button>
+    </section>
+
+    <section data-view="app" hidden>
+      <div id="voucher-root"></div>
+    </section>
+  </main>
+
+  <footer class="app-foot">
+    <p class="beta">Бета-версія</p>
+    <p class="demo-hinweis">Демонстрація з вигаданими даними, не використовується жодним органом влади</p>
+    <p class="map-credit">Картографічні дані: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">учасники OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">Open Database Licence</a></p>
+  </footer>
+
+  <noscript>
+    <p class="noscript">Для роботи цього застосунку в браузері потрібен JavaScript.</p>
+  </noscript>
+
+  <script src="./kern/foodallo_kern.js"></script>
+  <script src="./data/ereignislog.js"></script>
+  <script src="js/voucher.js"></script>
+  <script src="js/woche.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/code39.js"></script>
+  <script src="js/abgleich.js"></script>
+  <script src="js/demokarte.js"></script>
+  <script src="./desktop/assets/melderegister.js"></script>
+  <script src="js/melderegister.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

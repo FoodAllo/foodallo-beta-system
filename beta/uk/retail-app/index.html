@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="uk-UA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FoodAllo · Видача</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.ico" sizes="any">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="kopf" id="kopf" hidden>
+    <button type="button" class="kopf-logo" id="k-start" aria-label="На головну">
+      <img src="icons/logo-farbe-900.png" alt="FoodAllo" width="132" height="28">
+    </button>
+    <div class="kopf-ort">
+      <strong id="k-name">–</strong>
+    </div>
+    <button type="button" class="kopf-menue" id="k-einstellungen" aria-label="Налаштування">&#9881;</button>
+  </header>
+  <p id="netz" class="netz" role="status" aria-live="polite" hidden><span id="netz-text"></span> <button type="button" id="netz-senden" class="netz-knopf" hidden>Надіслати зараз</button></p>
+  <p id="fremd-stand" class="stand-hinweis" role="status" hidden></p>
+  <p id="demo-reset" class="stand-hinweis" role="status" hidden></p>
+  <div id="stoerung" class="banner" role="status" hidden>Оголошено перебій із постачанням питної води – питну воду дозволено видавати.</div>
+
+  <main id="main">
+    
+    <section id="s-schicht" class="screen dunkel">
+      <img class="logo-dunkel-grund" src="icons/logo-farbe-900.png" alt="FoodAllo" width="260" height="56">
+      <p class="hinweis-fiktiv">Демонстрація з вигаданими даними, не використовується жодним органом влади</p>
+      <h1>Почати зміну</h1>
+      <p class="schritt">Оберіть пункт видачі</p>
+      <div id="ast-liste" class="auswahl" role="radiogroup" aria-label="Пункт видачі"></div>
+      <div id="schicht-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="schicht-start" class="gross primaer" disabled>Почати зміну</button>
+    </section>
+
+    
+    <section id="s-start" class="screen" hidden>
+      <h1 class="vh">Головна</h1>
+      <div class="kacheln">
+        <button type="button" class="kachel haupt" data-geh="gutschein" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9638;</span>Погасити продовольчу картку<small>Відскануйте код у застосунку</small></button>
+        <button type="button" class="kachel" data-geh="karte" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9636;</span>Паперова продовольча картка<small>Зафіксувати паперову продовольчу картку</small></button>
+        <button type="button" class="kachel haupt" data-geh="rezept" data-nur="apotheke"><span class="k-icon" aria-hidden="true">&#10010;</span>Інсулін за рецептом<small>Відскануйте запис рецепта</small></button>
+        <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Надходження товарів<small>Зафіксувати поставку</small></button>
+        <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Запаси<small>перегляд і коригування</small></button>
+        <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Операції за сьогодні<small>перегляд і скасування</small></button>
+      </div>
+    </section>
+
+    
+    <section id="s-scan" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Скасувати</button>
+      <h1 id="scan-titel">Погасити продовольчу картку</h1>
+      <p id="scan-anleitung" class="leise">Відскануйте код у застосунку клієнта або введіть номер продовольчої картки.</p>
+      <form id="f-scan" autocomplete="off" novalidate>
+        <label for="scan-eingabe" id="scan-label">Номер продовольчої картки</label>
+        <input id="scan-eingabe" class="gross-eingabe" inputmode="text" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="scan-kamera" class="gross zweit" hidden>&#128247; Сканувати камерою</button>
+        <div id="kamera" class="kamera" hidden>
+          <div class="kamera-bild"><video id="kamera-video" playsinline muted autoplay></video><div class="kamera-band" aria-hidden="true"></div></div>
+          <p class="kamera-hinweis"><strong>Тримайте штрихкод горизонтально в рамці на відстані приблизно 15–20 см.</strong> <span id="kamera-status" class="leise"></span><br><small id="kamera-diagnose" class="kamera-diagnose leise"></small></p>
+          <div class="kamera-knoepfe"><button type="button" id="kamera-tippen" class="zweit">Ввести номер</button><button type="button" id="kamera-zoom" class="zweit" hidden>Масштаб</button><button type="button" id="kamera-wechseln" class="zweit" hidden>Змінити камеру</button><button type="button" id="kamera-stop" class="zweit">Закрити камеру</button></div>
+        </div>
+        <div id="scan-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" class="gross primaer">Далі</button>
+      </form>
+    </section>
+
+    
+    <section id="s-person" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="scan-zurueck">&#8592; Інша картка</button>
+      <h1>Хто отримує?</h1>
+      <p id="person-info" class="info-zeile"></p>
+      <p class="leise">Перевірте документ і натисніть на особу, яка отримує.</p>
+      <div id="person-liste" class="auswahl"></div>
+      <button type="button" id="person-fremd" class="gross zweit">Особи немає у списку</button>
+      <div id="person-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korb" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="person">&#8592; Інша особа</button>
+      <h1>Видача</h1>
+      <p id="korb-info" class="info-zeile"></p>
+      <ul id="korb-liste" class="korb"></ul>
+      <div id="korb-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korb-buchen" class="gross primaer" disabled>Зафіксувати видачу</button>
+    </section>
+
+    
+    <section id="s-rezept" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Скасувати</button>
+      <h1>Інсулін за рецептом</h1>
+      <form id="f-rezept" autocomplete="off" novalidate>
+        <label for="rezept-eingabe">Відскануйте запис рецепта</label>
+        <input id="rezept-eingabe" class="gross-eingabe" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="rezept-kamera" class="gross zweit" hidden>&#128247; Сканувати камерою</button>
+        <button type="submit" class="gross zweit">Перевірити рецепт</button>
+      </form>
+      <div id="rezept-meldung" class="meldung" aria-live="polite"></div>
+      <div id="rezept-ergebnis" hidden>
+        <div id="rezept-karte" class="karte"></div>
+        <label class="haken"><input type="checkbox" id="rezept-ausweis"> Документ перевірено: отримувач є власником рецепта.</label>
+        <label for="rezept-menge">Кількість до видачі (од.)</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-100" aria-label="менше">&minus;</button><input id="rezept-menge" type="number" inputmode="numeric" min="0" step="100"><button type="button" data-schritt="100" aria-label="більше">+</button></div>
+        <div class="schnell"><button type="button" data-menge="300">300</button><button type="button" data-menge="1000">1,000</button><button type="button" data-menge="max">Увесь залишок</button></div>
+        <button type="button" id="rezept-buchen" class="gross primaer" disabled>Зафіксувати видачу</button>
+      </div>
+    </section>
+
+    
+    <section id="s-beleg" class="screen" hidden>
+      <div id="beleg" class="beleg"></div>
+      <button type="button" class="gross primaer" id="beleg-weiter">Наступний клієнт</button>
+      <button type="button" class="gross zweit" id="beleg-drucken">Друкувати чек</button>
+      <button type="button" class="gross zweit" id="beleg-start">На головну</button>
+    </section>
+
+    
+    <section id="s-wareneingang" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Головна</button>
+      <h1>Надходження товарів</h1>
+      <label for="we-lieferschein">Номер накладної</label>
+      <input id="we-lieferschein" class="gross-eingabe" maxlength="40" inputmode="text" autocomplete="off">
+      <label for="we-lieferant">Постачальник (необов’язково)</label>
+      <input id="we-lieferant" maxlength="60" autocomplete="off">
+      <p class="schritt">Натисніть на товар</p>
+      <div id="we-artikel" class="artikelwahl"></div>
+      <div id="we-eingabe" hidden>
+        <label for="we-menge" id="we-menge-label">Отримана кількість</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="менше">&minus;</button><input id="we-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="більше">+</button></div>
+        <button type="button" id="we-hinzu" class="gross zweit">Додати позицію</button>
+      </div>
+      <ul id="we-positionen" class="positionen"></ul>
+      <div id="we-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="we-buchen" class="gross primaer" disabled>Зафіксувати надходження</button>
+    </section>
+
+    
+    <section id="s-bestand" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Головна</button>
+      <h1>Запаси</h1>
+      <ul id="bestand-liste" class="bestand"></ul>
+      <div id="bestand-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korrektur" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="bestand">&#8592; Stock</button>
+      <h1 id="korr-titel">Скоригувати запас</h1>
+      <p id="korr-info" class="info-zeile"></p>
+      <label for="korr-menge" id="korr-menge-label">Порахована кількість</label>
+      <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="менше">&minus;</button><input id="korr-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="більше">+</button></div>
+      <fieldset id="korr-gruende" class="gruende"><legend>Причина</legend></fieldset>
+      <label for="korr-notiz">Примітка (необов’язково)</label>
+      <input id="korr-notiz" maxlength="120" autocomplete="off">
+      <div id="korr-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korr-buchen" class="gross primaer">Зафіксувати коригування</button>
+    </section>
+
+    
+    <section id="s-journal" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Головна</button>
+      <h1>Операції за сьогодні</h1>
+      <ul id="journal-liste" class="journal"></ul>
+      <button type="button" id="journal-aelter" class="zweit">Показати старіші операції</button>
+      <div id="journal-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-storno" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="journal">&#8592; Операції</button>
+      <h1>Скасувати видачу</h1>
+      <p id="storno-info" class="info-zeile"></p>
+      <fieldset id="storno-gruende" class="gruende"><legend>Причина</legend></fieldset>
+      <div id="storno-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="storno-buchen" class="gross gefahr-knopf">Скасувати операцію</button>
+    </section>
+
+    
+    <section id="s-einstellungen" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Головна</button>
+      <h1>Налаштування</h1>
+      <div class="karte">
+        <h2>Пункт видачі</h2>
+        <p id="e-ast"></p>
+        <p id="e-adresse" class="leise"></p>
+        <button type="button" id="e-schicht-ende" class="gross zweit">Завершити зміну</button>
+      </div>
+      <div class="karte">
+        <h2>Дані</h2>
+        <p id="e-sync" class="leise"></p>
+        <p id="e-server" class="leise klein" aria-live="polite"></p>
+        <button type="button" id="e-abgleich" class="gross zweit">Синхронізувати зараз</button>
+        <button type="button" id="e-export" class="gross zweit">Зберегти операції у файл</button>
+        <p class="leise klein">Зберігає операції на цьому пристрої у файл. У цій бета-версії файл зберігається лише на цьому пристрої та не зчитується жодною іншою установою.</p>
+        <label class="datei-knopf zweit">Завантажити реєстр мешканців<input type="file" id="e-einwohner" accept=".json,.csv,text/csv,application/json" hidden></label>
+        <p id="e-einwohner-stand" class="leise klein"></p>
+        <p class="leise klein">Retail App <span data-app-version>Версія uk-v1</span></p>
+      </div>
+      <details class="karte test">
+        <summary>Тестовий режим</summary>
+        <button type="button" id="e-testdaten" class="zweit">Завантажити тестові дані</button>
+        <div id="e-testcodes" class="testcodes"></div>
+        <button type="button" id="e-loeschen" class="zweit gefahr">Видалити операції на цьому пристрої</button>
+      </details>
+      <div id="e-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="fuss"><span class="beta">Бета</span> <span class="app-version" data-app-version>Версія uk-v1</span> · <span class="hinweis-fiktiv">Демонстрація з вигаданими даними, не використовується жодним органом влади.</span><br>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">учасники OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">Open Database License (ODbL) 1.0</a>. Назви населених пунктів замінено на Зразкове та Зразківка; назви й адреси пунктів видачі є вигаданими.</footer>
+
+  <script src="kern/foodallo_kern.js"></script>
+  <script src="js/retail.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

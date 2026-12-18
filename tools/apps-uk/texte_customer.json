@@ -1,0 +1,990 @@
+[
+ [
+  "FoodAllo: ration card for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.",
+  "FoodAllo: продовольча картка на продукти харчування, засоби гігієни та, за потреби, питну воду в м. Зразкове. Бета-версія."
+ ],
+ [
+  "FoodAllo – Sampletown",
+  "FoodAllo – Зразкове"
+ ],
+ [
+  "Skip to content",
+  "Перейти до змісту"
+ ],
+ [
+  "Demonstration with fictional data, not in use by any authority",
+  "Демонстрація з вигаданими даними, не використовується жодним органом влади"
+ ],
+ [
+  "Sampletown",
+  "Зразкове"
+ ],
+ [
+  "Help",
+  "Довідка"
+ ],
+ [
+  "Sign out",
+  "Вийти"
+ ],
+ [
+  "Sign in",
+  "Увійти"
+ ],
+ [
+  "Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the ration card for your household.",
+  "Увійдіть за допомогою номера входу та PIN-коду. Після підтвердження вашої особи тут з’явиться продовольча картка вашого домогосподарства."
+ ],
+ [
+  "Sign-in number",
+  "Номер входу"
+ ],
+ [
+  "PIN",
+  "PIN-код"
+ ],
+ [
+  "Sign in with online ID card",
+  "Увійти через онлайн-ідентифікацію"
+ ],
+ [
+  "Register via the registration office",
+  "Зареєструватися через службу обліку"
+ ],
+ [
+  "Register for the first time",
+  "Зареєструватися вперше"
+ ],
+ [
+  "To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Mueller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop version.",
+  "Для ознайомлення з демонстрацією. Родини Маєр і Беккер уже перевірені й мають одну й ту саму продовольчу картку на смартфоні. Родина Мюллер ще очікує на підтвердження від служби обліку мешканців. У цій демонстрації продовольчі картки завжди діють на поточний тиждень, з понеділка по неділю. Служба обліку може роздрукувати продовольчі картки для всіх родин у десктоп-версії."
+ ],
+ [
+  "Try as the Meier family (food ration card)",
+  "Спробувати як родина Маєр (продовольча картка)"
+ ],
+ [
+  "Try as the Mueller family (authentication pending)",
+  "Спробувати як родина Мюллер (перевірка триває)"
+ ],
+ [
+  "Try as the Becker family (food ration card)",
+  "Спробувати як родина Беккер (продовольча картка)"
+ ],
+ [
+  "Surname",
+  "Прізвище"
+ ],
+ [
+  "ID card number",
+  "Номер посвідчення особи"
+ ],
+ [
+  "Check ID card details (practice run)",
+  "Перевірити дані посвідчення (навчальний режим)"
+ ],
+ [
+  "Back to sign-in",
+  "Назад до входу"
+ ],
+ [
+  "Register here if your ID card has no online ID function. Afterwards, have your identity checked in person at the Sampletown registration office.",
+  "Зареєструйтеся тут, якщо ваше посвідчення особи не має функції онлайн-ідентифікації. Після цього пройдіть особисту перевірку в службі обліку мешканців м. Зразкове."
+ ],
+ [
+  "Save registration",
+  "Зберегти реєстрацію"
+ ],
+ [
+  "Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your ration card appear.",
+  "Зареєструйтеся тут, якщо ви користуєтеся застосунком уперше. Після цього служба обліку мешканців м. Зразкове перевірить вашу особу. Лише після підтвердження з’явиться ваша продовольча картка."
+ ],
+ [
+  "Which age group do you belong to?",
+  "До якої вікової групи ви належите?"
+ ],
+ [
+  "Adults",
+  "Дорослі"
+ ],
+ [
+  "Older people",
+  "Особи похилого віку"
+ ],
+ [
+  "Children",
+  "Діти"
+ ],
+ [
+  "Infants",
+  "Малюки"
+ ],
+ [
+  "How would you like to use the ration card?",
+  "Як ви бажаєте користуватися продовольчою карткою?"
+ ],
+ [
+  "With this app",
+  "У цьому застосунку"
+ ],
+ [
+  "With a food ration card (on paper)",
+  "За паперовою продовольчою карткою"
+ ],
+ [
+  "Submit registration",
+  "Надіслати реєстрацію"
+ ],
+ [
+  "Back",
+  "Назад"
+ ],
+ [
+  "Beta version",
+  "Бета-версія"
+ ],
+ [
+  "Map data: ©",
+  "Картографічні дані: ©"
+ ],
+ [
+  "OpenStreetMap contributors",
+  "учасники OpenStreetMap"
+ ],
+ [
+  "This app needs JavaScript in your browser.",
+  "Для роботи цього застосунку в браузері потрібен JavaScript."
+ ],
+ [
+  "Could not load ",
+  "Не вдалося завантажити "
+ ],
+ [
+  "None of the sources could be reached: ",
+  "Жодне з джерел недоступне: "
+ ],
+ [
+  "<section class=\"card warn\"><h2>Notice</h2><p>",
+  "<section class=\"card warn\"><h2>Примітка</h2><p>"
+ ],
+ [
+  "\\u201cAlready collected\\u201d shows the collections in the shared data set and those booked in this browser in the Retail App.",
+  "«Уже отримано» показує видачі зі спільного набору даних і ті, що зафіксовані в цьому браузері в Retail App."
+ ],
+ [
+  "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.",
+  "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) за окремою карткою на питну воду."
+ ],
+ [
+  "This card belongs to a fictional family and is for demonstration only.",
+  "Ця картка належить вигаданій родині та призначена лише для демонстрації."
+ ],
+ [
+  "Drinking water ration card",
+  "Картка на питну воду"
+ ],
+ [
+  "Expired",
+  "Термін дії завершився"
+ ],
+ [
+  "Drinking water",
+  "Питна вода"
+ ],
+ [
+  "\\u201cAlready collected\\u201d shows the collections on this drinking water ration card in the shared data set and those booked in this browser in the Retail App.",
+  "«Уже отримано» показує видачі за цією карткою на питну воду зі спільного набору даних і ті, що зафіксовані в цьому браузері в Retail App."
+ ],
+ [
+  "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card.",
+  "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) для всього домогосподарства за цією карткою на питну воду."
+ ],
+ [
+  " The supply disruption has ended, so this drinking water ration card is no longer valid.",
+  " Перебій із водопостачанням завершився, тому ця картка на питну воду більше не дійсна."
+ ],
+ [
+  "Person ",
+  "Особа "
+ ],
+ [
+  "The registration could not be saved. Please try again later.",
+  "Не вдалося зберегти реєстрацію. Спробуйте ще раз пізніше."
+ ],
+ [
+  "Large barcode, card number ",
+  "Великий штрихкод, номер картки "
+ ],
+ [
+  "<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"Close\">✕ Close</button>",
+  "<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"Закрити\">✕ Закрити</button>"
+ ],
+ [
+  "<p class=\"lk-gross-tipp\">Turn the screen brightness up · Tap to close</p><div class=\"lk-gross-box\"></div>",
+  "<p class=\"lk-gross-tipp\">Збільште яскравість екрана · Торкніться, щоб закрити</p><div class=\"lk-gross-box\"></div>"
+ ],
+ [
+  "Close",
+  "Закрити"
+ ],
+ [
+  "Food ration card",
+  "Продовольча картка"
+ ],
+ [
+  " <span class=\"lk-vermerk\">Demonstration</span></h2>",
+  " <span class=\"lk-vermerk\">Демонстрація</span></h2>"
+ ],
+ [
+  "<p class=\"lk-amt\">Sampletown · Registration office</p>",
+  "<p class=\"lk-amt\">Зразкове · Служба обліку мешканців</p>"
+ ],
+ [
+  "<p class=\"lk-status\">Status: ",
+  "<p class=\"lk-status\">Статус: "
+ ],
+ [
+  "<span class=\"pill status-gueltig\">Valid</span>",
+  "<span class=\"pill status-gueltig\">Дійсна</span>"
+ ],
+ [
+  " <span class=\"pill status-ausgeschoepft\">All collected</span>",
+  " <span class=\"pill status-ausgeschoepft\">Усе отримано</span>"
+ ],
+ [
+  " <span class=\"pill status-teilweise_eingeloest\">Partly collected</span>",
+  " <span class=\"pill status-teilweise_eingeloest\">Частково отримано</span>"
+ ],
+ [
+  "<p class=\"lk-gueltig\">Valid this week: Monday, ",
+  "<p class=\"lk-gueltig\">Дійсна цього тижня: понеділок, "
+ ],
+ [
+  " to Sunday, ",
+  " – неділя, "
+ ],
+ [
+  "<p class=\"hint\">In this demonstration, the card always applies to the current week, Monday to Sunday.</p>",
+  "<p class=\"hint\">У цій демонстрації картка завжди діє на поточний тиждень, з понеділка по неділю.</p>"
+ ],
+ [
+  "<div><dt>Household</dt><dd>",
+  "<div><dt>Домогосподарство</dt><dd>"
+ ],
+ [
+  "<div><dt>Address</dt><dd>",
+  "<div><dt>Адреса</dt><dd>"
+ ],
+ [
+  "<div><dt>People in the household</dt><dd>",
+  "<div><dt>Особи в домогосподарстві</dt><dd>"
+ ],
+ [
+  "<p class=\"lk-code-label\">Card number</p>",
+  "<p class=\"lk-code-label\">Номер картки</p>"
+ ],
+ [
+  "\" title=\"Show large\">",
+  "\" title=\"Показати крупно\">"
+ ],
+ [
+  "\"><span class=\"lk-gross-knopf-titel\">Show large</span>",
+  "\"><span class=\"lk-gross-knopf-titel\">Показати крупно</span>"
+ ],
+ [
+  "<span class=\"lk-scan-hinweis\">To scan, please tap \\u201cShow large\\u201d</span></button>",
+  "<span class=\"lk-scan-hinweis\">Для сканування натисніть «Показати крупно»</span></button>"
+ ],
+ [
+  "<h3 class=\"lk-h3\">Quantities for this week</h3>",
+  "<h3 class=\"lk-h3\">Норми на цей тиждень</h3>"
+ ],
+ [
+  "\\u201cAlready collected\\u201d shows the collections booked in this browser in the Retail App.",
+  "«Уже отримано» показує видачі, зафіксовані в цьому браузері в Retail App."
+ ],
+ [
+  "\"><thead><tr><th scope=\"col\">Item</th><th scope=\"col\" class=\"num\">You may collect</th>",
+  "\"><thead><tr><th scope=\"col\">Товар</th><th scope=\"col\" class=\"num\">Дозволено отримати</th>"
+ ],
+ [
+  "<th scope=\"col\" class=\"num\">Already collected</th><th scope=\"col\" class=\"num\">Remaining</th></tr></thead><tbody>",
+  "<th scope=\"col\" class=\"num\">Уже отримано</th><th scope=\"col\" class=\"num\">Залишок</th></tr></thead><tbody>"
+ ],
+ [
+  " per person</span></th>",
+  " на особу</span></th>"
+ ],
+ [
+  "<p class=\"hint\">The quantities apply to the whole household and per week, for example one roll of toilet paper per person. ",
+  "<p class=\"hint\">Норми діють на все домогосподарство і на один тиждень, наприклад один рулон туалетного паперу на особу. "
+ ],
+ [
+  "<p>How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.</p>",
+  "<p>Як користуватися карткою: покажіть картку в магазині. Магазин відсканує штрихкод або введе номер картки.</p>"
+ ],
+ [
+  "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.",
+  "Ця картка належить вигаданій родині та призначена лише для демонстрації. Retail App фіксує видачі за цією карткою лише на відповідному пристрої, а не у спільному наборі даних."
+ ],
+ [
+  "FAKern.pruefeSchreibrecht is not loaded. Please start the app from the server root (kern/foodallo_kern.js).",
+  "FAKern.pruefeSchreibrecht не завантажено. Запустіть застосунок із кореня сервера (kern/foodallo_kern.js)."
+ ],
+ [
+  "Write permission denied: ",
+  "Доступ на запис відхилено: "
+ ],
+ [
+  "The Customer App must not write PERSON_REGISTERED with payload.kanal=papier.",
+  "Customer App не може записувати PERSON_REGISTERED із payload.kanal=papier."
+ ],
+ [
+  "international units",
+  "міжнародних одиниць"
+ ],
+ [
+  "Supermarket",
+  "Супермаркет"
+ ],
+ [
+  "Grocery shop",
+  "Продуктова крамниця"
+ ],
+ [
+  "Pharmacy",
+  "Аптека"
+ ],
+ [
+  "Drugstore",
+  "Господарча крамниця"
+ ],
+ [
+  "Kiosk",
+  "Кіоск"
+ ],
+ [
+  "Butcher",
+  "М’ясна крамниця"
+ ],
+ [
+  "Bakery",
+  "Пекарня"
+ ],
+ [
+  "Beverage shop",
+  "Крамниця напоїв"
+ ],
+ [
+  "Farm shop",
+  "Фермерська крамниця"
+ ],
+ [
+  "Wholesale",
+  "Гуртова база"
+ ],
+ [
+  "Ready to collect",
+  "Доступно до отримання"
+ ],
+ [
+  "Partly collected",
+  "Частково отримано"
+ ],
+ [
+  "All collected",
+  "Усе отримано"
+ ],
+ [
+  "No longer valid",
+  "Більше не дійсна"
+ ],
+ [
+  "The week is over",
+  "Тиждень завершився"
+ ],
+ [
+  "Under review",
+  "На перевірці"
+ ],
+ [
+  "Confirmed",
+  "Підтверджено"
+ ],
+ [
+  "Not confirmed",
+  "Не підтверджено"
+ ],
+ [
+  "Your account",
+  "Ваш обліковий запис"
+ ],
+ [
+  "Hello",
+  "Добрий день"
+ ],
+ [
+  "international unit",
+  "міжнародна одиниця"
+ ],
+ [
+  "Open",
+  "Відкрито"
+ ],
+ [
+  "Shop",
+  "Магазин"
+ ],
+ [
+  "13–15 Market Square, Sampletown 12345",
+  "пл. Ринкова, 13–15, 12345 Зразкове"
+ ],
+ [
+  "These quantities apply for one week, Monday to Sunday.",
+  "Ці норми діють протягом одного тижня, з понеділка по неділю."
+ ],
+ [
+  "These quantities apply from ",
+  "Ці норми діють з "
+ ],
+ [
+  " (one week, Monday to Sunday).",
+  " (один тиждень, з понеділка по неділю)."
+ ],
+ [
+  "<h2>Your details are being checked</h2>",
+  "<h2>Ваші дані перевіряються</h2>"
+ ],
+ [
+  "<p>You signed in using an online ID card practice run. No real ID card service was called.</p>",
+  "<p>Ви увійшли через навчальний режим онлайн-ідентифікації. Жоден реальний сервіс ідентифікації не викликався.</p>"
+ ],
+ [
+  "<p>The Sampletown registration office still has to confirm your identity. The app itself does not confirm your identity. Please check again later.</p>",
+  "<p>Служба обліку мешканців м. Зразкове ще має підтвердити вашу особу. Сам застосунок не підтверджує особу. Перевірте пізніше.</p>"
+ ],
+ [
+  "<p>Your registration has been saved. Please go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, to have your identity checked. Bring an identity document.</p>",
+  "<p>Вашу реєстрацію збережено. Зверніться до служби обліку мешканців м. Зразкове (пл. Ринкова, 13–15, 12345 Зразкове) для підтвердження особи. Візьміть із собою посвідчення особи.</p>"
+ ],
+ [
+  "<p>Please check the app again later. Once the check is complete, your ration card will appear here.</p>",
+  "<p>Перевірте застосунок пізніше. Щойно перевірку буде завершено, тут з’явиться ваша продовольча картка.</p>"
+ ],
+ [
+  "<p>The Sampletown registration office is checking your identity.</p>",
+  "<p>Служба обліку мешканців м. Зразкове перевіряє вашу особу.</p>"
+ ],
+ [
+  "<p>This may take a while. Please check again later.</p>",
+  "<p>Це може зайняти деякий час. Перевірте пізніше.</p>"
+ ],
+ [
+  "<p>Once the check is complete, your ration card will appear here.</p>",
+  "<p>Щойно перевірку буде завершено, тут з’явиться ваша продовольча картка.</p>"
+ ],
+ [
+  "<h2>People in your household</h2>",
+  "<h2>Особи у вашому домогосподарстві</h2>"
+ ],
+ [
+  "<p>These people belong to your household:</p>",
+  "<p>До вашого домогосподарства належать такі особи:</p>"
+ ],
+ [
+  "<h2>Your identity could not be confirmed</h2>",
+  "<h2>Вашу особу не вдалося підтвердити</h2>"
+ ],
+ [
+  "<p>You cannot use a ration card at the moment.</p>",
+  "<p>Наразі ви не можете користуватися продовольчою карткою.</p>"
+ ],
+ [
+  "<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown 12345. ",
+  "<p>Зверніться до служби обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове. "
+ ],
+ [
+  "Bring an identity document.</p>",
+  "Візьміть із собою посвідчення особи.</p>"
+ ],
+ [
+  "<p>If the check succeeds later, your ration card will appear here.</p>",
+  "<p>Якщо перевірка згодом пройде успішно, ваша продовольча картка з’явиться тут.</p>"
+ ],
+ [
+  "<h2>Your ration card is not here yet</h2>",
+  "<h2>Вашої продовольчої картки ще немає</h2>"
+ ],
+ [
+  "<p>Your identity has been confirmed. The ration card for your household is still being issued.</p>",
+  "<p>Вашу особу підтверджено. Продовольча картка для вашого домогосподарства ще оформлюється.</p>"
+ ],
+ [
+  "<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>",
+  "<p>У цій демонстрації видані продовольчі картки завжди діють на поточний тиждень, з понеділка по неділю.</p>"
+ ],
+ [
+  "<p>Please check again later. You do not need to do anything else.</p>",
+  "<p>Перевірте пізніше. Вам більше нічого не потрібно робити.</p>"
+ ],
+ [
+  "<p>Your registration has been saved. The Sampletown registration office is now checking your details. ",
+  "<p>Вашу реєстрацію збережено. Служба обліку мешканців м. Зразкове зараз перевіряє ваші дані. "
+ ],
+ [
+  "Please check again later to see whether your ration card is ready. Remember your PIN.</p>",
+  "Перевірте пізніше, чи сформовано вашу продовольчу картку. Запам’ятайте свій PIN-код.</p>"
+ ],
+ [
+  "<h2>You use a food ration card</h2>",
+  "<h2>Ви користуєтеся паперовою продовольчою карткою</h2>"
+ ],
+ [
+  "<p>The quantities on the food ration card are the same as in the app. ",
+  "<p>Норми на паперовій продовольчій картці такі самі, як у застосунку. "
+ ],
+ [
+  "You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+  "Отримати картку можна в службі обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове.</p>"
+ ],
+ [
+  "<p>Your card number is: <strong>",
+  "<p>Номер вашої картки: <strong>"
+ ],
+ [
+  "Item",
+  "Товар"
+ ],
+ [
+  " <span class=\"typ\">Additional because of a supply disruption</span>",
+  " <span class=\"typ\">Додатково через перебій із постачанням</span>"
+ ],
+ [
+  "<div><dt>You may collect</dt><dd>",
+  "<div><dt>Дозволено отримати</dt><dd>"
+ ],
+ [
+  "<div><dt>Already collected</dt><dd>",
+  "<div><dt>Уже отримано</dt><dd>"
+ ],
+ [
+  "<div><dt>Remaining</dt><dd><strong>",
+  "<div><dt>Залишок</dt><dd><strong>"
+ ],
+ [
+  "<div class=\"bar\" role=\"progressbar\" aria-label=\"Already collected: ",
+  "<div class=\"bar\" role=\"progressbar\" aria-label=\"Уже отримано: "
+ ],
+ [
+  " per cent\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"",
+  " відсотків\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\""
+ ],
+ [
+  "Additional drinking water ration card because of a supply disruption",
+  "Додаткова картка на питну воду через перебій із постачанням"
+ ],
+ [
+  "Food ration card for your household",
+  "Продовольча картка вашого домогосподарства"
+ ],
+ [
+  "<p>Your ration card number: <strong>",
+  "<p>Номер вашої продовольчої картки: <strong>"
+ ],
+ [
+  "<p>Status: <span class=\"pill status-",
+  "<p>Статус: <span class=\"pill status-"
+ ],
+ [
+  "<p>The quantities apply to your whole household (",
+  "<p>Норми діють на все ваше домогосподарство ("
+ ],
+ [
+  " people). Every confirmed person in the household may collect.</p>",
+  " осіб). Отримувати продукти може кожен підтверджений член домогосподарства.</p>"
+ ],
+ [
+  "<p>The quantities apply to your whole household. Every confirmed person in the household may collect.</p>",
+  "<p>Норми діють на все ваше домогосподарство. Отримувати продукти може кожен підтверджений член домогосподарства.</p>"
+ ],
+ [
+  "<p>The quantities apply per person and week, for example one roll of toilet paper per person. ",
+  "<p>Норми діють на особу на тиждень, наприклад один рулон туалетного паперу на особу. "
+ ],
+ [
+  "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on an additional drinking water ration card.</p>",
+  "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) за додатковою карткою на питну воду.</p>"
+ ],
+ [
+  "<p class=\"stoerung\">This drinking water ration card has expired because the supply disruption has ended.</p>",
+  "<p class=\"stoerung\">Термін дії цієї картки на питну воду завершився, оскільки перебій із водопостачанням усунуто.</p>"
+ ],
+ [
+  "<p class=\"stoerung\">This drinking water ration card applies in addition because the drinking water supply is currently restricted.</p>",
+  "<p class=\"stoerung\">Ця картка на питну воду діє додатково, оскільки наразі обмежено постачання питної води.</p>"
+ ],
+ [
+  "<p>Valid until ",
+  "<p>Дійсна до "
+ ],
+ [
+  "<p>Valid until the end of the supply disruption.</p>",
+  "<p>Дійсна до завершення перебою з водопостачанням.</p>"
+ ],
+ [
+  "<p class=\"stoerung\">Because of a disruption to the drinking water supply, you can collect additional drinking water.</p>",
+  "<p class=\"stoerung\">Через перебій із постачанням питної води ви можете додатково отримати питну воду.</p>"
+ ],
+ [
+  "<h2>Insulin and prescription</h2>",
+  "<h2>Інсулін і рецепт</h2>"
+ ],
+ [
+  "<p>You have a valid prescription. You can only get insulin at a pharmacy in Sampletown or Sampleville. ",
+  "<p>У вас є дійсний рецепт. Інсулін можна отримати лише в аптеці в м. Зразкове або Зразківка. "
+ ],
+ [
+  "Only you may redeem the prescription, not other people in your household.</p>",
+  "Отримати інсулін за рецептом можете лише ви особисто, а не інші члени домогосподарства.</p>"
+ ],
+ [
+  "<p>Quantity: ",
+  "<p>Кількість: "
+ ],
+ [
+  "<p>The prescription is valid from ",
+  "<p>Рецепт дійсний з "
+ ],
+ [
+  "<p>You can only get insulin with a prescription and only at a pharmacy. ",
+  "<p>Інсулін видається лише за рецептом і лише в аптеці. "
+ ],
+ [
+  "There is currently no valid prescription on file for you.</p>",
+  "Наразі для вас немає чинного рецепта в системі.</p>"
+ ],
+ [
+  "<h2>Where you can collect</h2>",
+  "<h2>Де можна отримати продукти</h2>"
+ ],
+ [
+  "<p>You can get food and toilet paper at these shops in Sampletown and Sampleville:</p>",
+  "<p>Продукти харчування та туалетний папір можна отримати в цих магазинах у м. Зразкове та Зразківка:</p>"
+ ],
+ [
+  "<p>You can only get insulin at a pharmacy and only with a prescription:</p>",
+  "<p>Інсулін можна отримати лише в аптеці та лише за рецептом:</p>"
+ ],
+ [
+  "</strong> <span class='typ'>Pharmacy</span>",
+  "</strong> <span class='typ'>Аптека</span>"
+ ],
+ [
+  "<h2>Help and frequently asked questions</h2>",
+  "<h2>Довідка та поширені запитання</h2>"
+ ],
+ [
+  "<h3>How do I sign in?</h3>",
+  "<h3>Як увійти?</h3>"
+ ],
+ [
+  "<p>Enter your sign-in number and your PIN. You get the sign-in number from the registration office. ",
+  "<p>Введіть номер входу та PIN-код. Номер входу ви отримуєте в службі обліку мешканців. "
+ ],
+ [
+  "If you do not have an account yet, choose “Register for the first time” on the sign-in screen.</p>",
+  "Якщо у вас ще немає облікового запису, оберіть «Зареєструватися вперше» на екрані входу.</p>"
+ ],
+ [
+  "<h3>Why can I not see a ration card?</h3>",
+  "<h3>Чому я не бачу продовольчу картку?</h3>"
+ ],
+ [
+  "<p>First, the Sampletown registration office checks your identity. ",
+  "<p>Спершу служба обліку мешканців м. Зразкове перевіряє вашу особу. "
+ ],
+ [
+  "This may take a while. After that, the ration card for your household is issued. Please check again later.</p>",
+  "Це може зайняти деякий час. Після цього оформлюється продовольча картка для вашого домогосподарства. Перевірте пізніше.</p>"
+ ],
+ [
+  "<h3>My identity was not confirmed. What can I do?</h3>",
+  "<h3>Мою особу не підтвердили. Що робити?</h3>"
+ ],
+ [
+  "<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345. Bring an identity document.</p>",
+  "<p>Зверніться до служби обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове. Візьміть із собою посвідчення особи.</p>"
+ ],
+ [
+  "<h3>Where do I collect food?</h3>",
+  "<h3>Де отримувати продукти?</h3>"
+ ],
+ [
+  "<p>At the shops listed in the app under “Where you can collect”. ",
+  "<p>У магазинах, зазначених у застосунку в розділі «Де можна отримати продукти». "
+ ],
+ [
+  "Show your ration card in the app (your ration card number) or your food ration card there. The shop books the collection, not this app.</p>",
+  "Покажіть там продовольчу картку в застосунку (номер картки) або паперову картку. Видачу фіксує магазин, а не цей застосунок.</p>"
+ ],
+ [
+  "<h3>How do I get insulin?</h3>",
+  "<h3>Як отримати інсулін?</h3>"
+ ],
+ [
+  "<p>Insulin is only available at a pharmacy and only with a prescription. Only the person the prescription was issued for may redeem it.</p>",
+  "<p>Інсулін видається лише в аптеці та лише за рецептом. Отримати його може лише особа, на ім’я якої виписано рецепт.</p>"
+ ],
+ [
+  "<h3>How are the quantities calculated?</h3>",
+  "<h3>Як розраховуються норми?</h3>"
+ ],
+ [
+  "<p>The quantities apply to the whole household and for one week, Monday to Sunday. ",
+  "<p>Норми діють на все домогосподарство протягом одного тижня, з понеділка по неділю. "
+ ],
+ [
+  "Toilet paper, for example: one roll per person per week. ",
+  "Наприклад, туалетний папір: один рулон на особу на тиждень. "
+ ],
+ [
+  "Drinking water is only available during a supply disruption, on an additional drinking water ration card: 2 litres per person per day, so 14 litres per person per week.</p>",
+  "Питна вода надається лише під час перебою з водопостачанням за додатковою карткою на питну воду: 2 літри на особу на день, тобто 14 літрів на особу на тиждень.</p>"
+ ],
+ [
+  "<h3>Why is drinking water on the ration card?</h3>",
+  "<h3>Чому на картці є питна вода?</h3>"
+ ],
+ [
+  "<p>Drinking water is only available during a supply disruption, on an additional drinking water ration card. ",
+  "<p>Питна вода надається лише під час перебою з водопостачанням за додатковою карткою на питну воду. "
+ ],
+ [
+  "The quantity is 2 litres per person per day, so 14 litres per person per week. ",
+  "Норма становить 2 літри на особу на день, тобто 14 літрів на особу на тиждень. "
+ ],
+ [
+  "If there is no drinking water on a ration card, nothing additional is currently planned.</p>",
+  "Якщо питної води на картці немає, додаткової видачі наразі не передбачено.</p>"
+ ],
+ [
+  "<h3>I do not have the app, only a food ration card.</h3>",
+  "<h3>У мене немає застосунку, лише паперова продовольча картка.</h3>"
+ ],
+ [
+  "<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+  "<p>Норми такі самі, як у застосунку. Отримати паперову продовольчу картку можна в службі обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове.</p>"
+ ],
+ [
+  "<h3>The app will not go online.</h3>",
+  "<h3>Застосунок не підключається до мережі.</h3>"
+ ],
+ [
+  "<p>Your most recently saved details remain visible. You can still collect at the shop. ",
+  "<p>Ваші останні збережені дані залишаються видимими. Ви й надалі можете отримувати продукти в магазині. "
+ ],
+ [
+  "New checks and new ration cards appear as soon as the connection is back.</p>",
+  "Нові перевірки та нові картки з’являться, щойно з’єднання відновиться.</p>"
+ ],
+ [
+  "<h3>How do I sign in with the online ID card?</h3>",
+  "<h3>Як увійти через онлайн-ідентифікацію?</h3>"
+ ],
+ [
+  "<p>If your ID card has the online ID function, you can use the practice route in the app. ",
+  "<p>Якщо ваше посвідчення особи має функцію онлайн-ідентифікації, ви можете скористатися навчальним режимом у застосунку. "
+ ],
+ [
+  "This is a local practice run. No real ID card service is called. The registration office still has to confirm your identity afterwards.</p>",
+  "Це локальний навчальний режим. Жоден реальний сервіс ідентифікації не викликається. Після цього служба обліку мешканців усе одно має підтвердити вашу особу.</p>"
+ ],
+ [
+  "<h3>My ID card has no online function.</h3>",
+  "<h3>Моє посвідчення особи не має онлайн-функції.</h3>"
+ ],
+ [
+  "<p>Then register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.</p>",
+  "<p>Тоді зареєструйтеся через службу обліку мешканців. Зверніться до служби обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове, із посвідченням особи.</p>"
+ ],
+ [
+  "<h3>I use a food ration card and no app.</h3>",
+  "<h3>Я користуюся паперовою продовольчою карткою без застосунку.</h3>"
+ ],
+ [
+  "<p>Then this app is not intended for you. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+  "<p>Тоді цей застосунок не призначений для вас. Отримати паперову продовольчу картку можна в службі обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове.</p>"
+ ],
+ [
+  "You are currently offline. Your most recently saved details remain visible. You can still collect at the shop.",
+  "Ви зараз офлайн. Останні збережені дані залишаються видимими. Ви й надалі можете отримувати продукти в магазині."
+ ],
+ [
+  "Sign-in failed. Please check your sign-in number and your PIN.",
+  "Не вдалося увійти. Перевірте номер входу та PIN-код."
+ ],
+ [
+  "The PIN is incorrect. Please check what you entered.",
+  "Неправильний PIN-код. Перевірте введені дані."
+ ],
+ [
+  "This app currently applies only to people resident in Sampletown.",
+  "Цей застосунок наразі діє лише для мешканців м. Зразкове."
+ ],
+ [
+  "The data could not be loaded. Please open the app via the local server. Notes are in the guide.",
+  "Не вдалося завантажити дані. Відкрийте застосунок через локальний сервер. Вказівки наведено в інструкції."
+ ],
+ [
+  "The list of shops could not be loaded completely. A saved copy is being used.",
+  "Список магазинів не вдалося завантажити повністю. Використовується збережена копія."
+ ],
+ [
+  "The current state could not be loaded completely. The most recently saved details are shown.",
+  "Поточний стан не вдалося завантажити повністю. Показано останні збережені дані."
+ ],
+ [
+  "This is a local practice run. No real ID card service is called. Your details stay on this device.",
+  "Це локальний навчальний режим. Жоден реальний сервіс ідентифікації не викликається. Ваші дані залишаються на цьому пристрої."
+ ],
+ [
+  "The practice run was successful. The registration office still has to confirm your identity. The app itself does not confirm your identity.",
+  "Навчальну перевірку пройдено успішно. Служба обліку мешканців усе одно має підтвердити вашу особу. Сам застосунок не підтверджує особу."
+ ],
+ [
+  "Your ID card has no online ID function. Please register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.",
+  "Ваше посвідчення особи не має функції онлайн-ідентифікації. Зареєструйтеся через службу обліку мешканців. Зверніться до служби обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове, із посвідченням особи."
+ ],
+ [
+  "You use a food ration card. This app is not intended for you. You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.",
+  "Ви користуєтеся паперовою продовольчою карткою. Цей застосунок не призначений для вас. Отримати картку можна в службі обліку мешканців м. Зразкове, пл. Ринкова, 13–15, 12345 Зразкове."
+ ],
+ [
+  "No one was found for these details. Please check the surname and ID card number or contact the Sampletown registration office.",
+  "За цими даними нікого не знайдено. Перевірте прізвище та номер посвідчення особи або зверніться до служби обліку мешканців м. Зразкове."
+ ],
+ [
+  "Your registration has been saved. An official identifier is not yet in the population register. The app therefore cannot yet assign a ration card.",
+  "Вашу реєстрацію збережено. Офіційного ідентифікатора ще немає в реєстрі мешканців. Тому застосунок поки що не може призначити продовольчу картку."
+ ],
+ [
+  "computeGranted expects three finite numbers (need, base_quota, remaining_stock)",
+  "computeGranted очікує три скінченні числа (need, base_quota, remaining_stock)"
+ ],
+ [
+  "computeGranted: negative quantities are not allowed",
+  "computeGranted: від’ємні кількості не допускаються"
+ ],
+ [
+  "computeInsulinGranted expects finite numbers",
+  "computeInsulinGranted очікує скінченні числа"
+ ],
+ [
+  "computeInsulinGranted: negative quantities are not allowed",
+  "computeInsulinGranted: від’ємні кількості не допускаються"
+ ],
+ [
+  "Invalid date",
+  "Некоректна дата"
+ ],
+ [
+  "person_id does not have the form FA-P-{AGS}-{6 digits}: ",
+  "person_id не відповідає формату FA-P-{AGS}-{6 цифр}: "
+ ],
+ [
+  "municipality/AGS must have 8 digits",
+  "код громади/AGS має містити 8 цифр"
+ ],
+ [
+  "serial number must have 6 digits",
+  "серійний номер має містити 6 цифр"
+ ],
+ [
+  "householdQuota expects personenAnzahl >= 1",
+  "householdQuota очікує personenAnzahl >= 1"
+ ],
+ [
+  "household is required (reference: household)",
+  "потрібне домогосподарство (прив’язка: household)"
+ ],
+ [
+  "gutschein_id is required and is only assigned by the desktop version (form FA-V-YYYYMMDD-NNNNNN)",
+  "gutschein_id обов’язковий і призначається лише десктоп-версією (формат FA-V-YYYYMMDD-NNNNNN)"
+ ],
+ [
+  "Household without people",
+  "Домогосподарство без осіб"
+ ],
+ [
+  "ausstellungsort must be FA-R-... or FA-AUTH-...",
+  "ausstellungsort має починатися з FA-R-... або FA-AUTH-..."
+ ],
+ [
+  "papierkarte_id does not have the form FA-PK-<municipality>-<serial>",
+  "papierkarte_id не відповідає формату FA-PK-<громада>-<серійний>"
+ ],
+ [
+  "No paper card known.",
+  "Паперову картку не знайдено."
+ ],
+ [
+  "Paper card is assigned to several ration cards.",
+  "Паперову картку призначено кільком продовольчим карткам."
+ ],
+ [
+  ": not allowed",
+  ": не допускається"
+ ],
+ [
+  ": type ",
+  ": тип "
+ ],
+ [
+  ": must be ",
+  ": має бути "
+ ],
+ [
+  ": not in ",
+  ": відсутнє в "
+ ],
+ [
+  ": pattern ",
+  ": шаблон "
+ ],
+ [
+  ": too short",
+  ": занадто коротке"
+ ],
+ [
+  ": too long",
+  ": занадто довге"
+ ],
+ [
+  ": required field ",
+  ": обов’язкове поле "
+ ],
+ [
+  ": unexpected field ",
+  ": неочікуване поле "
+ ],
+ [
+  ": too few entries",
+  ": замало записів"
+ ],
+ [
+  ": matches no alternative",
+  ": не відповідає жодному варіанту"
+ ],
+ [
+  ": not exactly one alternative",
+  ": не відповідає рівно одному варіанту"
+ ],
+ [
+  "Shares must be within [0, 1]",
+  "Частки мають бути в межах [0, 1]"
+ ],
+ [
+  "Overlap must not exceed the smaller of the two groups",
+  "Перетин не може перевищувати меншу з двох груп"
+ ]
+]
