@@ -3,7 +3,7 @@
 // Prüft: Registerkarte da, Erklärtext, Sicherheitsabfrage (Abbrechen setzt nichts zurück, Haken nötig), Bestätigung „Zurückgesetzt um HH:MM:SS Uhr,
 // Generation n“, Neuladen ab seit=0 (Meier wieder offen, auch wenn alte Retail-Einträge im selben Browser liegen), Fehleranzeige 429 mit Wartezeit und offline,
 // Erkennen eines Zurücksetzens durch ein anderes Gerät über die Generation.
-const pw = require('playwright'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { spawn, execFileSync } = require('child_process');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs'); const os = require('os'); const path = require('path'); const { spawn, execFileSync } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'reset';
 const SERVER = 'https://128-140-40-181.sslip.io'; const PORT = String(20000 + (process.pid % 20000)); const LOKAL = 'http://127.0.0.1:' + PORT; const ORIGIN = 'https://foodallo.github.io';
 const SERVER_PY = process.env.FA_SERVER_PY || '/workspace/foodallo/demo-server/abgleich_server.py'; const KEY = 'foodallo.abgleich.retail.v1';

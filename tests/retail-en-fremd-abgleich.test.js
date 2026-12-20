@@ -3,7 +3,7 @@
 // Scheinserver (page.route) und echter Servercode lokal (python3 abgleich_server.py, Port 8797, eigene Datenbank, zwei Geräte = zwei Browserkontexte).
 // Es wird NIE an den Demo-Server im Netz gesendet oder von dort gelesen (jeder Aufruf dorthin wird abgefangen); keine Meier-Karte.
 // Aufruf: node tests/retail-fremd-abgleich.test.js <basis-url> [ausgabeordner]
-const pw = require('playwright'); const fs = require('fs'); const { spawn } = require('child_process');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs'); const { spawn } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || null; if (out) fs.mkdirSync(out, { recursive: true });
 if (!/^https?:/.test(base)) { console.error('Basis-URL fehlt'); process.exit(2); }
 const SERVER = 'https://demo.foodallo.com'; const KEY = 'foodallo.abgleich.retail.v1.en', FK = 'foodallo.abgleich.retail.fremd.v1.en', ZK = 'foodallo.abgleich.retail.server.v1.en', FLAG = 'foodallo.abgleich.server.test.en';
@@ -170,7 +170,7 @@ async function lauf(br, bt, opts) {
 
   { // 12 Server-Datenbank zurückgesetzt (Stand kleiner als der gespeicherte Lesestand): Cache verwerfen, neu lesen
     const c = await b.newContext({ locale: 'en-GB' }); await c.addInitScript(f => localStorage.setItem(f, '1'), FLAG);
-    await c.addInitScript(([k, v]) => { if (!sessionStorage.getItem('s12')) { sessionStorage.setItem('s12', '1'); localStorage.setItem(k, v); } }, [FK, JSON.stringify({ schema: 'foodallo.abgleich.retail.fremd', version: 1, seit: 5, aktualisiert: new Date().toISOString(), ereignisse: [Object.assign(ausgabe('wheat_flour', 4, 'kg'), { quelle: 'retail' })] })]);
+    await c.addInitScript(([k, v]) => { if (!sessionStorage.getItem('s12')) { sessionStorage.setItem('s12', '1'); localStorage.setItem(k, v); } }, [FK, JSON.stringify({ schema: 'foodallo.abgleich.retail.fremd', version: 1, typen: 2, seit: 5, aktualisiert: new Date().toISOString(), ereignisse: [Object.assign(ausgabe('wheat_flour', 4, 'kg'), { quelle: 'retail' })] })]);
     const sv = await server(c, { events: [] }); const p = await c.newPage(); await p.goto(base + '/beta/en/retail-app/', { waitUntil: 'networkidle' }); await warte(p, 1200);
     await p.locator('#ast-liste button', { hasText: 'Discount Market' }).first().click(); await p.click('#schicht-start');
     await scan(p); await zumKorb(p); const f = await frei(p); const fc = await fremdCache(p);

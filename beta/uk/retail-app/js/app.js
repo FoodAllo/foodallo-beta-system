@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "uk-v1";
+  var APP_VERSION = "uk-v2";
   var SPEICHER = "foodallo.retail.ereignisse.v1.uk";
   var EXPORTIERT = "foodallo.retail.exportiert.v1.uk";
   var SCHICHT = "foodallo.retail.schicht.v2.uk";
@@ -196,6 +196,12 @@
       y.wareneingang_id = w.wareneingang_id; y.gutschein_id = null; y.papierkarte_id = null; y.haushalt_id = null; y.periode_id = null;
       y.positionen = [{ artikel_id: w.artikel_id, menge: w.menge, einheit: w.einheit }]; y.demo = false; return y;
     }
+    if (e.typ === "STOCK_ADJUSTED") {   // Bestandskorrektur dieses Geräts: Mengenänderung (neu − zuvor angezeigt), Startbestand aus der Szenariodatei nie
+      var dl = korrekturDelta[e.ereignis_id]; if (typeof dl !== "number" || !dl) return null;
+      var k = basis("bestandskorrektur", p.stand || e.zeit_ereignis, p.ausgabestelle_id);
+      k.gutschein_id = null; k.papierkarte_id = null; k.haushalt_id = null; k.periode_id = null;
+      k.positionen = [{ artikel_id: p.artikel_id, menge: dl, einheit: p.einheit }]; k.demo = false; return k;
+    }
     return null;
   }
   function abgleichLesen() {
@@ -383,11 +389,11 @@
     if (!srv.aktiv) return;
     var d = ladeJson(FREMD_SPEICHER, null);
     if (!d || d.schema !== FREMD_SCHEMA || !Array.isArray(d.ereignisse)) return;
-    fremd.seit = Math.max(0, Number(d.seit) || 0); fremd.aktualisiert = d.aktualisiert || null; fremd.ereignisse = d.ereignisse;
+    fremd.seit = d.typen === 2 ? Math.max(0, Number(d.seit) || 0) : 0; fremd.aktualisiert = d.aktualisiert || null; fremd.ereignisse = d.ereignisse;   // ohne Marke „typen“: alter Zwischenspeicher kennt keine Wareneingänge, neu ab 0 lesen
     d.ereignisse.forEach(function (x) { if (x && x.ereignis_id) fremd.ids[x.ereignis_id] = true; });
   }
   function fremdSpeichern() {
-    try { localStorage.setItem(FREMD_SPEICHER, JSON.stringify({ schema: FREMD_SCHEMA, version: 1, seit: fremd.seit, aktualisiert: fremd.aktualisiert, ereignisse: fremd.ereignisse })); } catch (e) {   }
+    try { localStorage.setItem(FREMD_SPEICHER, JSON.stringify({ schema: FREMD_SCHEMA, version: 1, typen: 2, seit: fremd.seit, aktualisiert: fremd.aktualisiert, ereignisse: fremd.ereignisse })); } catch (e) {   }
   }
   function fremdZuruecksetzen() { fremd.seit = 0; fremd.ereignisse = []; fremd.ids = {}; fremd.aktualisiert = null; fremdSpeichern(); }
   function fremdKompakt(x) {
@@ -403,7 +409,7 @@
     abgleichLesen().ereignisse.forEach(function (x) { if (x && x.ereignis_id) eigene[x.ereignis_id] = true; });
     d.ereignisse.forEach(function (x) {
       if (!x || typeof x !== "object" || typeof x.ereignis_id !== "string" || fremd.ids[x.ereignis_id] || eigene[x.ereignis_id] || gemeinsamIds[x.ereignis_id]) return;
-      if ((x.typ !== "ausgabe" && x.typ !== "storno") || typeof x.buchung_id !== "string") return;
+      if (!(((x.typ === "ausgabe" || x.typ === "storno") && typeof x.buchung_id === "string") || ((x.typ === "wareneingang" || x.typ === "bestandskorrektur") && typeof x.ausgabestelle_id === "string"))) return;
       fremd.ids[x.ereignis_id] = true; fremd.ereignisse.push(fremdKompakt(x)); neu = true;
     });
     return neu;
@@ -632,7 +638,7 @@
       var a = zustand.ausgabestellen[ast];
       if (!a || a.abgabekanal !== "einzelhandel") return;
       positionen.forEach(function (p) {
-        if (!(p.zugeteilt_max > 0)) return;
+        if (!(p.zugeteilt_max > 0) || BASIS_KEYS[ast + "|" + p.artikel_id]) return;   // Szenario-Artikel: Bestand wie Desktopversion, kein Zuschlag
         var schon = ereignisse.some(function (e) {
           var pl = e.payload || {}, w = pl.wareneingang;
           return (w && w.lieferhinweis === hinweis && w.ausgabestelle_id === ast && w.artikel_id === p.artikel_id) ||
@@ -646,7 +652,59 @@
       });
     });
   }
-  function neuBerechnen() { zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(ereignisse), { v12: true }).zustand; fremdAnwenden(zustand); }
+  /* ---------- Bestandsabgleich mit der Desktopversion (seit 20.12.2026) ----------
+     Ziel: Bestand je Ausgabestelle und Artikel ist in Retail App und Desktopversion gleich.
+     1. Startbestand = Szenariobestand der Desktopversion (daten/anfangsbestand.jsonl, je Ausgabestelle und Artikel). Der frühere Demo-Zuschlag
+        (Wareneingang in Höhe der Kartenmengen) entfällt für diese Artikel (BASIS_KEYS), er würde den Bestand von der Desktopversion abweichen lassen.
+     2. Bewegungen aller Geräte (Ausgabe, Storno, Wareneingang, Bestandskorrektur) liegen im Abgleich (Server, sonst gleicher Browser). Eigene
+        Ereignisse wirken über das Nachspielen; alle übrigen Einträge des Abgleichs (andere Geräte, eigene nach „Buchungen löschen“) werden danach als
+        Mengenänderung auf den Bestand gelegt (bestandUeberlagern), genau wie die Desktopversion rechnet: Bestand = Szenario + Wareneingang + Korrektur − Ausgabe
+        (Storno hebt die Ausgabe auf), je Ausgabestelle und Artikel nie unter 0.
+     3. Bestandskorrekturen sind Mengenänderungen (Typ „bestandskorrektur“ im Abgleich, Änderung = neu − zuvor angezeigt), sie werden nicht nachgespielt, sondern nur überlagert.
+     4. Zurücksetzen der Demowerte (neue Generation): lokale Ereignisse, Abgleichspeicher und Zwischenspeicher werden verworfen, der Startbestand wird neu gelegt. */
+  var BASIS_KEYS = {}, BASIS_IDS = {}, korrekturDelta = {};
+  var ALT_BASIS_IDS = ["FA-E-fb12d487-0022-5c44-b752-507b38346e1a", "FA-E-fdadf1df-8a3b-5140-ba7f-d3959c1b44dc", "FA-E-86d2f9d4-6abc-5a3d-9151-2188e03d511f", "FA-E-882b19d4-c142-5a9b-afc2-a33299c40c54", "FA-E-2d1b60d7-eeb0-5d24-b6e4-2bc10c4ac1b7"];
+  function basisLesen(text) {
+    BASIS_KEYS = {}; BASIS_IDS = {};
+    K.ausJsonl(text || "").forEach(function (e) { var p = e.payload || {}; BASIS_IDS[e.ereignis_id] = true; if (p.ausgabestelle_id && p.artikel_id) BASIS_KEYS[p.ausgabestelle_id + "|" + p.artikel_id] = true; });
+  }
+  function istKorrektur(e) { return !!e && e.typ === "STOCK_ADJUSTED" && !!e.payload && e.payload.anlass !== "anfangsbestand"; }
+  /* Einmal beim Laden: frühere Startbestände (ohne Desktop-Szenario), Demo-Zuschläge auf Szenario-Artikel und alte, nie abgeglichene Korrekturen entfernen */
+  function altesBereinigen(liste) {
+    var eig = {}; abgleichLesen().ereignisse.forEach(function (x) { if (x && x.ereignis_id) eig[x.ereignis_id] = true; });
+    return liste.filter(function (e) {
+      var p = e.payload || {}, w = p.wareneingang;
+      if (e.typ === "STOCK_ADJUSTED" && p.anlass === "anfangsbestand") {
+        if (BASIS_IDS[e.ereignis_id]) return true;
+        if (ALT_BASIS_IDS.indexOf(e.ereignis_id) >= 0 || (istDemoBestand(p.begruendung) && BASIS_KEYS[p.ausgabestelle_id + "|" + p.artikel_id])) return false;
+        return true;
+      }
+      if (e.typ === "STOCK_RECEIPT_POSTED" && w && istDemoBestand(w.lieferhinweis) && BASIS_KEYS[w.ausgabestelle_id + "|" + w.artikel_id]) return false;
+      if (istKorrektur(e) && !eig[e.ereignis_id]) return false;
+      return true;
+    });
+  }
+  /* Einträge des Abgleichs, die nicht nachgespielt wurden, als Mengenänderung auf den Bestand legen (Regeln wie Desktopversion, retailBewegungen) */
+  function bestandUeberlagern(st, ids) {
+    var liste = [], gesehen = {}, storniert = {}, d = {};
+    (srv.aktiv ? fremd.ereignisse : []).concat(abgleichLesen().ereignisse).forEach(function (x) {
+      if (!x || !x.ereignis_id || gesehen[x.ereignis_id] || ids[x.ereignis_id]) return;
+      gesehen[x.ereignis_id] = true; liste.push(x);
+    });
+    liste.forEach(function (x) { if (x.typ === "storno") storniert[x.storno_von || x.buchung_id] = true; });
+    liste.forEach(function (x) {
+      var vz = x.typ === "ausgabe" ? (storniert[x.buchung_id] ? 0 : -1) : (x.typ === "wareneingang" || x.typ === "bestandskorrektur" ? 1 : 0);
+      if (!vz || !x.ausgabestelle_id) return;
+      (x.positionen || []).forEach(function (q) { var m = Number(q.menge), k = K.bestandId(x.ausgabestelle_id, q.artikel_id); if (isFinite(m)) d[k] = K.r3((d[k] || 0) + vz * m); });
+    });
+    Object.keys(d).forEach(function (k) { var b = st.bestand[k]; if (b && d[k]) { b.menge = Math.max(0, K.r3(b.menge + d[k])); } });
+  }
+  function neuBerechnen() {
+    var basis = [], rest = [], ids = {};
+    ereignisse.forEach(function (e) { if (istKorrektur(e)) return; ids[e.ereignis_id] = true; (e.typ === "STOCK_ADJUSTED" ? basis : rest).push(e); });
+    zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(basis, rest), { v12: true }).zustand;
+    fremdAnwenden(zustand); bestandUeberlagern(zustand, ids);
+  }
 
   function istDemoGutschein(id) { return !!id && DEMO_GUTSCHEIN.test(id); }
   function baueFremdKarten(map, meier, logText) {
@@ -1120,7 +1178,7 @@
     var box = $("we-artikel"); box.innerHTML = "";
     Object.keys(zustand.artikel).map(art).filter(passt).forEach(function (a) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "artikel-knopf"; b.setAttribute("aria-pressed", weArtikel === a.artikel_id ? "true" : "false");
+      b.type = "button"; b.className = "artikel-knopf"; b.setAttribute("aria-pressed", weArtikel === a.artikel_id ? "true" : "false"); b.setAttribute("data-artikel", a.artikel_id);
       b.innerHTML = esc(a.bezeichnung_de) + "<small>" + esc(einheit(a.einheit)) + "</small>";
       b.addEventListener("click", function () { weArtikel = a.artikel_id; $("we-menge").value = ""; meldung("we-meldung", null); zeigeWareneingang(); $("we-menge").focus(); });
       box.appendChild(b);
@@ -1177,7 +1235,7 @@
     var ul = $("bestand-liste"); ul.innerHTML = "";
     Object.keys(zustand.artikel).map(art).filter(passt).forEach(function (a) {
       var b = bestand(a.artikel_id), li = document.createElement("li");
-      li.className = "b-zeile" + (b && b.menge <= 0 ? " leer" : "");
+      li.className = "b-zeile" + (b && b.menge <= 0 ? " leer" : ""); li.setAttribute("data-artikel", a.artikel_id);
       if (b) {
         li.innerHTML = "<div class='b-text'><strong>" + esc(a.bezeichnung_de) + "</strong><span>Станом на: " + esc(zeitText(b.stand)) + "</span></div><div class='b-menge'>" + esc(menge(b.menge, a.einheit)) + (b.menge <= 0 ? "<small>закінчився</small>" : "") + "</div><button type='button' class='zweit klein-knopf'>Скоригувати</button>";
         li.querySelector("button").addEventListener("click", function () { korrekturStarten(a.artikel_id, false); });
@@ -1216,6 +1274,7 @@
     var vor = b ? b.menge : null;
     var r = R.erzeugeBestandskorrektur(zustand, { ausgabestelle_id: schicht.ast, artikel_id: a.artikel_id, menge_neu: m, anlass: g.anlass, begruendung: g.text + (notiz ? ": " + notiz : "") });
     if (!r.ok) return meldung("korr-meldung", uebersetze(r.fehler));
+    r.ereignisse.forEach(function (ev) { korrekturDelta[ev.ereignis_id] = K.r3(m - (vor || 0)); });   // Mengenänderung für den Abgleich (Desktopversion)
     var u = uebernimmAlle(r.ereignisse);
     if (!u.ok) return meldung("korr-meldung", uebersetze(u.fehler));
     geh("bestand");
@@ -1390,6 +1449,7 @@
       var evs = K.ausJsonl(t).map(function (e) { return inLaufendeWoche(e); }).filter(function (e) { return !zustand.angewendet[e.ereignis_id] && !zustand.bestand[K.bestandId(e.payload.ausgabestelle_id, e.payload.artikel_id)]; });
       evs.forEach(function (e) { uebernimmAlle([e], true); });
       demoBestandSicherstellen();
+      if (evs.length) neuBerechnen();   // Bewegungen anderer Geräte auf den neuen Startbestand legen
       speichere();
     }).catch(function () {});
   }
@@ -1556,6 +1616,7 @@
       K.ausJsonl(x[9] || "").concat(K.ausJsonl(x[10] || "")).forEach(function (e) { gemeinsam[e.ereignis_id] = inLaufendeWoche(e); gemeinsamIds[e.ereignis_id] = true; });
 
       ereignisse = ohneAlteDemo(ladeJson(SPEICHER, [])).map(function (e) { return gemeinsam[e.ereignis_id] || inLaufendeWoche(e); });
+      basisLesen(x[10]); ereignisse = altesBereinigen(ereignisse);
       serverAktivSetzen(); fremdLaden(); neuBerechnen();
       verdrahte(); netz(); serverStart();
       schicht = ladeJson(SCHICHT, null);

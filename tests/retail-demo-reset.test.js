@@ -1,7 +1,7 @@
 // Retail App: Demo-Zurücksetzung des Servers erkennen (generation im Status, Kopfzeile X-FoodAllo-Generation, 409).
 // Nur Scheinserver (page.route, mit eigener Generation und Anhänge-Log); es wird NIE etwas an den echten Demo-Server gesendet und dort nichts zurückgesetzt.
 // Aufruf: node tests/retail-demo-reset.test.js <basis-url> [ausgabeordner]
-const pw = require('playwright'); const fs = require('fs');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || null; if (out) fs.mkdirSync(out, { recursive: true });
 if (!/^https?:/.test(base)) { console.error('Basis-URL fehlt'); process.exit(2); }
 const SERVER = 'https://128-140-40-181.sslip.io'; const KEY = 'foodallo.abgleich.retail.v1', FK = 'foodallo.abgleich.retail.fremd.v1', ZK = 'foodallo.abgleich.retail.server.v1', FLAG = 'foodallo.abgleich.server.test';
@@ -48,7 +48,7 @@ async function server(c, o) {
   });
   return s;
 }
-const fremdSeed = evs => ({ schema: 'foodallo.abgleich.retail.fremd', version: 1, seit: evs.length, aktualisiert: new Date().toISOString(), ereignisse: evs });
+const fremdSeed = evs => ({ schema: 'foodallo.abgleich.retail.fremd', version: 1, typen: 2, seit: evs.length, aktualisiert: new Date().toISOString(), ereignisse: evs });
 const ls = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k);
 const eig = async p => ((await ls(p, KEY)) || { ereignisse: [] }).ereignisse;
 const warte = (p, ms) => p.waitForTimeout(ms || 900);

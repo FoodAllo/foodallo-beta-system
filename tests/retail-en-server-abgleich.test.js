@@ -3,7 +3,7 @@
 // Alles mit Scheinserver (page.route) und mit dem echten Servercode lokal (python3 abgleich_server.py, Port 8798, eigene Datenbank).
 // Es wird NIE an den Demo-Server im Netz gesendet (jeder Aufruf dorthin wird abgefangen) und keine Meier-Karte eingelöst.
 // Aufruf: node tests/retail-server-abgleich.test.js <basis-url> [ausgabeordner]
-const pw = require('playwright'); const fs = require('fs'); const { spawn } = require('child_process');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs'); const { spawn } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || null; if (out) fs.mkdirSync(out, { recursive: true });
 if (!/^https?:/.test(base)) { console.error('Basis-URL fehlt'); process.exit(2); }
 const SERVER = 'https://demo.foodallo.com'; const KEY = 'foodallo.abgleich.retail.v1.en'; const ZK = 'foodallo.abgleich.retail.server.v1.en'; const TESTFLAG = 'foodallo.abgleich.server.test.en';
@@ -167,9 +167,9 @@ async function lauf(br, bt, opts) {
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version en-v3'), /Version en-v3/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version en-v4'), /Version en-v4/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
   }
-  { // 15 sichtbarer Sendestatus (v38 / en-v3): offen = Banner + Knopf, offline = Hinweis mit Anzahl, alles gesendet = verborgen
+  { // 15 sichtbarer Sendestatus (v38 / en-v4): offen = Banner + Knopf, offline = Hinweis mit Anzahl, alles gesendet = verborgen
     const { c, p, errs } = await neu(b, 2, () => 'abbruch'); await warte(p);
     const t1 = await p.textContent('#netz-text'), sicht1 = await p.isVisible('#netz'), kn1 = await p.isVisible('#netz-senden');
     ok(T('15 EN unsent bookings online: banner visible with count and button'), sicht1 && /^2 transaction\(s\) not yet sent to the server\./.test(t1.trim()) && kn1 && (await p.textContent('#netz-senden')).trim() === 'Send now', t1);

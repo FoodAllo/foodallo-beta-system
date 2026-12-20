@@ -3,27 +3,132 @@
   "stand": "2026-11-16T08:00:00+01:00",
   "ausgabestellen": [
     {
-      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ausgabestelle_id": "FA-R-14729140-0001",
       "bestaende": [
         {
-          "artikel_id": "wheat_flour",
-          "menge": 30
+          "artikel_id": "oil",
+          "menge": 16.092
         },
         {
           "artikel_id": "rice",
-          "menge": 3
+          "menge": 57.646
         },
         {
+          "artikel_id": "toilet_paper",
+          "menge": 118
+        },
+        {
+          "artikel_id": "wheat_flour",
+          "menge": 247.346
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "bestaende": [
+        {
           "artikel_id": "oil",
-          "menge": 10
+          "menge": 17.473
+        },
+        {
+          "artikel_id": "rice",
+          "menge": 28.878
+        },
+        {
+          "artikel_id": "toilet_paper",
+          "menge": 25
+        },
+        {
+          "artikel_id": "wheat_flour",
+          "menge": 166.598
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "bestaende": [
+        {
+          "artikel_id": "oil",
+          "menge": 6.397
+        },
+        {
+          "artikel_id": "rice",
+          "menge": 0
+        },
+        {
+          "artikel_id": "toilet_paper",
+          "menge": 0
         },
         {
           "artikel_id": "water",
           "menge": 120
         },
         {
+          "artikel_id": "wheat_flour",
+          "menge": 113.337
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "bestaende": [
+        {
+          "artikel_id": "oil",
+          "menge": 31.715
+        },
+        {
+          "artikel_id": "rice",
+          "menge": 0.236
+        },
+        {
           "artikel_id": "toilet_paper",
-          "menge": 48
+          "menge": 42
+        },
+        {
+          "artikel_id": "wheat_flour",
+          "menge": 58.251
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "bestaende": [
+        {
+          "artikel_id": "oil",
+          "menge": 19.096
+        },
+        {
+          "artikel_id": "rice",
+          "menge": 17.976
+        },
+        {
+          "artikel_id": "toilet_paper",
+          "menge": 30
+        },
+        {
+          "artikel_id": "wheat_flour",
+          "menge": 201.115
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "bestaende": [
+        {
+          "artikel_id": "oil",
+          "menge": 0.069
+        },
+        {
+          "artikel_id": "rice",
+          "menge": 0.205
+        },
+        {
+          "artikel_id": "toilet_paper",
+          "menge": 0
+        },
+        {
+          "artikel_id": "wheat_flour",
+          "menge": 0.098
         }
       ]
     },
@@ -32,7 +137,25 @@
       "bestaende": [
         {
           "artikel_id": "insulin",
-          "menge": 3000
+          "menge": 2589
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "bestaende": [
+        {
+          "artikel_id": "insulin",
+          "menge": 2108
+        }
+      ]
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "bestaende": [
+        {
+          "artikel_id": "insulin",
+          "menge": 23
         }
       ]
     }

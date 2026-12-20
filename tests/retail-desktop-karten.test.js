@@ -1,6 +1,6 @@
 // Alle druckbaren Lebensmittelkarten der Desktopversion in der Retail App: finden, einlösen, zweiter Scan, Abgleich, Desktop-Restmengen.
 // node tests/retail-desktop-karten.test.js <basis-url> [screenshot-ordner]
-const pw = require('playwright'); const fs = require('fs');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs');
 const base = process.argv[2].replace(/\/$/, ''), shots = process.argv[3] || null; if (shots) fs.mkdirSync(shots, { recursive: true });
 let fail = 0; const tabelle = [];
 function ok(n, p, i) { console.log(p ? 'OK  ' : 'FAIL', n, p ? '' : (i || '')); if (!p) fail++; return p; }

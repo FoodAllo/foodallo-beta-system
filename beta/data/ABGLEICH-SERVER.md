@@ -44,6 +44,8 @@ Damit eingelöste Demo-Karten (zum Beispiel Meier und Becker) für weitere Vorf�
 
 ## Prüfung beim Schreiben
 
+- Typen: `ausgabe`, `storno`, `wareneingang` und seit 20.12.2026 `bestandskorrektur` (Mengenänderung am Bestand einer Ausgabestelle: `positionen[].menge` positiv oder negativ, nicht 0, höchstens ±10000;
+  ohne `buchung_id`, `storno_von`, `wareneingang_id`, Gutschein-, Rezept-, Karten- und Haushaltsfelder und ohne `weg`). Ältere Clients kennen den Typ nicht und ignorieren ihn.
 - Nur die Felder aus `ABGLEICH-RETAIL-DESKTOP.md` (plus `storno_von`, `wareneingang_id`, `alias_von`); unbekannte Felder,
   also auch Namen oder Anschriften, führen zur Ablehnung des Eintrags.
 - Pflicht: `ereignis_id`, `typ` (`ausgabe`, `storno`, `wareneingang`), `zeit` (ISO 8601 mit Versatz), `quelle` (`retail`, `customer`, `desktop`), `positionen` (1–20).

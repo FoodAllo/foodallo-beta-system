@@ -19,9 +19,8 @@ Auf einem anderen Gerät oder in einem anderen Browser ist der Abgleich leer; da
 - **Je `ereignis_id` höchstens ein Eintrag.** Lesende Seiten deduplizieren trotzdem über `ereignis_id`.
 - **Keine Namen**, keine Anschriften, keine abholende Person. Nur IDs (Ausgabestelle, Gutschein, Lebensmittelkarte, Haushalt, Woche).
 - Enthalten: jede in Retail gebuchte **Ausgabe** (Gutschein, Lebensmittelkarte inkl. Demonstrationskarte Becker, Insulin auf Rezept),
-  jedes **Storno** und jeder **Wareneingang** der Retail App.
-- Nicht enthalten: Ereignisse aus dem gemeinsamen Log `ereignislog.jsonl` bzw. dem Szenario-Anfangsbestand, Bestandskorrekturen,
-  der automatisch angelegte Demo-Anfangsbestand für die Becker-Karte.
+  jedes **Storno**, jeder **Wareneingang** und (seit 20.12.2026) jede **Bestandskorrektur** der Retail App (Typ `bestandskorrektur`, siehe unten).
+- Nicht enthalten: Ereignisse aus dem gemeinsamen Log `ereignislog.jsonl` und der Szenario-Startbestand (er steht in beiden Apps als Datei: Retail `daten/anfangsbestand.jsonl`, Desktop `assets/daten.js`, je Ausgabestelle und Artikel gleich).
 - Wochen-IDs sind die der laufenden Woche (Wochensprung, gleiches Schema wie Customer/Desktop): `FA-PER-{Montag}`, `FA-V-{Montag}-{Nr}`.
 - Beim ersten Start mit dieser Version übernimmt Retail die bereits in `foodallo.retail.ereignisse.v1` gespeicherten eigenen Buchungen
   einmal in den Abgleich (`kasse` ist dort `null`). `foodallo.retail.ereignisse.v1` bleibt unverändert bestehen.
@@ -86,7 +85,7 @@ Auf einem anderen Gerät oder in einem anderen Browser ist der Abgleich leer; da
 
 | Feld | Bedeutung |
 |---|---|
-| `typ` | `ausgabe`, `storno` oder `wareneingang` |
+| `typ` | `ausgabe`, `storno`, `wareneingang` oder `bestandskorrektur` |
 | `zeit` | ISO 8601 mit Versatz (Europe/Berlin) |
 | `ausgabestelle_id` | `FA-R-…` laut `beta/kern/stammdaten-ausgabestellen.json` |
 | `kasse` | Kasse 1–6 der Schicht, `null` bei übernommenen Altbuchungen |
@@ -128,13 +127,27 @@ if (typeof BroadcastChannel === "function") new BroadcastChannel("foodallo-abgle
 Nachricht im Kanal `foodallo-abgleich`:
 `{ "schema": "foodallo.abgleich.retail", "version": 1, "schluessel": "foodallo.abgleich.retail.v1", "neu": [ …Einträge… ], "anzahl": 12 }`
 
+## Bestand: Retail App und Desktopversion zeigen dieselben Mengen (seit 20.12.2026)
+
+Ziel: Der Bestand je Ausgabestelle und Artikel ist in Retail App und Desktopversion immer gleich, auf allen Geräten, in allen Sprachen.
+
+- **Startbestand = Szenariobestand der Desktopversion** (`assets/daten.js`, `bestaende`, 27 Einträge für die Ausgabestellen 0001 bis 0009). Die Retail App legt ihn aus `retail-app/daten/anfangsbestand.jsonl` an
+  (ein `STOCK_ADJUSTED` mit `anlass` = `anfangsbestand` je Ausgabestelle und Artikel; zusätzlich Trinkwasser bei 0003, das die Desktopversion nicht führt). Der frühere Demo-Zuschlag
+  (Wareneingang in Höhe der Kartenmengen an allen Ausgabestellen) entfällt für diese Artikel; er ließ die Bestände abweichen. Karten lassen sich nur einlösen, solange der Bestand der Ausgabestelle reicht.
+- **Bewegungen** (Ausgabe −, Storno hebt die Ausgabe auf, Wareneingang +, Bestandskorrektur ±) gehen als Einträge in den Abgleich. **Bestand = Szenariobestand + Wareneingänge + Korrekturen − Ausgaben**, je Ausgabestelle und Artikel nie unter 0.
+  Beide Apps rechnen so: die Desktopversion aus den Einträgen des Abgleichs, die Retail App aus dem Nachspielen ihrer eigenen Buchungen und danach den übrigen Einträgen des Abgleichs (andere Geräte).
+- **Bestandskorrektur** (Typ `bestandskorrektur`): `positionen[0].menge` ist die **Mengenänderung** (neu − zuvor angezeigt, positiv oder negativ, nicht 0), kein absoluter Wert; so ist die Reihenfolge mehrerer Geräte ohne Bedeutung.
+  Keine Buchungs-, Gutschein- oder Haushaltsfelder. Ein neuer Startbestand für einen Artikel ohne Bestand wird ebenfalls als Korrektur gesendet (Änderung = Startmenge). Retail spielt Korrekturen nicht nach, sondern legt sie wie fremde Einträge auf den Bestand.
+- **Zurücksetzen der Demowerte** in der Desktopversion (`POST …/demo-zuruecksetzen`, neue Generation, siehe ABGLEICH-SERVER.md) setzt auch die Retail App zurück: Beim nächsten Abgleich verwirft jedes Gerät seine lokalen Buchungen, den Abgleichspeicher und den Zwischenspeicher
+  und legt den Startbestand neu an (Bestand = Szenario). Ereignisse einer älteren Generation werden vom Server mit 409 abgelehnt und nie wiederbelebt.
+- Abwärtskompatibel: Ältere Apps ohne Typ `bestandskorrektur` ignorieren diese Einträge; ältere Server lehnen sie mit 422 ab (die Retail App wiederholt nicht).
+
 ## Bestand in der Bestands- und Ausgabeübersicht der Desktopversion
 
 Die Desktopversion rechnet die Bewegungen der Retail App in Bestand und Ausgaben ein (alle Sprachen, Abgleich über Browser-Speicher oder Demo-Server):
 
-- **Bestand** je Ausgabestelle und Ware = Szenariobestand + Wareneingänge − Ausgaben (Storno hebt die Ausgabe auf, doppelte ereignis_id zählt einmal); je Ausgabestelle nie unter 0.
+- **Bestand** je Ausgabestelle und Ware = Szenariobestand + Wareneingänge + Bestandskorrekturen − Ausgaben (Storno hebt die Ausgabe auf, doppelte ereignis_id zählt einmal); je Ausgabestelle nie unter 0.
   Die Summe je Ware (Übersicht, Tabelle „Bestände“) folgt den Bewegungen und bleibt ebenfalls ≥ 0. Auch Reichweite, Engpässe und die Tabellen der Ausgabestellen nutzen diesen Bestand.
 - **Ausgegeben in der aktuellen Woche** = Szenario + Ausgaben der Retail App der laufenden Woche.
-- Die Zeilen „… (Retail App)“ zeigen den Anteil der Retail App: Ausgaben und Bestandsveränderung (Wareneingänge − Ausgaben).
-- Nicht im Abgleich und deshalb nicht eingerechnet: Startbestände und Korrekturen der Retail App (nur lokal in der Retail App). Absolute Bestände einer Ausgabestelle in der Retail App
-  können daher vom Szenariobestand der Desktopversion abweichen; die Bewegungen (Veränderungen) stimmen überein. Test: tests/desktop-bestand-retail.test.js.
+- Die Zeilen „… (Retail App)“ zeigen den Anteil der Retail App: Ausgaben und Bestandsveränderung (Wareneingänge + Korrekturen − Ausgaben).
+- Der Startbestand der Retail App ist der Szenariobestand der Desktopversion; absolute Bestände einer Ausgabestelle sind daher in beiden Apps gleich. Tests: tests/desktop-bestand-retail.test.js (Desktop rechnet), tests/bestand-sync.test.js (Retail und Desktop Ende-zu-Ende, Zurücksetzen).

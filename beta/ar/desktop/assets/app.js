@@ -418,7 +418,8 @@
   function summe(liste, art) { var s = 0; liste.forEach(function (b) { if (b.artikel_id === art) s += Number(b.menge) || 0; }); return s; }
   /* Bestand = Szenariobestand + Bewegungen der Retail App (Wareneingang +, Ausgabe -, Storno hebt die Ausgabe auf; Quelle: Abgleich, siehe
      beta/data/ABGLEICH-RETAIL-DESKTOP.md). Je Ausgabestelle und Ware nie unter 0; die Summe je Ware folgt den Bewegungen und bleibt ebenfalls >= 0.
-     Startbestände und Korrekturen der Retail App stehen nicht im Abgleich und sind daher nicht eingerechnet. */
+     Bestandskorrekturen der Retail App (Typ bestandskorrektur, Mengenänderung) zählen mit. Der Startbestand der Retail App ist dieser Szenariobestand
+     (beta/retail-app/daten/anfangsbestand.jsonl), absolute Bestände stimmen daher in beiden Apps überein. */
   var BEW = null, BESTAND_AKT = null;
   function r3(x) { return Math.round(x * 1000) / 1000; }
   function retailBewegungen() {
@@ -427,6 +428,7 @@
     function dazu(x, vz) { (x.positionen || []).forEach(function (q) { var k = x.ausgabestelle_id + "|" + q.artikel_id, m = Number(q.menge) || 0; d[k] = r3((d[k] || 0) + vz * m); a[q.artikel_id] = r3((a[q.artikel_id] || 0) + vz * m); }); }
     l.ausgaben.forEach(function (x) { dazu(x, -1); });
     l.wareneingaenge.forEach(function (x) { dazu(x, 1); });
+    (l.korrekturen || []).forEach(function (x) { dazu(x, 1); });   /* Bestandskorrektur der Retail App: Mengenänderung, auch negativ */
     BEW = { stelle: d, ware: a }; return BEW;
   }
   function bestaendeAkt() { /* Liste wie D.bestaende, je Eintrag mit den Retail-Bewegungen */
@@ -1215,7 +1217,7 @@
       var a = artikel(id), rw = reichweite(id);
       html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
     });
-    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. تُحتسب الكميات المسلَّمة والإلغاءات والتوريدات من Retail App؛ ولا تُحتسب المخزونات الأولية والتصحيحات من Retail App.</p></div>";
+    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. تُحتسب الكميات المسلَّمة والإلغاءات والتوريدات وتصحيحات المخزون من Retail App؛ وتبدأ Retail App من أرقام مخزون السيناريو هذه.</p></div>";
     if (r.aggregationsebene === "gemeinde") {
       html += "<div class='karte'><h2>حسب نوع نقطة التوزيع (مدينة نموذجية)</h2><table><thead><tr><th>النوع</th><th>السلعة</th><th class='num'>المخزون</th></tr></thead><tbody>";
       ["supermarket", "convenience", "pharmacy"].forEach(function (typ) {

@@ -1,7 +1,7 @@
 /* Abgleich Retail App -> Desktopversion (Demo: nur auf diesem Gerät, gleicher Browser und gleiche Herkunft).
  * Format laut beta/data/ABGLEICH-RETAIL-DESKTOP.md: localStorage „foodallo.abgleich.retail.v1“ =
  * { schema: "foodallo.abgleich.retail", version: 1, ereignisse: [{ ereignis_id, typ: ausgabe|storno|wareneingang, zeit,
- *   ausgabestelle_id, kasse, buchung_id, gutschein_id, papierkarte_id, haushalt_id, periode_id, positionen[] }] }.
+ *   ausgabestelle_id, kasse, buchung_id, gutschein_id, papierkarte_id, haushalt_id, periode_id, positionen[] }] }; seit 20.12.2026 auch typ bestandskorrektur (positionen[].menge = Änderung, auch negativ).
  * Signale: storage-Event und BroadcastChannel „foodallo-abgleich“. Die Desktopversion liest nur; gemeinsamer Log und
  * Datendateien bleiben unverändert. Doppelte ereignis_id zählen einmal; ein Storno hebt die Ausgabe mit derselben buchung_id auf. */
 (function (global) {
@@ -91,15 +91,16 @@
     var mk = marke(), ab = mk && mk.ab ? mk.ab : 0; /* nach einem Zurücksetzen: ältere Browser-Einträge verwerfen */
     if (ab) liste = liste.filter(function (x) { var t = x && x.zeit ? Date.parse(x.zeit) : NaN; return isNaN(t) || t >= ab; });
     if (srv.liste.length) liste = srv.liste.concat(liste);
-    var gesehen = {}, storniert = {}, ausgaben = [], wareneingaenge = [];
+    var gesehen = {}, storniert = {}, ausgaben = [], wareneingaenge = [], korrekturen = [];
     liste.forEach(function (x) {
       if (!x || !x.ereignis_id || gesehen[x.ereignis_id]) return;
       gesehen[x.ereignis_id] = true;
       if (x.typ === "storno") { storniert[x.storno_von || x.buchung_id] = true; } /* Retail-Oberfläche: storno_von = buchung_id der Ausgabe */
       else if (x.typ === "ausgabe") ausgaben.push(x);
       else if (x.typ === "wareneingang") wareneingaenge.push(x);
+      else if (x.typ === "bestandskorrektur") korrekturen.push(x); /* Mengenänderung (positiv oder negativ) aus der Bestandskorrektur der Retail App */
     });
-    return { ausgaben: ausgaben.filter(function (x) { return !storniert[x.buchung_id]; }), wareneingaenge: wareneingaenge };
+    return { ausgaben: ausgaben.filter(function (x) { return !storniert[x.buchung_id]; }), wareneingaenge: wareneingaenge, korrekturen: korrekturen };
   }
   /* Bei neuen Retail-Einträgen (storage-Event, BroadcastChannel, Fokus) neu anzeigen, wenn sich der Speicher geändert hat */
   function beobachte(neu) {

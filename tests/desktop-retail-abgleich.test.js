@@ -3,7 +3,7 @@
 // Teil A (echt): Retail App löst die Becker-Karte FAPK1472914090000177 bei Netto vollständig ein; die Desktopversion
 //   (zweiter Tab, schon offen) zeigt danach „abgeholt am … bei Netto …“ mit den Mengen und die Zeilen in der Übersicht.
 // Teil B (Desktop allein): Speicher foodallo.abgleich.retail.v1 mit doppelter Ereignis-ID und Storno.
-const pw = require('playwright'); const fs = require('fs');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'abgleich';
 if (!/^https?:/.test(base)) { console.error('Basis-URL (http/https) fehlt'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });

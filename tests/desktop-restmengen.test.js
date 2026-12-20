@@ -3,7 +3,7 @@
 // Ablauf je Browser: Desktop-Kartenansicht Becker offen -> Retail löst nur Weizenmehl ein -> Karte (live) und Druck zeigen
 // „Bereits abgeholt“/„Es bleibt noch“ -> Retail löst den Rest ein -> „Für diese Woche ist alles abgeholt“ ->
 // Storno Weizenmehl über die Retail-Oberfläche -> Karte und Druck aktualisiert. Chrome: PDF (A4/A6) + pdftotext + pdfinfo.
-const pw = require('playwright'); const fs = require('fs'); const { execFileSync } = require('child_process');
+const pw = require('playwright'); require('./_reichbestand.js'); const fs = require('fs'); const { execFileSync } = require('child_process');
 const base = (process.argv[2] || '').replace(/\/$/, ''); const out = process.argv[3] || '.'; const label = process.argv[4] || 'restmengen';
 if (!/^https?:/.test(base)) { console.error('Basis-URL (http/https) fehlt'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });

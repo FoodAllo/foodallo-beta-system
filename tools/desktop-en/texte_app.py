@@ -287,8 +287,8 @@ APP = [
  ('r.aggregationsebene === "gemeinde" ? "Musterstadt" : r.aggregationsebene === "kreis" ? "Landkreis Leipzig" : "Freistaat Sachsen"', 'r.aggregationsebene === "gemeinde" ? "Sampletown" : r.aggregationsebene === "kreis" ? "Sample District" : "Sample State"'),
  ("<th>Gebiet</th><th>Ware</th><th class='num'>Bestand</th><th class='num'>Ausgegeben in der aktuellen Woche</th><th class='num'>Reichweite</th>", "<th>Area</th><th>Goods</th><th class='num'>Stock</th><th class='num'>Distributed in the current week</th><th class='num'>Coverage</th>"),
  ("\"<p class='hinweis'>Übrige Gebiete: keine Daten.</p>\"", "\"<p class='hinweis'>Other areas: no data.</p>\""),
- ("<p class='hinweis'>Bestände sind Szenariodaten, keine Inventur. Keine Lagerorte. Ausgaben, Stornos und Wareneingänge der Retail App sind eingerechnet; Startbestände und Korrekturen der Retail App nicht.</p>",
-  "<p class='hinweis'>Stock figures are scenario data, not a stocktake. No storage locations. Distribution, cancellations and goods received from the Retail App are included; opening stock and corrections from the Retail App are not.</p>"),
+ ("<p class='hinweis'>Bestände sind Szenariodaten, keine Inventur. Keine Lagerorte. Ausgaben, Stornos, Wareneingänge und Bestandskorrekturen der Retail App sind eingerechnet; der Anfangsbestand der Retail App entspricht diesen Szenariobeständen.</p>",
+  "<p class='hinweis'>Stock figures are scenario data, not a stocktake. No storage locations. Distribution, cancellations, goods received and stock corrections from the Retail App are included; the Retail App starts from these scenario stock figures.</p>"),
  ("<h2>Nach Art der Ausgabestelle (Musterstadt)</h2><table><thead><tr><th>Art</th><th>Ware</th><th class='num'>Bestand</th>", "<h2>By type of distribution point (Sampletown)</h2><table><thead><tr><th>Type</th><th>Goods</th><th class='num'>Stock</th>"),
  # --- login ---
  ('document.title = "Anmeldung · FoodAllo Fachverfahren Lebensmittelversorgung (Beta)";', 'document.title = "Sign in · FoodAllo food supply administration (Beta)";'),
