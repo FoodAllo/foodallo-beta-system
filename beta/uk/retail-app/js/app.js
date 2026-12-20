@@ -799,7 +799,7 @@
 
   function schichtBeenden() {
     var offen = offeneBuchungen().length;
-    if (offen && !confirm(offen + " операцій ще не збережено у файл. Вони залишаються збереженими на пристрої. Усе одно завершити зміну?")) return;
+    if (offen && !confirm(offen + " операцій ще не збережено у PDF. Вони залишаються збереженими на пристрої. Усе одно завершити зміну?")) return;
     localStorage.removeItem(SCHICHT); schicht = null; wahl = { ast: null };
     zeigeSchicht(); geh("schicht");
   }
@@ -1277,7 +1277,7 @@
     var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = offeneBuchungen().length, n = Object.keys(namen).length;
     $("e-ast").innerHTML = "<strong>" + esc(stellenName(a)) + "</strong>";
     $("e-adresse").textContent = (TYP[a.typ] || "Пункт видачі") + " · " + adresse(a) + " · зміна з " + uhrzeit(schicht.beginn) + "";
-    $("e-sync").textContent = (ab ? "Остання синхронізація: " + zeitText(ab) : "Ще не синхронізовано") + " · " + (offen ? offen + (offen === 1 ? " операція" : " операцій") + " ще не збережено у файл" : "усі операції збережено у файл");
+    $("e-sync").textContent = (ab ? "Остання синхронізація: " + zeitText(ab) : "Ще не синхронізовано") + " · " + (offen ? offen + (offen === 1 ? " операція" : " операцій") + " ще не збережено у PDF" : "усі операції збережено у PDF");
     $("e-einwohner-stand").textContent = register.length ? "Реєстр мешканців: " + register.length + " записів, із них " + n + " прив’язано до домогосподарства." : "Реєстр мешканців не завантажено – імена відображаються як «ім’я відсутнє в реєстрі».";
   }
 
@@ -1298,20 +1298,46 @@
     }).catch(function () { if (!still) meldung("e-meldung", M.offline); });
   }
 
+  /* PDF export only (no JSONL/CSV/blob in a foreign format): list of the transactions not yet saved, laid out like the transactions screen.
+     PDF writer: js/pdfexport.js (FAPdf); download as application/pdf with the extension .pdf. */
+  var PDF_T = {"titel":"Операції на цьому пристрої","ast":"Пункт видачі","erstellt":"Створено","spalten":["Дата і час","Операція","Товар","Кількість","Чек","Примітка","Пункт видачі"],"storno":"скасовано","stornoZeile":"Скасування","auf":"до","seite":"Сторінка {n} з {m}","fuss":"FoodAllo Retail App · демонстрація з вигаданими даними","summe1":"1 операція","summeN":"операцій","schluss":"Операції також залишаються збереженими на цьому пристрої.","datei":"foodallo-transactions-","msg":["операція","операцій","збережено у PDF.","PDF лежить у завантаженнях пристрою. У цій бета-версії він не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."]};
+  function pdfZeilen(offen) {
+    var ids = {}, zeilen = [], gesehen = {};
+    offen.forEach(function (e) { var p = e.payload || {}; var id = (p.ausgabebuchung && p.ausgabebuchung.ausgabestelle_id) || (p.wareneingang && p.wareneingang.ausgabestelle_id) || p.ausgabestelle_id; if (id) ids[id] = true; });
+    Object.keys(ids).forEach(function (id) { R.journal(zustand, offen, id).forEach(function (e) { e.ast_id = id; if (e.buchung_id) gesehen[e.buchung_id] = true; zeilen.push(e); }); });
+    offen.forEach(function (e) { var p = e.payload || {}; if (e.typ === "REDEMPTION_REVERSED" && !gesehen[p.buchung_id]) zeilen.push({ art: "storno", zeit: e.zeit_ereignis, buchung_id: p.buchung_id, hinweis: p.begruendung || "", ast_id: null }); });
+    zeilen.sort(function (a, b) { return Date.parse(a.zeit) - Date.parse(b.zeit); });
+    return { ids: Object.keys(ids), zeilen: zeilen };
+  }
+  function pdfBlob(offen) {
+    var d = pdfZeilen(offen), mehrere = d.ids.length > 1, T = PDF_T;
+    var sp = [{ t: T.spalten[0], b: 2.7 }, { t: T.spalten[1], b: 2.8 }, { t: T.spalten[2], b: 3 }, { t: T.spalten[3], b: 1.7, a: "r" }, { t: T.spalten[4], b: 1.2 }, { t: T.spalten[5], b: 2.6 }];
+    if (mehrere) sp.push({ t: T.spalten[6], b: 2.4 });
+    var zeilen = d.zeilen.map(function (e) {
+      var a = art(e.artikel_id), e2 = a ? a.einheit : e.einheit;
+      var was = e.art === "storno" ? "" : (e.art === "wareneingang" ? "+" + menge(e.menge, e2) : (e.art === "korrektur" || e.art === "startbestand" ? T.auf + " " + menge(e.menge, e2) : menge(e.menge, e2)));
+      var z = [datumLang(e.zeit) + " " + uhrzeit(e.zeit), e.art === "storno" ? T.stornoZeile : JOURNAL_TEXT[e.art] + (e.storniert ? " (" + T.storno + ")" : ""), a ? a.bezeichnung_de : "", was,
+        e.buchung_id ? belegNr(e.buchung_id) : "", e.hinweis && e.art !== "startbestand" ? e.hinweis : ""];
+      if (mehrere) z.push(e.ast_id && zustand.ausgabestellen[e.ast_id] ? stellenName(zustand.ausgabestellen[e.ast_id]) : "");
+      return z;
+    });
+    var namen = d.ids.map(function (id) { return zustand.ausgabestellen[id] ? stellenName(zustand.ausgabestellen[id]) : ""; }).filter(Boolean);
+    var jetzt = K.zeitBerlin(), kopf = [];
+    if (!mehrere && namen.length) kopf.push(T.ast + ": " + namen[0]);
+    kopf.push(T.erstellt + ": " + datumLang(jetzt) + " " + uhrzeit(jetzt));
+    return FAPdf.erstellen({ titel: T.titel, kopf: kopf, spalten: sp, zeilen: zeilen, schluss: [zeilen.length === 1 ? T.summe1 : zeilen.length + " " + T.summeN, T.schluss], fuss: T.fuss, seite: T.seite, rtl: document.documentElement.dir === "rtl", sprache: document.documentElement.lang || "en" });
+  }
   function exportieren() {
     var offen = offeneBuchungen();
-    if (!offen.length) return meldung("e-meldung", ["Нових операцій немає.", "Усі операції на цьому пристрої вже збережено у файл."], "ok");
-    var blob = new Blob([K.zuJsonl(offen)], { type: "application/x-ndjson" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "foodallo-transactions-" + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-") + ".jsonl";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    if (!offen.length) return meldung("e-meldung", ["Нових операцій немає.", "Усі операції на цьому пристрої вже збережено у PDF."], "ok");
+    var blob;
+    try { blob = pdfBlob(offen); } catch (err) { return meldung("e-meldung", [PDF_T.titel + ": PDF", String(err && err.message || err)]); }
+    FAPdf.speichern(blob, PDF_T.datei + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-"));
     var exp = ladeJson(EXPORTIERT, {});
     offen.forEach(function (e) { exp[e.ereignis_id] = true; });
     localStorage.setItem(EXPORTIERT, JSON.stringify(exp));
     zeigeEinstellungen();
-    meldung("e-meldung", [offen.length + (offen.length === 1 ? " операція" : " операцій") + " збережено у файл.", "У цій бета-версії файл не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."], "ok");
+    meldung("e-meldung", [offen.length + " " + (offen.length === 1 ? PDF_T.msg[0] : PDF_T.msg[1]) + " " + PDF_T.msg[2], PDF_T.msg[3]], "ok");
   }
 
   function einwohnerLaden(evt) {
@@ -1355,7 +1381,7 @@
   }
 
   function loeschen() {
-    if (!confirm("Видалити всі операції на цьому пристрої? Операції, вже збережені у файл, залишаться у файлі.")) return;
+    if (!confirm("Видалити всі операції на цьому пристрої? Операції, вже збережені у PDF, залишаться у цьому PDF.")) return;
     zuruecksetzen().then(function () { $("e-testcodes").innerHTML = ""; zeigeEinstellungen(); meldung("e-meldung", ["Операції на цьому пристрої видалено.", "Початковий запас перезавантажено."], "ok"); });
   }
 

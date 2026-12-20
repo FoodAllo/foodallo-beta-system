@@ -252,12 +252,12 @@
   "Синхронізувати зараз"
  ],
  [
-  "Save transactions as a file",
-  "Зберегти операції у файл"
+  "Save transactions as a PDF",
+  "Зберегти операції у PDF"
  ],
  [
-  "Saves the transactions on this device as a file. In this beta the file is only saved on this device and is not read by any other office.",
-  "Зберігає операції на цьому пристрої у файл. У цій бета-версії файл зберігається лише на цьому пристрої та не зчитується жодною іншою установою."
+  "Saves the transactions on this device as a PDF document. In this beta the PDF is only saved on this device and is not read by any other office.",
+  "Зберігає операції на цьому пристрої як PDF-документ. У цій бета-версії PDF зберігається лише на цьому пристрої та не зчитується жодною іншою установою."
  ],
  [
   "Load population register",
@@ -832,8 +832,8 @@
   "Натисніть на нього, потім натисніть «Почати зміну»."
  ],
  [
-  " transactions have not been saved as a file yet. They stay saved on the device. End the shift anyway?",
-  " операцій ще не збережено у файл. Вони залишаються збереженими на пристрої. Усе одно завершити зміну?"
+  " transactions have not been saved as a PDF yet. They stay saved on the device. End the shift anyway?",
+  " операцій ще не збережено у PDF. Вони залишаються збереженими на пристрої. Усе одно завершити зміну?"
  ],
  [
   "Scan the barcode of the food ration card or type in the card number printed at the bottom of the card.",
@@ -1200,12 +1200,12 @@
   "Ще не синхронізовано"
  ],
  [
-  " not yet saved as a file",
-  " ще не збережено у файл"
+  " not yet saved as a PDF",
+  " ще не збережено у PDF"
  ],
  [
-  "all transactions saved as a file",
-  "усі операції збережено у файл"
+  "all transactions saved as a PDF",
+  "усі операції збережено у PDF"
  ],
  [
   "Population register: ",
@@ -1240,16 +1240,8 @@
   "Нових операцій немає."
  ],
  [
-  "All transactions on this device have already been saved as a file.",
-  "Усі операції на цьому пристрої вже збережено у файл."
- ],
- [
-  " saved as a file.",
-  " збережено у файл."
- ],
- [
-  "In this beta the file is not read by any other office. The transactions also stay saved on this device.",
-  "У цій бета-версії файл не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."
+  "All transactions on this device have already been saved as a PDF.",
+  "Усі операції на цьому пристрої вже збережено у PDF."
  ],
  [
   "List loaded: ",
@@ -1292,8 +1284,8 @@
   "Натисніть тестовий код, щоб почати операцію."
  ],
  [
-  "Delete all transactions on this device? Transactions already saved as a file remain in that file.",
-  "Видалити всі операції на цьому пристрої? Операції, вже збережені у файл, залишаться у файлі."
+  "Delete all transactions on this device? Transactions already saved as a PDF remain in that PDF.",
+  "Видалити всі операції на цьому пристрої? Операції, вже збережені у PDF, залишаться у цьому PDF."
  ],
  [
   "Transactions on this device deleted.",
@@ -1438,5 +1430,77 @@
  [
   "no camera",
   "немає камери"
+ ],
+ [
+  "Transactions on this device",
+  "Операції на цьому пристрої"
+ ],
+ [
+  "Created",
+  "Створено"
+ ],
+ [
+  "cancelled",
+  "скасовано"
+ ],
+ [
+  "Cancellation",
+  "Скасування"
+ ],
+ [
+  "to",
+  "до"
+ ],
+ [
+  "Page {n} of {m}",
+  "Сторінка {n} з {m}"
+ ],
+ [
+  "FoodAllo Retail App · demonstration with fictional data",
+  "FoodAllo Retail App · демонстрація з вигаданими даними"
+ ],
+ [
+  "1 transaction",
+  "1 операція"
+ ],
+ [
+  "transactions",
+  "операцій"
+ ],
+ [
+  "The transactions also stay saved on this device.",
+  "Операції також залишаються збереженими на цьому пристрої."
+ ],
+ [
+  "Date and time",
+  "Дата і час"
+ ],
+ [
+  "Action",
+  "Операція"
+ ],
+ [
+  "Item",
+  "Товар"
+ ],
+ [
+  "Quantity",
+  "Кількість"
+ ],
+ [
+  "Note",
+  "Примітка"
+ ],
+ [
+  "transaction",
+  "операція"
+ ],
+ [
+  "saved as a PDF.",
+  "збережено у PDF."
+ ],
+ [
+  "The PDF is in the downloads of the device. In this beta it is not read by any other office. The transactions also stay saved on this device.",
+  "PDF лежить у завантаженнях пристрою. У цій бета-версії він не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."
  ]
 ]

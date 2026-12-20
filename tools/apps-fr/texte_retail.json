@@ -252,12 +252,12 @@
 "Synchroniser maintenant"
 ],
 [
-"Save transactions as a file",
-"Enregistrer les opérations dans un fichier"
+"Save transactions as a PDF",
+"Enregistrer les opérations en PDF"
 ],
 [
-"Saves the transactions on this device as a file. In this beta the file is only saved on this device and is not read by any other office.",
-"Enregistre les opérations de cet appareil dans un fichier. Dans cette version bêta, le fichier est uniquement enregistré sur cet appareil et n’est lu par aucun autre service."
+"Saves the transactions on this device as a PDF document. In this beta the PDF is only saved on this device and is not read by any other office.",
+"Enregistre les opérations de cet appareil sous forme de document PDF. Dans cette version bêta, le PDF est uniquement enregistré sur cet appareil et n’est lu par aucun autre service."
 ],
 [
 "Load population register",
@@ -832,8 +832,8 @@
 "Touchez-le, puis touchez « Commencer le service »."
 ],
 [
-" transactions have not been saved as a file yet. They stay saved on the device. End the shift anyway?",
-" opérations n’ont pas encore été enregistrées dans un fichier. Elles restent enregistrées sur l’appareil. Terminer quand même le service ?"
+" transactions have not been saved as a PDF yet. They stay saved on the device. End the shift anyway?",
+" opérations n’ont pas encore été enregistrées dans un PDF. Elles restent enregistrées sur l’appareil. Terminer quand même le service ?"
 ],
 [
 "Scan the barcode of the food ration card or type in the card number printed at the bottom of the card.",
@@ -1200,12 +1200,12 @@
 "Pas encore synchronisé"
 ],
 [
-" not yet saved as a file",
-" pas encore enregistrée(s) dans un fichier"
+" not yet saved as a PDF",
+" pas encore enregistrée(s) dans un PDF"
 ],
 [
-"all transactions saved as a file",
-"toutes les opérations enregistrées dans un fichier"
+"all transactions saved as a PDF",
+"toutes les opérations enregistrées dans un PDF"
 ],
 [
 "Population register: ",
@@ -1240,16 +1240,8 @@
 "Aucune nouvelle opération."
 ],
 [
-"All transactions on this device have already been saved as a file.",
-"Toutes les opérations de cet appareil ont déjà été enregistrées dans un fichier."
-],
-[
-" saved as a file.",
-" enregistrée(s) dans un fichier."
-],
-[
-"In this beta the file is not read by any other office. The transactions also stay saved on this device.",
-"Dans cette version bêta, le fichier n’est lu par aucun autre service. Les opérations restent aussi enregistrées sur cet appareil."
+"All transactions on this device have already been saved as a PDF.",
+"Toutes les opérations de cet appareil ont déjà été enregistrées dans un PDF."
 ],
 [
 "List loaded: ",
@@ -1292,8 +1284,8 @@
 "Touchez un code de test pour commencer une opération."
 ],
 [
-"Delete all transactions on this device? Transactions already saved as a file remain in that file.",
-"Supprimer toutes les opérations de cet appareil ? Les opérations déjà enregistrées dans un fichier restent dans ce fichier."
+"Delete all transactions on this device? Transactions already saved as a PDF remain in that PDF.",
+"Supprimer toutes les opérations de cet appareil ? Les opérations déjà enregistrées dans un PDF restent dans ce PDF."
 ],
 [
 "Transactions on this device deleted.",
@@ -1438,5 +1430,77 @@
 [
 "no camera",
 "pas de caméra"
+],
+[
+"Transactions on this device",
+"Opérations de cet appareil"
+],
+[
+"Created",
+"Créé le"
+],
+[
+"cancelled",
+"annulée"
+],
+[
+"Cancellation",
+"Annulation"
+],
+[
+"to",
+"à"
+],
+[
+"Page {n} of {m}",
+"Page {n} sur {m}"
+],
+[
+"FoodAllo Retail App · demonstration with fictional data",
+"FoodAllo Retail App · démonstration avec des données fictives"
+],
+[
+"1 transaction",
+"1 opération"
+],
+[
+"transactions",
+"opérations"
+],
+[
+"The transactions also stay saved on this device.",
+"Les opérations restent aussi enregistrées sur cet appareil."
+],
+[
+"Date and time",
+"Date et heure"
+],
+[
+"Action",
+"Opération"
+],
+[
+"Item",
+"Article"
+],
+[
+"Quantity",
+"Quantité"
+],
+[
+"Note",
+"Remarque"
+],
+[
+"transaction",
+"opération"
+],
+[
+"saved as a PDF.",
+"enregistrée(s) dans un PDF."
+],
+[
+"The PDF is in the downloads of the device. In this beta it is not read by any other office. The transactions also stay saved on this device.",
+"Le PDF se trouve dans les téléchargements de l’appareil. Dans cette version bêta, il n’est lu par aucun autre service. Les opérations restent aussi enregistrées sur cet appareil."
 ]
 ]

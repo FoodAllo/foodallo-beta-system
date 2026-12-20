@@ -354,25 +354,42 @@
     return out.sort(function (a, b) { return a.zeit_ereignis < b.zeit_ereignis ? -1 : a.zeit_ereignis > b.zeit_ereignis ? 1 : 0; });
   }
   function jsonl(evs) { return evs.length ? evs.map(function (e) { return JSON.stringify(e); }).join("\n") + "\n" : ""; }
+  /* PDF export only (no JSONL in a foreign format): transmission list of the entries not yet transmitted. PDF writer: assets/pdfexport.js (FAPdf). */
+  var PDF_T = {"titel":"Список передачі – Служба обліку мешканців, Зразкове","erstellt":"Створено","spalten":["Дата і час","Дія","Особа","Домогосп.","Результат і обґрунтування","Ідентифікатор"],"pruef":"Рішення за перевіркою","schalter":"Зареєстровано на місці","person":"Особа","ok":"Особу підтверджено","nein":"Заяву відхилено","offen":"Перевірку створено","ausweis":"документ пред’явлено","nachweis":"Підтвердження","seite":"Сторінка {n} з {m}","fuss":"FoodAllo Desktop-версія · демонстрація з вигаданими даними","summe1":"1 запис","summeN":" записів","schluss":"У цій бета-версії список не зчитується жодною іншою установою.","datei":"reiestr-zrazkove-","uhr":"","sep":", "};
+  function pdfBlob() {
+    var T = PDF_T, zeilen = [], n = 0;
+    function zeitZ(z) { return datum(z) + (String(z).slice(11, 16) ? T.sep + String(z).slice(11, 16) + T.uhr : ""); }
+    entscheidungenLokal().forEach(function (e) {
+      if (e.exportiert_am) return; n++;
+      var hid = PERS[e.person_id] ? PERS[e.person_id].haushalt_id : "";
+      var erg = (e.status === "bestaetigt" ? T.ok : (e.status === "offen" ? T.offen : T.nein)) + (e.begruendung ? " – " + e.begruendung : "") + (e.nachweis ? " · " + T.nachweis + ": " + e.nachweis : "");
+      zeilen.push([e.zeit, T.pruef, T.person + " " + nummer(e.person_id), nummer(hid), erg, e.kennung || ""]);
+    });
+    schalterLokal().forEach(function (s) {
+      if (s.exportiert_am) return; n += s.ereignisse.length;
+      zeilen.push([s.zeit, T.schalter, s.person_ids.map(function (p) { return T.person + " " + nummer(p); }).join(", "), nummer(s.haushalt_id), s.ausweis_geprueft ? T.ausweis : "", s.kennung || ""]);
+    });
+    zeilen.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    zeilen.forEach(function (z) { z[0] = zeitZ(z[0]); });
+    var jetzt = jetztBerlin();
+    var sp = [{ t: T.spalten[0], b: 2.9 }, { t: T.spalten[1], b: 2.3 }, { t: T.spalten[2], b: 2.3 }, { t: T.spalten[3], b: 1.5 }, { t: T.spalten[4], b: 3.1 }, { t: T.spalten[5], b: 2.3 }];
+    return FAPdf.erstellen({ titel: T.titel, kopf: [T.erstellt + ": " + zeitZ(jetzt)], spalten: sp, zeilen: zeilen, schluss: [n === 1 ? T.summe1 : n + T.summeN, T.schluss], fuss: T.fuss, seite: T.seite, rtl: document.documentElement.dir === "rtl", sprache: document.documentElement.lang || "en" });
+  }
   function exportiere() {
     var evs = offeneEreignisse();
     if (!evs.length) return;
-    var text = jsonl(evs), t = jetztBerlin();
-    var name = "reiestr-zrazkove-" + t.slice(0, 10).replace(/-/g, "") + "-" + t.slice(11, 19).replace(/:/g, "") + ".jsonl";
-    var url = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" }));
-    var a = document.createElement("a");
-    a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+    var t = jetztBerlin(), blob;
+    try { blob = pdfBlob(); } catch (err) { window.alert(PDF_T.titel + ": " + String(err && err.message || err)); return; }
+    FAPdf.speichern(blob, PDF_T.datei + t.slice(0, 10).replace(/-/g, "") + "-" + t.slice(11, 19).replace(/:/g, ""));
     var l = entscheidungenLokal(); l.forEach(function (e) { if (!e.exportiert_am) e.exportiert_am = t; }); schreiben(SPEICHER.entscheidungen, l);
     var s = schalterLokal(); s.forEach(function (e) { if (!e.exportiert_am) e.exportiert_am = t; }); schreiben(SPEICHER.schalter, s);
-    window.__FA_LETZTER_EXPORT = text;
     render();
   }
   function exportMeldung() {
     var n = offeneEreignisse().length;
     if (!n) return "";
     return "<div class='meldung warn no-print'><strong>" + n + " запис" + (n === 1 ? "" : (n >= 2 && n <= 4 ? "и" : "ів")) + " ще не передано.</strong> " +
-      "<button type='button' id='btn-export' class='primaer'>Створити файл передачі</button></div>";
+      "<button type='button' id='btn-export' class='primaer'>Створити список передачі у PDF</button></div>";
   }
   function exportBinden() { if ($("btn-export")) $("btn-export").onclick = exportiere; }
 

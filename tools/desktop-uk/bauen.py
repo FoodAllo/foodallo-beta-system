@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "u
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv
 FEHLER = []
-CACHE = "20261220-bestand"
+CACHE = "20261220-bestand-pdf"
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -141,6 +141,7 @@ def main():
     app = ersetze("app.js", app, APP)
     for a, n in ALLGEMEIN: app = app.replace(a, n)
     aus["assets/app.js"] = app
+    aus["assets/pdfexport.js"] = open(os.path.join(SRC, "assets", "pdfexport.js"), encoding="utf-8").read()
     for datei, paare in (("karten.js", KARTEN), ("abgleich.js", ABGLEICH), ("zugriff.js", ZUGRIFF), ("woche.js", [])):
         s = open(os.path.join(SRC, "assets", datei), encoding="utf-8").read()
         s = ersetze(datei, s, paare)

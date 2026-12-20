@@ -129,11 +129,6 @@
   ],
   [
    "js/app.js",
-   "(offen.length === 1 ? \" transaction\" : \" transactions\")",
-   "(offen.length === 1 ? \" операція\" : \" операцій\")"
-  ],
-  [
-   "js/app.js",
    "\" confirmed, \" + off + \" pending\" + (abg ? \", \" + abg + \" rejected\" : \"\")",
    "\" підтверджено, \" + off + \" очікує\" + (abg ? \", \" + abg + \" відхилено\" : \"\")"
   ],

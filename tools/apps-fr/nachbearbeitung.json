@@ -119,11 +119,6 @@
   ],
   [
    "js/app.js",
-   "(offen.length === 1 ? \" transaction\" : \" transactions\")",
-   "(offen.length === 1 ? \" opération\" : \" opérations\")"
-  ],
-  [
-   "js/app.js",
    "\" confirmed, \" + off + \" pending\" + (abg ? \", \" + abg + \" rejected\" : \"\")",
    "\" confirmée(s), \" + off + \" en attente\" + (abg ? \", \" + abg + \" refusée(s)\" : \"\")"
   ],

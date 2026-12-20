@@ -354,25 +354,42 @@
     return out.sort(function (a, b) { return a.zeit_ereignis < b.zeit_ereignis ? -1 : a.zeit_ereignis > b.zeit_ereignis ? 1 : 0; });
   }
   function jsonl(evs) { return evs.length ? evs.map(function (e) { return JSON.stringify(e); }).join("\n") + "\n" : ""; }
+  /* PDF export only (no JSONL in a foreign format): transmission list of the entries not yet transmitted. PDF writer: assets/pdfexport.js (FAPdf). */
+  var PDF_T = {"titel":"Liste de transmission – Service de l’état civil et des résidents, Ville-Exemple","erstellt":"Créé le","spalten":["Date et heure","Opération","Personne","Ménage","Résultat et motif","Identifiant"],"pruef":"Décision de vérification","schalter":"Enregistré au guichet","person":"Personne","ok":"Identité confirmée","nein":"Demande refusée","offen":"Vérification créée","ausweis":"pièce d’identité présentée","nachweis":"Justificatif","seite":"Page {n} sur {m}","fuss":"FoodAllo version Desktop · démonstration avec des données fictives","summe1":"1 entrée","summeN":" entrées","schluss":"Dans cette version bêta, la liste n’est lue par aucun autre service.","datei":"service-residents-ville-exemple-","uhr":"","sep":", "};
+  function pdfBlob() {
+    var T = PDF_T, zeilen = [], n = 0;
+    function zeitZ(z) { return datum(z) + (String(z).slice(11, 16) ? T.sep + String(z).slice(11, 16) + T.uhr : ""); }
+    entscheidungenLokal().forEach(function (e) {
+      if (e.exportiert_am) return; n++;
+      var hid = PERS[e.person_id] ? PERS[e.person_id].haushalt_id : "";
+      var erg = (e.status === "bestaetigt" ? T.ok : (e.status === "offen" ? T.offen : T.nein)) + (e.begruendung ? " – " + e.begruendung : "") + (e.nachweis ? " · " + T.nachweis + ": " + e.nachweis : "");
+      zeilen.push([e.zeit, T.pruef, T.person + " " + nummer(e.person_id), nummer(hid), erg, e.kennung || ""]);
+    });
+    schalterLokal().forEach(function (s) {
+      if (s.exportiert_am) return; n += s.ereignisse.length;
+      zeilen.push([s.zeit, T.schalter, s.person_ids.map(function (p) { return T.person + " " + nummer(p); }).join(", "), nummer(s.haushalt_id), s.ausweis_geprueft ? T.ausweis : "", s.kennung || ""]);
+    });
+    zeilen.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+    zeilen.forEach(function (z) { z[0] = zeitZ(z[0]); });
+    var jetzt = jetztBerlin();
+    var sp = [{ t: T.spalten[0], b: 2.9 }, { t: T.spalten[1], b: 2.3 }, { t: T.spalten[2], b: 2.3 }, { t: T.spalten[3], b: 1.5 }, { t: T.spalten[4], b: 3.1 }, { t: T.spalten[5], b: 2.3 }];
+    return FAPdf.erstellen({ titel: T.titel, kopf: [T.erstellt + ": " + zeitZ(jetzt)], spalten: sp, zeilen: zeilen, schluss: [n === 1 ? T.summe1 : n + T.summeN, T.schluss], fuss: T.fuss, seite: T.seite, rtl: document.documentElement.dir === "rtl", sprache: document.documentElement.lang || "en" });
+  }
   function exportiere() {
     var evs = offeneEreignisse();
     if (!evs.length) return;
-    var text = jsonl(evs), t = jetztBerlin();
-    var name = "service-residents-ville-exemple-" + t.slice(0, 10).replace(/-/g, "") + "-" + t.slice(11, 19).replace(/:/g, "") + ".jsonl";
-    var url = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" }));
-    var a = document.createElement("a");
-    a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+    var t = jetztBerlin(), blob;
+    try { blob = pdfBlob(); } catch (err) { window.alert(PDF_T.titel + ": " + String(err && err.message || err)); return; }
+    FAPdf.speichern(blob, PDF_T.datei + t.slice(0, 10).replace(/-/g, "") + "-" + t.slice(11, 19).replace(/:/g, ""));
     var l = entscheidungenLokal(); l.forEach(function (e) { if (!e.exportiert_am) e.exportiert_am = t; }); schreiben(SPEICHER.entscheidungen, l);
     var s = schalterLokal(); s.forEach(function (e) { if (!e.exportiert_am) e.exportiert_am = t; }); schreiben(SPEICHER.schalter, s);
-    window.__FA_LETZTER_EXPORT = text;
     render();
   }
   function exportMeldung() {
     var n = offeneEreignisse().length;
     if (!n) return "";
     return "<div class='meldung warn no-print'><strong>" + n + " entrée" + (n === 1 ? "" : "s") + " pas encore transmise" + (n === 1 ? "" : "s") + ".</strong> " +
-      "<button type='button' id='btn-export' class='primaer'>Créer le fichier de transmission</button></div>";
+      "<button type='button' id='btn-export' class='primaer'>Créer la liste de transmission en PDF</button></div>";
   }
   function exportBinden() { if ($("btn-export")) $("btn-export").onclick = exportiere; }
 

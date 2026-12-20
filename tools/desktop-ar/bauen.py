@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "a
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/ar/desktop/ (test: Arabic build up to date)
 FEHLER = []
-CACHE = "20261220-bestand"  # cache key of the Arabic Desktop, raise on every change
+CACHE = "20261220-bestand-pdf"  # cache key of the Arabic Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -137,6 +137,7 @@ def main():
     app = ersetze("app.js", app, APP)
     for a, n in ALLGEMEIN: app = app.replace(a, n)
     aus["assets/app.js"] = app
+    aus["assets/pdfexport.js"] = open(os.path.join(SRC, "assets", "pdfexport.js"), encoding="utf-8").read()
     # RTL: quantities ("4 kg", "0.7 لتر") and coverage ("10.7 يوم") are isolated left-to-right (U+2066/U+2069) so the number stays before the unit
     alt_t = 'fmtZahl(rw, 1) + " يوم"'
     if app.count(alt_t) < 1: FEHLER.append("app.js: coverage text not found")
