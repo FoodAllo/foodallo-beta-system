@@ -399,7 +399,39 @@
   }
   function buchungen(periodeId) { return D.buchungen.filter(function (b) { return b.periode_id === periodeId; }); }
   function summe(liste, art) { var s = 0; liste.forEach(function (b) { if (b.artikel_id === art) s += Number(b.menge) || 0; }); return s; }
-  function bestand(art) { var s = 0; D.bestaende.forEach(function (b) { if (b.artikel_id === art) s += Number(b.menge) || 0; }); return s; }
+  /* Bestand = Szenariobestand + Bewegungen der Retail App (Wareneingang +, Ausgabe -, Storno hebt die Ausgabe auf; Quelle: Abgleich, siehe
+     beta/data/ABGLEICH-RETAIL-DESKTOP.md). Je Ausgabestelle und Ware nie unter 0; die Summe je Ware folgt den Bewegungen und bleibt ebenfalls >= 0.
+     Startbestände und Korrekturen der Retail App stehen nicht im Abgleich und sind daher nicht eingerechnet. */
+  var BEW = null, BESTAND_AKT = null;
+  function r3(x) { return Math.round(x * 1000) / 1000; }
+  function retailBewegungen() {
+    if (BEW) return BEW;
+    var d = {}, a = {}, l = ABG ? ABG.lies() : { ausgaben: [], wareneingaenge: [] };
+    function dazu(x, vz) { (x.positionen || []).forEach(function (q) { var k = x.ausgabestelle_id + "|" + q.artikel_id, m = Number(q.menge) || 0; d[k] = r3((d[k] || 0) + vz * m); a[q.artikel_id] = r3((a[q.artikel_id] || 0) + vz * m); }); }
+    l.ausgaben.forEach(function (x) { dazu(x, -1); });
+    l.wareneingaenge.forEach(function (x) { dazu(x, 1); });
+    BEW = { stelle: d, ware: a }; return BEW;
+  }
+  function bestaendeAkt() { /* Liste wie D.bestaende, je Eintrag mit den Retail-Bewegungen */
+    if (BESTAND_AKT) return BESTAND_AKT;
+    var bew = retailBewegungen().stelle, rest = {}, liste = [];
+    Object.keys(bew).forEach(function (k) { rest[k] = bew[k]; });
+    D.bestaende.forEach(function (b) {
+      var k = b.ausgabestelle_id + "|" + b.artikel_id, c = {}; Object.keys(b).forEach(function (f) { c[f] = b[f]; });
+      c.menge = Math.max(0, r3((Number(b.menge) || 0) + (bew[k] || 0))); delete rest[k]; liste.push(c);
+    });
+    Object.keys(rest).forEach(function (k) { /* Ausgabestelle mit Retail-Bewegung, aber ohne Szenariobestand dieser Ware */
+      var i = k.indexOf("|"), ast = k.slice(0, i), id = k.slice(i + 1);
+      if (BESTAND_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
+      liste.push({ bestand_id: "FA-S-" + ast + "-" + id, ausgabestelle_id: ast, artikel_id: id, menge: rest[k], einheit: artikel(id).einheit });
+    });
+    BESTAND_AKT = liste; return liste;
+  }
+  function bestand(art) {
+    var s = 0; D.bestaende.forEach(function (b) { if (b.artikel_id === art) s += Number(b.menge) || 0; });
+    return Math.max(0, r3(s + (retailBewegungen().ware[art] || 0)));
+  }
+  function retailAusgabeSumme(art) { var s = 0; retailAusgaben().forEach(function (x) { x.positionen.forEach(function (q) { if (q.artikel_id === art) s += Number(q.menge) || 0; }); }); return r3(s); }
   function reichweite(art) {
     var s = 0;
     D.buchungen.forEach(function (b) { var t = String(b.zeit).slice(0, 10); if (b.artikel_id === art && t >= W.datum("2026-11-10") && t <= W.datum("2026-11-17")) s += Number(b.menge); });
@@ -508,7 +540,7 @@
   /* Laufende Aktualisierung: Daten aus dem Abgleich ändern sich ohne Neuladen. Neu aufgebaut wird nur eine Ansicht, die Abgleichdaten
      zeigt (Haushalte, Lebensmittelkarten, Bestands- und Ausgabeübersicht), und nur wenn sich Daten oder der Verbindungszustand
      geändert haben. Nicht während des Drucks und nicht, solange in einem Textfeld getippt wird (dann nach dem Verlassen). */
-  var ABG_ANSICHTEN = ["haushalte", "karten", "uebersicht", "lage"], abgDruck = false, abgAufschub = false, abgZustand = "";
+  var ABG_ANSICHTEN = ["haushalte", "karten", "uebersicht", "lage", "ausgabestellen", "bestaende"], abgDruck = false, abgAufschub = false, abgZustand = "";
   function abgTippt() { var a = document.activeElement; return !!(a && $("inhalt") && $("inhalt").contains(a) && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && /^(text|search|)$/.test(a.type)))); }
   function abgAenderung() {
     abgHinweis();
@@ -1011,8 +1043,8 @@
   }
   function engpaesse() {
     var n = {}, res = [];
-    D.bestaende.forEach(function (b) { n[b.artikel_id] = (n[b.artikel_id] || 0) + 1; });
-    D.bestaende.forEach(function (b) {
+    bestaendeAkt().forEach(function (b) { n[b.artikel_id] = (n[b.artikel_id] || 0) + 1; });
+    bestaendeAkt().forEach(function (b) {
       var st = stelleById(b.ausgabestelle_id), m = Number(b.menge) || 0, tag = tagesausgabe(b.artikel_id) / n[b.artikel_id], rw = tag > 0 ? m / tag : null, stufe = "";
       if (!st) return;
       if (m <= 0) stufe = "leer"; else if (rw != null && rw < 1.5) stufe = "krit"; else if (rw != null && rw < 3) stufe = "gering";
@@ -1025,7 +1057,7 @@
     if (!eng.length) return h + "<p class='klein' id='engpass-nichts'>" + ENG_T.keine + "</p></div>";
     h += "<table id='engpass-tabelle'><thead><tr><th>" + ENG_T.ware + "</th><th class='num'>" + ENG_T.gesamt + "</th><th class='num'>" + ENG_T.leer + "</th><th class='num'>" + ENG_T.krit + "</th><th class='num'>" + ENG_T.gering + "</th></tr></thead><tbody>";
     BESTAND_ARTIKEL.forEach(function (id) {
-      var gesamt = D.bestaende.filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
+      var gesamt = bestaendeAkt().filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
       eng.forEach(function (e) { if (e.art === id) z[e.stufe]++; });
       if (!gesamt) return;
       h += "<tr data-ware='" + id + "'><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + gesamt + "</td>" +
@@ -1069,14 +1101,16 @@
     var lauf = buchungen(PERIODE_LAUFEND);
     ["wheat_flour", "rice", "oil", "toilet_paper", "insulin"].forEach(function (id) {
       var a = artikel(id), rw = reichweite(id);
-      html += "<tr><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(summe(lauf, id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
+      html += "<tr><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
     });
-    var ra = {}, rn = 0;
-    retailAusgaben().forEach(function (x) { rn++; x.positionen.forEach(function (q) { ra[q.artikel_id] = Math.round(((ra[q.artikel_id] || 0) + q.menge) * 1000) / 1000; }); });
+    var ra = {}, rb = {}, rn = 0;
+    retailAusgaben().forEach(function (x) { rn++; x.positionen.forEach(function (q) { ra[q.artikel_id] = r3((ra[q.artikel_id] || 0) + q.menge); }); });
+    Object.keys(retailBewegungen().ware).forEach(function (id) { rb[id] = retailBewegungen().ware[id]; });
+    var rids = Object.keys(ra); Object.keys(rb).forEach(function (id) { if (rids.indexOf(id) === -1) rids.push(id); });
     html += "<tr class='retail-kopf'><td colspan='4'><strong>Retail App، الكميات المسلَّمة " + (ABG && ABG.server && ABG.server().verbunden ? "من جميع الأجهزة" : "على هذا الجهاز") + "</strong> <span class='klein'>(" + ABG_HINWEIS + ")</span></td></tr>";
-    if (!rn) html += "<tr class='retail-zeile'><td colspan='4' class='klein'>لا توجد بعد كميات مسلَّمة من Retail App في هذا المتصفح.</td></tr>";
-    Object.keys(ra).forEach(function (id) { var a = artikel(id); html += "<tr class='retail-zeile'><td>" + esc(a.bezeichnung_de) + " (Retail App)</td><td class='num'>" + esc(K.fmtMenge(ra[id], a.einheit)) + "</td><td class='num'>—</td><td class='num'>—</td></tr>"; });
-    html += "</tbody></table><p class='hinweis'>بيانات السيناريو من أسر اصطناعية، وليست الأشخاص والأسر المذكورة أعلاه. تظهر الكميات المسلَّمة من Retail App في صفوف منفصلة أدناه؛ ولم تُخصم من مخزون السيناريو. مدة التغطية: المخزون مقسوماً على متوسط الكمية المسلَّمة يومياً في الأيام السبعة السابقة.</p></div>";
+    if (!rids.length) html += "<tr class='retail-zeile'><td colspan='4' class='klein'>لا توجد بعد كميات مسلَّمة من Retail App في هذا المتصفح.</td></tr>";
+    rids.forEach(function (id) { var a = artikel(id), c = rb[id] || 0; html += "<tr class='retail-zeile'><td>" + esc(a.bezeichnung_de) + " (Retail App)</td><td class='num'>" + esc(K.fmtMenge(ra[id] || 0, a.einheit)) + "</td><td class='num'>" + (c > 0 ? "+" : "") + esc(K.fmtMenge(c, a.einheit)) + "</td><td class='num'>—</td></tr>"; });
+    html += "</tbody></table><p class='hinweis'>بيانات السيناريو من أسر اصطناعية، وليست الأشخاص والأسر المذكورة أعلاه. تُظهر الصفوف أدناه حصة Retail App: الكميات المسلَّمة والتغيّر في المخزون (التوريدات ناقص الكميات المسلَّمة)؛ وكلاهما محتسب بالفعل في القيم أعلاه. مدة التغطية: المخزون مقسوماً على متوسط الكمية المسلَّمة يومياً في الأيام السبعة السابقة.</p></div>";
     html += "<div class='karte'><h2>الكميات المسلَّمة في كل يوم</h2>" + (darfKennzahl(Z.AGS_FROHBURG, r.aggregationsebene) ? chart(zeitreihe()) + "<p class='hinweis'>بيانات السيناريو.</p>" : "<p class='klein'>غير متاح.</p>") + "</div></div>";
 
     html += engpassKarte(eng);
@@ -1086,7 +1120,7 @@
       if (rw != null && rw < 3) hinw.push({ krit: rw < 1.5, t: artikel(id).bezeichnung_de + ": مدة التغطية أقل من 3 أيام (" + "\u2066" + fmtZahl(rw, 1) + " يوم\u2069)." });
     });
     var leer = {};
-    D.bestaende.forEach(function (b) { if (b.menge <= 0) leer[b.artikel_id] = (leer[b.artikel_id] || 0) + 1; });
+    bestaendeAkt().forEach(function (b) { if (b.menge <= 0) leer[b.artikel_id] = (leer[b.artikel_id] || 0) + 1; });
     Object.keys(leer).forEach(function (id) { hinw.push({ krit: true, t: artikel(id).bezeichnung_de + ": " + leer[id] + " " + (leer[id] === 1 ? "نقطة توزيع" : "نقاط توزيع") + " بلا مخزون." }); });
     html += "<div class='karte'><h2>ملاحظات</h2>" + (hinw.length ? "<ul class='liste-hinweis'>" + hinw.map(function (x) { return "<li class='" + (x.krit ? "krit" : "") + "'>" + esc(x.t) + "</li>"; }).join("") + "</ul>" : "<p class='klein'>لا توجد ملاحظات.</p>") + "</div>";
     host.innerHTML = html;
@@ -1128,7 +1162,7 @@
         var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
         html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc(typLabel(st.typ)) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.rolle === "kern_insulin" ? "إنسولين" : istKern(st) ? "مواد غذائية ومستلزمات نظافة" : "غير مدرج") + "</td>" +
           BESTAND_ARTIKEL.map(function (id) {
-            var b = D.bestaende.filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
+            var b = bestaendeAkt().filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
             var sf = engMap[st.ausgabestelle_id + "|" + id];
             return "<td class='num" + (sf ? " engpass-" + sf : "") + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
           }).join("") + "</tr>";
@@ -1162,15 +1196,15 @@
     var lauf = buchungen(PERIODE_LAUFEND);
     BESTAND_ARTIKEL.forEach(function (id) {
       var a = artikel(id), rw = reichweite(id);
-      html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(summe(lauf, id), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
+      html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
     });
-    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. لم تُحتسب المخزونات الأولية والتوريدات والتصحيحات من Retail App.</p></div>";
+    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. تُحتسب الكميات المسلَّمة والإلغاءات والتوريدات من Retail App؛ ولا تُحتسب المخزونات الأولية والتصحيحات من Retail App.</p></div>";
     if (r.aggregationsebene === "gemeinde") {
       html += "<div class='karte'><h2>حسب نوع نقطة التوزيع (مدينة نموذجية)</h2><table><thead><tr><th>النوع</th><th>السلعة</th><th class='num'>المخزون</th></tr></thead><tbody>";
       ["supermarket", "convenience", "pharmacy"].forEach(function (typ) {
         BESTAND_ARTIKEL.forEach(function (id) {
           var s = 0, n = 0;
-          D.bestaende.forEach(function (b) { var st = stelleById(b.ausgabestelle_id); if (st && st.typ === typ && b.artikel_id === id) { s += Number(b.menge); n++; } });
+          bestaendeAkt().forEach(function (b) { var st = stelleById(b.ausgabestelle_id); if (st && st.typ === typ && b.artikel_id === id) { s += Number(b.menge); n++; } });
           if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
         });
       });
@@ -1242,6 +1276,7 @@
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
   function render() {
+    BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
     var host = $("inhalt"), v = state.ansicht;

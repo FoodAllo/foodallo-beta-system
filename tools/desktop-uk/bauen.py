@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "u
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv
 FEHLER = []
-CACHE = "20261218-uk1"
+CACHE = "20261220-bestand"
 
 def ersetze(name, src, paare):
     for alt, neu in paare:

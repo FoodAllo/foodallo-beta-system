@@ -127,3 +127,14 @@ if (typeof BroadcastChannel === "function") new BroadcastChannel("foodallo-abgle
 
 Nachricht im Kanal `foodallo-abgleich`:
 `{ "schema": "foodallo.abgleich.retail", "version": 1, "schluessel": "foodallo.abgleich.retail.v1", "neu": [ …Einträge… ], "anzahl": 12 }`
+
+## Bestand in der Bestands- und Ausgabeübersicht der Desktopversion
+
+Die Desktopversion rechnet die Bewegungen der Retail App in Bestand und Ausgaben ein (alle Sprachen, Abgleich über Browser-Speicher oder Demo-Server):
+
+- **Bestand** je Ausgabestelle und Ware = Szenariobestand + Wareneingänge − Ausgaben (Storno hebt die Ausgabe auf, doppelte ereignis_id zählt einmal); je Ausgabestelle nie unter 0.
+  Die Summe je Ware (Übersicht, Tabelle „Bestände“) folgt den Bewegungen und bleibt ebenfalls ≥ 0. Auch Reichweite, Engpässe und die Tabellen der Ausgabestellen nutzen diesen Bestand.
+- **Ausgegeben in der aktuellen Woche** = Szenario + Ausgaben der Retail App der laufenden Woche.
+- Die Zeilen „… (Retail App)“ zeigen den Anteil der Retail App: Ausgaben und Bestandsveränderung (Wareneingänge − Ausgaben).
+- Nicht im Abgleich und deshalb nicht eingerechnet: Startbestände und Korrekturen der Retail App (nur lokal in der Retail App). Absolute Bestände einer Ausgabestelle in der Retail App
+  können daher vom Szenariobestand der Desktopversion abweichen; die Bewegungen (Veränderungen) stimmen überein. Test: tests/desktop-bestand-retail.test.js.

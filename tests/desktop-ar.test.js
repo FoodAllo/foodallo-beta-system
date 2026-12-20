@@ -54,7 +54,7 @@ function pruefeText(name, t) {
   catch (e) { ok('beta/ar/desktop generated from beta/desktop (up to date)', false, String(e.stdout || e)); }
   const idx = fs.readFileSync(path.join(__dirname, '..', 'beta', 'ar', 'desktop', 'index.html'), 'utf8');
   const assets = Array.from(idx.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map(m => m[1]).filter(a => /\.(css|js)(\?|$)/.test(a));
-  ok('index.html: every asset has cache key ?v=20261212-ar-1', assets.length >= 12 && assets.every(a => a.endsWith('?v=20261212-ar-1')), assets.join(' '));
+  ok('index.html: every asset has cache key ?v=20261220-bestand', assets.length >= 12 && assets.every(a => a.endsWith('?v=20261220-bestand')), assets.join(' '));
   const ar = starte('ar', 13), en = starte('en', 7), de = starte('de', 0); await new Promise(r => setTimeout(r, 1200));
   const chrome = await pw.chromium.launch(fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {});
   const anfragen = [];
