@@ -84,6 +84,7 @@
   }
 
   function einheitLabel(einheit) {
+    if (einheit === "kg") return "كغ";
     if (einheit === "rolle") return "لفات";
     if (einheit === "L") return "لتر";
     if (einheit === "IE") return "وحدات";

@@ -187,7 +187,7 @@ input:focus, select:focus, button:focus-visible {
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--orange-dark); }
 .btn.ghost:hover { background: var(--orange-soft); }
 .btn.small { font-size: 0.85rem; padding: 0.4rem 0.75rem; }
-.btn.linkish { background: none; color: var(--orange-dark); padding: 0.4rem 0; text-decoration: underline; width: auto; }
+.btn.linkish { background: none; color: var(--orange-dark); padding: 0.4rem 0; text-decoration: underline; width: auto; text-align: start; }
 .error {
   background: var(--rose-bg);
   color: var(--rose);
@@ -351,7 +351,7 @@ html.lk-gross-offen, html.lk-gross-offen body { overflow: hidden; }
   .lk-tabelle.mit-abgeholt th:nth-child(3), .lk-tabelle.mit-abgeholt td:nth-child(3) { display: table-cell; }
   .lk-tabelle.mit-abgeholt { table-layout: fixed; font-size: 0.8rem; }
   .lk-tabelle.mit-abgeholt th:first-child { width: 31%; }
-  .lk-tabelle .num { white-space: normal; }
+  .lk-tabelle .num { white-space: normal; padding-inline-start: 0.45rem; }
   .app-header { padding: 8px 12px; gap: 0.5rem; }
   .header-actions { display: flex; flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
 }

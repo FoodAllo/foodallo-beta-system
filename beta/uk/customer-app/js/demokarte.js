@@ -316,8 +316,9 @@
     html += "</header>";
     html += '<p class="lk-status">Статус: ' + (opts.statusText ? '<span class="pill status-gueltig">' + esc(opts.statusText) + "</span>" : '<span class="pill status-gueltig">Дійсна</span>') +
       (alles ? ' <span class="pill status-ausgeschoepft">Усе отримано</span>' : (irgendwas ? ' <span class="pill status-teilweise_eingeloest">Частково отримано</span>' : "")) + "</p>";
+    var endeDatum = dat(periode.ende_iso_date);
     html += '<p class="lk-gueltig">Дійсна цього тижня: понеділок, ' + esc(dat(periode.start_iso_date)) +
-      " – неділя, " + esc(dat(periode.ende_iso_date)) + ".</p>";
+      " – неділя, " + esc(endeDatum) + (endeDatum.endsWith(".") ? "" : ".") + "</p>";
     html += '<p class="hint">У цій демонстрації картка завжди діє на поточний тиждень, з понеділка по неділю.</p>';
     if (opts.formHinweis) html += '<p class="lk-form">' + esc(opts.formHinweis) + "</p>";
 

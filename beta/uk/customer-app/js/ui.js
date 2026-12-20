@@ -360,7 +360,7 @@
       html += "</li>";
     });
     html += "</ul>";
-    html += "<h3>Pharmacies</h3>";
+    html += "<h3>Аптеки</h3>";
     html += "<p>Інсулін можна отримати лише в аптеці та лише за рецептом:</p>";
     html += "<ul class='stellen-list'>";
     (opts.apotheken || []).forEach(function (s) {

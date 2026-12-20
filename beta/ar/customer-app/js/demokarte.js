@@ -324,8 +324,8 @@
     html += '<dl class="lk-meta">';
     html += "<div><dt>الأسرة</dt><dd>أسرة " + esc(d.familie) + "</dd></div>";
     html += "<div><dt>العنوان</dt><dd>" + esc(anschriftText(d.anschrift)) + "</dd></div>";
-    html += "<div><dt>أفراد الأسرة</dt><dd>" + esc(String(n)) + " (" +
-      personen.map(function (p) { return esc((p.vornamen + " " + p.familienname).trim()); }).join(", ") + ")</dd></div>";
+    html += "<div><dt>أفراد الأسرة</dt><dd>" + esc(String(n)) + " (<bdi dir=\"ltr\">" +
+      personen.map(function (p) { return esc((p.vornamen + " " + p.familienname).trim()); }).join(", ") + "</bdi>)</dd></div>";
     (opts.metaZusatz || []).forEach(function (m) { html += "<div><dt>" + esc(m.dt) + "</dt><dd>" + esc(m.dd) + "</dd></div>"; });
     html += "</dl>";
 
