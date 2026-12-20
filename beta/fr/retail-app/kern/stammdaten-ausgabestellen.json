@@ -84,7 +84,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0005",
       "ags": "14729140",
-      "name": "Épicerie du Village",
+      "name": "Épicerie de Ville-Exemple",
       "ortsteil": "Village-Exemple",
       "ortsteil_quelle": "grundlagen_8_1",
       "typ": "supermarket",
@@ -101,7 +101,7 @@
         "ort": "Ville-Exemple",
         "ortsteil": "Village-Exemple"
       },
-      "anzeigename": "Épicerie du Village-Exemple"
+      "anzeigename": "Épicerie de Ville-Exemple"
     },
     {
       "ausgabestelle_id": "FA-R-14729140-0006",
@@ -160,7 +160,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0009",
       "ags": "14729140",
-      "name": "Pharmacie de Campagne",
+      "name": "Pharmacie du Village-Exemple",
       "ortsteil": "Village-Exemple",
       "ortsteil_quelle": "osm_addr_suburb",
       "typ": "pharmacy",

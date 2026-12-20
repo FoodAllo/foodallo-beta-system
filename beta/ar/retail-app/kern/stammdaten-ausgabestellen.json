@@ -12,7 +12,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0001",
       "ags": "14729140",
-      "name": "سوق الطازج",
+      "name": "إيديكا",
       "typ": "supermarket",
       "abgabekanal": "einzelhandel",
       "osm_ref": [
@@ -30,7 +30,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0002",
       "ags": "14729140",
-      "name": "سوبرماركت التوفير",
+      "name": "ليدل",
       "typ": "supermarket",
       "abgabekanal": "einzelhandel",
       "osm_ref": [
@@ -48,7 +48,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0003",
       "ags": "14729140",
-      "name": "سوق الخصم",
+      "name": "نيتو ماركن-ديسكاونت",
       "typ": "supermarket",
       "abgabekanal": "einzelhandel",
       "osm_ref": [
@@ -66,7 +66,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0004",
       "ags": "14729140",
-      "name": "أغذية اقتصادية",
+      "name": "نورما",
       "typ": "supermarket",
       "abgabekanal": "einzelhandel",
       "osm_ref": [
@@ -84,7 +84,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0005",
       "ags": "14729140",
-      "name": "متجر القرية",
+      "name": "تانته إنسو مدينة نموذجية",
       "ortsteil": "القرية النموذجية",
       "ortsteil_quelle": "grundlagen_8_1",
       "typ": "supermarket",
@@ -101,12 +101,12 @@
         "ort": "المدينة النموذجية",
         "ortsteil": "القرية النموذجية"
       },
-      "anzeigename": "متجر القرية (القرية النموذجية)"
+      "anzeigename": "تانته إنسو مدينة نموذجية"
     },
     {
       "ausgabestelle_id": "FA-R-14729140-0006",
       "ags": "14729140",
-      "name": "بقالة الزاوية",
+      "name": "بقالة فيشر",
       "typ": "convenience",
       "abgabekanal": "einzelhandel",
       "osm_ref": [
@@ -160,7 +160,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0009",
       "ags": "14729140",
-      "name": "صيدلية الريف",
+      "name": "صيدلية ريف مدينة نموذجية",
       "ortsteil": "القرية النموذجية",
       "ortsteil_quelle": "osm_addr_suburb",
       "typ": "pharmacy",

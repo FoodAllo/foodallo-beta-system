@@ -34,8 +34,8 @@ STRASSEN = {"Bahnhofstraße": "Station Road", "Wiesenmühlenweg": "Mill Meadow L
             "Straße des Friedens": "Peace Street", "Am Teichdamm": "Pond Lane", "August-Bebel-Straße": "Oak Avenue", "Altenburger Straße": "North Road",
             "Von-Falkenstein-Straße": "Castle Road", "Dolsenhainer Straße": "Field Road", "Musterstraße": "Sample Street"}
 STELLEN = {  # fictional English names, same IDs as /de/
- "0001": "Greenfield Market", "0002": "Corner Fresh", "0003": "Valley Foods", "0004": "Northside Grocer", "0005": "Sampleville Village Shop",
- "0006": "Market Square Grocery", "0007": "Market Pharmacy", "0008": "Sun Pharmacy", "0009": "Sampleville Pharmacy", "0010": "Union Street Bakery",
+ "0001": "Edeka", "0002": "Lidl", "0003": "Netto Marken-Discount", "0004": "Norma", "0005": "Tante Enso Sampletown",
+ "0006": "Fischer Grocery Store", "0007": "Market Square Pharmacy", "0008": "Sun Pharmacy", "0009": "Sampletown Country Pharmacy", "0010": "Union Street Bakery",
  "0011": "Market Bakery", "0012": "Peace Street Bakery", "0013": "Riverside Bakery", "0014": "Riverside Bakery", "0015": "Riverside Bakery",
  "0016": "Golden Crust Bakery", "0017": "Golden Crust Bakery", "0018": "Oak Avenue Fine Bakery", "0019": "Hillside Bakery", "0020": "Sampletown Butcher",
  "0021": "Village Butcher", "0022": "Drinks Barn", "0023": "Drinks Depot", "0024": "Valley Drinks", "0025": "Meadow Farm Shop",

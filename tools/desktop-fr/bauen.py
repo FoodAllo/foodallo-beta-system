@@ -34,7 +34,7 @@ STRASSEN = {"Bahnhofstraße": "Rue de la Gare", "Wiesenmühlenweg": "Chemin du M
             "Straße des Friedens": "Rue de la Paix", "Am Teichdamm": "Chemin de l’Étang", "August-Bebel-Straße": "Avenue des Chênes", "Altenburger Straße": "Route du Nord",
             "Von-Falkenstein-Straße": "Rue du Château", "Dolsenhainer Straße": "Chemin des Champs", "Musterstraße": "Rue de l’Exemple"}
 STELLEN = {  # fictional French names, same IDs as /de/
- "0001": "Marché des Prés", "0002": "Primeur du Coin", "0003": "Alimentation de la Vallée", "0004": "Épicerie du Nord", "0005": "Épicerie du Village-Exemple",
+ "0001": "Marché des Prés", "0002": "Alimentation de la Vallée", "0003": "Primeur du Coin", "0004": "Épicerie du Nord", "0005": "Épicerie de Ville-Exemple",
  "0006": "Épicerie de la Place", "0007": "Pharmacie du Marché", "0008": "Pharmacie du Soleil", "0009": "Pharmacie du Village-Exemple", "0010": "Boulangerie de l’Union",
  "0011": "Boulangerie du Marché", "0012": "Boulangerie de la Paix", "0013": "Boulangerie de la Rivière", "0014": "Boulangerie de la Rivière", "0015": "Boulangerie de la Rivière",
  "0016": "Boulangerie Croûte Dorée", "0017": "Boulangerie Croûte Dorée", "0018": "Pâtisserie des Chênes", "0019": "Boulangerie de la Colline", "0020": "Boucherie de Ville-Exemple",

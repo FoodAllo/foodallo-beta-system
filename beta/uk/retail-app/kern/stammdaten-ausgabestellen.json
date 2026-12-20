@@ -84,7 +84,7 @@
     {
       "ausgabestelle_id": "FA-R-14729140-0005",
       "ags": "14729140",
-      "name": "Сільська крамниця",
+      "name": "Крамниця Зразкового",
       "ortsteil": "Зразківка",
       "ortsteil_quelle": "grundlagen_8_1",
       "typ": "supermarket",
@@ -101,7 +101,7 @@
         "ort": "Зразкове",
         "ortsteil": "Зразківка"
       },
-      "anzeigename": "Крамниця Зразківки"
+      "anzeigename": "Крамниця Зразкового"
     },
     {
       "ausgabestelle_id": "FA-R-14729140-0006",
