@@ -1,0 +1,69 @@
+// FoodAllo demo APKs: Trusted Web Activity (Chrome) pointing at the live demo apps on demo.foodallo.com.
+// One APK per app and language (10 in total). Signing: self-generated keystore OUTSIDE the repository (FA_KEYSTORE, FA_KS_PASS).
+plugins { id 'com.android.application' }
+
+def HOST = 'demo.foodallo.com'
+// lang: [path prefix, label customer, label retail]
+def LANGS = [
+    de: ['de', 'FoodAllo Customer (Demo)', 'FoodAllo Retail (Demo)'],
+    en: ['en', 'FoodAllo Customer (Demo)', 'FoodAllo Retail (Demo)'],
+    ar: ['ar', 'FoodAllo Customer (عرض تجريبي)', 'FoodAllo Retail (عرض تجريبي)'],
+    fr: ['fr', 'FoodAllo Customer (Démo)', 'FoodAllo Retail (Démo)'],
+    uk: ['uk', 'FoodAllo Customer (Демо)', 'FoodAllo Retail (Демо)'],
+]
+// app: [status bar colour, background colour for the launcher icon]
+def APPS = [ customer: ['#e8963c'], retail: ['#1b5e20'] ]
+
+android {
+    namespace 'com.foodallo.demo.twa'
+    compileSdk 34
+    defaultConfig {
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0-demo'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('FA_KEYSTORE')) {
+                storeFile file(System.getenv('FA_KEYSTORE'))
+                storePassword System.getenv('FA_KS_PASS')
+                keyAlias 'foodallo-demo'
+                keyPassword System.getenv('FA_KS_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    flavorDimensions 'v'
+    productFlavors {
+        APPS.each { app, cfg ->
+            LANGS.each { lang, l ->
+                create(app + lang.capitalize()) {
+                    dimension 'v'
+                    applicationId "com.foodallo.demo.${app}.${lang}"
+                    manifestPlaceholders = [launchUrl: "https://${HOST}/${l[0]}/${app == 'customer' ? 'customer-app' : 'retail-app'}/"]
+                    resValue 'string', 'app_name', (app == 'customer' ? l[1] : l[2])
+                    resValue 'color', 'twa_status', cfg[0]
+                }
+            }
+        }
+    }
+    sourceSets {
+        APPS.each { app, cfg ->
+            LANGS.each { lang, l ->
+                "${app}${lang.capitalize()}" { res.srcDirs = ["src/${app}/res"] }
+            }
+        }
+    }
+    lint { checkReleaseBuilds false; abortOnError false }
+    packagingOptions { resources { excludes += ['META-INF/*.version'] } }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

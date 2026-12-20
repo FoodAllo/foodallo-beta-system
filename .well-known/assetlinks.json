@@ -1,0 +1,122 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.customer.de",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.customer.en",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.customer.ar",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.customer.fr",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.customer.uk",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.retail.de",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.retail.en",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.retail.ar",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.retail.fr",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.foodallo.demo.retail.uk",
+      "sha256_cert_fingerprints": [
+        "98:1A:19:30:5B:3D:53:D7:4D:59:D3:2D:60:42:CB:57:DD:A1:8C:A7:6B:92:19:54:84:3C:AF:77:13:6B:AC:D2"
+      ]
+    }
+  }
+]

@@ -1,6 +1,6 @@
-var CACHE = "foodallo-retail-ar-1";   // ar-1: Arabic Retail App (RTL), own scope beta/ar/retail-app/, own cache; sync via /ar/v1/ is never cached
+var CACHE = "foodallo-retail-ar-2";   // ar-1: Arabic Retail App (RTL), own scope beta/ar/retail-app/, own cache; sync via /ar/v1/ is never cached
 var HUELLE = [
-  "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/retail.js", "./js/scanner.js", "./js/app.js", "./js/vendor/zxing-library-0.23.0.min.js",
+  "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/retail.js", "./js/scanner.js", "./js/app.js", "./js/installieren.js", "./js/vendor/zxing-library-0.23.0.min.js",
   "./daten/artikel.json", "kern/stammdaten-ausgabestellen.json", "./daten/demo-gutscheine.json", "./daten/anfangsbestand.jsonl", "./daten/demo-rezeptnachweise.json", "./daten/demo-personen.json", "./daten/desktop-karten.json", "./daten/melderegister-zuordnung.json", "data/melderegister/melderegister_sampletown.json",
   "kern/foodallo_kern.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-192.png", "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon.ico", "./icons/favicon-32.png", "./icons/favicon-48.png",

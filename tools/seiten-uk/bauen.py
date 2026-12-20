@@ -144,6 +144,11 @@ SEITEN = {
   ('<p class="fine">The Desktop runs in the browser and reads the shared synchronisation on the demo server (fictional data).</p>', '<p class="fine">Desktop працює у браузері та зчитує спільну синхронізацію демо-сервера (вигадані дані).</p>'),
  ],
 }
+# Install section (PWA button, Android APK, iPhone instructions): blocks come from tools/apk-android/installblock.py (English source -> own language)
+sys.path.insert(0, os.path.join(ROOT, "tools", "apk-android"))
+import installblock as IB
+for _a, _n in (("customer", "customer-app.html"), ("retail", "retail-app.html")): SEITEN[_n].append((IB.erklaerblock("en", _a), IB.erklaerblock("uk", _a)))
+INDEX.append((IB.startzeile("en"), IB.startzeile("uk")))
 os.makedirs(UK, exist_ok=True)
 s = open(os.path.join(EN, "index.html"), encoding="utf-8").read()
 s = ersetze("index.html", ersetze("index.html", s, SPRACHE), INDEX)
