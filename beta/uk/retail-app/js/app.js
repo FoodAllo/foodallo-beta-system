@@ -31,7 +31,7 @@
   var demo = null, demoNamen = [];
   var fremdKarten = [], laufzeitEreignisse = [], laufzeitGutscheine = {}, gescanntJeBuchung = {};
 
-  var EINHEIT = { kg: "kg", L: "litres", rolle: "рул.", IE: "од.", pack: "уп." };
+  var EINHEIT = { kg: "кг", L: "л", rolle: "рул.", IE: "од.", pack: "уп." };
   var EINHEIT_1 = { rolle: "рул.", pack: "уп.", IE: "од." };
   var SCHRITT = { kg: 0.5, L: 0.5, rolle: 1, IE: 100, pack: 1 };
   var TYP = { supermarket: "Супермаркет", convenience: "Продуктова крамниця", pharmacy: "Аптека" };
