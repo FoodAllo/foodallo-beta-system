@@ -97,13 +97,39 @@
         <h2>Zum ersten Mal anmelden</h2>
         <p class="lede">Melden Sie sich hier an, wenn Sie die App zum ersten Mal nutzen. Die Pass- und Meldebehörde der Musterstadt prüft danach Ihre Identität. Erst dann erscheint Ihr Gutschein.</p>
         <form id="register-form">
-          <label for="reg-alter">Zu welcher Altersgruppe gehören Sie?</label>
-          <select id="reg-alter" required>
-            <option value="adult" selected>Erwachsene</option>
-            <option value="elderly">Ältere Menschen</option>
-            <option value="child">Kinder</option>
-            <option value="infant">Säuglinge</option>
-          </select>
+          <label for="reg-nachname">Name</label>
+          <input id="reg-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>
+
+          <label for="reg-vorname">Vorname</label>
+          <input id="reg-vorname" name="vorname" type="text" autocomplete="given-name" placeholder="z. B. Alex" required>
+
+          <label for="reg-geburtsdatum">Geburtsdatum</label>
+          <input id="reg-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+
+          <div class="reg-row-plz-ort">
+            <div>
+              <label for="reg-plz">PLZ</label>
+              <input id="reg-plz" name="plz" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="12345" required>
+            </div>
+            <div>
+              <label for="reg-wohnort">Wohnort</label>
+              <input id="reg-wohnort" name="wohnort" type="text" autocomplete="address-level2" placeholder="Musterstadt" required>
+            </div>
+          </div>
+
+          <label for="reg-ausweis">Personalausweisnummer</label>
+          <input id="reg-ausweis" name="personalausweisnummer" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. 123456" required>
+
+          <label for="reg-mail">Mailadresse</label>
+          <input id="reg-mail" name="mailadresse" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+
+          <label class="reg-check" for="reg-hat-angehoerige">
+            <input id="reg-hat-angehoerige" name="hat_angehoerige" type="checkbox">
+            <span>Beantragung für Familienangehörige/Kinder</span>
+          </label>
+
+          <div id="reg-angehoerige-liste" class="reg-angehoerige-liste" hidden></div>
+
           <label for="reg-kanal">Wie möchten Sie den Gutschein nutzen?</label>
           <select id="reg-kanal" required>
             <option value="app" selected>Mit dieser App</option>

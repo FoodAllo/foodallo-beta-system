@@ -298,8 +298,16 @@
   }
 
   function haushaltMitgliederHtml(person) {
-    if (!person || !person.haushalt_id || !Reg) return "";
-    var namen = Reg.anzeigenamenDerMitglieder(state.melderegister, person.haushalt_id);
+    if (!person || !person.haushalt_id) return "";
+    var namen = Reg ? Reg.anzeigenamenDerMitglieder(state.melderegister, person.haushalt_id) : [];
+    if (!namen.length && Array.isArray(person.angehoerige) && person.angehoerige.length) {
+      var eigen = ((person.vorname || "") + " " + (person.nachname || "")).trim();
+      if (eigen) namen.push(eigen);
+      person.angehoerige.forEach(function (a) {
+        var n = ((a.vorname || "") + " " + (a.nachname || "")).trim();
+        if (n) namen.push(n);
+      });
+    }
     return UI.renderHaushaltMitglieder(namen);
   }
 
@@ -938,11 +946,133 @@
     showView("login");
   }
 
+  function altersgruppeAusGeburt(iso) {
+    if (Reg && typeof Reg.altersgruppeAusGeburtsdatum === "function") {
+      return Reg.altersgruppeAusGeburtsdatum(iso, new Date());
+    }
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "adult";
+    var geb = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var t = new Date();
+    var jahre = t.getFullYear() - geb.getFullYear();
+    var noch = new Date(t.getFullYear(), geb.getMonth(), geb.getDate());
+    if (t < noch) jahre -= 1;
+    if (jahre < 1) return "infant";
+    if (jahre < 18) return "child";
+    if (jahre >= 65) return "elderly";
+    return "adult";
+  }
+
+  function baueAngehoerigeBlock(idx) {
+    var fs = document.createElement("fieldset");
+    fs.className = "reg-angehoerige-block";
+    fs.setAttribute("data-angehoerige-index", String(idx));
+    var p = "reg-ang-" + idx + "-";
+    fs.innerHTML =
+      "<legend>Für wen:</legend>" +
+      '<label for="' + p + 'nachname">Name</label>' +
+      '<input id="' + p + 'nachname" name="angehoerige_' + idx + '_nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>' +
+      '<label for="' + p + 'vorname">Vorname</label>' +
+      '<input id="' + p + 'vorname" name="angehoerige_' + idx + '_vorname" type="text" autocomplete="given-name" placeholder="z. B. Kim" required>' +
+      '<label for="' + p + 'geburtsdatum">Geburtsdatum</label>' +
+      '<input id="' + p + 'geburtsdatum" name="angehoerige_' + idx + '_geburtsdatum" type="date" autocomplete="bday" required>' +
+      '<label for="' + p + 'ausweis">Personal-/Kinderausweisnummer</label>' +
+      '<input id="' + p + 'ausweis" name="angehoerige_' + idx + '_ausweis" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. 654321" required>' +
+      '<div class="reg-row-plz-ort">' +
+        '<div>' +
+          '<label for="' + p + 'plz">PLZ</label>' +
+          '<input id="' + p + 'plz" name="angehoerige_' + idx + '_plz" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="12345" required>' +
+        '</div>' +
+        '<div>' +
+          '<label for="' + p + 'wohnort">Wohnort</label>' +
+          '<input id="' + p + 'wohnort" name="angehoerige_' + idx + '_wohnort" type="text" autocomplete="address-level2" placeholder="Musterstadt" required>' +
+        '</div>' +
+      '</div>' +
+      '<label class="reg-check reg-weitere-check" for="' + p + 'weitere">' +
+        '<input id="' + p + 'weitere" type="checkbox" class="reg-weitere-cb" data-angehoerige-weitere="' + idx + '">' +
+        '<span>weitere Familienangehörige/Kinder</span>' +
+      '</label>';
+    return fs;
+  }
+
+  function entferneAngehoerigeAb(abIdx) {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste) return;
+    var bloecke = liste.querySelectorAll(".reg-angehoerige-block");
+    for (var i = bloecke.length - 1; i >= 0; i--) {
+      var idx = Number(bloecke[i].getAttribute("data-angehoerige-index"));
+      if (idx >= abIdx) bloecke[i].remove();
+    }
+    if (!liste.querySelector(".reg-angehoerige-block")) {
+      liste.hidden = true;
+    }
+  }
+
+  function oeffneAngehoerigeBlock(idx) {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste) return;
+    liste.hidden = false;
+    if (!liste.querySelector('[data-angehoerige-index="' + idx + '"]')) {
+      liste.appendChild(baueAngehoerigeBlock(idx));
+    }
+  }
+
+  function resetRegisterForm() {
+    var form = $("#register-form");
+    if (form) form.reset();
+    var hat = $("#reg-hat-angehoerige");
+    if (hat) hat.checked = false;
+    entferneAngehoerigeAb(0);
+    setFormError("#reg-error", "");
+    var out = $("#reg-result");
+    if (out) out.hidden = true;
+  }
+
+  function leseAngehoerigeAusForm() {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste || liste.hidden) return [];
+    var bloecke = liste.querySelectorAll(".reg-angehoerige-block");
+    var res = [];
+    for (var i = 0; i < bloecke.length; i++) {
+      var idx = bloecke[i].getAttribute("data-angehoerige-index");
+      var p = "#reg-ang-" + idx + "-";
+      var nachname = String($(p + "nachname").value || "").trim();
+      var vorname = String($(p + "vorname").value || "").trim();
+      var geburtsdatum = String($(p + "geburtsdatum").value || "").trim();
+      var ausweisnummer = String($(p + "ausweis").value || "").trim();
+      var plz = String($(p + "plz").value || "").trim();
+      var wohnort = String($(p + "wohnort").value || "").trim();
+      res.push({
+        nachname: nachname,
+        vorname: vorname,
+        geburtsdatum: geburtsdatum,
+        ausweisnummer: ausweisnummer,
+        plz: plz,
+        wohnort: wohnort,
+        altersgruppe: altersgruppeAusGeburt(geburtsdatum)
+      });
+    }
+    return res;
+  }
+
   async function registerPerson() {
     var err = $("#reg-error");
     var out = $("#reg-result");
     err.hidden = true;
     out.hidden = true;
+    var nachname = String($("#reg-nachname").value || "").trim();
+    var vorname = String($("#reg-vorname").value || "").trim();
+    var geburtsdatum = String($("#reg-geburtsdatum").value || "").trim();
+    var plz = String($("#reg-plz").value || "").trim();
+    var wohnort = String($("#reg-wohnort").value || "").trim();
+    var ausweis = String($("#reg-ausweis").value || "").trim();
+    var mail = String($("#reg-mail").value || "").trim();
+    if (!nachname || !vorname || !geburtsdatum || !plz || !wohnort || !ausweis || !mail) {
+      setFormError("#reg-error", "Bitte füllen Sie alle Pflichtfelder aus.");
+      return;
+    }
+    var angehoerige = leseAngehoerigeAusForm();
+    var altersgruppe = altersgruppeAusGeburt(geburtsdatum);
     var n = nextPersonNumber();
     var num = String(n).padStart(6, "0");
     var ags = konfigurierteAgs();
@@ -951,13 +1081,26 @@
     var kanal = $("#reg-kanal").value;
     var flags = [];
     if (kanal === "papier") flags.push("no_digital");
-    if ($("#reg-alter").value === "elderly") flags.push("vulnerable");
+    if (altersgruppe === "elderly") flags.push("vulnerable");
+    var hhFlags = flags.slice();
+    if (hhFlags.indexOf("vulnerable") === -1 && angehoerige.some(function (a) { return a.altersgruppe === "elderly"; })) {
+      hhFlags.push("vulnerable");
+    }
     var jetzt = Store.nowIso();
+    var vollerName = (vorname + " " + nachname).trim();
     var person = {
       person_id: personId,
       haushalt_id: haushaltId,
       ags_wohnsitz: ags,
-      altersgruppe: $("#reg-alter").value,
+      altersgruppe: altersgruppe,
+      vorname: vorname,
+      nachname: nachname,
+      geburtsdatum: geburtsdatum,
+      plz: plz,
+      wohnort: wohnort,
+      personalausweisnummer: ausweis,
+      mailadresse: mail,
+      angehoerige: angehoerige,
       flags: flags,
       kanal: kanal,
       verifikation: {
@@ -966,23 +1109,25 @@
         verfahren: "synthetisch",
         zeit: jetzt
       },
-      anzeigename_demo: "Person " + num
+      anzeigename_demo: vollerName || ("Person " + num)
     };
     var haushalt = {
       haushalt_id: haushaltId,
       ags: ags,
       ags_wohnsitz: ags,
-      groesse: 1,
+      groesse: 1 + angehoerige.length,
       person_ids: [personId],
       mitglieder: [personId],
-      flags: flags.slice()
+      flags: hhFlags
     };
     state.haushalte.push(haushalt);
     mergeLocalPerson(person, num);
-    await Store.writeCustomerEreignis({
+    var ereignisPayload = {
       person: person,
       haushalt: haushalt
-    }, { optionen: (state.referenz && state.referenz.optionen) || {} });
+    };
+    if (angehoerige.length) ereignisPayload.angehoerige = angehoerige;
+    await Store.writeCustomerEreignis(ereignisPayload, { optionen: (state.referenz && state.referenz.optionen) || {} });
     await refreshLocalEvents();
     Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
     await enterApp(person);
@@ -1065,8 +1210,26 @@
     });
     $("#btn-logout").addEventListener("click", logout);
     $("#btn-register").addEventListener("click", function () {
+      resetRegisterForm();
       showView("register");
     });
+    var hatAng = $("#reg-hat-angehoerige");
+    if (hatAng) {
+      hatAng.addEventListener("change", function () {
+        if (hatAng.checked) oeffneAngehoerigeBlock(0);
+        else entferneAngehoerigeAb(0);
+      });
+    }
+    var angListe = $("#reg-angehoerige-liste");
+    if (angListe) {
+      angListe.addEventListener("change", function (ev) {
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains("reg-weitere-cb")) return;
+        var idx = Number(t.getAttribute("data-angehoerige-weitere"));
+        if (t.checked) oeffneAngehoerigeBlock(idx + 1);
+        else entferneAngehoerigeAb(idx + 1);
+      });
+    }
     $("#btn-eid").addEventListener("click", function () {
       var n = $("#eid-standin");
       if (n) n.textContent = UI.eidStandinHinweis();

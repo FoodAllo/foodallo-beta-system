@@ -220,7 +220,9 @@
       var ev = l[i];
       if (ev.typ === "PERSON_REGISTERED" && ev.payload && ev.payload.person && ev.payload.person.person_id === pid) {
         var schalter = ev.payload.kanal === "papier";
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: ev.payload.person.altersgruppe, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        var p = ev.payload.person;
+        var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -756,7 +758,16 @@
       "<dt>Haushalt</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + " Person" + (hh.groesse === 1 ? "" : "en") + "</dd>" +
       "<dt>Stellung im Haushalt</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
       "<dt>Prüfweg</dt><dd>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</dd>" +
-      "<dt>Bezugsweg</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd></dl></div></div>";
+      "<dt>Bezugsweg</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd>" +
+      (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Angabe Antragsteller</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
+      (a && a.person && a.person.geburtsdatum ? "<dt>Geburtsdatum (Antrag)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
+      (a && a.person && (a.person.plz || a.person.wohnort) ? "<dt>Wohnort (Antrag)</dt><dd>" + esc(((a.person.plz || "") + " " + (a.person.wohnort || "")).trim()) + "</dd>" : "") +
+      (a && a.person && a.person.personalausweisnummer ? "<dt>Personalausweis (Antrag)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
+      (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
+      "</dl></div></div>" +
+      (a && a.angehoerige && a.angehoerige.length ? "<h3>Mitbeantragte Familienangehörige/Kinder</h3><table><thead><tr><th>Name</th><th>Vorname</th><th>Geburtsdatum</th><th>Personal-/Kinderausweisnummer</th><th>PLZ / Wohnort</th><th>Altersgruppe</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
+        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(((m.plz || "") + " " + (m.wohnort || "")).trim() || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
+      }).join("") + "</tbody></table>" : "");
     h += "<h3>Abgleich</h3><table><tbody>" + abgleich(e).map(function (z) {
       return "<tr><td style='width:28px'>" + ergZeichen(z.erg) + "</td><td>" + esc(z.pruef) + "</td><td>" + esc(z.text) + "</td></tr>";
     }).join("") + "</tbody></table>";
