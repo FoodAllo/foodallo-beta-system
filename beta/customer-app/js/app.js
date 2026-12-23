@@ -1047,6 +1047,13 @@
     }
   }
 
+  function nutzungAnzeigen() {
+    var papier = !!($("#reg-kanal-papier") && $("#reg-kanal-papier").checked);
+    var sub = $("#reg-zustellung-wahl");
+    if (sub) sub.hidden = !papier;
+    if (papier && !document.querySelector('#register-form input[name="zustellung"]:checked') && $("#reg-zustellung-post")) $("#reg-zustellung-post").checked = true;
+  }
+
   function resetRegisterForm() {
     var form = $("#register-form");
     if (form) form.reset();
@@ -1058,6 +1065,7 @@
     var pinInp = $("#reg-eid-pin");
     if (pinWrap) pinWrap.hidden = true;
     if (pinInp) { pinInp.required = false; pinInp.value = ""; }
+    nutzungAnzeigen();
     var kommInp = $("#reg-kommune");
     if (kommInp) kommInp.value = "";
     entferneAngehoerigeAb(0);
@@ -1115,8 +1123,7 @@
       zustaendigeKommune = window.FoodAlloPlzOrt.ermittleKommune(plz, wohnort);
     }
     var eidVorhanden = !!($("#reg-eid-vorhanden") && $("#reg-eid-vorhanden").checked);
-    var zustEl = document.querySelector('#register-form input[name="zustellung"]:checked');
-    var zustellung = zustEl && zustEl.value === "abholung" ? "abholung" : "post";
+
     if (!nachname || !vorname || !geburtsdatum || !plz || !wohnort || !ausweis || !mail) {
       setFormError("#reg-error", "Bitte füllen Sie alle Pflichtfelder aus.");
       return;
@@ -1135,7 +1142,10 @@
     var ags = konfigurierteAgs();
     var personId = "FA-P-" + ags + "-" + num;
     var haushaltId = "FA-HH-" + ags + "-" + num;
-    var kanal = $("#reg-kanal").value;
+    var kanalEl = document.querySelector('#register-form input[name="kanal"]:checked');
+    var kanal = kanalEl && kanalEl.value === "papier" ? "papier" : "app";
+    var zustEl = document.querySelector('#register-form input[name="zustellung"]:checked');
+    var zustellung = kanal === "papier" ? (zustEl && zustEl.value === "abholung" ? "abholung" : "post") : null;
     var flags = [];
     if (kanal === "papier") flags.push("no_digital");
     if (altersgruppe === "elderly") flags.push("vulnerable");
@@ -1158,7 +1168,6 @@
       personalausweisnummer: ausweis,
       mailadresse: mail,
       eid_vorhanden: eidVorhanden,
-      zustellung: zustellung,
       zustaendige_kommune: zustaendigeKommune,
       angehoerige: angehoerige,
       flags: flags,
@@ -1171,6 +1180,7 @@
       },
       anzeigename_demo: vollerName || ("Person " + num)
     };
+    if (zustellung) person.zustellung = zustellung;
     var haushalt = {
       haushalt_id: haushaltId,
       ags: ags,
@@ -1187,7 +1197,7 @@
       haushalt: haushalt
     };
     if (angehoerige.length) ereignisPayload.angehoerige = angehoerige;
-    ereignisPayload.zustellung = zustellung;
+    if (zustellung) ereignisPayload.zustellung = zustellung;
     await Store.writeCustomerEreignis(ereignisPayload, { optionen: (state.referenz && state.referenz.optionen) || {} });
     await refreshLocalEvents();
     Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
@@ -1315,6 +1325,7 @@
         showView("login");
       });
     }
+    ["#reg-kanal-app", "#reg-kanal-papier"].forEach(function (s) { var el = $(s); if (el) el.addEventListener("change", nutzungAnzeigen); });
     var eidCbBind = $("#reg-eid-vorhanden");
     if (eidCbBind) {
       eidCbBind.addEventListener("change", function () {

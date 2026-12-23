@@ -510,3 +510,7 @@ html.lk-gross-offen, html.lk-gross-offen body { overflow: hidden; }
 .reg-erklaerung { margin: 0.9rem 0 0.4rem; padding: 0.75rem 0.9rem; border-left: 4px solid var(--orange); border-radius: 10px; background: var(--orange-soft); font-size: 0.88rem; color: var(--ink); }
 .reg-erklaerung h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
 .reg-erklaerung p { margin: 0.3rem 0 0; }
+
+.reg-zustellung-sub { border: 0; border-left: 3px solid var(--orange-line); margin: 0.5rem 0 0 0.9rem; padding: 0 0 0 0.75rem; min-width: 0; }
+.reg-zustellung-sub[hidden] { display: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

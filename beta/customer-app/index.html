@@ -136,23 +136,28 @@
 
           <div id="reg-angehoerige-liste" class="reg-angehoerige-liste" hidden></div>
 
-          <fieldset class="reg-zustellung">
-            <legend>Wie möchten Sie Lebensmittelkarte und Sicherheitscode erhalten?</legend>
-            <label class="reg-check" for="reg-zustellung-post">
-              <input id="reg-zustellung-post" type="radio" name="zustellung" value="post" checked>
-              <span>Per Post zusenden (zwei getrennte Briefe)</span>
+          <fieldset class="reg-zustellung" id="reg-nutzung">
+            <legend>Wie möchten Sie FoodAllo künftig nutzen?</legend>
+            <label class="reg-check" for="reg-kanal-app">
+              <input id="reg-kanal-app" type="radio" name="kanal" value="app" checked>
+              <span>Als App</span>
             </label>
-            <label class="reg-check" for="reg-zustellung-abholung">
-              <input id="reg-zustellung-abholung" type="radio" name="zustellung" value="abholung">
-              <span>Persönlich bei der Kommune abholen</span>
+            <label class="reg-check" for="reg-kanal-papier">
+              <input id="reg-kanal-papier" type="radio" name="kanal" value="papier">
+              <span>Als gedruckte Lebensmittelkarte</span>
             </label>
+            <fieldset class="reg-zustellung-sub" id="reg-zustellung-wahl" hidden>
+              <legend class="visually-hidden">Wie erhalten Sie die gedruckte Lebensmittelkarte?</legend>
+              <label class="reg-check" for="reg-zustellung-abholung">
+                <input id="reg-zustellung-abholung" type="radio" name="zustellung" value="abholung">
+                <span>Abholung in der Kommune</span>
+              </label>
+              <label class="reg-check" for="reg-zustellung-post">
+                <input id="reg-zustellung-post" type="radio" name="zustellung" value="post" checked>
+                <span>Zustellung per Post</span>
+              </label>
+            </fieldset>
           </fieldset>
-
-          <label for="reg-kanal">Wie möchten Sie den Gutschein nutzen?</label>
-          <select id="reg-kanal" required>
-            <option value="app" selected>Mit dieser App</option>
-            <option value="papier">Mit einer Lebensmittelkarte (auf Papier)</option>
-          </select>
           <button type="submit" class="btn primary">Anmeldung absenden</button>
         </form>
         <div class="reg-erklaerung" id="reg-erklaerung">
