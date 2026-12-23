@@ -183,7 +183,7 @@
   var TYP_DE = {
     supermarket: "Supermarkt", convenience: "Lebensmittelgeschäft", pharmacy: "Apotheke", bakery: "Bäckerei",
     butcher: "Fleischerei", farm: "Hofladen", beverages: "Getränkemarkt", chemist: "Drogerie", kiosk: "Kiosk",
-    wholesale: "Großhandel", sonstige: "Sonstige"
+    wholesale: "Großhandel", sonstige: "Sonstige", fuel: "Tankstelle"
   };
   function typLabel(t) { return TYP_DE[t] || "Sonstige"; }
   function log() { return window.EREIGNISLOG || []; }
@@ -1304,6 +1304,21 @@
   }
 
   /* ---------- Bestände ---------- */
+  /* Kraft- und Brennstoffe auf den Ebenen oberhalb der Kommune: Summe über die Tankstellen (Kennung der Ausgabestelle),
+     Stufe wie auf kommunaler Ebene (Beispiel-Tagesbedarf 800 Liter je Sorte und Tankstelle), Retail-Bewegungen eingerechnet. */
+  var KRAFTSTOFF_ARTIKEL = ["benzin", "diesel"];
+  function kraftstoffAggregat(id) {
+    var summe = 0, n = 0, stellen = {};
+    bestaendeAkt().forEach(function (b) {
+      var st = stelleById(b.ausgabestelle_id);
+      if (b.artikel_id !== id || !st || st.aktiv === false) return;
+      summe += Number(b.menge) || 0; if (!stellen[b.ausgabestelle_id]) { stellen[b.ausgabestelle_id] = 1; n++; }
+    });
+    summe = r3(summe);
+    var tag = KRAFTSTOFF_TAG[id] * Math.max(1, n), rw = tag > 0 ? summe / tag : null;
+    var stufe = summe <= 0 ? "leer" : rw != null && rw < 1.5 ? "krit" : rw != null && rw < 3 ? "gering" : "ok";
+    return { summe: summe, n: n, rw: rw, stufe: stufe, ausgegeben: retailAusgabeSumme(id) };
+  }
   function renderBestaende(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("Bestände", esc(d.name) + " · " + d.gebiet + " · Szenariodaten");
@@ -1314,14 +1329,20 @@
       var a = artikel(id), rw = reichweite(id);
       html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : fmtZahl(rw, 1) + " Tage") + "</td></tr>";
     });
-    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>Übrige Gebiete: keine Daten.</p>" : "") + "<p class='hinweis'>Bestände sind Szenariodaten, keine Inventur. Keine Lagerorte. Ausgaben, Stornos, Wareneingänge und Bestandskorrekturen der Retail App sind eingerechnet; der Anfangsbestand der Retail App entspricht diesen Szenariobeständen.</p></div>";
+    KRAFTSTOFF_ARTIKEL.forEach(function (id) {
+      var a = artikel(id), k = kraftstoffAggregat(id);
+      if (!k.n) return;
+      html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + " <span class='klein'>(Kraft- und Brennstoffe, Tankstellen: " + k.n + ")</span></td><td class='num engpass-" + k.stufe + "' data-stufe='" + k.stufe + "'>" + esc(K.fmtMenge(k.summe, a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(k.ausgegeben, a.einheit)) + "</td><td class='num'>" + (k.rw == null ? "—" : fmtZahl(k.rw, 1) + " Tage") + "</td></tr>";
+    });
+    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>Übrige Gebiete: keine Daten.</p>" : "") + "<p class='hinweis'>Bestände sind Szenariodaten, keine Inventur. Keine Lagerorte. Ausgaben, Stornos, Wareneingänge und Bestandskorrekturen der Retail App sind eingerechnet; der Anfangsbestand der Retail App entspricht diesen Szenariobeständen.</p><p class='hinweis'>Kraft- und Brennstoffe (Benzin, Diesel): Summe der Tankstellen im Gebiet, farbig markiert wie auf kommunaler Ebene: ohne Bestand oder Reichweite unter 1,5 Tagen (rot), Reichweite unter 3 Tagen (gelb), ausreichende Menge (grün). Reichweite: Bestand geteilt durch den Beispiel-Tagesbedarf von 800 Litern je Sorte und Tankstelle. Einzelne Tankstellen werden auf dieser Ebene nicht angezeigt.</p></div>";
     if (r.aggregationsebene === "gemeinde") {
       html += "<div class='karte'><h2>Nach Art der Ausgabestelle (Musterstadt)</h2><table><thead><tr><th>Art</th><th>Ware</th><th class='num'>Bestand</th></tr></thead><tbody>";
-      ["supermarket", "convenience", "pharmacy"].forEach(function (typ) {
-        BESTAND_ARTIKEL.forEach(function (id) {
+      ["supermarket", "convenience", "pharmacy", "fuel"].forEach(function (typ) {
+        (typ === "fuel" ? KRAFTSTOFF_ARTIKEL : BESTAND_ARTIKEL).forEach(function (id) {
           var s = 0, n = 0;
           bestaendeAkt().forEach(function (b) { var st = stelleById(b.ausgabestelle_id); if (st && st.typ === typ && b.artikel_id === id) { s += Number(b.menge); n++; } });
-          if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
+          if (n && typ === "fuel") { var kf = kraftstoffAggregat(id); html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num engpass-" + kf.stufe + "' data-stufe='" + kf.stufe + "'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>"; }
+          else if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
         });
       });
       html += "</tbody></table></div>";

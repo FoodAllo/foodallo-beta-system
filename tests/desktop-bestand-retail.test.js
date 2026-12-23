@@ -58,7 +58,7 @@ async function tabellen(p) {
     await gehe('ausgabestellen'); const s1 = (await sum()).reduce((a, x) => a + (isNaN(zahl(x)) ? 0 : zahl(x)), 0);
     ok(sp + ': Ausgabestellen: Summe Weizenmehl +4 wie Übersicht', nah(s1 - s0, 4), s0 + ' -> ' + s1);
     await gehe('bestaende'); const bt = await p.evaluate(() => [...document.querySelectorAll('#bestand-tabelle tbody tr')].map(r => [...r.cells].map(c => c.textContent.trim())));
-    ok(sp + ': Bestände-Tabelle gleich wie Übersicht (Bestand und Ausgegeben)', bt.length === 5 && bt.every((r, i) => nah(zahl(r[2]), v1[i].best) && nah(zahl(r[3]), v1[i].aus)), JSON.stringify(bt).slice(0, 300));
+    ok(sp + ': Bestände-Tabelle gleich wie Übersicht (Bestand und Ausgegeben)', (sp === 'de' ? bt.length === 7 && bt.slice(5).every(r => r.length === 5) : bt.length === 5) && bt.slice(0, 5).every((r, i) => nah(zahl(r[2]), v1[i].best) && nah(zahl(r[3]), v1[i].aus)) /* de: dazu Benzin und Diesel (Kraft- und Brennstoffe) */, JSON.stringify(bt).slice(0, 300));
     await gehe('uebersicht'); if (sp === 'de' || sp === 'ar') await p.screenshot({ path: out + '/' + label + '-' + sp + '-uebersicht.png', fullPage: true });
     ok(sp + ': keine Skriptfehler', errs.length === 0, errs.join('; '));
     await c.close();
