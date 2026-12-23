@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v45";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v46";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -823,6 +823,45 @@
     return { ok: true };
   }
 
+  function ereignisStelle(e) {
+    var p = e.payload || {};
+    if (e.typ === "REDEMPTION_REVERSED") {
+      var bid = p.buchung_id;
+      for (var i = 0; i < ereignisse.length; i++) {
+        var q = ereignisse[i], b = q.payload && q.payload.ausgabebuchung;
+        if (q.typ === "REDEMPTION_POSTED" && b && b.buchung_id === bid) return b.ausgabestelle_id;
+      }
+      return null;
+    }
+    return (p.ausgabebuchung && p.ausgabebuchung.ausgabestelle_id) || (p.wareneingang && p.wareneingang.ausgabestelle_id) || p.ausgabestelle_id || null;
+  }
+  /* Noch nicht als PDF gespeicherte eigene Ereignisse nur dieser Ausgabestelle */
+  function offeneBuchungenStelle(astId) {
+    return offeneBuchungen().filter(function (e) { return ereignisStelle(e) === astId; });
+  }
+  /* Kraftstoffbuchungen der Tankstelle (eigener Gerätespeicher), noch nicht als PDF gespeichert.
+     Storno einer schon gespeicherten Buchung kommt als eigene Zeile „Stornierung“ dazu. */
+  function kraftstoffOffen(astId, exp) {
+    if (!KS || astId !== KS.TANK || !KS.exportListe) return { zeilen: [], ids: [], anzahl: 0 };
+    var zeilen = [], ids = [], anzahl = 0;
+    KS.exportListe().forEach(function (x) {
+      if (x.art === "kraftstoff") {
+        var neu = !exp[x.ereignis_id], stornoNeu = x.storniert && x.storno_ereignis_id && !exp[x.storno_ereignis_id];
+        if (neu) {
+          zeilen.push({ art: "kraftstoff", zeit: x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", buchung_id: x.buchung_id, storniert: !!x.storniert, hinweis: x.storniert ? x.storno_grund : null, ast_id: astId });
+          ids.push(x.ereignis_id); anzahl++;
+          if (x.storniert && x.storno_ereignis_id) ids.push(x.storno_ereignis_id);
+        } else if (stornoNeu) {
+          zeilen.push({ art: "storno", zeit: x.storno_zeit || x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", buchung_id: x.buchung_id, hinweis: x.storno_grund || "", ast_id: astId });
+          ids.push(x.storno_ereignis_id); anzahl++;
+        }
+      } else if (!exp[x.ereignis_id]) {
+        zeilen.push({ art: x.art, zeit: x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", hinweis: x.hinweis, ast_id: astId });
+        ids.push(x.ereignis_id); anzahl++;
+      }
+    });
+    return { zeilen: zeilen, ids: ids, anzahl: anzahl };
+  }
   function offeneBuchungen() {
     var exp = ladeJson(EXPORTIERT, {});
     return R.eigeneEreignisse(teileDemo(ereignisse).normal).filter(function (e) { return !e.zeit_empfang && !exp[e.ereignis_id]; });
@@ -1484,11 +1523,10 @@
   function namenNeu() { var imp = ladeJson(NAMEN, []); namen = baueNamen(register.concat(imp).concat(demoNamen), zuordnung.concat(imp)); }
 
   function zeigeEinstellungen() {
-    var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = offeneBuchungen().length, n = Object.keys(namen).length;
+    var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = schicht ? offeneBuchungenStelle(schicht.ast).length + kraftstoffOffen(schicht.ast, ladeJson(EXPORTIERT, {})).anzahl : 0;
     $("e-ast").innerHTML = "<strong>" + esc(stellenName(a)) + "</strong>";
     $("e-adresse").textContent = (TYP[a.typ] || "Ausgabestelle") + " · " + adresse(a) + " · Schicht seit " + uhrzeit(schicht.beginn) + " Uhr";
     $("e-sync").textContent = (ab ? "Letzter Abgleich: " + zeitText(ab) : "Noch nicht abgeglichen") + " · " + (offen ? offen + (offen === 1 ? " Buchung" : " Buchungen") + " noch nicht als PDF gespeichert" : "alle Buchungen als PDF gespeichert");
-    $("e-einwohner-stand").textContent = register.length ? "Melderegister: " + register.length + " Einträge, davon " + n + " einem Haushalt zugeordnet." : "Kein Melderegister geladen – Namen erscheinen als „Name nicht hinterlegt“.";
   }
 
   function abgleichen(still) {
@@ -1510,17 +1548,18 @@
 
   /* PDF export only (no JSONL/CSV/blob in a foreign format): list of the transactions not yet saved, laid out like the transactions screen.
      PDF writer: js/pdfexport.js (FAPdf); download as application/pdf with the extension .pdf. */
-  var PDF_T = {"titel":"Buchungen dieses Geräts","ast":"Ausgabestelle","erstellt":"Erstellt am","spalten":["Datum und Uhrzeit","Vorgang","Artikel","Menge","Beleg","Hinweis","Ausgabestelle"],"storno":"storniert","stornoZeile":"Stornierung","auf":"auf","seite":"Seite {n} von {m}","fuss":"FoodAllo Retail App · Demonstration mit fiktiven Daten","summe1":"1 Buchung","summeN":"Buchungen","schluss":"Die Buchungen bleiben zusätzlich auf diesem Gerät gespeichert.","datei":"foodallo-buchungen-","msg":["Buchung","Buchungen","als PDF gespeichert.","Das PDF liegt in den Downloads des Geräts. In dieser Beta wird es von keiner anderen Stelle eingelesen. Die Buchungen bleiben zusätzlich auf diesem Gerät gespeichert."]};
-  function pdfZeilen(offen) {
+  var PDF_T = {"titel":"Buchungen der Ausgabestelle","ast":"Ausgabestelle","erstellt":"Erstellt am","spalten":["Datum und Uhrzeit","Vorgang","Artikel","Menge","Beleg","Hinweis","Ausgabestelle"],"storno":"storniert","stornoZeile":"Stornierung","auf":"auf","seite":"Seite {n} von {m}","fuss":"FoodAllo Retail App · Demonstration mit fiktiven Daten","summe1":"1 Buchung","summeN":"Buchungen","schluss":"Die Buchungen bleiben zusätzlich auf diesem Gerät gespeichert.","datei":"foodallo-buchungen-","msg":["Buchung","Buchungen","als PDF gespeichert.","Das PDF liegt in den Downloads des Geräts. In dieser Beta wird es von keiner anderen Stelle eingelesen. Die Buchungen bleiben zusätzlich auf diesem Gerät gespeichert."]};
+  function pdfZeilen(offen, zusatz) {
     var ids = {}, zeilen = [], gesehen = {};
     offen.forEach(function (e) { var p = e.payload || {}; var id = (p.ausgabebuchung && p.ausgabebuchung.ausgabestelle_id) || (p.wareneingang && p.wareneingang.ausgabestelle_id) || p.ausgabestelle_id; if (id) ids[id] = true; });
     Object.keys(ids).forEach(function (id) { R.journal(zustand, offen, id).forEach(function (e) { e.ast_id = id; if (e.buchung_id) gesehen[e.buchung_id] = true; zeilen.push(e); }); });
     offen.forEach(function (e) { var p = e.payload || {}; if (e.typ === "REDEMPTION_REVERSED" && !gesehen[p.buchung_id]) zeilen.push({ art: "storno", zeit: e.zeit_ereignis, buchung_id: p.buchung_id, hinweis: p.begruendung || "", ast_id: null }); });
+    (zusatz || []).forEach(function (z) { if (z.ast_id) ids[z.ast_id] = true; zeilen.push(z); });
     zeilen.sort(function (a, b) { return Date.parse(a.zeit) - Date.parse(b.zeit); });
     return { ids: Object.keys(ids), zeilen: zeilen };
   }
-  function pdfBlob(offen) {
-    var d = pdfZeilen(offen), mehrere = d.ids.length > 1, T = PDF_T;
+  function pdfBlob(offen, zusatz, astId) {
+    var d = pdfZeilen(offen, zusatz), mehrere = d.ids.length > 1, T = PDF_T;
     var sp = [{ t: T.spalten[0], b: 2.7 }, { t: T.spalten[1], b: 2.8 }, { t: T.spalten[2], b: 3 }, { t: T.spalten[3], b: 1.7, a: "r" }, { t: T.spalten[4], b: 1.2 }, { t: T.spalten[5], b: 2.6 }];
     if (mehrere) sp.push({ t: T.spalten[6], b: 2.4 });
     var zeilen = d.zeilen.map(function (e) {
@@ -1533,67 +1572,26 @@
     });
     var namen = d.ids.map(function (id) { return zustand.ausgabestellen[id] ? stellenName(zustand.ausgabestellen[id]) : ""; }).filter(Boolean);
     var jetzt = K.zeitBerlin(), kopf = [];
+    if (!mehrere && !namen.length && astId && zustand.ausgabestellen[astId]) namen = [stellenName(zustand.ausgabestellen[astId])];
     if (!mehrere && namen.length) kopf.push(T.ast + ": " + namen[0]);
     kopf.push(T.erstellt + ": " + datumLang(jetzt) + " " + uhrzeit(jetzt));
     return FAPdf.erstellen({ titel: T.titel, kopf: kopf, spalten: sp, zeilen: zeilen, schluss: [zeilen.length === 1 ? T.summe1 : zeilen.length + " " + T.summeN, T.schluss], fuss: T.fuss, seite: T.seite, rtl: document.documentElement.dir === "rtl", sprache: document.documentElement.lang || "en" });
   }
   function exportieren() {
-    var offen = offeneBuchungen();
-    if (!offen.length) return meldung("e-meldung", ["Keine neuen Buchungen.", "Alle Buchungen dieses Geräts sind bereits als PDF gespeichert."], "ok");
+    if (!schicht || !schicht.ast) return meldung("e-meldung", ["Bitte zuerst eine Ausgabestelle wählen.", "Buchungen als PDF speichern ist nur möglich, solange eine Schicht an einer Ausgabestelle läuft."]);
+    var astId = schicht.ast, name = zustand.ausgabestellen[astId] ? stellenName(zustand.ausgabestellen[astId]) : "diese Ausgabestelle";
+    var offen = offeneBuchungenStelle(astId), expVor = ladeJson(EXPORTIERT, {}), kraft = kraftstoffOffen(astId, expVor);
+    var anzahl = offen.length + kraft.anzahl;
+    if (!anzahl) return meldung("e-meldung", ["Keine neuen Buchungen.", "Alle Buchungen von " + name + " sind bereits als PDF gespeichert."], "ok");
     var blob;
-    try { blob = pdfBlob(offen); } catch (err) { return meldung("e-meldung", [PDF_T.titel + ": PDF", String(err && err.message || err)]); }
-    FAPdf.speichern(blob, PDF_T.datei + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-"));
+    try { blob = pdfBlob(offen, kraft.zeilen, astId); } catch (err) { return meldung("e-meldung", ["Buchungen von " + name + ": PDF", String(err && err.message || err)]); }
+    FAPdf.speichern(blob, PDF_T.datei + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-"));
     var exp = ladeJson(EXPORTIERT, {});
-    offen.forEach(function (e) { exp[e.ereignis_id] = true; });
+    offen.forEach(function (e) { exp[e.ereignis_id] = true; });   // nur Ereignisse dieser Ausgabestelle
+    kraft.ids.forEach(function (id) { exp[id] = true; });
     localStorage.setItem(EXPORTIERT, JSON.stringify(exp));
     zeigeEinstellungen();
-    meldung("e-meldung", [offen.length + " " + (offen.length === 1 ? PDF_T.msg[0] : PDF_T.msg[1]) + " " + PDF_T.msg[2], PDF_T.msg[3]], "ok");
-  }
-
-  function einwohnerLaden(evt) {
-    var f = evt.target.files[0]; if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      try {
-        var liste = leseListe(rd.result);
-        if (!liste.length) throw new Error("leer");
-        localStorage.setItem(NAMEN, JSON.stringify(liste)); namenNeu();
-        meldung("e-meldung", ["Liste geladen: " + liste.length + " Einträge.", "Zugeordnete Namen erscheinen ab sofort bei „Wer holt ab?“."], "ok");
-      } catch (e) { meldung("e-meldung", ["Die Liste konnte nicht gelesen werden.", "Bitte die bereitgestellte Datei unverändert verwenden."]); }
-      evt.target.value = ""; zeigeEinstellungen();
-    };
-    rd.readAsText(f);
-  }
-
-  function zuruecksetzen() {
-    if (KS) KS.zuruecksetzen();
-    ereignisse = []; speichere(); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH);
-    neuBerechnen();
-    return startbestandSicherstellen();
-  }
-
-  function testdatenLaden() {
-    if (!confirm("Testdaten laden? Buchungen auf diesem Gerät werden gelöscht.")) return;
-    zuruecksetzen().then(function () { return abgleichen(true); }).then(function () {
-      var box = $("e-testcodes"); box.innerHTML = "";
-      var apo = istApotheke(), gs = zustand.gutscheine;
-      function knopf(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "zweit klein-knopf"; b.textContent = text; b.addEventListener("click", fn); box.appendChild(b); }
-      if (!apo) seedGutscheine.forEach(function (s) {
-        var g = gs[s.gutschein_id];
-        if (g.papierkarte_id) knopf("Testkarte " + kurzNr(g.papierkarte_id), function () { scanStarten("karte"); verarbeiteScan(g.papierkarte_id); });
-        else knopf("Testgutschein " + kurzNr(g.gutschein_id), function () { scanStarten("gutschein"); verarbeiteScan(g.gutschein_id); });
-      });
-      if (apo) testRezepte.forEach(function (t, i) {
-        knopf("Testrezept " + (i + 1) + " (" + String(t.bezeichnung || "").split(" ")[0] + ")", function () { rezeptStarten(); rezeptPruefen(t.token); });
-      });
-      kopf(); zeigeEinstellungen();
-      meldung("e-meldung", ["Testdaten geladen.", "Einen Testcode antippen, um einen Vorgang zu starten."], "ok");
-    });
-  }
-
-  function loeschen() {
-    if (!confirm("Alle Buchungen auf diesem Gerät löschen? Bereits als PDF gespeicherte Buchungen bleiben in diesem PDF erhalten.")) return;
-    zuruecksetzen().then(function () { $("e-testcodes").innerHTML = ""; zeigeEinstellungen(); meldung("e-meldung", ["Buchungen auf diesem Gerät gelöscht.", "Startbestände sind neu eingelesen."], "ok"); });
+    meldung("e-meldung", [anzahl + " " + (anzahl === 1 ? PDF_T.msg[0] : PDF_T.msg[1]) + " von " + name + " " + PDF_T.msg[2], PDF_T.msg[3]], "ok");
   }
 
   /* Startbestände (Szenario) einmalig je Ausgabestelle und Artikel, wenn noch kein Bestand vorhanden ist */
@@ -1733,9 +1731,6 @@
     $("e-schicht-ende").addEventListener("click", schichtBeenden);
     $("e-abgleich").addEventListener("click", function () { abgleichen(false); });
     $("e-export").addEventListener("click", exportieren);
-    $("e-einwohner").addEventListener("change", einwohnerLaden);
-    $("e-testdaten").addEventListener("click", testdatenLaden);
-    $("e-loeschen").addEventListener("click", loeschen);
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.FAScanner) {
       $("scan-kamera").hidden = false; $("rezept-kamera").hidden = false;
       $("scan-kamera").addEventListener("click", function () { kameraStart($("scan-eingabe"), verarbeiteScan, "scan-meldung"); });

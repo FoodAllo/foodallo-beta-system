@@ -162,7 +162,7 @@ async function lauf(br, bt, opts) {
   { // 14 Seite lädt ohne Server (Verbindung verweigert): Retail bucht weiter, keine Fehler
     const { c, p, errs } = await neu(b, 1, () => 'abbruch'); await warte(p);
     ok(T('14 Server nicht erreichbar: keine Seitenfehler, Oberfläche läuft'), errs.length === 0 && await p.isVisible('#s-schicht, #s-start, main')); 
-    ok(T('14 Fußzeile Version v45'), /Version v45/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
+    ok(T('14 Fußzeile Version v46'), /Version v46/.test(await p.textContent('.app-version')), await p.textContent('.app-version')); await c.close();
   }
   { // 15 sichtbarer Sendestatus (v38 / en-v3): offen = Banner + Knopf, offline = Hinweis mit Anzahl, alles gesendet = verborgen
     const { c, p, errs } = await neu(b, 2, () => 'abbruch'); await warte(p);

@@ -218,6 +218,18 @@
     });
     return liste;
   }
+  /* Für „Buchungen als PDF speichern“: eigene Kraftstoffbuchungen und -bewegungen mit ihren Ereigniskennungen */
+  function exportListe() {
+    var d = laden(), liste = [];
+    d.buchungen.forEach(function (b) {
+      liste.push({ art: "kraftstoff", zeit: b.zeit, artikel_id: b.artikel_id, menge: b.menge, buchung_id: b.buchung_id, ereignis_id: b.ereignis_id, ausgabestelle_id: b.ausgabestelle_id,
+        storniert: !!b.storniert, storno_grund: b.storno_grund || null, storno_zeit: b.storno_zeit || null, storno_ereignis_id: b.storno_ereignis_id || null });
+    });
+    d.bewegungen.forEach(function (w) {
+      liste.push({ art: w.typ === "wareneingang" ? "wareneingang" : "korrektur", zeit: w.zeit, artikel_id: w.artikel_id, menge: w.typ === "wareneingang" ? w.delta : w.menge_neu, ereignis_id: w.ereignis_id, ausgabestelle_id: w.ausgabestelle_id, hinweis: w.hinweis });
+    });
+    return liste;
+  }
   function zuruecksetzen() { try { localStorage.removeItem(KRAFT_SPEICHER); } catch (e) { /* ohne Speicher */ } }
 
   window.FAKraftstoff = {
@@ -225,6 +237,6 @@
     stammAnpassen: stammAnpassen, waehlbar: waehlbar, schichtGueltig: schichtGueltig, istTankstelle: istTankstelle, istKraftArtikel: istKraftArtikel,
     kartenEintrag: kartenEintrag, istKraftGutschein: istKraftGutschein, istKraftEintrag: istKraftEintrag, nachNeuBerechnen: nachNeuBerechnen,
     verbraucht: verbraucht, rest: rest, bestand: bestand, bestandMenge: bestandMenge, korbZeilen: korbZeilen, pruefeSumme: pruefeSumme,
-    buchen: buchen, stornieren: stornieren, bewegung: bewegung, journal: journal, zuruecksetzen: zuruecksetzen, gsId: gsId
+    buchen: buchen, stornieren: stornieren, bewegung: bewegung, journal: journal, exportListe: exportListe, zuruecksetzen: zuruecksetzen, gsId: gsId
   };
 })();
