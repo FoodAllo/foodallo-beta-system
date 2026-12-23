@@ -760,7 +760,8 @@
     if (!a) return null;
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode));
+      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+        state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
@@ -847,6 +848,101 @@
       mengenHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), für den ganzen Haushalt auf dieser Zusatzkarte." +
         (verfallen ? " Die Versorgungsstörung ist beendet, deshalb gilt diese Zusatzkarte nicht mehr." : ""),
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
+    });
+  }
+
+  /* Zusatzkarte Kraft- und Brennstoffe der Familie Becker (Auftrag David, 23.12.2026): analog zur Zusatzkarte Trinkwasser der
+     Familie Meier, gleiche Darstellung, gleicher Aufbau, direkt unter der Lebensmittelkarte. 50 Liter Benzin ODER Diesel je Woche,
+     nur an der Total-Tankstelle Musterstadt (FA-R-14729140-0029). Eigene Kartennummer im Demo-Nummernkreis der Familie Becker
+     (FA-PK-14729140-900002), Prüfziffer wie bei allen Karten (ISO 7064 Mod 97-10 über js/demokarte.js papierCode).
+     Kennungen wie in der Desktopversion (Commit 24b3303):
+       kartenart/anlass "kraftstoff", artikel_id "benzin" / "diesel" (gemeinsames Kontingent 50 Liter),
+       papierkarte_id FA-PK-14729140-900002, gutschein_id FA-V-<Montag>-900002, haushalt_id FA-HH-14729140-900001,
+       ausgabestelle_id FA-R-14729140-0029. Nur Anzeige in der Customer App; nichts wird in einen Log geschrieben. */
+  var KRAFT_BECKER = {
+    kartenart: "kraftstoff",
+    anlass: "kraftstoff",
+    papierkarte_id: "FA-PK-14729140-900002",
+    gutschein_endung: "900002",
+    artikel: ["benzin", "diesel", "kraftstoff"],
+    liter: 50,
+    ausgabestelle: { ausgabestelle_id: "FA-R-14729140-0029", name: "Total-Tankstelle Musterstadt", adresse: "Musterstraße 12, 12345 Musterstadt" }
+  };
+
+  /* Abholungen auf die Zusatzkarte Kraft- und Brennstoffe: Server/Abgleich (Format foodallo.abgleich.retail) und lokale
+     Retail-Einlösungen dieses Browsers, nur Einträge dieser Karte (gescannte papierkarte_id oder Gutschein -900002).
+     Benzin und Diesel zählen zusammen auf das gemeinsame Kontingent. */
+  function kraftAbgeholt(demo, periode) {
+    var summe = 0;
+    if (typeof Abgleich !== "undefined" && Abgleich) {
+      var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
+      /* Nur Buchungen der Total-Tankstelle (wie Desktopversion 24b3303; ohne angegebene Ausgabestelle zählt der Eintrag mit). */
+      liste = liste.filter(function (x) { return !x || !x.ausgabestelle_id || x.ausgabestelle_id === KRAFT_BECKER.ausgabestelle.ausgabestelle_id; });
+      var m = Abgleich.abgeholt(liste, {
+        haushaltId: demo.haushalt_id, papierkarteIds: [KRAFT_BECKER.papierkarte_id], artikelNur: KRAFT_BECKER.artikel,
+        gutscheinEndungen: [KRAFT_BECKER.gutschein_endung], periodeYmd: periode.start_ymd
+      });
+      KRAFT_BECKER.artikel.forEach(function (a) { summe += Number(m[a] || 0); });
+    }
+    var evs;
+    try { evs = JSON.parse(localStorage.getItem("foodallo.retail.ereignisse.v1") || "[]"); } catch (e) { evs = []; }
+    if (Array.isArray(evs)) {
+      var gid = "FA-V-" + periode.start_ymd + "-" + KRAFT_BECKER.gutschein_endung, buchungen = {}, storniert = {}, lokal = 0;
+      evs.forEach(function (ev) {
+        if (!ev || !ev.payload) return;
+        if (ev.typ === "REDEMPTION_REVERSED" && ev.payload.buchung_id) storniert[ev.payload.buchung_id] = true;
+        if (ev.typ !== "REDEMPTION_POSTED") return;
+        var b = ev.payload.ausgabebuchung;
+        if (!b || b.status === "storniert") return;
+        if (b.gutschein_id !== gid && b.papierkarte_id !== KRAFT_BECKER.papierkarte_id) return;
+        if (KRAFT_BECKER.artikel.indexOf(b.artikel_id) < 0) return;
+        var stelle = b.ausgabestelle_id || ev.ausgabestelle_id;
+        if (stelle && stelle !== KRAFT_BECKER.ausgabestelle.ausgabestelle_id) return;
+        buchungen[b.buchung_id || ev.ereignis_id] = b;
+      });
+      Object.keys(buchungen).forEach(function (id) { if (!storniert[id]) lokal += Number(buchungen[id].menge || 0); });
+      summe = Math.max(summe, lokal);
+    }
+    return Math.round(summe * 1000) / 1000;
+  }
+
+  /* Becker: unter „Wo Sie abholen können“ die Total-Tankstelle für die Zusatzkarte Kraft- und Brennstoffe ergänzen. */
+  function kraftStelleErgaenzen(html) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var ende = html.lastIndexOf("</ul></section>");
+    if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
+    var zusatz = "</ul><h3>Zusatzkarte Kraft- und Brennstoffe</h3>" +
+      "<p>Benzin oder Diesel der Zusatzkarte Kraft- und Brennstoffe bekommen Sie nur an dieser Tankstelle, nicht in Lebensmittelgeschäften oder Apotheken:</p>" +
+      "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>Tankstelle</span><br>" + stelle.adresse + "</li></ul>";
+    return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
+  }
+
+  function renderKraftZusatzkarte(demo, periode) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
+    var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
+    return DemoKarte.render({
+      demo: karte,
+      artikel: state.artikel,
+      periode: periode,
+      UI: UI,
+      zusatzkarte: true,
+      idSuffix: "-kraft",
+      titel: "Zusatzkarte Kraft- und Brennstoffe",
+      attribute: {
+        "data-kartenart": KRAFT_BECKER.kartenart,
+        "data-anlass": KRAFT_BECKER.anlass,
+        "data-papierkarte-id": KRAFT_BECKER.papierkarte_id,
+        "data-ausgabestelle-id": stelle.ausgabestelle_id
+      },
+      positionen: [{ artikel_id: "kraftstoff", bezeichnung: "Benzin ODER Diesel", einheit: "L", jeHinweis: "zusammen je Haushalt und Woche",
+        zugeteilt_max: KRAFT_BECKER.liter, eingeloest: abgeholt }],
+      metaZusatz: [{ dt: "Abholung und Einlösung", dd: "nur " + stelle.name + ", " + stelle.adresse + " – nicht in Lebensmittelgeschäften oder Apotheken" }],
+      abgeholtHinweis: "„Bereits abgeholt“ zeigt die Abholungen auf diese Zusatzkarte (Benzin und Diesel zusammen).",
+      mengenHinweis: "Sie erhalten 50 Liter Benzin ODER Diesel pro Woche, zusammen für den ganzen Haushalt auf dieser Zusatzkarte. " +
+        "Benzin und Diesel zählen zusammen: Insgesamt sind höchstens 50 Liter je Woche möglich.",
+      nutzungHinweis: "So nutzen Sie die Karte: Zeigen Sie die Karte an der " + stelle.name + " vor. Die Tankstelle scannt den Strichcode oder tippt die Kartennummer ein.",
+      schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration. Abholungen auf diese Karte bucht die Retail App nur auf dem jeweiligen Gerät, nicht im gemeinsamen Datenbestand."
     });
   }
 
@@ -949,7 +1045,10 @@
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
     });
+    var istBecker = state.demoKarte.familie === "Becker";
+    if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
+    if (istBecker) html = kraftStelleErgaenzen(html);
     $("#voucher-root").innerHTML = html;
     if (DemoKarte.anpassen) DemoKarte.anpassen($("#voucher-root"));
     if (DemoKarte.beobachten) DemoKarte.beobachten($("#voucher-root"));
