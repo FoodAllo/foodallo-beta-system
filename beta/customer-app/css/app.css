@@ -519,3 +519,7 @@ html.lk-gross-offen, html.lk-gross-offen body { overflow: hidden; }
 .reg-row-strasse { display: grid; grid-template-columns: 1fr 7.5rem; gap: 0.7rem; }
 .reg-row-strasse > div { min-width: 0; }
 @media (max-width: 420px) { .reg-row-strasse { grid-template-columns: 1fr 5.8rem; gap: 0.55rem; } }
+
+/* Hinweis gemeinsamer Haushalt */
+.reg-haushalt-hinweis { margin: 0.45rem 0 0.6rem; padding: 0.6rem 0.8rem; border-left: 4px solid var(--amber); border-radius: 10px; background: var(--amber-bg); color: var(--ink); font-size: 0.88rem; overflow-wrap: anywhere; }
+.reg-haushalt-hinweis strong { color: var(--amber); }
