@@ -178,17 +178,10 @@
     if (opts.begruessung) {
       html += "<p>" + escapeHtml(opts.begruessung) + ".</p>";
     }
-    if (opts.weg === "eid") {
-      html += "<p>Sie haben sich in einer Übung mit dem Online-Ausweis angemeldet. Es wurde kein echter Ausweis-Dienst aufgerufen.</p>";
-      html += "<p>Die Pass- und Meldebehörde der Musterstadt muss Ihre Identität noch bestätigen. Die App selbst bestätigt Ihre Identität nicht. Schauen Sie später noch einmal nach.</p>";
-    } else if (opts.weg === "meldebehoerde") {
-      html += "<p>Ihre Anmeldung ist gespeichert. Bitte gehen Sie zur Pass- und Meldebehörde der Musterstadt, Markt 13–15, 12345 Musterstadt, und lassen Sie Ihre Identität prüfen. Nehmen Sie ein Ausweisdokument mit.</p>";
-      html += "<p>Schauen Sie später noch einmal in die App. Sobald die Prüfung abgeschlossen ist, sehen Sie hier Ihren Gutschein.</p>";
-    } else {
-      html += "<p>Die Pass- und Meldebehörde der Musterstadt prüft gerade Ihre Identität.</p>";
-      html += "<p>Das kann etwas dauern. Schauen Sie später noch einmal nach.</p>";
-      html += "<p>Sobald die Prüfung abgeschlossen ist, sehen Sie hier Ihren Gutschein.</p>";
-    }
+    var kommune = String(opts.kommune || "").trim() || "Stadt Musterstadt";
+    html += "<p>Ihre Registrierung ist gespeichert und wird jetzt von Ihrer zuständigen Kommune (" + escapeHtml(kommune) + ") mit dem Melderegister abgeglichen.</p>";
+    html += "<p>Nach der Prüfung erhalten Sie Ihre Lebensmittelkarte und den Sicherheitscode getrennt – je nach Auswahl in zwei Briefen an Ihre Meldeadresse oder persönlich bei Ihrer Kommune gegen Vorlage eines Ausweisdokuments (mit Online-Ausweis erfolgt die Freischaltung direkt digital).</p>";
+    html += "<p>Anschließend melden Sie sich in der App mit Ihrer Mailadresse, der PIN Ihrer Kommune und dem Sicherheitscode an. Eine gedruckte Lebensmittelkarte können Sie auch direkt ohne Smartphone nutzen.</p>";
     if (opts.haushaltHtml) html += opts.haushaltHtml;
     html += "</section>";
     return html;

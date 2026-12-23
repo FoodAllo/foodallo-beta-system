@@ -596,6 +596,7 @@
       html += UI.renderWarten({
         begruessung: UI.begruessung(person),
         weg: person && person._anmeldeweg,
+          kommune: person && person.zustaendige_kommune,
         haushaltHtml: haushaltMitgliederHtml(person)
       });
       html += '<p class="hint">' + UI.escapeHtml(UI.wartendOhneAmtlicheId()) + "</p>";
@@ -631,6 +632,7 @@
         html += UI.renderWarten({
           begruessung: UI.begruessung(person),
           weg: person && person._anmeldeweg,
+          kommune: person && person.zustaendige_kommune,
           haushaltHtml: haushaltHtml
         });
       }
