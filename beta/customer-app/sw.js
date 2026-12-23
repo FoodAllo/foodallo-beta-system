@@ -1,5 +1,5 @@
 /* FoodAllo Customer App — lokaler Service Worker, App-Shell und lokale Daten. */
-const CACHE = "foodallo-customer-app-public-26";
+const CACHE = "foodallo-customer-app-public-27";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const ASSETS = [
   "./js/demokarte.js",
   "./js/melderegister.js",
   "./desktop/assets/melderegister.js",
+  "./js/plz-ort.js",
   "./js/app.js",
   "./js/installieren.js",
   "./icons/icon-192.png",
@@ -41,7 +42,8 @@ const ASSETS = [
   "./kern/foodallo_kern.js",
   "./kern/stammdaten-ausgabestellen.json",
   "./data/ereignislog.jsonl",
-  "./data/ereignislog.js"
+  "./data/ereignislog.js",
+  "./data/plz-de.json"
 ];
 
 self.addEventListener("install", function (event) {
