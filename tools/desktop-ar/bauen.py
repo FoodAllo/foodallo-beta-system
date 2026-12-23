@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "a
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/ar/desktop/ (test: Arabic build up to date)
 FEHLER = []
-CACHE = "20261220-sync"  # cache key of the Arabic Desktop, raise on every change
+CACHE = "20261223-reg"  # cache key of the Arabic Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:

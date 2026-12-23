@@ -210,7 +210,27 @@
     "FA-HH-14729140-000123": { weg: "online_ausweis", antrag_zeit: W.zeit("2026-11-16T18:05:00+01:00"), pruef_zeit: W.zeit("2026-11-16T18:07:00+01:00") },
     "FA-HH-14729140-000124": { weg: "schalter_erfassung" }
   };
-  var PRUEFWEG_DE = { schalter: "Check at the counter", online_ausweis: "Online ID", schalter_erfassung: "Counter registration" };
+  var PRUEFWEG_DE = { schalter: "Register check (without eID)", online_ausweis: "Digital ID (eID)", schalter_erfassung: "Counter registration" };
+  /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
+  function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
+  function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
+  /* Fiktive Demo-Mailadressen der Haushaltsvorstände (nur Anzeige, wenn der Antrag keine Mailadresse mitbringt). */
+  var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@example.co.uk", "FA-P-14729140-000014": "marvin.meier@example.co.uk", "FA-P-14729140-000018": "tom.schulze@example.co.uk" };
+  /* Mailadresse des Anmelders: alle Feldvarianten aus der Customer App (person.mailadresse/email, payload.mailadresse/email, antragsteller.email). */
+  function mailVon(pid) {
+    var a = antrag(pid), p = (a && a.person) || {}, r = (a && a.roh) || {}, at = r.antragsteller || p.antragsteller || {};
+    var m = p.mailadresse || p.email || r.mailadresse || r.email || at.mailadresse || at.email || "";
+    m = String(m).trim();
+    if (m) return m;
+    var e = PERS[pid], hh = e && HH[e.haushalt_id];
+    return (hh && hh.vorstand === pid && DEMO_MAIL[pid]) || "";
+  }
+  function zustellungVon(pid) { var a = antrag(pid); return (a && ((a.person && a.person.zustellung) || a.zustellung)) || ""; }
+  function nutzungText(pid, hh) {
+    var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
+    if (k !== "papier") return "FoodAllo app";
+    return "Printed food ration card" + (z === "post" ? " (Postal delivery)" : z === "abholung" ? " (Collection at the council)" : "");
+  }
   function pruefweg(pid) { var e = PERS[pid]; var w = e && PRUEFWEG[e.haushalt_id]; return w ? w.weg : (e && e.kanal === "papier" ? "schalter_erfassung" : "schalter"); }
   function logIdentitaet(pid) { return log().some(function (ev) { return ev.typ === "IDENTITY_VERIFIED" && ev.payload && ev.payload.person_id === pid; }); }
   function schalterLokal() { return lesen(SPEICHER.schalter, []); }
@@ -220,7 +240,9 @@
       var ev = l[i];
       if (ev.typ === "PERSON_REGISTERED" && ev.payload && ev.payload.person && ev.payload.person.person_id === pid) {
         var schalter = ev.payload.kanal === "papier";
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: ev.payload.person.altersgruppe, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        var p = ev.payload.person;
+        var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, roh: ev.payload, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -291,12 +313,24 @@
     }
     if (e.rolle_im_haushalt === "Head of household") {
       if (a && a.weg === "schalter") z.push({ pruef: "Identity card", erg: a.ausweis ? "ok" : "offen", text: a.ausweis ? "presented and checked at the counter (no. " + (e.ausweisnummer || "—") + ")" : "not presented" });
-      else if (pruefweg(e.person_id) === "schalter") z.push({ pruef: "Identity card", erg: "offen", text: (e.ausweisnummer ? "No. " + e.ausweisnummer + " in the register" : "no number in the register") + ", must be presented at the counter" });
+      else if (pruefweg(e.person_id) === "schalter") {
+        var angabe = String((a && a.person && a.person.personalausweisnummer) || e.ausweisnummer || "").trim();
+        if (!e.ausweisnummer) z.push({ pruef: "Passport / photo ID", erg: "offen", text: "no number in the register" + (angabe ? ", stated in application: No. " + angabe : "") });
+        else if (!angabe) z.push({ pruef: "Passport / photo ID", erg: "offen", text: "no ID number stated in application" });
+        else if (angabe.toUpperCase() === String(e.ausweisnummer).toUpperCase()) z.push({ pruef: "Passport / photo ID", erg: "ok", text: "No. " + angabe + " matches register" + (e.online_ausweis ? ", Digital ID enabled" : "") });
+        else z.push({ pruef: "Passport / photo ID", erg: "nein", text: "Stated No. " + angabe + " differs from register (No. " + e.ausweisnummer + ")" });
+      }
       else z.push({ pruef: "Identity card", erg: e.ausweisnummer ? "ok" : "offen", text: (e.ausweisnummer ? "No. " + e.ausweisnummer + " in the register" : "no number in the register") + (e.online_ausweis ? ", online ID function activated" : "") });
     } else {
       z.push({ pruef: "Membership of the household", erg: "ok", text: (e.rolle_im_haushalt || "Household member") + (e.ergaenzt ? " (added information)" : "") });
     }
     return z;
+  }
+  function adresseAntrag(x) {
+    if (!x) return "";
+    var str = ((x.strasse || "") + " " + (x.hausnummer || "")).trim();
+    var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();
+    return [str, ort].filter(Boolean).join(", ");
   }
   function ergZeichen(erg) {
     if (erg === "ok") return "<span class='pruef-ok'>✓</span>";
@@ -322,14 +356,20 @@
     schreiben(SPEICHER.entscheidungen, l);
   }
   /* Erfassung am Schalter: PERSON_REGISTERED mit kanal=papier (Schreibrecht der Desktopversion erst ab Version 1.2) */
-  function erfasseAmSchalter(hid, pids, ausweis) {
+  function erfasseAmSchalter(hid, pids, ausweis, angaben) {
+    angaben = angaben || {};
     var hh = HH[hid], zeit = jetztBerlin();
     var evs = pids.map(function (pid) {
       var e = PERS[pid];
       return huelle("PERSON_REGISTERED", {
         kanal: "papier",
-        person: { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: "papier",
-          verifikation: verifikation("offen", zeit), anzeigename_demo: "Person " + nummer(pid) },
+        person: (function () {
+          var p = { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: angaben.kanal === "app" ? "app" : "papier",
+            verifikation: verifikation("offen", zeit), anzeigename_demo: "Person " + nummer(pid), zustaendige_kommune: "Sampletown Council" };
+          if (angaben.zustellung) p.zustellung = angaben.zustellung;
+          if (angaben.mailadresse && pid === hh.vorstand) p.mailadresse = angaben.mailadresse;
+          return p;
+        })(),
         haushalt: { haushalt_id: hid, ags: hh.ags, groesse: hh.groesse, person_ids: hh.person_ids.slice() }
       }, zeit);
     });
@@ -726,7 +766,7 @@
     if (!liste.length) html += "<tr><td colspan='5'>No cases in this selection.</td></tr>";
     liste.forEach(function (x) {
       var pid = x.p.person_id;
-      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
+      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(pruefwegText(pid)) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
     });
     html += "</tbody></table></div><div class='karte' id='vorgang'>" + renderVorgang(state.person) + "</div></div>";
     host.innerHTML = html;
@@ -741,6 +781,17 @@
     bindVorgang();
   }
 
+  function nachweisText(pid, e) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Digital ID (eID) check and register check completed (direct activation)";
+    if (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") return "Passport / photo ID presented at the counter and checked against the register";
+    if (e && e.rolle_im_haushalt && e.rolle_im_haushalt !== "Head of household") return "Details checked against the register (date of birth and address match)";
+    return "Details checked against the register (ID number and address match)";
+  }
+  function versandHinweis(pid) {
+    if (pruefwegCode(pid) === "online_ausweis") return "After confirmation, digital access is activated immediately.";
+    if (zustellungVon(pid) === "abholung") return "After confirmation, the food ration card/PIN and security code are handed over on collection against photo ID.";
+    return "After confirmation, the food ration card/PIN and security code are sent separately (two letters) or handed over on collection against photo ID.";
+  }
   function renderVorgang(pid) {
     if (!pid) return "<p class='klein'>No case selected.</p>";
     var e = PERS[pid], hh = HH[e.haushalt_id], st = aktuellerStatus(pid), a = antrag(pid);
@@ -755,8 +806,19 @@
       "<dt>Received</dt><dd>" + (a ? datumZeit(a.zeit) + (a.weg === "app" ? " via the FoodAllo app" : " at the counter") : "not yet received") + "</dd>" +
       "<dt>Household</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + (hh.groesse === 1 ? " person" : " people") + "</dd>" +
       "<dt>Position in the household</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
-      "<dt>Check route</dt><dd>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</dd>" +
-      "<dt>Supply channel</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd></dl></div></div>";
+      "<dt>Responsible council / local authority</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Sampletown Council") + "</dd>" +
+      (a && mailVon(pid) ? "<dt>Email address</dt><dd>" + esc(mailVon(pid)) + "</dd>" : "") +
+      "<dt>Check route</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
+      "<dt>Usage / delivery</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
+      (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Applicant name</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
+      (a && a.person && a.person.geburtsdatum ? "<dt>Date of birth (application)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
+      (a && a.person && (a.person.plz || a.person.wohnort || a.person.strasse) ? "<dt>Address (application)</dt><dd>" + esc(adresseAntrag(a.person)) + "</dd>" : "") +
+      (a && a.person && a.person.personalausweisnummer ? "<dt>Passport / photo ID number (application)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
+      (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>Digital ID (eID)</dt><dd>" + (a.person.eid_vorhanden ? "available" : "not available") + "</dd>" : "") +
+      "</dl></div></div>" +
+      (a && a.angehoerige && a.angehoerige.length ? "<h3>Co-registered family members / children</h3><table><thead><tr><th>Last name</th><th>First name</th><th>Date of birth</th><th>Passport / ID number</th><th>Address</th><th>Age group</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
+        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(adresseAntrag(m) || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
+      }).join("") + "</tbody></table>" : "");
     h += "<h3>Checks</h3><table><tbody>" + abgleich(e).map(function (z) {
       return "<tr><td style='width:28px'>" + ergZeichen(z.erg) + "</td><td>" + esc(z.pruef) + "</td><td>" + esc(z.text) + "</td></tr>";
     }).join("") + "</tbody></table>";
@@ -772,9 +834,10 @@
         : "<p>The application from the FoodAllo app has not arrived yet. The check is possible once it has been received.</p>";
     } else if (st.status === "offen") {
       h += "<h3>Decision</h3>";
-      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + (e.rolle_im_haushalt === "Head of household" ? "Identity card presented and checked at the counter" : "Proof presented at the counter (identity card or birth certificate)") + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
+      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + esc(nachweisText(pid, e)) + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
       h += "<div class='knoepfe'><button type='button' class='ok' id='btn-bestaetigen'>Confirm identity</button>" +
-        "<button type='button' class='krit' id='btn-ablehnen'>Reject …</button></div>";
+        "<button type='button' class='krit' id='btn-ablehnen'>Reject …</button></div>" +
+        "<p class='klein versand-hinweis'>" + esc(versandHinweis(pid)) + "</p>";
       if (state.ablehnen) {
         h += "<div class='ablehnung'><label for='grund'>Reason for rejection</label><select id='grund'><option value=''>Please choose</option>" +
           ["No entry in the population register", "Details differ from the population register", "No main residence in Sampletown", "Identity could not be proven", "Duplicate application", "Other reason"].map(function (g) { return "<option>" + esc(g) + "</option>"; }).join("") +
@@ -798,8 +861,8 @@
     if ($("zur-erfassung")) $("zur-erfassung").onclick = function (ev) { ev.preventDefault(); state.haushalt = PERS[pid].haushalt_id; geheZu("schalter"); };
     if ($("btn-bestaetigen")) $("btn-bestaetigen").onclick = function () {
       var n = $("nachweis-vorgelegt");
-      if (n && !n.checked) { $("bestaetigen-fehler").textContent = "Please confirm that the proof was presented."; return; }
-      entscheide(pid, "bestaetigt", "", n ? "Proof presented at the counter" : ""); state.ablehnen = false; render();
+      if (n && !n.checked) { $("bestaetigen-fehler").textContent = (pruefwegCode(pid) === "online_ausweis" ? "Please confirm the Digital ID (eID) check and register check." : (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") ? "Please confirm that the photo ID was presented at the counter and checked against the register." : "Please confirm that the details were checked against the register."); return; }
+      entscheide(pid, "bestaetigt", "", n ? nachweisText(pid, PERS[pid]) : ""); state.ablehnen = false; render();
     };
     if ($("btn-ablehnen")) $("btn-ablehnen").onclick = function () { state.ablehnen = true; render(); };
     if ($("btn-ablehnen-abbr")) $("btn-ablehnen-abbr").onclick = function () { state.ablehnen = false; render(); };
@@ -830,8 +893,16 @@
     if (hh) {
       var v = PERS[hh.vorstand];
       var erfasst = hh.person_ids.filter(function (pid) { return antrag(pid); });
-      html += "<h2>" + esc(haushaltName(hh)) + "</h2><dl class='daten'><dt>Head of household</dt><dd>" + esc(vollerName(v)) + ", born " + datum(v.geburtsdatum) + "</dd>" +
-        "<dt>Address</dt><dd>" + esc(anschrift(v)) + "</dd><dt>Identity card according to the register</dt><dd>" + (v.ausweisnummer ? "No. " + esc(v.ausweisnummer) : "—") + "</dd><dt>Supply channel</dt><dd>Food ration card (paper)</dd></dl>";
+      html += "<h2>" + esc(haushaltName(hh)) + "</h2><p class='klein'>Head of household according to the register</p><dl class='daten'>" +
+        "<dt>First name</dt><dd>" + esc(v.vornamen) + "</dd><dt>Last name</dt><dd>" + esc(v.familienname) + "</dd>" +
+        "<dt>Date of birth</dt><dd>" + datum(v.geburtsdatum) + "</dd><dt>Street, house number, postcode, town / city</dt><dd>" + esc(anschrift(v)) + "</dd>" +
+        "<dt>Passport / photo ID number</dt><dd>" + (v.ausweisnummer ? "No. " + esc(v.ausweisnummer) : "—") + "</dd><dt>Responsible council / local authority</dt><dd>Sampletown Council</dd></dl>";
+      if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Email address (optional)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='name@example.co.uk'>" +
+        "<fieldset class='erf-nutzung'><legend>How would you like to use FoodAllo?</legend>" +
+        "<label><input type='radio' name='erf-kanal' value='app'> As an app</label>" +
+        "<label><input type='radio' name='erf-kanal' value='papier' checked> As a printed food ration card</label>" +
+        "<div id='erf-zustellung' class='erf-zustellung'><label><input type='radio' name='erf-zust' value='abholung' checked> Collection at the council</label>" +
+        "<label><input type='radio' name='erf-zust' value='post'> Postal delivery</label></div></fieldset></div>";
       html += "<h3>People in the household</h3><table><thead><tr><th></th><th>Name</th><th>Date of birth</th><th>Position</th><th>Status</th></tr></thead><tbody>";
       hh.person_ids.forEach(function (pid) {
         var e = PERS[pid], ist = !!antrag(pid);
@@ -839,7 +910,7 @@
       });
       html += "</tbody></table>";
       if (erfasst.length < hh.person_ids.length) {
-        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Identity card of the head of household presented and checked</label>" +
+        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Passport / photo ID presented at the counter and checked against the register</label>" +
           "<div class='knoepfe'><button type='button' class='primaer' id='btn-erfassen'>Save registration</button></div><p class='klein' id='erf-fehler'></p></div>";
       } else {
         html += "<div class='entscheidung'><p>Registered on " + datumZeit(antrag(hh.person_ids[0]).zeit) + ". The identity check takes place in the <a href='#arbeitskorb' id='zum-korb'>worklist</a>.</p>";
@@ -855,10 +926,13 @@
     host.querySelectorAll("tr[data-haushalt]").forEach(function (tr) { tr.onclick = function () { state.haushalt = tr.getAttribute("data-haushalt"); render(); }; });
     if ($("btn-erfassen")) $("btn-erfassen").onclick = function () {
       var pids = Array.prototype.filter.call(host.querySelectorAll(".erf-person"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; });
-      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Please confirm that the identity card was checked."; return; }
+      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Please confirm that the photo ID was checked against the register."; return; }
       if (!pids.length) { $("erf-fehler").textContent = "Please select at least one person."; return; }
-      erfasseAmSchalter(hh.haushalt_id, pids, true); render();
+      var kEl = host.querySelector("input[name='erf-kanal']:checked"), zEl = host.querySelector("input[name='erf-zust']:checked");
+      var kanalW = kEl && kEl.value === "app" ? "app" : "papier";
+      erfasseAmSchalter(hh.haushalt_id, pids, true, { mailadresse: String(($("erf-mail") && $("erf-mail").value) || "").trim(), kanal: kanalW, zustellung: kanalW === "papier" ? (zEl && zEl.value === "post" ? "post" : "abholung") : null }); render();
     };
+    host.querySelectorAll("input[name='erf-kanal']").forEach(function (r) { r.onchange = function () { var zz = $("erf-zustellung"); if (zz) zz.hidden = !(host.querySelector("input[name='erf-kanal'][value='papier']").checked); }; });
     if ($("btn-erf-zurueck")) $("btn-erf-zurueck").onclick = function () { schalterZuruecknehmen(hh.haushalt_id); render(); };
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
   }

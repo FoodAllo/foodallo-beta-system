@@ -13,7 +13,7 @@ const SERVERCODE = process.env.FA_SERVERCODE || '/workspace/foodallo/demo-server
 const HOST = 'https://demo.foodallo.com';
 const DEUTSCH = /[äöüÄÖÜß„“]|\b(und|oder|nicht|der|die|das|den|dem|des|mit|für|bei|vom|zum|zur|eine?|einer|ist|sind|wird|werden|noch|keine?|Haushalt\w*|Karte\w*|Lebensmittel\w*|Gutschein\w*|Ausgabe\w*|Bestand|Bestände|Anschrift|Abgleich|Störung\w*|Prüfung\w*|Antrag|Anträge|Stadt|Landkreis|Landratsamt|Gemeinde\w*|Freistaat|Sachsen|Leipzig|Frohburg|Muster\w*|Uhr|Zeitraum|Woche|Personen|Anmeldung|Anmelden|Abmelden|Drucken|Ware|Reichweite|Tage|Meldebehörde|Behörde|Einwohner\w*|Trinkwasser|Zusatzkarte|Vorgang|Bitte|Datum|Ausweis\w*|Bundesministerium|Bundesanstalt|Landesdirektion|Staatsministerium|Filiale\w*|Abholung\w*|abgeholt|gedruckt|Entwurf|offen|bestätigt|abgelehnt|ausstehend|erfasst|Verlauf|Hinweis\w*)\b/g;
 // Latin words allowed in the Arabic UI: product names, version marker, unit symbol, paper sizes, HTTP, the example user ID, fictional personal names
-const ERLAUBT = new Set(['FoodAllo', 'Retail', 'Customer', 'App', 'Apps', 'Desktop', 'Beta', 'BETA', 'kg', 'A4', 'A6', 'HTTP', 'caseworker1', 'caseworker', 'index', 'html', 'FA-PK-', 'FAPK', 'KPAF',
+const ERLAUBT = new Set(['FoodAllo', 'Retail', 'Customer', 'App', 'Apps', 'Desktop', 'Beta', 'BETA', 'kg', 'A4', 'A6', 'HTTP', 'caseworker1', 'caseworker', 'index', 'html', 'FA-PK-', 'FAPK', 'KPAF', 'eID', 'PIN', 'martin', 'mueller', 'marvin', 'meier', 'tom', 'schulze', 'example', 'ps',
   'c', 'Meier', 'Schulze', 'Mueller', 'Becker', 'Martin', 'Lena', 'Paul', 'Tom', 'Gerhard', 'Marvin', 'Sophie', 'Helga', 'Anna', 'Jonas', 'Mia']);
 const VERBOTEN = /\bfree\b|ready to use|no profit motive|not a commercial offer|startklar|kostenlos|kein Gewinnziel|مجاني|مفهوم|\bconcept\b|konzept|\bsituation\b|fictitious|collection points?|Lage\b/gi;
 const funde = (t, re) => Array.from(new Set((t.match(re) || [])));
@@ -54,7 +54,7 @@ function pruefeText(name, t) {
   catch (e) { ok('beta/ar/desktop generated from beta/desktop (up to date)', false, String(e.stdout || e)); }
   const idx = fs.readFileSync(path.join(__dirname, '..', 'beta', 'ar', 'desktop', 'index.html'), 'utf8');
   const assets = Array.from(idx.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)).map(m => m[1]).filter(a => /\.(css|js)(\?|$)/.test(a));
-  ok('index.html: every asset has cache key ?v=20261220-sync', assets.length >= 12 && assets.every(a => a.endsWith('?v=20261220-sync')), assets.join(' '));
+  ok('index.html: every asset has cache key ?v=20261223-reg', assets.length >= 12 && assets.every(a => a.endsWith('?v=20261223-reg')), assets.join(' '));
   const ar = starte('ar', 13), en = starte('en', 7), de = starte('de', 0); await new Promise(r => setTimeout(r, 1200));
   const chrome = await pw.chromium.launch(fs.existsSync('/usr/bin/google-chrome') ? { executablePath: '/usr/bin/google-chrome' } : {});
   const anfragen = [];

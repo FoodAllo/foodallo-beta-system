@@ -84,7 +84,6 @@
   }
 
   function einheitLabel(einheit) {
-    if (einheit === "kg") return "кг";
     if (einheit === "rolle") return "рул.";
     if (einheit === "L") return "л";
     if (einheit === "IE") return "од.";

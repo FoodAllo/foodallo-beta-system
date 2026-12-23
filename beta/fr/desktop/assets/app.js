@@ -210,7 +210,27 @@
     "FA-HH-14729140-000123": { weg: "online_ausweis", antrag_zeit: W.zeit("2026-11-16T18:05:00+01:00"), pruef_zeit: W.zeit("2026-11-16T18:07:00+01:00") },
     "FA-HH-14729140-000124": { weg: "schalter_erfassung" }
   };
-  var PRUEFWEG_DE = { schalter: "Vérification au guichet", online_ausweis: "Identité en ligne", schalter_erfassung: "Enregistrement au guichet" };
+  var PRUEFWEG_DE = { schalter: "Vérification registre (sans eID)", online_ausweis: "France Identité (eID)", schalter_erfassung: "Enregistrement au guichet" };
+  /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
+  function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
+  function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
+  /* Fiktive Demo-Mailadressen der Haushaltsvorstände (nur Anzeige, wenn der Antrag keine Mailadresse mitbringt). */
+  var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@exemple.fr", "FA-P-14729140-000014": "marvin.meier@exemple.fr", "FA-P-14729140-000018": "tom.schulze@exemple.fr" };
+  /* Mailadresse des Anmelders: alle Feldvarianten aus der Customer App (person.mailadresse/email, payload.mailadresse/email, antragsteller.email). */
+  function mailVon(pid) {
+    var a = antrag(pid), p = (a && a.person) || {}, r = (a && a.roh) || {}, at = r.antragsteller || p.antragsteller || {};
+    var m = p.mailadresse || p.email || r.mailadresse || r.email || at.mailadresse || at.email || "";
+    m = String(m).trim();
+    if (m) return m;
+    var e = PERS[pid], hh = e && HH[e.haushalt_id];
+    return (hh && hh.vorstand === pid && DEMO_MAIL[pid]) || "";
+  }
+  function zustellungVon(pid) { var a = antrag(pid); return (a && ((a.person && a.person.zustellung) || a.zustellung)) || ""; }
+  function nutzungText(pid, hh) {
+    var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
+    if (k !== "papier") return "Application FoodAllo";
+    return "Carte de rationnement imprimée" + (z === "post" ? " (Envoi postal)" : z === "abholung" ? " (Retrait en mairie)" : "");
+  }
   function pruefweg(pid) { var e = PERS[pid]; var w = e && PRUEFWEG[e.haushalt_id]; return w ? w.weg : (e && e.kanal === "papier" ? "schalter_erfassung" : "schalter"); }
   function logIdentitaet(pid) { return log().some(function (ev) { return ev.typ === "IDENTITY_VERIFIED" && ev.payload && ev.payload.person_id === pid; }); }
   function schalterLokal() { return lesen(SPEICHER.schalter, []); }
@@ -220,7 +240,9 @@
       var ev = l[i];
       if (ev.typ === "PERSON_REGISTERED" && ev.payload && ev.payload.person && ev.payload.person.person_id === pid) {
         var schalter = ev.payload.kanal === "papier";
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: ev.payload.person.altersgruppe, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        var p = ev.payload.person;
+        var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, roh: ev.payload, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -291,12 +313,24 @@
     }
     if (e.rolle_im_haushalt === "Chef de foyer") {
       if (a && a.weg === "schalter") z.push({ pruef: "Pièce d’identité", erg: a.ausweis ? "ok" : "offen", text: a.ausweis ? "présentée et vérifiée au guichet (n° " + (e.ausweisnummer || "—") + ")" : "non présentée" });
-      else if (pruefweg(e.person_id) === "schalter") z.push({ pruef: "Pièce d’identité", erg: "offen", text: (e.ausweisnummer ? "N° " + e.ausweisnummer + " dans le registre" : "aucun numéro dans le registre") + ", à présenter au guichet" });
+      else if (pruefweg(e.person_id) === "schalter") {
+        var angabe = String((a && a.person && a.person.personalausweisnummer) || e.ausweisnummer || "").trim();
+        if (!e.ausweisnummer) z.push({ pruef: "CNI / passeport", erg: "offen", text: "aucun numéro au registre" + (angabe ? ", indiqué dans la demande : n° " + angabe : "") });
+        else if (!angabe) z.push({ pruef: "CNI / passeport", erg: "offen", text: "aucun numéro de pièce indiqué dans la demande" });
+        else if (angabe.toUpperCase() === String(e.ausweisnummer).toUpperCase()) z.push({ pruef: "CNI / passeport", erg: "ok", text: "N° " + angabe + " conforme au registre" + (e.online_ausweis ? ", France Identité activée" : "") });
+        else z.push({ pruef: "CNI / passeport", erg: "nein", text: "N° indiqué " + angabe + " différent du registre (n° " + e.ausweisnummer + ")" });
+      }
       else z.push({ pruef: "Pièce d’identité", erg: e.ausweisnummer ? "ok" : "offen", text: (e.ausweisnummer ? "N° " + e.ausweisnummer + " dans le registre" : "aucun numéro dans le registre") + (e.online_ausweis ? ", identité en ligne activée" : "") });
     } else {
       z.push({ pruef: "Appartenance au foyer", erg: "ok", text: (e.rolle_im_haushalt || "Membre du foyer") + (e.ergaenzt ? " (information ajoutée)" : "") });
     }
     return z;
+  }
+  function adresseAntrag(x) {
+    if (!x) return "";
+    var str = ((x.strasse || "") + " " + (x.hausnummer || "")).trim();
+    var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();
+    return [str, ort].filter(Boolean).join(", ");
   }
   function ergZeichen(erg) {
     if (erg === "ok") return "<span class='pruef-ok'>✓</span>";
@@ -322,14 +356,20 @@
     schreiben(SPEICHER.entscheidungen, l);
   }
   /* Erfassung am Schalter: PERSON_REGISTERED mit kanal=papier (Schreibrecht der Desktopversion erst ab Version 1.2) */
-  function erfasseAmSchalter(hid, pids, ausweis) {
+  function erfasseAmSchalter(hid, pids, ausweis, angaben) {
+    angaben = angaben || {};
     var hh = HH[hid], zeit = jetztBerlin();
     var evs = pids.map(function (pid) {
       var e = PERS[pid];
       return huelle("PERSON_REGISTERED", {
         kanal: "papier",
-        person: { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: "papier",
-          verifikation: verifikation("offen", zeit), anzeigename_demo: "Personne " + nummer(pid) },
+        person: (function () {
+          var p = { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: angaben.kanal === "app" ? "app" : "papier",
+            verifikation: verifikation("offen", zeit), anzeigename_demo: "Personne " + nummer(pid), zustaendige_kommune: "Mairie de Ville-Exemple" };
+          if (angaben.zustellung) p.zustellung = angaben.zustellung;
+          if (angaben.mailadresse && pid === hh.vorstand) p.mailadresse = angaben.mailadresse;
+          return p;
+        })(),
         haushalt: { haushalt_id: hid, ags: hh.ags, groesse: hh.groesse, person_ids: hh.person_ids.slice() }
       }, zeit);
     });
@@ -726,7 +766,7 @@
     if (!liste.length) html += "<tr><td colspan='5'>Aucun dossier dans cette sélection.</td></tr>";
     liste.forEach(function (x) {
       var pid = x.p.person_id;
-      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
+      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(pruefwegText(pid)) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
     });
     html += "</tbody></table></div><div class='karte' id='vorgang'>" + renderVorgang(state.person) + "</div></div>";
     host.innerHTML = html;
@@ -741,6 +781,17 @@
     bindVorgang();
   }
 
+  function nachweisText(pid, e) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Vérification France Identité (eID) et contrôle du registre réussis (activation directe)";
+    if (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") return "CNI / passeport présenté au guichet et vérifié par rapport au registre";
+    if (e && e.rolle_im_haushalt && e.rolle_im_haushalt !== "Chef de foyer") return "Données vérifiées par rapport au registre (date de naissance et adresse conformes)";
+    return "Données vérifiées par rapport au registre (numéro de pièce et adresse conformes)";
+  }
+  function versandHinweis(pid) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Après confirmation, l’accès numérique est activé directement.";
+    if (zustellungVon(pid) === "abholung") return "Après confirmation, la carte de rationnement/le code PIN et le code de sécurité sont remis lors du retrait sur présentation d’une pièce d’identité.";
+    return "Après confirmation, la carte de rationnement/le code PIN et le code de sécurité sont envoyés séparément (deux courriers) ou remis au guichet contre pièce d’identité.";
+  }
   function renderVorgang(pid) {
     if (!pid) return "<p class='klein'>Aucun dossier sélectionné.</p>";
     var e = PERS[pid], hh = HH[e.haushalt_id], st = aktuellerStatus(pid), a = antrag(pid);
@@ -755,8 +806,19 @@
       "<dt>Reçue le</dt><dd>" + (a ? datumZeit(a.zeit) + (a.weg === "app" ? " via l’application FoodAllo" : " au guichet") : "pas encore reçue") + "</dd>" +
       "<dt>Foyer</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + (hh.groesse === 1 ? " personne" : " personnes") + "</dd>" +
       "<dt>Position dans le foyer</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
-      "<dt>Voie de vérification</dt><dd>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</dd>" +
-      "<dt>Canal d’approvisionnement</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd></dl></div></div>";
+      "<dt>Commune / Mairie compétente</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Mairie de Ville-Exemple") + "</dd>" +
+      (a && mailVon(pid) ? "<dt>Adresse e-mail</dt><dd>" + esc(mailVon(pid)) + "</dd>" : "") +
+      "<dt>Voie de vérification</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
+      "<dt>Utilisation / remise</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
+      (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Nom du demandeur</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
+      (a && a.person && a.person.geburtsdatum ? "<dt>Date de naissance (demande)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
+      (a && a.person && (a.person.plz || a.person.wohnort || a.person.strasse) ? "<dt>Adresse (demande)</dt><dd>" + esc(adresseAntrag(a.person)) + "</dd>" : "") +
+      (a && a.person && a.person.personalausweisnummer ? "<dt>Numéro de CNI / passeport (demande)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
+      (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>France Identité (eID)</dt><dd>" + (a.person.eid_vorhanden ? "disponible" : "non disponible") + "</dd>" : "") +
+      "</dl></div></div>" +
+      (a && a.angehoerige && a.angehoerige.length ? "<h3>Membres du foyer / enfants inscrits</h3><table><thead><tr><th>Nom</th><th>Prénom</th><th>Date de naissance</th><th>N° de CNI / passeport</th><th>Adresse</th><th>Tranche d’âge</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
+        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(adresseAntrag(m) || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
+      }).join("") + "</tbody></table>" : "");
     h += "<h3>Vérifications</h3><table><tbody>" + abgleich(e).map(function (z) {
       return "<tr><td style='width:28px'>" + ergZeichen(z.erg) + "</td><td>" + esc(z.pruef) + "</td><td>" + esc(z.text) + "</td></tr>";
     }).join("") + "</tbody></table>";
@@ -772,9 +834,10 @@
         : "<p>La demande de l’application FoodAllo n’est pas encore arrivée. La vérification sera possible dès sa réception.</p>";
     } else if (st.status === "offen") {
       h += "<h3>Décision</h3>";
-      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + (e.rolle_im_haushalt === "Chef de foyer" ? "Pièce d’identité présentée et vérifiée au guichet" : "Justificatif présenté au guichet (pièce d’identité ou acte de naissance)") + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
+      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + esc(nachweisText(pid, e)) + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
       h += "<div class='knoepfe'><button type='button' class='ok' id='btn-bestaetigen'>Confirmer l’identité</button>" +
-        "<button type='button' class='krit' id='btn-ablehnen'>Refuser …</button></div>";
+        "<button type='button' class='krit' id='btn-ablehnen'>Refuser …</button></div>" +
+        "<p class='klein versand-hinweis'>" + esc(versandHinweis(pid)) + "</p>";
       if (state.ablehnen) {
         h += "<div class='ablehnung'><label for='grund'>Motif du refus</label><select id='grund'><option value=''>Veuillez choisir</option>" +
           ["Aucune inscription au registre de la population", "Données différentes du registre de la population", "Pas de résidence principale à Ville-Exemple", "Identité non prouvée", "Demande en double", "Autre motif"].map(function (g) { return "<option>" + esc(g) + "</option>"; }).join("") +
@@ -798,8 +861,8 @@
     if ($("zur-erfassung")) $("zur-erfassung").onclick = function (ev) { ev.preventDefault(); state.haushalt = PERS[pid].haushalt_id; geheZu("schalter"); };
     if ($("btn-bestaetigen")) $("btn-bestaetigen").onclick = function () {
       var n = $("nachweis-vorgelegt");
-      if (n && !n.checked) { $("bestaetigen-fehler").textContent = "Veuillez confirmer que le justificatif a été présenté."; return; }
-      entscheide(pid, "bestaetigt", "", n ? "Justificatif présenté au guichet" : ""); state.ablehnen = false; render();
+      if (n && !n.checked) { $("bestaetigen-fehler").textContent = (pruefwegCode(pid) === "online_ausweis" ? "Veuillez confirmer la vérification France Identité (eID) et le contrôle du registre." : (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") ? "Veuillez confirmer que la pièce d’identité a été présentée au guichet et vérifiée par rapport au registre." : "Veuillez confirmer la vérification des données par rapport au registre."); return; }
+      entscheide(pid, "bestaetigt", "", n ? nachweisText(pid, PERS[pid]) : ""); state.ablehnen = false; render();
     };
     if ($("btn-ablehnen")) $("btn-ablehnen").onclick = function () { state.ablehnen = true; render(); };
     if ($("btn-ablehnen-abbr")) $("btn-ablehnen-abbr").onclick = function () { state.ablehnen = false; render(); };
@@ -830,8 +893,16 @@
     if (hh) {
       var v = PERS[hh.vorstand];
       var erfasst = hh.person_ids.filter(function (pid) { return antrag(pid); });
-      html += "<h2>" + esc(haushaltName(hh)) + "</h2><dl class='daten'><dt>Chef de foyer</dt><dd>" + esc(vollerName(v)) + ", né(e) le " + datum(v.geburtsdatum) + "</dd>" +
-        "<dt>Adresse</dt><dd>" + esc(anschrift(v)) + "</dd><dt>Pièce d’identité selon le registre</dt><dd>" + (v.ausweisnummer ? "N° " + esc(v.ausweisnummer) : "—") + "</dd><dt>Canal d’approvisionnement</dt><dd>Carte de rationnement (papier)</dd></dl>";
+      html += "<h2>" + esc(haushaltName(hh)) + "</h2><p class='klein'>Chef de foyer selon le registre</p><dl class='daten'>" +
+        "<dt>Prénom</dt><dd>" + esc(v.vornamen) + "</dd><dt>Nom</dt><dd>" + esc(v.familienname) + "</dd>" +
+        "<dt>Date de naissance</dt><dd>" + datum(v.geburtsdatum) + "</dd><dt>Numéro, rue, code postal, commune</dt><dd>" + esc(anschrift(v)) + "</dd>" +
+        "<dt>Numéro de CNI / passeport</dt><dd>" + (v.ausweisnummer ? "N° " + esc(v.ausweisnummer) : "—") + "</dd><dt>Commune / Mairie compétente</dt><dd>Mairie de Ville-Exemple</dd></dl>";
+      if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Adresse e-mail (facultatif)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='nom@exemple.fr'>" +
+        "<fieldset class='erf-nutzung'><legend>Comment souhaitez-vous utiliser FoodAllo ?</legend>" +
+        "<label><input type='radio' name='erf-kanal' value='app'> En application</label>" +
+        "<label><input type='radio' name='erf-kanal' value='papier' checked> En carte de rationnement imprimée</label>" +
+        "<div id='erf-zustellung' class='erf-zustellung'><label><input type='radio' name='erf-zust' value='abholung' checked> Retrait en mairie</label>" +
+        "<label><input type='radio' name='erf-zust' value='post'> Envoi postal</label></div></fieldset></div>";
       html += "<h3>Personnes du foyer</h3><table><thead><tr><th></th><th>Nom</th><th>Date de naissance</th><th>Position</th><th>Statut</th></tr></thead><tbody>";
       hh.person_ids.forEach(function (pid) {
         var e = PERS[pid], ist = !!antrag(pid);
@@ -839,7 +910,7 @@
       });
       html += "</tbody></table>";
       if (erfasst.length < hh.person_ids.length) {
-        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Pièce d’identité du chef de foyer présentée et vérifiée</label>" +
+        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> CNI / passeport présenté au guichet et vérifié par rapport au registre</label>" +
           "<div class='knoepfe'><button type='button' class='primaer' id='btn-erfassen'>Enregistrer l’inscription</button></div><p class='klein' id='erf-fehler'></p></div>";
       } else {
         html += "<div class='entscheidung'><p>Enregistré le " + datumZeit(antrag(hh.person_ids[0]).zeit) + ". La vérification d’identité se fait dans la <a href='#arbeitskorb' id='zum-korb'>liste de contrôle</a>.</p>";
@@ -855,10 +926,13 @@
     host.querySelectorAll("tr[data-haushalt]").forEach(function (tr) { tr.onclick = function () { state.haushalt = tr.getAttribute("data-haushalt"); render(); }; });
     if ($("btn-erfassen")) $("btn-erfassen").onclick = function () {
       var pids = Array.prototype.filter.call(host.querySelectorAll(".erf-person"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; });
-      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Veuillez confirmer que la pièce d’identité a été vérifiée."; return; }
+      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Veuillez confirmer la vérification de la pièce d’identité par rapport au registre."; return; }
       if (!pids.length) { $("erf-fehler").textContent = "Veuillez sélectionner au moins une personne."; return; }
-      erfasseAmSchalter(hh.haushalt_id, pids, true); render();
+      var kEl = host.querySelector("input[name='erf-kanal']:checked"), zEl = host.querySelector("input[name='erf-zust']:checked");
+      var kanalW = kEl && kEl.value === "app" ? "app" : "papier";
+      erfasseAmSchalter(hh.haushalt_id, pids, true, { mailadresse: String(($("erf-mail") && $("erf-mail").value) || "").trim(), kanal: kanalW, zustellung: kanalW === "papier" ? (zEl && zEl.value === "post" ? "post" : "abholung") : null }); render();
     };
+    host.querySelectorAll("input[name='erf-kanal']").forEach(function (r) { r.onchange = function () { var zz = $("erf-zustellung"); if (zz) zz.hidden = !(host.querySelector("input[name='erf-kanal'][value='papier']").checked); }; });
     if ($("btn-erf-zurueck")) $("btn-erf-zurueck").onclick = function () { schalterZuruecknehmen(hh.haushalt_id); render(); };
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
   }

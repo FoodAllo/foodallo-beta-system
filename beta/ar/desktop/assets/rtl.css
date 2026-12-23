@@ -29,3 +29,5 @@ html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-a
 /* A6 card: barcode rotated on the physical right edge, content to its left (physical positions, same as /de/) */
 html[dir="rtl"] .kartenblatt.a6 { padding-right: calc(10px + 21mm); padding-left: 10px; }
 @media print { html[dir="rtl"] body.format-a6 .kartenblatt { padding: 0 21mm 0 0; } }
+
+html[dir="rtl"] .erf-zustellung { margin-left: 0; margin-inline-start: 18px; }

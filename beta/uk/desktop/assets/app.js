@@ -210,7 +210,27 @@
     "FA-HH-14729140-000123": { weg: "online_ausweis", antrag_zeit: W.zeit("2026-11-16T18:05:00+01:00"), pruef_zeit: W.zeit("2026-11-16T18:07:00+01:00") },
     "FA-HH-14729140-000124": { weg: "schalter_erfassung" }
   };
-  var PRUEFWEG_DE = { schalter: "Перевірка на місці", online_ausweis: "Онлайн-ідентифікація", schalter_erfassung: "Реєстрація на місці" };
+  var PRUEFWEG_DE = { schalter: "Перевірка за реєстром (без eID)", online_ausweis: "Дія (eID)", schalter_erfassung: "Реєстрація у центрі" };
+  /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
+  function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
+  function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
+  /* Fiktive Demo-Mailadressen der Haushaltsvorstände (nur Anzeige, wenn der Antrag keine Mailadresse mitbringt). */
+  var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@pryklad.ua", "FA-P-14729140-000014": "marvin.meier@pryklad.ua", "FA-P-14729140-000018": "tom.schulze@pryklad.ua" };
+  /* Mailadresse des Anmelders: alle Feldvarianten aus der Customer App (person.mailadresse/email, payload.mailadresse/email, antragsteller.email). */
+  function mailVon(pid) {
+    var a = antrag(pid), p = (a && a.person) || {}, r = (a && a.roh) || {}, at = r.antragsteller || p.antragsteller || {};
+    var m = p.mailadresse || p.email || r.mailadresse || r.email || at.mailadresse || at.email || "";
+    m = String(m).trim();
+    if (m) return m;
+    var e = PERS[pid], hh = e && HH[e.haushalt_id];
+    return (hh && hh.vorstand === pid && DEMO_MAIL[pid]) || "";
+  }
+  function zustellungVon(pid) { var a = antrag(pid); return (a && ((a.person && a.person.zustellung) || a.zustellung)) || ""; }
+  function nutzungText(pid, hh) {
+    var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
+    if (k !== "papier") return "Застосунок FoodAllo";
+    return "Друкована продуктова картка" + (z === "post" ? " (Доставка поштою)" : z === "abholung" ? " (Отримання у громаді)" : "");
+  }
   function pruefweg(pid) { var e = PERS[pid]; var w = e && PRUEFWEG[e.haushalt_id]; return w ? w.weg : (e && e.kanal === "papier" ? "schalter_erfassung" : "schalter"); }
   function logIdentitaet(pid) { return log().some(function (ev) { return ev.typ === "IDENTITY_VERIFIED" && ev.payload && ev.payload.person_id === pid; }); }
   function schalterLokal() { return lesen(SPEICHER.schalter, []); }
@@ -220,7 +240,9 @@
       var ev = l[i];
       if (ev.typ === "PERSON_REGISTERED" && ev.payload && ev.payload.person && ev.payload.person.person_id === pid) {
         var schalter = ev.payload.kanal === "papier";
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: ev.payload.person.altersgruppe, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        var p = ev.payload.person;
+        var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, roh: ev.payload, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -291,12 +313,24 @@
     }
     if (e.rolle_im_haushalt === "Голова домогосподарства") {
       if (a && a.weg === "schalter") z.push({ pruef: "Посвідчення особи", erg: a.ausweis ? "ok" : "offen", text: a.ausweis ? "пред’явлено та перевірено на місці (№ " + (e.ausweisnummer || "—") + ")" : "не пред’явлено" });
-      else if (pruefweg(e.person_id) === "schalter") z.push({ pruef: "Посвідчення особи", erg: "offen", text: (e.ausweisnummer ? "№ " + e.ausweisnummer + " у реєстрі" : "немає номера в реєстрі") + ", потрібне пред’явлення на місці" });
+      else if (pruefweg(e.person_id) === "schalter") {
+        var angabe = String((a && a.person && a.person.personalausweisnummer) || e.ausweisnummer || "").trim();
+        if (!e.ausweisnummer) z.push({ pruef: "Паспорт / ID-картка", erg: "offen", text: "номер відсутній у реєстрі" + (angabe ? ", вказано у заяві: № " + angabe : "") });
+        else if (!angabe) z.push({ pruef: "Паспорт / ID-картка", erg: "offen", text: "номер документа не вказано у заяві" });
+        else if (angabe.toUpperCase() === String(e.ausweisnummer).toUpperCase()) z.push({ pruef: "Паспорт / ID-картка", erg: "ok", text: "№ " + angabe + " збігається з реєстром" + (e.online_ausweis ? ", Дія (eID) активована" : "") });
+        else z.push({ pruef: "Паспорт / ID-картка", erg: "nein", text: "Вказаний № " + angabe + " відрізняється від реєстру (№ " + e.ausweisnummer + ")" });
+      }
       else z.push({ pruef: "Посвідчення особи", erg: e.ausweisnummer ? "ok" : "offen", text: (e.ausweisnummer ? "№ " + e.ausweisnummer + " у реєстрі" : "немає номера в реєстрі") + (e.online_ausweis ? ", онлайн-ідентифікацію активовано" : "") });
     } else {
       z.push({ pruef: "Належність до домогосподарства", erg: "ok", text: (e.rolle_im_haushalt || "Член домогосподарства") + (e.ergaenzt ? " (дані доповнено)" : "") });
     }
     return z;
+  }
+  function adresseAntrag(x) {
+    if (!x) return "";
+    var str = ((x.strasse || "") + " " + (x.hausnummer || "")).trim();
+    var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();
+    return [str, ort].filter(Boolean).join(", ");
   }
   function ergZeichen(erg) {
     if (erg === "ok") return "<span class='pruef-ok'>✓</span>";
@@ -322,14 +356,20 @@
     schreiben(SPEICHER.entscheidungen, l);
   }
   /* Erfassung am Schalter: PERSON_REGISTERED mit kanal=papier (Schreibrecht der Desktopversion erst ab Version 1.2) */
-  function erfasseAmSchalter(hid, pids, ausweis) {
+  function erfasseAmSchalter(hid, pids, ausweis, angaben) {
+    angaben = angaben || {};
     var hh = HH[hid], zeit = jetztBerlin();
     var evs = pids.map(function (pid) {
       var e = PERS[pid];
       return huelle("PERSON_REGISTERED", {
         kanal: "papier",
-        person: { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: "papier",
-          verifikation: verifikation("offen", zeit), anzeigename_demo: "Особа " + nummer(pid) },
+        person: (function () {
+          var p = { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: angaben.kanal === "app" ? "app" : "papier",
+            verifikation: verifikation("offen", zeit), anzeigename_demo: "Особа " + nummer(pid), zustaendige_kommune: "Громада Зразкове" };
+          if (angaben.zustellung) p.zustellung = angaben.zustellung;
+          if (angaben.mailadresse && pid === hh.vorstand) p.mailadresse = angaben.mailadresse;
+          return p;
+        })(),
         haushalt: { haushalt_id: hid, ags: hh.ags, groesse: hh.groesse, person_ids: hh.person_ids.slice() }
       }, zeit);
     });
@@ -726,7 +766,7 @@
     if (!liste.length) html += "<tr><td colspan='5'>У цій вибірці справ немає.</td></tr>";
     liste.forEach(function (x) {
       var pid = x.p.person_id;
-      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
+      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(pruefwegText(pid)) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
     });
     html += "</tbody></table></div><div class='karte' id='vorgang'>" + renderVorgang(state.person) + "</div></div>";
     host.innerHTML = html;
@@ -741,6 +781,17 @@
     bindVorgang();
   }
 
+  function nachweisText(pid, e) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Перевірку через Дія (eID) та звірку з реєстром виконано (пряма активація)";
+    if (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") return "Паспорт / ID-картку пред’явлено у центрі та звірено з реєстром";
+    if (e && e.rolle_im_haushalt && e.rolle_im_haushalt !== "Голова домогосподарства") return "Дані звірено з реєстром (дата народження та адреса збігаються)";
+    return "Дані звірено з реєстром (номер документа та адреса збігаються)";
+  }
+  function versandHinweis(pid) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Після підтвердження цифровий доступ активується одразу.";
+    if (zustellungVon(pid) === "abholung") return "Після підтвердження продуктову картку/PIN і код безпеки видають при отриманні за пред’явленням документа.";
+    return "Після підтвердження продуктову картку/PIN і код безпеки надсилають окремо (два листи) або видають при отриманні за документом.";
+  }
   function renderVorgang(pid) {
     if (!pid) return "<p class='klein'>Справу не вибрано.</p>";
     var e = PERS[pid], hh = HH[e.haushalt_id], st = aktuellerStatus(pid), a = antrag(pid);
@@ -755,8 +806,19 @@
       "<dt>Надійшло</dt><dd>" + (a ? datumZeit(a.zeit) + (a.weg === "app" ? " через застосунок FoodAllo" : " на місці") : "ще не надійшла") + "</dd>" +
       "<dt>Домогосподарство</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + (hh.groesse === 1 ? " особа" : (hh.groesse >= 2 && hh.groesse <= 4 ? " особи" : " осіб")) + "</dd>" +
       "<dt>Роль у домогосподарстві</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
-      "<dt>Спосіб перевірки</dt><dd>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</dd>" +
-      "<dt>Канал отримання</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd></dl></div></div>";
+      "<dt>Відповідальна громада / рада</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Громада Зразкове") + "</dd>" +
+      (a && mailVon(pid) ? "<dt>Електронна пошта</dt><dd>" + esc(mailVon(pid)) + "</dd>" : "") +
+      "<dt>Спосіб перевірки</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
+      "<dt>Використання / отримання</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
+      (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Заявник</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
+      (a && a.person && a.person.geburtsdatum ? "<dt>Дата народження (заява)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
+      (a && a.person && (a.person.plz || a.person.wohnort || a.person.strasse) ? "<dt>Адреса (заява)</dt><dd>" + esc(adresseAntrag(a.person)) + "</dd>" : "") +
+      (a && a.person && a.person.personalausweisnummer ? "<dt>Номер паспорта / ID-картки (заява)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
+      (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>Дія (eID)</dt><dd>" + (a.person.eid_vorhanden ? "наявна" : "відсутня") + "</dd>" : "") +
+      "</dl></div></div>" +
+      (a && a.angehoerige && a.angehoerige.length ? "<h3>Члени сім’ї / діти у заяві</h3><table><thead><tr><th>Прізвище</th><th>Ім’я</th><th>Дата народження</th><th>Номер паспорта / ID-картки</th><th>Адреса</th><th>Вікова група</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
+        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(adresseAntrag(m) || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
+      }).join("") + "</tbody></table>" : "");
     h += "<h3>Перевірка</h3><table><tbody>" + abgleich(e).map(function (z) {
       return "<tr><td style='width:28px'>" + ergZeichen(z.erg) + "</td><td>" + esc(z.pruef) + "</td><td>" + esc(z.text) + "</td></tr>";
     }).join("") + "</tbody></table>";
@@ -772,9 +834,10 @@
         : "<p>Заява із застосунку FoodAllo ще не надійшла. Перевірка стане можливою після її отримання.</p>";
     } else if (st.status === "offen") {
       h += "<h3>Рішення</h3>";
-      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + (e.rolle_im_haushalt === "Голова домогосподарства" ? "Посвідчення особи пред’явлено та перевірено на місці" : "Документ пред’явлено на місці (посвідчення особи або свідоцтво про народження)") + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
+      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + esc(nachweisText(pid, e)) + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
       h += "<div class='knoepfe'><button type='button' class='ok' id='btn-bestaetigen'>Підтвердити особу</button>" +
-        "<button type='button' class='krit' id='btn-ablehnen'>Відхилити …</button></div>";
+        "<button type='button' class='krit' id='btn-ablehnen'>Відхилити …</button></div>" +
+        "<p class='klein versand-hinweis'>" + esc(versandHinweis(pid)) + "</p>";
       if (state.ablehnen) {
         h += "<div class='ablehnung'><label for='grund'>Причина відхилення</label><select id='grund'><option value=''>Оберіть</option>" +
           ["Відсутній запис у реєстрі мешканців", "Дані не збігаються з реєстром мешканців", "Немає основного місця проживання в м. Зразкове", "Особу не вдалося підтвердити", "Повторна заява", "Інша причина"].map(function (g) { return "<option>" + esc(g) + "</option>"; }).join("") +
@@ -798,8 +861,8 @@
     if ($("zur-erfassung")) $("zur-erfassung").onclick = function (ev) { ev.preventDefault(); state.haushalt = PERS[pid].haushalt_id; geheZu("schalter"); };
     if ($("btn-bestaetigen")) $("btn-bestaetigen").onclick = function () {
       var n = $("nachweis-vorgelegt");
-      if (n && !n.checked) { $("bestaetigen-fehler").textContent = "Підтвердіть пред’явлення документа."; return; }
-      entscheide(pid, "bestaetigt", "", n ? "Документ пред’явлено на місці" : ""); state.ablehnen = false; render();
+      if (n && !n.checked) { $("bestaetigen-fehler").textContent = (pruefwegCode(pid) === "online_ausweis" ? "Будь ласка, підтвердіть перевірку через Дія (eID) та звірку з реєстром." : (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") ? "Будь ласка, підтвердіть пред’явлення документа у центрі та звірку з реєстром." : "Будь ласка, підтвердіть звірку даних із реєстром."); return; }
+      entscheide(pid, "bestaetigt", "", n ? nachweisText(pid, PERS[pid]) : ""); state.ablehnen = false; render();
     };
     if ($("btn-ablehnen")) $("btn-ablehnen").onclick = function () { state.ablehnen = true; render(); };
     if ($("btn-ablehnen-abbr")) $("btn-ablehnen-abbr").onclick = function () { state.ablehnen = false; render(); };
@@ -830,8 +893,16 @@
     if (hh) {
       var v = PERS[hh.vorstand];
       var erfasst = hh.person_ids.filter(function (pid) { return antrag(pid); });
-      html += "<h2>" + esc(haushaltName(hh)) + "</h2><dl class='daten'><dt>Голова домогосподарства</dt><dd>" + esc(vollerName(v)) + ", дата нар. " + datum(v.geburtsdatum) + "</dd>" +
-        "<dt>Адреса</dt><dd>" + esc(anschrift(v)) + "</dd><dt>Посвідчення особи за реєстром</dt><dd>" + (v.ausweisnummer ? "№ " + esc(v.ausweisnummer) : "—") + "</dd><dt>Канал отримання</dt><dd>Продовольча картка (паперова)</dd></dl>";
+      html += "<h2>" + esc(haushaltName(hh)) + "</h2><p class='klein'>Голова домогосподарства за реєстром</p><dl class='daten'>" +
+        "<dt>Ім’я</dt><dd>" + esc(v.vornamen) + "</dd><dt>Прізвище</dt><dd>" + esc(v.familienname) + "</dd>" +
+        "<dt>Дата народження</dt><dd>" + datum(v.geburtsdatum) + "</dd><dt>Вулиця, будинок, поштовий індекс, населений пункт</dt><dd>" + esc(anschrift(v)) + "</dd>" +
+        "<dt>Номер паспорта / ID-картки</dt><dd>" + (v.ausweisnummer ? "№ " + esc(v.ausweisnummer) : "—") + "</dd><dt>Відповідальна громада / рада</dt><dd>Громада Зразкове</dd></dl>";
+      if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Електронна пошта (необов’язково)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='name@pryklad.ua'>" +
+        "<fieldset class='erf-nutzung'><legend>Як ви бажаєте користуватися FoodAllo надалі?</legend>" +
+        "<label><input type='radio' name='erf-kanal' value='app'> Як застосунок</label>" +
+        "<label><input type='radio' name='erf-kanal' value='papier' checked> Як друковану продуктову картку</label>" +
+        "<div id='erf-zustellung' class='erf-zustellung'><label><input type='radio' name='erf-zust' value='abholung' checked> Отримання у громаді</label>" +
+        "<label><input type='radio' name='erf-zust' value='post'> Доставка поштою</label></div></fieldset></div>";
       html += "<h3>Особи в домогосподарстві</h3><table><thead><tr><th></th><th>Прізвище та ім’я</th><th>Дата народження</th><th>Роль</th><th>Статус</th></tr></thead><tbody>";
       hh.person_ids.forEach(function (pid) {
         var e = PERS[pid], ist = !!antrag(pid);
@@ -839,7 +910,7 @@
       });
       html += "</tbody></table>";
       if (erfasst.length < hh.person_ids.length) {
-        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Посвідчення особи голови домогосподарства пред’явлено та перевірено</label>" +
+        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Паспорт / ID-картку пред’явлено у центрі та звірено з реєстром</label>" +
           "<div class='knoepfe'><button type='button' class='primaer' id='btn-erfassen'>Зберегти реєстрацію</button></div><p class='klein' id='erf-fehler'></p></div>";
       } else {
         html += "<div class='entscheidung'><p>Зареєстровано " + datumZeit(antrag(hh.person_ids[0]).zeit) + ". Перевірка особи відбувається в <a href='#arbeitskorb' id='zum-korb'>черзі перевірки</a>.</p>";
@@ -855,10 +926,13 @@
     host.querySelectorAll("tr[data-haushalt]").forEach(function (tr) { tr.onclick = function () { state.haushalt = tr.getAttribute("data-haushalt"); render(); }; });
     if ($("btn-erfassen")) $("btn-erfassen").onclick = function () {
       var pids = Array.prototype.filter.call(host.querySelectorAll(".erf-person"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; });
-      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Підтвердіть перевірку посвідчення особи."; return; }
+      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Будь ласка, підтвердіть звірку документа з реєстром."; return; }
       if (!pids.length) { $("erf-fehler").textContent = "Оберіть щонайменше одну особу."; return; }
-      erfasseAmSchalter(hh.haushalt_id, pids, true); render();
+      var kEl = host.querySelector("input[name='erf-kanal']:checked"), zEl = host.querySelector("input[name='erf-zust']:checked");
+      var kanalW = kEl && kEl.value === "app" ? "app" : "papier";
+      erfasseAmSchalter(hh.haushalt_id, pids, true, { mailadresse: String(($("erf-mail") && $("erf-mail").value) || "").trim(), kanal: kanalW, zustellung: kanalW === "papier" ? (zEl && zEl.value === "post" ? "post" : "abholung") : null }); render();
     };
+    host.querySelectorAll("input[name='erf-kanal']").forEach(function (r) { r.onchange = function () { var zz = $("erf-zustellung"); if (zz) zz.hidden = !(host.querySelector("input[name='erf-kanal'][value='papier']").checked); }; });
     if ($("btn-erf-zurueck")) $("btn-erf-zurueck").onclick = function () { schalterZuruecknehmen(hh.haushalt_id); render(); };
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
   }
