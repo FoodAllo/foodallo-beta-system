@@ -153,7 +153,7 @@
         "<div>Anschrift<br><strong>" + escapeHtml(opts.anschrift || "laut Melderegister") + "</strong></div>" +
         "<div class=\"breit\">Bezugsberechtigt<br><strong>" + personen + "</strong></div>" +
       "</div>" +
-      "<table class=\"karten-tabelle\"><thead><tr><th>Ware</th><th class=\"num\">Sie dürfen abholen</th><th class=\"num\">Bereits abgeholt</th><th class=\"num\">Es bleibt noch</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<table class=\"karten-tabelle\"><thead><tr><th>Ware</th><th class=\"num\">" + escapeHtml(opts.spalteMenge || "Sie dürfen abholen") + "</th><th class=\"num\">Bereits abgeholt</th><th class=\"num\">Es bleibt noch</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (opts.allesAbgeholt ? "<p class=\"karten-alles\">Für diese Woche ist alles abgeholt.</p>" : "") +
       "<p class=\"karten-stand\">Letzte Abholung: " + escapeHtml(opts.letzteAbholung || "noch keine in dieser Woche") + (opts.druckstand ? "<br><span data-druckstand>Druckstand: " + escapeHtml(opts.druckstand) + "</span>" : "") + "</p>" +
       '<div class="barcode-wrap">' + (compact ? strichcodeA6(k.code_barcode) : code39Svg(k.code_barcode, { height: 48, narrow: 2 })) +

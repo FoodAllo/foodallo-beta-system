@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v48";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v49";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -149,7 +149,11 @@
   function bestand(artikelId) { if (KS && KS.istTankstelle() && KS.istKraftArtikel(artikelId)) return KS.bestand(artikelId); return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
-  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Lebensmittelkarte Trinkwasser" : (KS_STUFE ? ksText().name : "Lebensmittelkarte")) : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
+  /* Zusatzkarten mit Stufenendung (Nachbesserung 24.12.2026) */
+  function ksEndung() { return KS_STUFE ? (kartenstufe() === 2 ? "-Bezugsgutschein" : "-Berechtigungsschein") : ""; }
+  function kraftKartenName() { return (KS ? KS.KARTENWORT : "Zusatzkarte Kraft- und Brennstoffe") + ksEndung(); }
+  function wasserKartenName() { return "Zusatzkarte Trinkwasser" + ksEndung(); }
+  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return kraftKartenName(); return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? wasserKartenName() : (KS_STUFE ? ksText().name : "Lebensmittelkarte")) : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
 
   function meldung(id, m, artTxt) {
     var el = $(id);
@@ -981,7 +985,7 @@
     ksAnwenden();
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
     kachelWort(!!(KS && KS.istTankstelle()));
-    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = KS.KARTENWORT + " erfassen"; }
+    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = kraftKartenName() + " erfassen"; }
     else if (kt) kt.textContent = "Lebensmittelkarte (Papier) erfassen";
   }
 
@@ -989,10 +993,10 @@
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
     for (var i = 0; i < kb.childNodes.length; i++) { var n = kb.childNodes[i];
-      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? "Zusatzkarte Kraft- und Brennstoffe" : "Lebensmittelkarte"; return; } }
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? kraftKartenName() : (KS_STUFE ? ksText().name : "Lebensmittelkarte"); return; } }
   }
   function tankJetzt() { return !!(KS && KS.istTankstelle()); }
-  function nichtGefunden() { return tankJetzt() ? [KS.KARTENWORT + " nicht gefunden."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
+  function nichtGefunden() { return tankJetzt() ? [kraftKartenName() + " nicht gefunden."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
 
   /* ---------- Gutschein / Lebensmittelkarte erfassen ---------- */
 
@@ -1016,10 +1020,19 @@
     if (kachel) { var kl = kachel.querySelector("small"); kachel.innerHTML = '<span class="k-icon" aria-hidden="true">&#9638;</span>' + esc(t.scan) + (kl ? kl.outerHTML : "<small>Code in der App scannen</small>"); }
     var kk = document.querySelector('.kachel[data-geh="karte"] small');
     if (kk && !tankJetzt()) kk.textContent = t.name + " (Papier) erfassen";
-    var box = $("ks-stufe"); if (box) box.innerHTML = "<strong>Kartenstufe " + t.stufe + ": " + esc(t.name) + "</strong><span>" + esc(t.hinweis.replace(/^Stufe \d: [^.]+\. /, "")) + "</span>";
-    var kb = $("ks-korb"); if (kb) kb.textContent = t.hinweis;
+    var box = $("ks-stufe"); if (box) box.innerHTML = "<strong>Kartenstufe " + t.stufe + ": " + esc(t.name) + "</strong><span>" + esc(t.hinweis.replace(/^Stufe \d: [^.]+\. /, "")) + "</span>" +
+      (tankJetzt() ? "<span>Zusatzkarte hier: " + esc(kraftKartenName()) + "</span>" : "<span>Zusatzkarte Trinkwasser: " + esc(wasserKartenName()) + "</span>");
+    var kb = $("ks-korb"); if (kb) kb.textContent = ksKorbText(t);
     if (vorgang && $("s-scan") && !$("s-scan").hidden) { var karte = vorgang.modus === "karte"; $("scan-titel").textContent = karte ? kartenWortScan() : t.scan; }
     if ($("korb-buchen")) korbKnopfStufe(t);
+  }
+  function ksKorbText(t) {
+    var g = vorgang && vorgang.gutschein_id && zustand ? zustand.gutscheine[vorgang.gutschein_id] : null;
+    var name = g && KS && KS.istKraftGutschein(g) ? kraftKartenName() : (g && istZusatz(g) ? wasserKartenName() : null);
+    if (!name) return t.hinweis;
+    var regel = g && KS && KS.istKraftGutschein(g) ? " Es gilt: 50 Liter Benzin oder Diesel je Woche zusammen, nur an der Total-Tankstelle Musterstadt." : " Trinkwasser gibt es nur während der gemeldeten Versorgungsstörung.";
+    if (t.stufe === 2) return "Stufe 2: " + name + ". Die Menge wird als Bezug gegen den Gutschein gebucht, unentgeltlich und ohne Preis, bis zum zugeteilten Bezug." + regel;
+    return "Stufe 1: " + name + ". Die Menge wird nur gegen die Höchstmenge geprüft und als normaler Kauf abgerechnet und bezahlt." + regel;
   }
   function korbKnopfStufe(t) {
     var n = Object.keys((vorgang && vorgang.mengen) || {}).filter(function (k) { return vorgang.mengen[k] > 0; }).length;
@@ -1036,7 +1049,7 @@
     geh("scan");
   }
 
-  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : (KS_STUFE ? ksText().name : "Lebensmittelkarte"); }
+  function kartenWortScan() { return tankJetzt() ? kraftKartenName() : (KS_STUFE ? ksText().name : "Lebensmittelkarte"); }
   function istKartenEingabe(s) {
     var k = String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
     return /^FAPK\d{14,16}$/.test(k) || /^\d{16}$/.test(k);
@@ -1110,11 +1123,11 @@
     meldung("scan-meldung", null);
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
     if (KS && KS.istKraftGutschein(g) && !KS.istTankstelle())
-      return meldung("scan-meldung", [KS.KARTENWORT + " nur an der Total-Tankstelle Musterstadt", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."]);
+      return meldung("scan-meldung", [kraftKartenName() + " nur an der Total-Tankstelle Musterstadt", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."]);
     if (KS && KS.istTankstelle() && !KS.istKraftGutschein(g))
-      return meldung("scan-meldung", ["An der Total-Tankstelle Musterstadt nur die " + KS.KARTENWORT, "Lebensmittelkarten und Gutscheine für Lebensmittel werden hier nicht eingelöst."]);
+      return meldung("scan-meldung", ["An der Total-Tankstelle Musterstadt nur die " + kraftKartenName(), "Lebensmittelkarten und Gutscheine für Lebensmittel werden hier nicht eingelöst."]);
     if (KS && KS.istKraftGutschein(g) && KS.rest() <= 0.0005)
-      return meldung("scan-meldung", [KS.KARTENWORT + " diese Woche bereits vollständig eingelöst.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche. Die nächste Woche beginnt am Montag."]);
+      return meldung("scan-meldung", [kraftKartenName() + " diese Woche bereits vollständig eingelöst.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche. Die nächste Woche beginnt am Montag."]);
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);
     if (istZusatz(g) && K.stoerungsgutscheinVerfallen(zustand, g, K.zeitBerlin())) return meldung("scan-meldung", M.zusatzVerfallen);
     if (g.status === "abgelaufen" || zustand.perioden_geschlossen[g.periode_id] || (z && jetzt > z.bis.getTime()))
@@ -1300,9 +1313,9 @@
     zeigeBeleg({
       titel: KS_STUFE ? ksText().beleg : "Ausgabe gebucht", zeit: r.zeit, posten: r.posten,
       zeilen: [["Abgeholt von", personName(vorgang.person_id, vorgang.person_nr)], ["Haushalt", haushaltName(KS.KARTE.haushalt_id).replace(/^Haushalt /, "")],
-        [KS.KARTENWORT, "Nr. " + kurzNr(KS.KARTE.papierkarte_id)], ["Beleg", belegNr(r.posten[0].buchung_id)]],
+        [kraftKartenName(), "Nr. " + kurzNr(KS.KARTE.papierkarte_id)], ["Beleg", belegNr(r.posten[0].buchung_id)]],
       fuss: frei > 0.0005 ? "Diese Woche noch frei: " + menge(frei, "L") + " Benzin oder Diesel." : "Für diese Woche sind die 50 Liter Benzin oder Diesel abgeholt.",
-      hinweis: "Bitte die ausgegebene Menge auf der " + KS.KARTENWORT + " abzeichnen.",
+      hinweis: "Bitte die ausgegebene Menge auf der " + kraftKartenName() + " abzeichnen.",
       weiter: ["Nächste Kundin / nächster Kunde", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
   }
@@ -1522,6 +1535,13 @@
   }
 
   /* ---------- Buchungen heute / Storno ---------- */
+  function journalWort(e) {
+    if (!KS_STUFE || !e) return JOURNAL_TEXT[e && e.art];
+    var zwei = kartenstufe() === 2, vor = zwei ? "Bezug" : "Kauf", end = ksEndung();
+    if (e.art === "kraftstoff") return vor + " (Zusatzkarte Kraft- und Brennstoffe" + end + ")";
+    if (e.art === "karte") return e.artikel_id === "water" ? vor + " (Zusatzkarte Trinkwasser" + end + ")" : vor + " (Lebensmittelkarte" + end + ")";
+    return JOURNAL_TEXT[e.art];
+  }
   var JOURNAL_TEXT = { ausgabe: "Ausgabe (Gutschein)", karte: "Ausgabe (Lebensmittelkarte)", kraftstoff: "Ausgabe (Zusatzkarte Kraft- und Brennstoffe)", rezept: "Insulin auf Rezept", wareneingang: "Wareneingang", korrektur: "Bestandskorrektur", startbestand: "Startbestand" };
   function zeigeJournal() {
     var ul = $("journal-liste"); ul.innerHTML = "";
@@ -1536,7 +1556,7 @@
       li.className = "j-zeile" + (e.storniert ? " storniert" : "");
       // Raster: Uhrzeit (bei älteren Buchungen mit Datum darüber) | Art, Artikel, Beleg, Hinweis | Menge rechtsbündig
       li.innerHTML = "<div class='j-zeit'>" + (journalAlle && !heute(e.zeit) ? "<span class='j-datum'>" + esc(datumLang(e.zeit)) + "</span>" : "") + "<span>" + esc(uhrzeit(e.zeit)) + "</span></div>" +
-        "<div class='j-text'><strong>" + esc(JOURNAL_TEXT[e.art]) + "</strong><span class='j-artikel'>" + esc(a ? a.bezeichnung_de : "") + (e.buchung_id ? " · Beleg " + esc(belegNr(e.buchung_id)) : "") + "</span>" +
+        "<div class='j-text'><strong>" + esc(journalWort(e)) + "</strong><span class='j-artikel'>" + esc(a ? a.bezeichnung_de : "") + (e.buchung_id ? " · Beleg " + esc(belegNr(e.buchung_id)) : "") + "</span>" +
         (e.storniert ? "<span class='badge'>storniert</span>" : "") + (e.hinweis && e.art !== "startbestand" ? "<span class='leise j-hinweis'>" + esc(e.hinweis) + "</span>" : "") + "</div>" +
         "<div class='j-menge'>" + esc(was) + "</div>";
       if (e.buchung_id && !e.storniert) {
@@ -1624,7 +1644,7 @@
     var zeilen = d.zeilen.map(function (e) {
       var a = art(e.artikel_id), e2 = a ? a.einheit : e.einheit;
       var was = e.art === "storno" ? "" : (e.art === "wareneingang" ? "+" + menge(e.menge, e2) : (e.art === "korrektur" || e.art === "startbestand" ? T.auf + " " + menge(e.menge, e2) : menge(e.menge, e2)));
-      var z = [datumLang(e.zeit) + " " + uhrzeit(e.zeit), e.art === "storno" ? T.stornoZeile : JOURNAL_TEXT[e.art] + (e.storniert ? " (" + T.storno + ")" : ""), a ? a.bezeichnung_de : "", was,
+      var z = [datumLang(e.zeit) + " " + uhrzeit(e.zeit), e.art === "storno" ? T.stornoZeile : journalWort(e) + (e.storniert ? " (" + T.storno + ")" : ""), a ? a.bezeichnung_de : "", was,
         e.buchung_id ? belegNr(e.buchung_id) : "", e.hinweis && e.art !== "startbestand" ? e.hinweis : ""];
       if (mehrere) z.push(e.ast_id && zustand.ausgabestellen[e.ast_id] ? stellenName(zustand.ausgabestellen[e.ast_id]) : "");
       return z;

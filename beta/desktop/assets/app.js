@@ -603,6 +603,9 @@
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
   var KARTENART_DE = { regulaer: "Lebensmittelkarte", stoerung: "Zusatzkarte Trinkwasser", kraftstoff: "Zusatzkarte Kraft- und Brennstoffe" };
+  /* Zusatzkarten folgen derselben Kartenstufe (Nachbesserung 24.12.2026) */
+  function ksEndung() { return KST ? (ksStufe() === 2 ? "-Bezugsgutschein" : "-Berechtigungsschein") : ""; }
+  function kartenartName(art) { var b = KARTENART_DE[art] || ""; return b ? b + ksEndung() : b; /* auch die reguläre Lebensmittelkarte folgt der Stufe (Liste, Haushalte) */ }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Demo: Abgleich nur auf diesem Gerät";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -1015,7 +1018,7 @@
       }).join("<br>");
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "Zusatz Trinkwasser: " + fmtZahl(wasserMenge(g)) + " Liter" + (stoerungAktiv(g.stoerung_id) ? "" : " (verfallen mit Ende der Störung)"); });
-      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(KARTENART_DE[k.art]) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + " bezugsberechtigte Person" + (ks[0].berechtigt.length === 1 ? "" : "en") + "</span>" : "<span class='klein'>noch keine Karte (keine bestätigte Person)</span>";
+      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + " bezugsberechtigte Person" + (ks[0].berechtigt.length === 1 ? "" : "en") + "</span>" : "<span class='klein'>noch keine Karte (keine bestätigte Person)</span>";
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Gutschein in der FoodAllo-App" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Lebensmittelkarte in der App, auf Wunsch zu drucken</span>" : "") : "<span class='klein'>noch keine Zuteilung (keine bestätigte Person) · Karte nach abgeschlossener Prüfung</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + " Personen</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
@@ -1044,7 +1047,8 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "Zusatzkarte Trinkwasser" : kraft ? "Zusatzkarte Kraft- und Brennstoffe" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "nur solange die Versorgungsstörung andauert" : kraft ? "50 Liter Benzin oder Diesel je Woche (gemeinsames Kontingent)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "nur solange die Versorgungsstörung andauert" : kraft ? "50 Liter Benzin oder Diesel je Woche (gemeinsames Kontingent)" : "",
+      spalteMenge: (zusatz || kraft) && KST ? (ksStufe() === 2 ? "Zugeteilter Bezug" : "Höchstmenge") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: kraft ? ["Total-Tankstelle Musterstadt"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
@@ -1068,7 +1072,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + " Personen</span></td><td>—</td><td><span class='status grau'>Karte nach abgeschlossener Prüfung</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " Liter Trinkwasser" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " Liter Benzin oder Diesel, nur Total-Tankstelle Musterstadt" : "Zuteilung in der aktuellen Woche") + "</span></td><td><span class='status " + (/^(Entwurf, )?zu drucken/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " Liter Trinkwasser" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " Liter Benzin oder Diesel, nur Total-Tankstelle Musterstadt" : "Zuteilung in der aktuellen Woche") + "</span></td><td><span class='status " + (/^(Entwurf, )?zu drucken/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>Je Haushalt eine Lebensmittelkarte für den Zuteilungszeitraum und während einer Versorgungsstörung eine eigene Zusatzkarte Trinkwasser. Haushalte mit der FoodAllo-App haben die Karte in der App und können sie hier auch gedruckt bekommen.</p></div><div>";
@@ -1426,7 +1430,8 @@
     b.hidden = false;
     b.innerHTML = "<strong>Kartenstufe " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2
       ? "Die rationierten Warengruppen werden gegen den Bezugsgutschein unentgeltlich abgegeben, bis zum zugeteilten Bezug."
-      : "Die rationierten Warengruppen dürfen bis zur Höchstmenge gekauft und bezahlt werden.") + " Nicht rationierte Waren bleiben frei käuflich.";
+      : "Die rationierten Warengruppen dürfen bis zur Höchstmenge gekauft und bezahlt werden.") + " Nicht rationierte Waren bleiben frei käuflich." +
+      " Zusatzkarten: " + esc("Zusatzkarte Trinkwasser" + ksEndung()) + ", " + esc("Zusatzkarte Kraft- und Brennstoffe" + ksEndung()) + ".";
   }
   function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
   function renderKartenstufe(host) {

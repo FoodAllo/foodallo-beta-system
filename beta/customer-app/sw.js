@@ -1,5 +1,5 @@
 /* FoodAllo Customer App — lokaler Service Worker, App-Shell und lokale Daten. */
-const CACHE = "foodallo-customer-app-public-37";   // 37: Kartenstufen Lebensmittelkarte-Berechtigungsschein / Lebensmittelkarte-Bezugsgutschein
+const CACHE = "foodallo-customer-app-public-38";   // 38: Zusatzkarten mit Kartenstufe   // 37: Kartenstufen Lebensmittelkarte-Berechtigungsschein / Lebensmittelkarte-Bezugsgutschein
 const ASSETS = [
   "./",
   "./index.html",

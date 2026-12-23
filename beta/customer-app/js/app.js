@@ -839,6 +839,19 @@
 
   /* Zusatzkarte Trinkwasser von Familie Meier: eigene Karte im gleichen Layout wie die Lebensmittelkarte (Entscheidung David, 07.12.2026).
      Kartennummer und Strichcode aus dem gemeinsamen Datensatz (zusatz_papierkarte_id), Menge 56 Liter für 4 Personen (2 Liter je Person und Tag). */
+
+  /* Zusatzkarten folgen derselben Kartenstufe wie die Lebensmittelkarte (Nachbesserung 24.12.2026):
+     Stufe 1 „Zusatzkarte …-Berechtigungsschein“ (Höchstmenge, kaufen und bezahlen), Stufe 2 „Zusatzkarte …-Bezugsgutschein“ (zugeteilter Bezug, unentgeltlich). */
+  function zusatzStufenOpts(basis) {
+    if (!KS_STUFE) return {};
+    var zwei = kartenstufe() === 2, name = basis + (zwei ? "-Bezugsgutschein" : "-Berechtigungsschein");
+    if (zwei) return { titel: name, spalteMenge: "Zugeteilter Bezug",
+      stufeHinweis: ["Stufe 2: " + name + ".", "Die Menge dieser Zusatzkarte erhalten Sie gegen den Bezugsgutschein unentgeltlich, bis zum zugeteilten Bezug."] };
+    return { titel: name, spalteMenge: "Höchstmenge",
+      stufeHinweis: ["Stufe 1: " + name + ".", "Die Menge dieser Zusatzkarte dürfen Sie bis zur Höchstmenge kaufen und bezahlen."] };
+  }
+  function kraftKartenName() { var o = zusatzStufenOpts("Zusatzkarte Kraft- und Brennstoffe"); return o.titel || "Zusatzkarte Kraft- und Brennstoffe"; }
+
   function renderZusatzkarte(karte, gutschein, periode) {
     var n = (karte.personen || []).length;
     var menge = 0;
@@ -851,7 +864,7 @@
     var demo = Object.assign({}, karte, { personen: personen, papierkarte_id: karte.zusatz_papierkarte_id });
     var stoOpts = { ereignisse: state.ereignisse || [], now: new Date(), zeit: new Date() };
     var verfallen = V.stoerungsgutscheinVerfallen(gutschein, stoOpts);
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -866,7 +879,7 @@
       mengenHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), für den ganzen Haushalt auf dieser Zusatzkarte." +
         (verfallen ? " Die Versorgungsstörung ist beendet, deshalb gilt diese Zusatzkarte nicht mehr." : ""),
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
-    });
+    }, zusatzStufenOpts("Zusatzkarte Trinkwasser")));
   }
 
   /* Zusatzkarte Kraft- und Brennstoffe der Familie Becker (Auftrag David, 23.12.2026): analog zur Zusatzkarte Trinkwasser der
@@ -929,8 +942,9 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var ende = html.lastIndexOf("</ul></section>");
     if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
-    var zusatz = "</ul><h3>Zusatzkarte Kraft- und Brennstoffe</h3>" +
-      "<p>Benzin oder Diesel der Zusatzkarte Kraft- und Brennstoffe bekommen Sie nur an dieser Tankstelle, nicht in Lebensmittelgeschäften oder Apotheken:</p>" +
+    var kn = kraftKartenName();
+    var zusatz = "</ul><h3>" + kn + "</h3>" +
+      "<p>Benzin oder Diesel der " + kn + " bekommen Sie nur an dieser Tankstelle, nicht in Lebensmittelgeschäften oder Apotheken:</p>" +
       "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>Tankstelle</span><br>" + stelle.adresse + "</li></ul>";
     return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
   }
@@ -939,7 +953,7 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
     var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: karte,
       artikel: state.artikel,
       periode: periode,
@@ -961,7 +975,7 @@
         "Benzin und Diesel zählen zusammen: Insgesamt sind höchstens 50 Liter je Woche möglich.",
       nutzungHinweis: "So nutzen Sie die Karte: Zeigen Sie die Karte an der " + stelle.name + " vor. Die Tankstelle scannt den Strichcode oder tippt die Kartennummer ein.",
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration. Abholungen auf diese Karte bucht die Retail App nur auf dem jeweiligen Gerät, nicht im gemeinsamen Datenbestand."
-    });
+    }, zusatzStufenOpts("Zusatzkarte Kraft- und Brennstoffe")));
   }
 
   function renderStellen(showPharmaciesHighlight, person) {
