@@ -183,7 +183,7 @@
   var TYP_DE = {
     supermarket: "متجر كبير", convenience: "بقالة", pharmacy: "صيدلية", bakery: "مخبز",
     butcher: "محل جزارة", farm: "متجر مزرعة", beverages: "متجر مشروبات", chemist: "متجر مستلزمات", kiosk: "كشك",
-    wholesale: "تجارة الجملة", sonstige: "أخرى"
+    wholesale: "تجارة الجملة", sonstige: "أخرى", fuel: "محطة وقود"
   };
   function typLabel(t) { return TYP_DE[t] || "أخرى"; }
   function log() { return window.EREIGNISLOG || []; }
@@ -481,7 +481,7 @@
     });
     Object.keys(rest).forEach(function (k) { /* Ausgabestelle mit Retail-Bewegung, aber ohne Szenariobestand dieser Ware */
       var i = k.indexOf("|"), ast = k.slice(0, i), id = k.slice(i + 1);
-      if (BESTAND_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
+      if (STELLEN_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
       liste.push({ bestand_id: "FA-S-" + ast + "-" + id, ausgabestelle_id: ast, artikel_id: id, menge: rest[k], einheit: artikel(id).einheit });
     });
     BESTAND_AKT = liste; return liste;
@@ -571,7 +571,8 @@
     if (hh.demo) return [{ art: "regulaer", berechtigt: hh.person_ids.slice(),
       karte: { papierkarte_id: BECKER.papierkarte_id, haushalt_id: BECKER.haushalt_id, code_anzeige: BECKER.code_anzeige, code_barcode: BECKER.code_barcode, status: "ausgestellt" },
       gutschein: { gutschein_id: BECKER.gutschein_id_vorlage.replace("{MONTAG_YYYYMMDD}", PERIODE_LAUFEND.slice(7)), periode_id: PERIODE_LAUFEND,
-        haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: BECKER.papierkarte_id, positionen: BECKER.positionen } }];
+        haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: BECKER.papierkarte_id, positionen: BECKER.positionen } },
+      kraftstoffKarteBecker()];
     var gs = gutscheineHH(hh.haushalt_id), out = [];
     var berechtigt = hh.person_ids.filter(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; });
     if (!berechtigt.length) return []; /* Karte nach abgeschlossener Prüfung */
@@ -590,7 +591,18 @@
     });
     return out;
   }
-  var KARTENART_DE = { regulaer: "بطاقة حصص غذائية", stoerung: "بطاقة حصص مياه الشرب" };
+  /* Zusatzkarte Kraft- und Brennstoffe (Familie Becker): 50 Liter Benzin ODER Diesel je Woche, gemeinsam, nur bei Total-Tankstelle مدينة نموذجية.
+     Sync-Namen (Vorschlag, bis Customer/Retail App sie festlegen): Kartenart "kraftstoff", Waren "benzin"/"diesel", Ausgabestelle FA-R-14729140-0029. */
+  var KRAFTSTOFF = { menge: 50, waren: ["benzin", "diesel", "kraftstoff"], stelle: "FA-R-14729140-0029", pk: "FA-PK-14729140-900002" };
+  function istKraftstoff(id) { return KRAFTSTOFF.waren.indexOf(id) !== -1; }
+  function kraftstoffKarteBecker() {
+    var mo = PERIODE_LAUFEND.slice(7), c = papierCode(KRAFTSTOFF.pk);
+    return { art: "kraftstoff", berechtigt: BECKER.personen.map(function (x) { return x.person_id; }),
+      karte: { papierkarte_id: KRAFTSTOFF.pk, haushalt_id: BECKER.haushalt_id, code_anzeige: c.code_anzeige, code_barcode: c.code_barcode, status: "ausgestellt" },
+      gutschein: { gutschein_id: "FA-V-" + mo + "-900002", periode_id: PERIODE_LAUFEND, haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: KRAFTSTOFF.pk, anlass: "kraftstoff",
+        positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
+  }
+  var KARTENART_DE = { regulaer: "بطاقة حصص غذائية", stoerung: "بطاقة حصص مياه الشرب", kraftstoff: "بطاقة إضافية للوقود" };
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "عرض تجريبي: المزامنة على هذا الجهاز فقط";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -666,12 +678,15 @@
       if (nennt(x, k)) { liste.push(x); return; }
       if (hhKarten.some(function (kk) { return kk !== k && kk.art !== k.art && nennt(x, kk); })) return; /* gehört zur anderen Karte des Haushalts */
       var pos = x.positionen || [], nurWasser = pos.length > 0 && pos.every(function (q) { return q.artikel_id === "water"; });
+      var nurKraft = pos.length > 0 && pos.every(function (q) { return istKraftstoff(q.artikel_id); });
+      if (nurKraft !== (k.art === "kraftstoff")) return; /* Kraftstoff-Einlösungen nur auf der Zusatzkarte Kraft- und Brennstoffe */
       if (nurWasser !== wasserKarte) return;
       if (x.haushalt_id && x.haushalt_id === k.gutschein.haushalt_id) liste.push(x);
     });
-    var summe = {}, letzte = null;
+    var summe = {}, letzte = null, kraft = k.art === "kraftstoff";
+    if (kraft) liste = liste.filter(function (x) { return !x.ausgabestelle_id || x.ausgabestelle_id === KRAFTSTOFF.stelle; });
     liste.forEach(function (x) {
-      x.positionen.forEach(function (q) { summe[q.artikel_id] = Math.round(((summe[q.artikel_id] || 0) + Number(q.menge)) * 1000) / 1000; });
+      x.positionen.forEach(function (q) { var a = kraft && istKraftstoff(q.artikel_id) ? "kraftstoff" : q.artikel_id; if (kraft && a !== "kraftstoff") return; if (!kraft && istKraftstoff(q.artikel_id)) return; summe[a] = Math.round(((summe[a] || 0) + Number(q.menge)) * 1000) / 1000; });
       if (!letzte || x.zeit > letzte.zeit) letzte = x;
     });
     var pos = (k.gutschein.positionen || []).map(function (p) {
@@ -1026,13 +1041,13 @@
     document.body.classList.toggle("format-a6", state.format === "a6");
   }
   function karteHtml(hh, k) {
-    var zusatz = k.art === "stoerung", ab = abholungenKarte(k);
+    var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "بطاقة حصص مياه الشرب" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "فقط ما دام انقطاع الإمداد مستمراً" : "",
+      titel: zusatz ? "بطاقة حصص مياه الشرب" :kraft ? "بطاقة إضافية للوقود" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "فقط ما دام انقطاع الإمداد مستمراً" :kraft ? "50 لتراً من البنزين أو الديزل أسبوعياً (حصة مشتركة)" : "",
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
-      ausgabestellen: ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
+      ausgabestellen: kraft ? ["محطة وقود توتال مدينة نموذجية"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
     });
   }
   function druckstandSetzen() { document.querySelectorAll("[data-druckstand]").forEach(function (el) { el.textContent = "تاريخ الطباعة: " + datumZeit(jetztBerlin()); }); }
@@ -1053,7 +1068,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + " " + (h.groesse === 1 ? "شخص" : "أشخاص") + "</span></td><td>—</td><td><span class='status grau'>البطاقة بعد اكتمال التحقق</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " لتر من ماء الشرب" : "التخصيص في الأسبوع الحالي") + "</span></td><td><span class='status " + (/^(مسودة، )?للطباعة/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " لتر من ماء الشرب" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " لتر بنزين أو ديزل، فقط في محطة وقود توتال مدينة نموذجية" : "التخصيص في الأسبوع الحالي") + "</span></td><td><span class='status " + (/^(مسودة، )?للطباعة/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>بطاقة حصص غذائية واحدة لكل أسرة لفترة التخصيص، وأثناء انقطاع الإمداد بطاقة حصص منفصلة لمياه الشرب. الأسر التي لديها تطبيق FoodAllo لديها البطاقة في التطبيق ويمكنها أيضاً الحصول عليها مطبوعة هنا.</p></div><div>";
@@ -1127,7 +1142,7 @@
     ware: "السلعة", gesamt: "نقاط التوزيع التي أبلغت عن المخزون", leer: "بلا مخزون", krit: "مدة التغطية أقل من 1.5 يوم", gering: "مدة التغطية أقل من 3 أيام",
     nur: "عرض نقاط التوزيع التي تعاني نقصاً فقط", anzahl: "نقاط التوزيع التي تعاني نقصاً", tage: "يوم",
     hinweis: "مدة التغطية لكل نقطة توزيع: المخزون مقسوماً على حصة متساوية من متوسط الكمية المسلَّمة يومياً في الأيام السبعة السابقة (تقريب، بيانات السيناريو). وتُحتسب كل نقطة توزيع لكل سلعة في أشد درجة فقط.",
-    legende: "مميَّز بالألوان: بلا مخزون أو مدة التغطية أقل من 1.5 يوم (أحمر)، مدة التغطية أقل من 3 أيام (أصفر)." };
+    legende: "مميَّز بالألوان: بلا مخزون أو مدة التغطية أقل من 1.5 يوم (أحمر)، مدة التغطية أقل من 3 أيام (أصفر)، كمية كافية (أخضر). الوقود: احتياج يومي افتراضي 800 لتر لكل نوع." };
   var engNur = false;
   function tagesausgabe(art) {
     var s = 0;
@@ -1140,6 +1155,7 @@
     bestaendeAkt().forEach(function (b) {
       var st = stelleById(b.ausgabestelle_id), m = Number(b.menge) || 0, tag = tagesausgabe(b.artikel_id) / n[b.artikel_id], rw = tag > 0 ? m / tag : null, stufe = "";
       if (!st) return;
+      if (KRAFTSTOFF_TAG[b.artikel_id] != null) { rw = m / KRAFTSTOFF_TAG[b.artikel_id]; }
       if (m <= 0) stufe = "leer"; else if (rw != null && rw < 1.5) stufe = "krit"; else if (rw != null && rw < 3) stufe = "gering";
       if (stufe) res.push({ st: st, art: b.artikel_id, rw: rw, stufe: stufe });
     });
@@ -1149,7 +1165,7 @@
     var h = "<div class='karte' id='engpass-karte'><h2>" + ENG_T.titel + "</h2>";
     if (!eng.length) return h + "<p class='klein' id='engpass-nichts'>" + ENG_T.keine + "</p></div>";
     h += "<table id='engpass-tabelle'><thead><tr><th>" + ENG_T.ware + "</th><th class='num'>" + ENG_T.gesamt + "</th><th class='num'>" + ENG_T.leer + "</th><th class='num'>" + ENG_T.krit + "</th><th class='num'>" + ENG_T.gering + "</th></tr></thead><tbody>";
-    BESTAND_ARTIKEL.forEach(function (id) {
+    STELLEN_ARTIKEL.forEach(function (id) {
       var gesamt = bestaendeAkt().filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
       eng.forEach(function (e) { if (e.art === id) z[e.stufe]++; });
       if (!gesamt) return;
@@ -1240,24 +1256,31 @@
 
   /* ---------- Ausgabestellen ---------- */
   var BESTAND_ARTIKEL = ["wheat_flour", "rice", "oil", "toilet_paper", "insulin"];
+  var STELLEN_ARTIKEL = BESTAND_ARTIKEL.concat(["benzin", "diesel"]); /* Ansicht Ausgabestellen inkl. Kraftstoff */
+  /* Beispielmengen Kraftstoff: Tagesbedarf je Tankstelle (Liter), Stufen wie bei den Engpässen. */
+  var KRAFTSTOFF_TAG = { benzin: 800, diesel: 800 };
+  function stufeMenge(art, m, n) {
+    var tag = KRAFTSTOFF_TAG[art] != null ? KRAFTSTOFF_TAG[art] : tagesausgabe(art) / Math.max(1, n), rw = tag > 0 ? m / tag : null;
+    if (m <= 0) return "leer"; if (rw != null && rw < 1.5) return "krit"; if (rw != null && rw < 3) return "gering"; return "ok";
+  }
   function renderAusgabestellen(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("نقاط التوزيع", esc(dsVoll()) + " · " + d.gebiet);
     var liste = ausgabestellen().filter(function (s) { return s.aktiv !== false; });
     if (darfStellen()) {
-      html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>نقطة التوزيع</th><th>النوع</th><th>العنوان</th><th>التسليم</th>" +
-        BESTAND_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>نقطة التوزيع</th><th>النوع</th><th>العنوان</th><th class='schmal'>طاقة<br>احتياطية<br>نعم/لا</th><th class='schmal'>إنترنت<br>فضائي<br>نعم/لا</th><th>التسليم</th>" +
+        STELLEN_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
       var engMap = {}, engIds = {}, engListe = engpaesse();
       engListe.forEach(function (e) { engMap[e.st.ausgabestelle_id + "|" + e.art] = e.stufe; engIds[e.st.ausgabestelle_id] = 1; });
       html = html.replace("<div class='karte'>", "<div class='karte'><p class='filterzeile'><label><input type='checkbox' id='engpass-nur'" + (engNur ? " checked" : "") + "> " + ENG_T.nur + "</label> <span class='klein' id='engpass-anzahl'>" +
         Object.keys(engIds).length + " " + ENG_T.anzahl + "</span></p><p class='hinweis'>" + ENG_T.legende + "</p>");
       liste.filter(function (st) { return !engNur || engIds[st.ausgabestelle_id]; }).sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "ar"); }).forEach(function (st) {
         var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
-        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc(typLabel(st.typ)) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.rolle === "kern_insulin" ? "إنسولين" : istKern(st) ? "مواد غذائية ومستلزمات نظافة" : "غير مدرج") + "</td>" +
-          BESTAND_ARTIKEL.map(function (id) {
+        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc((st.typ === "fuel" ? "محطة وقود" : typLabel(st.typ))) + "</td><td>" + esc(adr || "—") + "</td><td class='schmal'>" + (st.notstromversorgung === true ? "نعم" : st.notstromversorgung === false ? "لا" : "—") + "</td><td class='schmal'>" + (st.sat_internet === true ? "نعم" : st.sat_internet === false ? "لا" : "—") + "</td><td>" + (st.typ === "fuel" ? "وقود (بنزين، ديزل)" : st.rolle === "kern_insulin" ? "إنسولين" : istKern(st) ? "مواد غذائية ومستلزمات نظافة" : "غير مدرج") + "</td>" +
+          STELLEN_ARTIKEL.map(function (id) {
             var b = bestaendeAkt().filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
-            var sf = engMap[st.ausgabestelle_id + "|" + id];
-            return "<td class='num" + (sf ? " engpass-" + sf : "") + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
+            var sf = b ? (engMap[st.ausgabestelle_id + "|" + id] || "ok") : "";
+            return "<td class='num" + (sf ? " engpass-" + sf : "") + "' data-stufe='" + sf + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
           }).join("") + "</tr>";
       });
       html += "</tbody></table><p class='hinweis'>المخزون: بيانات السيناريو. نقاط التوزيع: أسماء وعناوين افتراضية. لا توجد شراكة مع أي متجر.</p></div>";
@@ -1281,6 +1304,21 @@
   }
 
   /* ---------- Bestände ---------- */
+  /* Kraft- und Brennstoffe auf den Ebenen oberhalb der Kommune: Summe über die Tankstellen (Kennung der Ausgabestelle),
+     Stufe wie auf kommunaler Ebene (Beispiel-Tagesbedarf 800 Liter je Sorte und Tankstelle), Retail-Bewegungen eingerechnet. */
+  var KRAFTSTOFF_ARTIKEL = ["benzin", "diesel"];
+  function kraftstoffAggregat(id) {
+    var summe = 0, n = 0, stellen = {};
+    bestaendeAkt().forEach(function (b) {
+      var st = stelleById(b.ausgabestelle_id);
+      if (b.artikel_id !== id || !st || st.aktiv === false) return;
+      summe += Number(b.menge) || 0; if (!stellen[b.ausgabestelle_id]) { stellen[b.ausgabestelle_id] = 1; n++; }
+    });
+    summe = r3(summe);
+    var tag = KRAFTSTOFF_TAG[id] * Math.max(1, n), rw = tag > 0 ? summe / tag : null;
+    var stufe = summe <= 0 ? "leer" : rw != null && rw < 1.5 ? "krit" : rw != null && rw < 3 ? "gering" : "ok";
+    return { summe: summe, n: n, rw: rw, stufe: stufe, ausgegeben: retailAusgabeSumme(id) };
+  }
   function renderBestaende(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("المخزون", esc(d.name) + " · " + d.gebiet + " · بيانات السيناريو");
@@ -1291,14 +1329,20 @@
       var a = artikel(id), rw = reichweite(id);
       html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : "\u2066" + fmtZahl(rw, 1) + " يوم\u2069") + "</td></tr>";
     });
-    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. تُحتسب الكميات المسلَّمة والإلغاءات والتوريدات وتصحيحات المخزون من Retail App؛ وتبدأ Retail App من أرقام مخزون السيناريو هذه.</p></div>";
+    KRAFTSTOFF_ARTIKEL.forEach(function (id) {
+      var a = artikel(id), k = kraftstoffAggregat(id);
+      if (!k.n) return;
+      html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + " <span class='klein'>(وقود، محطات الوقود: " + k.n + ")</span></td><td class='num engpass-" + k.stufe + "' data-stufe='" + k.stufe + "'>" + esc(K.fmtMenge(k.summe, a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(k.ausgegeben, a.einheit)) + "</td><td class='num'>" + (k.rw == null ? "—" : fmtZahl(k.rw, 1) + " يوم") + "</td></tr>";
+    });
+    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>المناطق الأخرى: لا توجد بيانات.</p>" : "") + "<p class='hinweis'>أرقام المخزون بيانات سيناريو وليست جرداً. لا توجد مواقع تخزين. تُحتسب الكميات المسلَّمة والإلغاءات والتوريدات وتصحيحات المخزون من Retail App؛ وتبدأ Retail App من أرقام مخزون السيناريو هذه.</p><p class='hinweis'>الوقود (بنزين، ديزل): مجموع محطات الوقود في المنطقة، مميَّز بالألوان كما على المستوى البلدي: بلا مخزون أو مدة التغطية أقل من 1.5 يوم (أحمر)، مدة التغطية أقل من 3 أيام (أصفر)، كمية كافية (أخضر). مدة التغطية: المخزون مقسوماً على الاحتياج اليومي الافتراضي البالغ 800 لتر لكل نوع ولكل محطة وقود. لا تُعرض محطات الوقود الفردية على هذا المستوى.</p></div>";
     if (r.aggregationsebene === "gemeinde") {
       html += "<div class='karte'><h2>حسب نوع نقطة التوزيع (مدينة نموذجية)</h2><table><thead><tr><th>النوع</th><th>السلعة</th><th class='num'>المخزون</th></tr></thead><tbody>";
-      ["supermarket", "convenience", "pharmacy"].forEach(function (typ) {
-        BESTAND_ARTIKEL.forEach(function (id) {
+      ["supermarket", "convenience", "pharmacy", "fuel"].forEach(function (typ) {
+        (typ === "fuel" ? KRAFTSTOFF_ARTIKEL : BESTAND_ARTIKEL).forEach(function (id) {
           var s = 0, n = 0;
           bestaendeAkt().forEach(function (b) { var st = stelleById(b.ausgabestelle_id); if (st && st.typ === typ && b.artikel_id === id) { s += Number(b.menge); n++; } });
-          if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
+          if (n && typ === "fuel") { var kf = kraftstoffAggregat(id); html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num engpass-" + kf.stufe + "' data-stufe='" + kf.stufe + "'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>"; }
+          else if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
         });
       });
       html += "</tbody></table></div>";

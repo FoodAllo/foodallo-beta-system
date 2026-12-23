@@ -32,7 +32,7 @@ button { font: inherit; cursor: pointer; }
 .kopf-logo { border: 0; background: none; padding: 0; display: flex; }
 .kopf-logo img { height: 28px; width: auto; display: block; }
 .kopf-ort { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
-.kopf-ort strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kopf-ort strong { font-size: .92rem; white-space: normal; overflow-wrap: break-word; }
 .kopf-ort span { font-size: .8rem; }
 .kopf-menue { width: 2.9rem; height: 2.9rem; border: 1px solid var(--rand-stark); border-radius: .7rem; background: var(--weiss); font-size: 1.35rem; color: var(--ink-soft); }
 .netz { position: sticky; top: 0; z-index: 20; margin: 0; padding: .55rem .9rem; background: var(--danger); color: var(--weiss); font-weight: 700; font-size: .92rem; }
@@ -189,3 +189,4 @@ input { display: block; width: 100%; font: inherit; font-size: 1.05rem; padding:
   .beleg, .beleg * { color: var(--beleg-ink) !important; }
   .beleg .haken-ok { color: var(--beleg-papier) !important; }
 }
+.kraft-frei { font-weight: 600; padding: .4rem .2rem; list-style: none; }

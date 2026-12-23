@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "a
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/ar/desktop/ (test: Arabic build up to date)
 FEHLER = []
-CACHE = "20261223-reg2"  # cache key of the Arabic Desktop, raise on every change
+CACHE = "20261223-ebenen"  # cache key of the Arabic Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -39,13 +39,13 @@ STELLEN = {  # fictional Arabic names, same IDs as /de/
  "0011": "مخبز السوق", "0012": "مخبز شارع السلام", "0013": "مخبز ضفة النهر", "0014": "مخبز ضفة النهر", "0015": "مخبز ضفة النهر",
  "0016": "مخبز القشرة الذهبية", "0017": "مخبز القشرة الذهبية", "0018": "مخبز شارع البلوط", "0019": "مخبز التلة", "0020": "جزارة مدينة نموذجية",
  "0021": "جزارة القرية", "0022": "مستودع المشروبات", "0023": "مخزن المشروبات", "0024": "مشروبات الوادي", "0025": "متجر مزرعة المرج",
- "0026": "متجر مستلزمات مدينة نموذجية", "0027": "كشك المحطة", "0028": "تجارة الجملة في قرية نموذجية"}
+ "0026": "متجر مستلزمات مدينة نموذجية", "0027": "كشك المحطة", "0028": "تجارة الجملة في قرية نموذجية", "0029": "محطة وقود توتال مدينة نموذجية"}
 FAMILIEN = {"Müller": "Mueller"}
 ROLLE_HH = {"Haushaltsvorstand": "رب الأسرة", "Kind unter 18 Jahren": "طفل دون 18 سنة", "Kind über 18 Jahre": "ابن/ابنة فوق 18 سنة",
             "zu betreuende Person": "شخص بحاجة إلى رعاية", "Haushaltsangehörige Person": "فرد من الأسرة", "Ehepartner": "زوج",
             "Ehepartnerin": "زوجة", "Partner": "شريك", "Partnerin": "شريكة"}
 WOHNUNG = {"Hauptwohnsitz": "سكن رئيسي", "Nebenwohnsitz": "سكن ثانوي"}
-ARTIKEL = {"Weizenmehl": "دقيق القمح", "Reis": "أرز", "Speiseöl": "زيت الطعام", "Trinkwasser": "ماء الشرب", "Toilettenpapier": "ورق المرحاض", "Insulin": "إنسولين"}
+ARTIKEL = {"Weizenmehl": "دقيق القمح", "Reis": "أرز", "Speiseöl": "زيت الطعام", "Trinkwasser": "ماء الشرب", "Toilettenpapier": "ورق المرحاض", "Insulin": "إنسولين", "Benzin": "بنزين", "Diesel": "ديزل", "Benzin oder Diesel": "بنزين أو ديزل"}
 NOTIZ = "بيانات سيناريو افتراضية للعرض التجريبي."
 NOTIZ_SCHLUESSEL = {"hinweis", "annahmen", "quelle", "quelle_kurz", "lieferhinweis", "gutschein_regel", "lizenz", "hinweise", "trinkwasser",
                     "gueltigkeit_hinweis", "ausgabestellen_hinweis", "begruendung", "titel", "name_statistik", "adresse_hinweis", "beschreibung", "text", "notiz", "bemerkung"}

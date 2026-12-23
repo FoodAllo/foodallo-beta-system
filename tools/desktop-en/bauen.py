@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "e
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/en/desktop/ (test: English build up to date)
 FEHLER = []
-CACHE = "20261223-reg2"  # cache key of the English Desktop, raise on every change
+CACHE = "20261223-ebenen"  # cache key of the English Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -39,13 +39,13 @@ STELLEN = {  # fictional English names, same IDs as /de/
  "0011": "Market Bakery", "0012": "Peace Street Bakery", "0013": "Riverside Bakery", "0014": "Riverside Bakery", "0015": "Riverside Bakery",
  "0016": "Golden Crust Bakery", "0017": "Golden Crust Bakery", "0018": "Oak Avenue Fine Bakery", "0019": "Hillside Bakery", "0020": "Sampletown Butcher",
  "0021": "Village Butcher", "0022": "Drinks Barn", "0023": "Drinks Depot", "0024": "Valley Drinks", "0025": "Meadow Farm Shop",
- "0026": "Sampletown Chemist", "0027": "Station Kiosk", "0028": "Sampleville Wholesale"}
+ "0026": "Sampletown Chemist", "0027": "Station Kiosk", "0028": "Sampleville Wholesale", "0029": "Total Petrol Station Sampletown"}
 FAMILIEN = {"Müller": "Mueller"}
 ROLLE_HH = {"Haushaltsvorstand": "Head of household", "Kind unter 18 Jahren": "Child under 18", "Kind über 18 Jahre": "Child over 18",
             "zu betreuende Person": "Person in need of care", "Haushaltsangehörige Person": "Household member", "Ehepartner": "Spouse",
             "Ehepartnerin": "Spouse", "Partner": "Partner", "Partnerin": "Partner"}
 WOHNUNG = {"Hauptwohnsitz": "Main residence", "Nebenwohnsitz": "Secondary residence"}
-ARTIKEL = {"Weizenmehl": "Wheat flour", "Reis": "Rice", "Speiseöl": "Cooking oil", "Trinkwasser": "Drinking water", "Toilettenpapier": "Toilet paper", "Insulin": "Insulin"}
+ARTIKEL = {"Weizenmehl": "Wheat flour", "Reis": "Rice", "Speiseöl": "Cooking oil", "Trinkwasser": "Drinking water", "Toilettenpapier": "Toilet paper", "Insulin": "Insulin", "Benzin": "Petrol", "Diesel": "Diesel", "Benzin oder Diesel": "Petrol or diesel"}
 NOTIZ = "Fictional scenario data for the demonstration."
 NOTIZ_SCHLUESSEL = {"hinweis", "annahmen", "quelle", "quelle_kurz", "lieferhinweis", "gutschein_regel", "lizenz", "hinweise", "trinkwasser",
                     "gueltigkeit_hinweis", "ausgabestellen_hinweis", "begruendung", "titel", "name_statistik", "adresse_hinweis", "beschreibung", "text", "notiz", "bemerkung"}

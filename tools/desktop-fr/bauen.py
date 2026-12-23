@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "f
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/fr/desktop/ (test: French build up to date)
 FEHLER = []
-CACHE = "20261223-reg"  # cache key of the French Desktop, raise on every change
+CACHE = "20261223-ebenen"  # cache key of the French Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -39,13 +39,13 @@ STELLEN = {  # fictional French names, same IDs as /de/
  "0011": "Boulangerie du Marché", "0012": "Boulangerie de la Paix", "0013": "Boulangerie de la Rivière", "0014": "Boulangerie de la Rivière", "0015": "Boulangerie de la Rivière",
  "0016": "Boulangerie Croûte Dorée", "0017": "Boulangerie Croûte Dorée", "0018": "Pâtisserie des Chênes", "0019": "Boulangerie de la Colline", "0020": "Boucherie de Ville-Exemple",
  "0021": "Boucherie du Village", "0022": "Grange aux Boissons", "0023": "Dépôt de Boissons", "0024": "Boissons de la Vallée", "0025": "Ferme des Prés",
- "0026": "Droguerie de Ville-Exemple", "0027": "Kiosque de la Gare", "0028": "Grossiste du Village-Exemple"}
+ "0026": "Droguerie de Ville-Exemple", "0027": "Kiosque de la Gare", "0028": "Grossiste du Village-Exemple", "0029": "Station-service Total Ville-Exemple"}
 FAMILIEN = {"Müller": "Mueller"}
 ROLLE_HH = {"Haushaltsvorstand": "Chef de foyer", "Kind unter 18 Jahren": "Enfant de moins de 18 ans", "Kind über 18 Jahre": "Enfant de plus de 18 ans",
             "zu betreuende Person": "Personne à charge", "Haushaltsangehörige Person": "Membre du foyer", "Ehepartner": "Époux",
             "Ehepartnerin": "Épouse", "Partner": "Partenaire", "Partnerin": "Partenaire"}
 WOHNUNG = {"Hauptwohnsitz": "Résidence principale", "Nebenwohnsitz": "Résidence secondaire"}
-ARTIKEL = {"Weizenmehl": "Farine de blé", "Reis": "Riz", "Speiseöl": "Huile alimentaire", "Trinkwasser": "Eau potable", "Toilettenpapier": "Papier toilette", "Insulin": "Insuline"}
+ARTIKEL = {"Weizenmehl": "Farine de blé", "Reis": "Riz", "Speiseöl": "Huile alimentaire", "Trinkwasser": "Eau potable", "Toilettenpapier": "Papier toilette", "Insulin": "Insuline", "Benzin": "Essence", "Diesel": "Diesel", "Benzin oder Diesel": "Essence ou diesel"}
 NOTIZ = "Données de scénario fictives pour la démonstration."
 NOTIZ_SCHLUESSEL = {"hinweis", "annahmen", "quelle", "quelle_kurz", "lieferhinweis", "gutschein_regel", "lizenz", "hinweise", "trinkwasser",
                     "gueltigkeit_hinweis", "ausgabestellen_hinweis", "begruendung", "titel", "name_statistik", "adresse_hinweis", "beschreibung", "text", "notiz", "bemerkung"}

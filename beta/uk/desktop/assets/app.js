@@ -183,7 +183,7 @@
   var TYP_DE = {
     supermarket: "Супермаркет", convenience: "Продуктова крамниця", pharmacy: "Аптека", bakery: "Пекарня",
     butcher: "М’ясна крамниця", farm: "Фермерська крамниця", beverages: "Крамниця напоїв", chemist: "Господарча крамниця", kiosk: "Кіоск",
-    wholesale: "Гуртова база", sonstige: "Інше"
+    wholesale: "Гуртова база", sonstige: "Інше", fuel: "АЗС"
   };
   function typLabel(t) { return TYP_DE[t] || "Інше"; }
   function log() { return window.EREIGNISLOG || []; }
@@ -481,7 +481,7 @@
     });
     Object.keys(rest).forEach(function (k) { /* Ausgabestelle mit Retail-Bewegung, aber ohne Szenariobestand dieser Ware */
       var i = k.indexOf("|"), ast = k.slice(0, i), id = k.slice(i + 1);
-      if (BESTAND_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
+      if (STELLEN_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
       liste.push({ bestand_id: "FA-S-" + ast + "-" + id, ausgabestelle_id: ast, artikel_id: id, menge: rest[k], einheit: artikel(id).einheit });
     });
     BESTAND_AKT = liste; return liste;
@@ -571,7 +571,8 @@
     if (hh.demo) return [{ art: "regulaer", berechtigt: hh.person_ids.slice(),
       karte: { papierkarte_id: BECKER.papierkarte_id, haushalt_id: BECKER.haushalt_id, code_anzeige: BECKER.code_anzeige, code_barcode: BECKER.code_barcode, status: "ausgestellt" },
       gutschein: { gutschein_id: BECKER.gutschein_id_vorlage.replace("{MONTAG_YYYYMMDD}", PERIODE_LAUFEND.slice(7)), periode_id: PERIODE_LAUFEND,
-        haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: BECKER.papierkarte_id, positionen: BECKER.positionen } }];
+        haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: BECKER.papierkarte_id, positionen: BECKER.positionen } },
+      kraftstoffKarteBecker()];
     var gs = gutscheineHH(hh.haushalt_id), out = [];
     var berechtigt = hh.person_ids.filter(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; });
     if (!berechtigt.length) return []; /* Karte nach abgeschlossener Prüfung */
@@ -590,7 +591,18 @@
     });
     return out;
   }
-  var KARTENART_DE = { regulaer: "Продовольча картка", stoerung: "Картка на питну воду" };
+  /* Zusatzkarte Kraft- und Brennstoffe (Familie Becker): 50 Liter Benzin ODER Diesel je Woche, gemeinsam, nur bei Total-Tankstelle Зразкове.
+     Sync-Namen (Vorschlag, bis Customer/Retail App sie festlegen): Kartenart "kraftstoff", Waren "benzin"/"diesel", Ausgabestelle FA-R-14729140-0029. */
+  var KRAFTSTOFF = { menge: 50, waren: ["benzin", "diesel", "kraftstoff"], stelle: "FA-R-14729140-0029", pk: "FA-PK-14729140-900002" };
+  function istKraftstoff(id) { return KRAFTSTOFF.waren.indexOf(id) !== -1; }
+  function kraftstoffKarteBecker() {
+    var mo = PERIODE_LAUFEND.slice(7), c = papierCode(KRAFTSTOFF.pk);
+    return { art: "kraftstoff", berechtigt: BECKER.personen.map(function (x) { return x.person_id; }),
+      karte: { papierkarte_id: KRAFTSTOFF.pk, haushalt_id: BECKER.haushalt_id, code_anzeige: c.code_anzeige, code_barcode: c.code_barcode, status: "ausgestellt" },
+      gutschein: { gutschein_id: "FA-V-" + mo + "-900002", periode_id: PERIODE_LAUFEND, haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: KRAFTSTOFF.pk, anlass: "kraftstoff",
+        positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
+  }
+  var KARTENART_DE = { regulaer: "Продовольча картка", stoerung: "Картка на питну воду", kraftstoff: "Додаткова картка на пальне" };
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Демо: синхронізація лише на цьому пристрої";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -666,12 +678,15 @@
       if (nennt(x, k)) { liste.push(x); return; }
       if (hhKarten.some(function (kk) { return kk !== k && kk.art !== k.art && nennt(x, kk); })) return; /* gehört zur anderen Karte des Haushalts */
       var pos = x.positionen || [], nurWasser = pos.length > 0 && pos.every(function (q) { return q.artikel_id === "water"; });
+      var nurKraft = pos.length > 0 && pos.every(function (q) { return istKraftstoff(q.artikel_id); });
+      if (nurKraft !== (k.art === "kraftstoff")) return; /* Kraftstoff-Einlösungen nur auf der Zusatzkarte Kraft- und Brennstoffe */
       if (nurWasser !== wasserKarte) return;
       if (x.haushalt_id && x.haushalt_id === k.gutschein.haushalt_id) liste.push(x);
     });
-    var summe = {}, letzte = null;
+    var summe = {}, letzte = null, kraft = k.art === "kraftstoff";
+    if (kraft) liste = liste.filter(function (x) { return !x.ausgabestelle_id || x.ausgabestelle_id === KRAFTSTOFF.stelle; });
     liste.forEach(function (x) {
-      x.positionen.forEach(function (q) { summe[q.artikel_id] = Math.round(((summe[q.artikel_id] || 0) + Number(q.menge)) * 1000) / 1000; });
+      x.positionen.forEach(function (q) { var a = kraft && istKraftstoff(q.artikel_id) ? "kraftstoff" : q.artikel_id; if (kraft && a !== "kraftstoff") return; if (!kraft && istKraftstoff(q.artikel_id)) return; summe[a] = Math.round(((summe[a] || 0) + Number(q.menge)) * 1000) / 1000; });
       if (!letzte || x.zeit > letzte.zeit) letzte = x;
     });
     var pos = (k.gutschein.positionen || []).map(function (p) {
@@ -1026,13 +1041,13 @@
     document.body.classList.toggle("format-a6", state.format === "a6");
   }
   function karteHtml(hh, k) {
-    var zusatz = k.art === "stoerung", ab = abholungenKarte(k);
+    var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "Картка на питну воду" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" : "",
+      titel: zusatz ? "Картка на питну воду" :kraft ? "Додаткова картка на пальне" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" :kraft ? "50 літрів бензину або дизелю на тиждень (спільний ліміт)" : "",
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
-      ausgabestellen: ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
+      ausgabestellen: kraft ? ["АЗС Тотал Зразкове"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
     });
   }
   function druckstandSetzen() { document.querySelectorAll("[data-druckstand]").forEach(function (el) { el.textContent = "Дата друку: " + datumZeit(jetztBerlin()); }); }
@@ -1053,7 +1068,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + (h.groesse === 1 ? " особа" : (h.groesse >= 2 && h.groesse <= 4 ? " особи" : " осіб")) + "</span></td><td>—</td><td><span class='status grau'>картка після перевірки</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " л питної води" : "розподіл на поточний тиждень") + "</span></td><td><span class='status " + (/^(чернетка, )?до друку/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " л питної води" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " л бензину або дизелю, лише АЗС Тотал Зразкове" : "розподіл на поточний тиждень") + "</span></td><td><span class='status " + (/^(чернетка, )?до друку/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>Одна продовольча картка на домогосподарство на період розподілу та, під час перебою з водопостачанням, окрема картка на питну воду. Домогосподарства із застосунком FoodAllo мають картку в застосунку та можуть також отримати її друковану версію тут.</p></div><div>";
@@ -1127,7 +1142,7 @@
     ware: "Товар", gesamt: "Пункти видачі зі звітом про запаси", leer: "без запасу", krit: "Забезпеченість менше 1,5 дня", gering: "Забезпеченість менше 3 днів",
     nur: "Показувати лише пункти видачі з дефіцитом", anzahl: "пунктів видачі з дефіцитом", tage: "дн.",
     hinweis: "Забезпеченість по пункту видачі: запас, поділений на рівну частку середньодобової видачі з 10 по 17.11.2026 (наближення, сценарні дані). Кожен пункт видачі враховується по товару лише в найкритичнішому рівні.",
-    legende: "Кольорове позначення: без запасу або забезпеченість менше 1,5 дня (червоний), забезпеченість менше 3 днів (жовтий)." };
+    legende: "Кольорове позначення: без запасу або забезпеченість менше 1,5 дня (червоний), забезпеченість менше 3 днів (жовтий), достатня кількість (зелений). Пальне: орієнтовна добова потреба 800 літрів кожного виду." };
   var engNur = false;
   function tagesausgabe(art) {
     var s = 0;
@@ -1140,6 +1155,7 @@
     bestaendeAkt().forEach(function (b) {
       var st = stelleById(b.ausgabestelle_id), m = Number(b.menge) || 0, tag = tagesausgabe(b.artikel_id) / n[b.artikel_id], rw = tag > 0 ? m / tag : null, stufe = "";
       if (!st) return;
+      if (KRAFTSTOFF_TAG[b.artikel_id] != null) { rw = m / KRAFTSTOFF_TAG[b.artikel_id]; }
       if (m <= 0) stufe = "leer"; else if (rw != null && rw < 1.5) stufe = "krit"; else if (rw != null && rw < 3) stufe = "gering";
       if (stufe) res.push({ st: st, art: b.artikel_id, rw: rw, stufe: stufe });
     });
@@ -1149,7 +1165,7 @@
     var h = "<div class='karte' id='engpass-karte'><h2>" + ENG_T.titel + "</h2>";
     if (!eng.length) return h + "<p class='klein' id='engpass-nichts'>" + ENG_T.keine + "</p></div>";
     h += "<table id='engpass-tabelle'><thead><tr><th>" + ENG_T.ware + "</th><th class='num'>" + ENG_T.gesamt + "</th><th class='num'>" + ENG_T.leer + "</th><th class='num'>" + ENG_T.krit + "</th><th class='num'>" + ENG_T.gering + "</th></tr></thead><tbody>";
-    BESTAND_ARTIKEL.forEach(function (id) {
+    STELLEN_ARTIKEL.forEach(function (id) {
       var gesamt = bestaendeAkt().filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
       eng.forEach(function (e) { if (e.art === id) z[e.stufe]++; });
       if (!gesamt) return;
@@ -1240,24 +1256,31 @@
 
   /* ---------- Ausgabestellen ---------- */
   var BESTAND_ARTIKEL = ["wheat_flour", "rice", "oil", "toilet_paper", "insulin"];
+  var STELLEN_ARTIKEL = BESTAND_ARTIKEL.concat(["benzin", "diesel"]); /* Ansicht Ausgabestellen inkl. Kraftstoff */
+  /* Beispielmengen Kraftstoff: Tagesbedarf je Tankstelle (Liter), Stufen wie bei den Engpässen. */
+  var KRAFTSTOFF_TAG = { benzin: 800, diesel: 800 };
+  function stufeMenge(art, m, n) {
+    var tag = KRAFTSTOFF_TAG[art] != null ? KRAFTSTOFF_TAG[art] : tagesausgabe(art) / Math.max(1, n), rw = tag > 0 ? m / tag : null;
+    if (m <= 0) return "leer"; if (rw != null && rw < 1.5) return "krit"; if (rw != null && rw < 3) return "gering"; return "ok";
+  }
   function renderAusgabestellen(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("Пункти видачі", esc(dsVoll()) + " · " + d.gebiet);
     var liste = ausgabestellen().filter(function (s) { return s.aktiv !== false; });
     if (darfStellen()) {
-      html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>Пункт видачі</th><th>Тип</th><th>Адреса</th><th>Видача</th>" +
-        BESTAND_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>Пункт видачі</th><th>Тип</th><th>Адреса</th><th class='schmal'>Резервне<br>живлення<br>так/ні</th><th class='schmal'>Супутн.<br>інтернет<br>так/ні</th><th>Видача</th>" +
+        STELLEN_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
       var engMap = {}, engIds = {}, engListe = engpaesse();
       engListe.forEach(function (e) { engMap[e.st.ausgabestelle_id + "|" + e.art] = e.stufe; engIds[e.st.ausgabestelle_id] = 1; });
       html = html.replace("<div class='karte'>", "<div class='karte'><p class='filterzeile'><label><input type='checkbox' id='engpass-nur'" + (engNur ? " checked" : "") + "> " + ENG_T.nur + "</label> <span class='klein' id='engpass-anzahl'>" +
         Object.keys(engIds).length + " " + ENG_T.anzahl + "</span></p><p class='hinweis'>" + ENG_T.legende + "</p>");
       liste.filter(function (st) { return !engNur || engIds[st.ausgabestelle_id]; }).sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "uk"); }).forEach(function (st) {
         var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
-        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc(typLabel(st.typ)) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.rolle === "kern_insulin" ? "Інсулін" : istKern(st) ? "Продукти харчування та засоби гігієни" : "не залучено") + "</td>" +
-          BESTAND_ARTIKEL.map(function (id) {
+        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc((st.typ === "fuel" ? "АЗС" : typLabel(st.typ))) + "</td><td>" + esc(adr || "—") + "</td><td class='schmal'>" + (st.notstromversorgung === true ? "так" : st.notstromversorgung === false ? "ні" : "—") + "</td><td class='schmal'>" + (st.sat_internet === true ? "так" : st.sat_internet === false ? "ні" : "—") + "</td><td>" + (st.typ === "fuel" ? "Пальне (бензин, дизель)" : st.rolle === "kern_insulin" ? "Інсулін" : istKern(st) ? "Продукти харчування та засоби гігієни" : "не залучено") + "</td>" +
+          STELLEN_ARTIKEL.map(function (id) {
             var b = bestaendeAkt().filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
-            var sf = engMap[st.ausgabestelle_id + "|" + id];
-            return "<td class='num" + (sf ? " engpass-" + sf : "") + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
+            var sf = b ? (engMap[st.ausgabestelle_id + "|" + id] || "ok") : "";
+            return "<td class='num" + (sf ? " engpass-" + sf : "") + "' data-stufe='" + sf + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
           }).join("") + "</tr>";
       });
       html += "</tbody></table><p class='hinweis'>Запаси: сценарні дані. Пункти видачі: вигадані назви та адреси. Жодного партнерства з компаніями.</p></div>";
@@ -1281,6 +1304,21 @@
   }
 
   /* ---------- Bestände ---------- */
+  /* Kraft- und Brennstoffe auf den Ebenen oberhalb der Kommune: Summe über die Tankstellen (Kennung der Ausgabestelle),
+     Stufe wie auf kommunaler Ebene (Beispiel-Tagesbedarf 800 Liter je Sorte und Tankstelle), Retail-Bewegungen eingerechnet. */
+  var KRAFTSTOFF_ARTIKEL = ["benzin", "diesel"];
+  function kraftstoffAggregat(id) {
+    var summe = 0, n = 0, stellen = {};
+    bestaendeAkt().forEach(function (b) {
+      var st = stelleById(b.ausgabestelle_id);
+      if (b.artikel_id !== id || !st || st.aktiv === false) return;
+      summe += Number(b.menge) || 0; if (!stellen[b.ausgabestelle_id]) { stellen[b.ausgabestelle_id] = 1; n++; }
+    });
+    summe = r3(summe);
+    var tag = KRAFTSTOFF_TAG[id] * Math.max(1, n), rw = tag > 0 ? summe / tag : null;
+    var stufe = summe <= 0 ? "leer" : rw != null && rw < 1.5 ? "krit" : rw != null && rw < 3 ? "gering" : "ok";
+    return { summe: summe, n: n, rw: rw, stufe: stufe, ausgegeben: retailAusgabeSumme(id) };
+  }
   function renderBestaende(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("Запаси", esc(d.name) + " · " + d.gebiet + " · сценарні дані");
@@ -1291,14 +1329,20 @@
       var a = artikel(id), rw = reichweite(id);
       html += "<tr><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(bestand(id), a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(r3(summe(lauf, id) + retailAusgabeSumme(id)), a.einheit)) + "</td><td class='num'>" + (rw == null ? "—" : fmtZahl(rw, 1) + " дн.") + "</td></tr>";
     });
-    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>Інші території: немає даних.</p>" : "") + "<p class='hinweis'>Запаси є сценарними даними, а не інвентаризацією. Місця зберігання не зазначаються. Видачі, сторно, надходження товарів і коригування запасів з Retail App враховано; Retail App починає з цих сценарних запасів.</p></div>";
+    KRAFTSTOFF_ARTIKEL.forEach(function (id) {
+      var a = artikel(id), k = kraftstoffAggregat(id);
+      if (!k.n) return;
+      html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(gebiet) + "</td><td>" + esc(a.bezeichnung_de) + " <span class='klein'>(Пальне, АЗС: " + k.n + ")</span></td><td class='num engpass-" + k.stufe + "' data-stufe='" + k.stufe + "'>" + esc(K.fmtMenge(k.summe, a.einheit)) + "</td><td class='num'>" + esc(K.fmtMenge(k.ausgegeben, a.einheit)) + "</td><td class='num'>" + (k.rw == null ? "—" : fmtZahl(k.rw, 1) + " дн.") + "</td></tr>";
+    });
+    html += "</tbody></table>" + (r.aggregationsebene !== "gemeinde" ? "<p class='hinweis'>Інші території: немає даних.</p>" : "") + "<p class='hinweis'>Запаси є сценарними даними, а не інвентаризацією. Місця зберігання не зазначаються. Видачі, сторно, надходження товарів і коригування запасів з Retail App враховано; Retail App починає з цих сценарних запасів.</p><p class='hinweis'>Пальне (бензин, дизель): сума по АЗС на території, кольорове позначення як на рівні громади: без запасу або забезпеченість менше 1,5 дня (червоний), забезпеченість менше 3 днів (жовтий), достатня кількість (зелений). Забезпеченість: запас, поділений на орієнтовну добову потребу 800 літрів кожного виду на одну АЗС. Окремі АЗС на цьому рівні не відображаються.</p></div>";
     if (r.aggregationsebene === "gemeinde") {
       html += "<div class='karte'><h2>За типом пункту видачі (Зразкове)</h2><table><thead><tr><th>Тип</th><th>Товар</th><th class='num'>Запас</th></tr></thead><tbody>";
-      ["supermarket", "convenience", "pharmacy"].forEach(function (typ) {
-        BESTAND_ARTIKEL.forEach(function (id) {
+      ["supermarket", "convenience", "pharmacy", "fuel"].forEach(function (typ) {
+        (typ === "fuel" ? KRAFTSTOFF_ARTIKEL : BESTAND_ARTIKEL).forEach(function (id) {
           var s = 0, n = 0;
           bestaendeAkt().forEach(function (b) { var st = stelleById(b.ausgabestelle_id); if (st && st.typ === typ && b.artikel_id === id) { s += Number(b.menge); n++; } });
-          if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
+          if (n && typ === "fuel") { var kf = kraftstoffAggregat(id); html += "<tr class='kraftstoff-zeile' data-ware='" + id + "'><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num engpass-" + kf.stufe + "' data-stufe='" + kf.stufe + "'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>"; }
+          else if (n) html += "<tr><td>" + esc(typLabel(typ)) + " (" + n + ")</td><td>" + esc(artikel(id).bezeichnung_de) + "</td><td class='num'>" + esc(K.fmtMenge(s, artikel(id).einheit)) + "</td></tr>";
         });
       });
       html += "</tbody></table></div>";

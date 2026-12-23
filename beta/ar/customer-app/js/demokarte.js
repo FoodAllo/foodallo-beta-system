@@ -309,7 +309,7 @@
     var dat = function (iso) { return UI ? UI.formatDateEn(iso) : iso; };
 
     var suffix = opts.idSuffix || "";
-    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
+    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '"' + Object.keys(opts.attribute || {}).map(function (k) { return " " + k + '=\"' + esc(opts.attribute[k]) + '\"'; }).join("") + ">";
     html += '<header class="lk-kopf">';
     html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "بطاقة الحصص الغذائية") + ' <span class="lk-vermerk">عرض تجريبي</span></h2>';
     html += '<p class="lk-amt">مدينة نموذجية · مكتب التسجيل المدني</p>';
@@ -346,7 +346,7 @@
     html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">الصنف</th><th scope="col" class="num">يمكنك استلام</th>' +
       '<th scope="col" class="num">تم استلامه</th><th scope="col" class="num">المتاح بعد</th></tr></thead><tbody>';
     pos.forEach(function (p) {
-      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " لكل شخص</span></th>" +
+      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " لكل شخص</span>") + "</th>" +
         '<td class="num">' + esc(fk(p.zugeteilt_max, p.einheit)) + "</td>" +
         '<td class="num">' + esc(fk(p.eingeloest, p.einheit)) + "</td>" +
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
@@ -355,7 +355,7 @@
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">تنطبق الكميات على الأسرة كلها ولكل أسبوع، مثلاً لفة واحدة من ورق المرحاض لكل شخص. ' +
       esc(opts.trinkwasserHinweis || "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص مياه الشرب منفصلة.") + "</p>");
-    html += "<p>طريقة استخدام البطاقة: اعرض البطاقة في نقطة التوزيع. تمسح نقطة التوزيع الرمز الشريطي أو يُدخل رقم البطاقة.</p>";
+    html += "<p>" + esc(opts.nutzungHinweis || "طريقة استخدام البطاقة: اعرض البطاقة في نقطة التوزيع. تمسح نقطة التوزيع الرمز الشريطي أو يُدخل رقم البطاقة.") + "</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط. يسجّل تطبيق \u2066Retail App\u2069 عمليات الاستلام على هذه البطاقة على الجهاز المعني فقط، وليس في مجموعة البيانات المشتركة.") + "</p>";
     html += "</section>";
     return html;

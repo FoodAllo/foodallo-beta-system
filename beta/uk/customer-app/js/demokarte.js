@@ -309,7 +309,7 @@
     var dat = function (iso) { return UI ? UI.formatDateEn(iso) : iso; };
 
     var suffix = opts.idSuffix || "";
-    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
+    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '"' + Object.keys(opts.attribute || {}).map(function (k) { return " " + k + '=\"' + esc(opts.attribute[k]) + '\"'; }).join("") + ">";
     html += '<header class="lk-kopf">';
     html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "Продовольча картка") + ' <span class="lk-vermerk">Демонстрація</span></h2>';
     html += '<p class="lk-amt">Зразкове · Служба обліку мешканців</p>';
@@ -347,7 +347,7 @@
     html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Товар</th><th scope="col" class="num">Дозволено отримати</th>' +
       '<th scope="col" class="num">Уже отримано</th><th scope="col" class="num">Залишок</th></tr></thead><tbody>';
     pos.forEach(function (p) {
-      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " на особу</span></th>" +
+      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " на особу</span>") + "</th>" +
         '<td class="num">' + esc(fk(p.zugeteilt_max, p.einheit)) + "</td>" +
         '<td class="num">' + esc(fk(p.eingeloest, p.einheit)) + "</td>" +
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
@@ -356,7 +356,7 @@
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">Норми діють на все домогосподарство і на один тиждень, наприклад один рулон туалетного паперу на особу. ' +
       esc(opts.trinkwasserHinweis || "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) за окремою карткою на питну воду.") + "</p>");
-    html += "<p>Як користуватися карткою: покажіть картку в магазині. Магазин відсканує штрихкод або введе номер картки.</p>";
+    html += "<p>" + esc(opts.nutzungHinweis || "Як користуватися карткою: покажіть картку в магазині. Магазин відсканує штрихкод або введе номер картки.") + "</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "Ця картка належить вигаданій родині та призначена лише для демонстрації. Retail App фіксує видачі за цією карткою лише на відповідному пристрої, а не у спільному наборі даних.") + "</p>";
     html += "</section>";
     return html;

@@ -198,17 +198,9 @@
         <p id="e-server" class="leise klein" aria-live="polite"></p>
         <button type="button" id="e-abgleich" class="gross zweit">Synchroniser maintenant</button>
         <button type="button" id="e-export" class="gross zweit">Enregistrer les opérations en PDF</button>
-        <p class="leise klein">Enregistre les opérations de cet appareil sous forme de document PDF. Dans cette version bêta, le PDF est uniquement enregistré sur cet appareil et n’est lu par aucun autre service.</p>
-        <label class="datei-knopf zweit">Charger le registre de la population<input type="file" id="e-einwohner" accept=".json,.csv,text/csv,application/json" hidden></label>
-        <p id="e-einwohner-stand" class="leise klein"></p>
+        <p class="leise klein">Enregistre les opérations du point de distribution sélectionné au format PDF. Dans cette version bêta, le PDF est uniquement enregistré sur cet appareil et n’est lu par aucune autre entité.</p>
         <p class="leise klein">Retail App <span data-app-version>Version fr-v1</span></p>
       </div>
-      <details class="karte test">
-        <summary>Mode test</summary>
-        <button type="button" id="e-testdaten" class="zweit">Charger les données de test</button>
-        <div id="e-testcodes" class="testcodes"></div>
-        <button type="button" id="e-loeschen" class="zweit gefahr">Supprimer les opérations de cet appareil</button>
-      </details>
       <div id="e-meldung" class="meldung" aria-live="polite"></div>
     </section>
   </main>
@@ -217,6 +209,7 @@
 
   <script src="kern/foodallo_kern.js"></script>
   <script src="js/retail.js"></script>
+  <script src="js/kraftstoff.js"></script>
   <script src="js/scanner.js"></script>
   <script src="js/pdfexport.js"></script>
   <script src="js/app.js"></script>

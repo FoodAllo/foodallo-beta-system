@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "u
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv
 FEHLER = []
-CACHE = "20261223-plz"
+CACHE = "20261223-ebenen"
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -42,7 +42,7 @@ STELLEN = {
     "0011": "Пекарня на Ринку", "0012": "Пекарня Миру", "0013": "Набережна пекарня", "0014": "Набережна пекарня", "0015": "Набережна пекарня",
     "0016": "Пекарня Золота Скоринка", "0017": "Пекарня Золота Скоринка", "0018": "Кондитерська на Дубовій", "0019": "Пекарня на Пагорбі", "0020": "М’ясна крамниця Зразкового",
     "0021": "М’ясна крамниця Зразківки", "0022": "Склад напоїв", "0023": "Пункт напоїв", "0024": "Напої Долини", "0025": "Фермерська крамниця",
-    "0026": "Господарча крамниця Зразкового", "0027": "Привокзальний кіоск", "0028": "Гуртова база Зразківки"
+    "0026": "Господарча крамниця Зразкового", "0027": "Привокзальний кіоск", "0028": "Гуртова база Зразківки", "0029": "АЗС Тотал Зразкове"
 }
 VORNAMEN = {'Anna': 'Анна', 'Gerhard': 'Гергард', 'Helga': 'Гельга', 'Jonas': 'Йонас', 'Lena': 'Лена', 'Martin': 'Мартін', 'Marvin': 'Марвін', 'Mia': 'Мія', 'Paul': 'Пауль', 'Sophie': 'Софі', 'Tom': 'Том'}
 FAMILIEN = {"Müller": "Мюллер", "Becker": "Беккер", "Meier": "Маєр", "Schneider": "Шнайдер", "Fischer": "Фішер", "Weber": "Вебер", "Wagner": "Вагнер", "Hoffmann": "Гоффманн", "Schulz": "Шульц", "Koch": "Кох", "Richter": "Ріхтер", "Klein": "Кляйн", "Wolf": "Вольф", "Neumann": "Нойманн", "Schwarz": "Шварц", "Braun": "Браун", "Zimmermann": "Ціммерманн", "Krüger": "Крюгер", "Hofmann": "Гофманн", "Hartmann": "Гартманн"}
@@ -52,7 +52,7 @@ ROLLE_HH = {
     "Ehepartnerin": "Дружина", "Partner": "Партнер", "Partnerin": "Партнерка"
 }
 WOHNUNG = {"Hauptwohnsitz": "Основне місце проживання", "Nebenwohnsitz": "Додаткове місце проживання"}
-ARTIKEL = {"Weizenmehl": "Пшеничне борошно", "Reis": "Рис", "Speiseöl": "Олія", "Trinkwasser": "Питна вода", "Toilettenpapier": "Туалетний папір", "Insulin": "Інсулін"}
+ARTIKEL = {"Weizenmehl": "Пшеничне борошно", "Reis": "Рис", "Speiseöl": "Олія", "Trinkwasser": "Питна вода", "Toilettenpapier": "Туалетний папір", "Insulin": "Інсулін", "Benzin": "Бензин", "Diesel": "Дизель", "Benzin oder Diesel": "Бензин або дизель"}
 NOTIZ = "Вигадані сценарні дані для демонстрації."
 NOTIZ_SCHLUESSEL = {"hinweis", "annahmen", "quelle", "quelle_kurz", "lieferhinweis", "gutschein_regel", "lizenz", "hinweise", "trinkwasser",
                     "gueltigkeit_hinweis", "ausgabestellen_hinweis", "begruendung", "titel", "name_statistik", "adresse_hinweis", "beschreibung", "text", "notiz", "bemerkung"}

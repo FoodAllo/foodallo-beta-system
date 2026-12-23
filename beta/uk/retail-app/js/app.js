@@ -3,8 +3,13 @@
    synchronisation protocol (schema foodallo.abgleich.retail, version 1) are unchanged. Generated from the German app (beta/retail-app). */
 (function () {
   "use strict";
-  var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "uk-v2";
+  var K = window.FAKern, R = window.FARetail, KS = window.FAKraftstoff || null;
+  if (KS) KS.init({
+    get schicht() { return schicht; }, get zustand() { return zustand; }, get srv() { return srv; }, get fremd() { return fremd; },
+    montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
+    serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
+  });
+  var APP_VERSION = "uk-v3";
   var SPEICHER = "foodallo.retail.ereignisse.v1.uk";
   var EXPORTIERT = "foodallo.retail.exportiert.v1.uk";
   var SCHICHT = "foodallo.retail.schicht.v2.uk";
@@ -34,7 +39,7 @@
   var EINHEIT = { kg: "кг", L: "л", rolle: "рул.", IE: "од.", pack: "уп." };
   var EINHEIT_1 = { rolle: "рул.", pack: "уп.", IE: "од." };
   var SCHRITT = { kg: 0.5, L: 0.5, rolle: 1, IE: 100, pack: 1 };
-  var TYP = { supermarket: "Супермаркет", convenience: "Продуктова крамниця", pharmacy: "Аптека" };
+  var TYP = { supermarket: "Супермаркет", convenience: "Продуктова крамниця", pharmacy: "Аптека", fuel: "АЗС" };
   var WOCHENTAG = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
   var KORREKTUR_GRUENDE = [
     { anlass: "inventur", text: "Інвентаризація – перераховано" },
@@ -135,10 +140,11 @@
   function passt(a) { var s = ast(); return a.abgabekanal === "beide" || a.abgabekanal === s.abgabekanal; }
   function adresse(a) { return K.formatiereOrt(a); }
   function stellenName(a) { return K.anzeigeNameEindeutig(a, (stamm && stamm.ausgabestellen) || []); }
-  function bestand(artikelId) { return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
+  function runde3(x) { return Math.round(x * 1000) / 1000; }
+  function bestand(artikelId) { if (KS && KS.istTankstelle() && KS.istKraftArtikel(artikelId)) return KS.bestand(artikelId); return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
-  function gutscheinWort(g) { return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Картка на питну воду" : "Паперова продовольча картка") : (istZusatz(g) ? "Додаткова картка на питну воду" : "Продовольча картка"); }
+  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Картка на питну воду" : "Паперова продовольча картка") : (istZusatz(g) ? "Додаткова картка на питну воду" : "Продовольча картка"); }
 
   function meldung(id, m, artTxt) {
     var el = $(id);
@@ -268,6 +274,7 @@
     var z = { bestaetigt: {}, abgelehnt: {} }; if (istGen(neueGen)) z.generation = neueGen;
     try { localStorage.removeItem(ABGLEICH_SPEICHER); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH); } catch (e) {   }
     srvSpeichern(z);
+    if (KS) KS.zuruecksetzen();
     ereignisse = []; gescanntJeBuchung = {}; fremd.fehlerZeit = 0; fremd.pause = 0; fremd.laeuft = null; fremd.statusPruefung = 0;
     fremdZuruecksetzen();
     vorgang = null; rezeptVorgang = null; wePositionen = []; weArtikel = null; korrektur = null; stornoBuchung = null;
@@ -704,6 +711,7 @@
     ereignisse.forEach(function (e) { if (istKorrektur(e)) return; ids[e.ereignis_id] = true; (e.typ === "STOCK_ADJUSTED" ? basis : rest).push(e); });
     zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(basis, rest), { v12: true }).zustand;
     fremdAnwenden(zustand); bestandUeberlagern(zustand, ids);
+    if (KS) KS.nachNeuBerechnen();
   }
 
   function istDemoGutschein(id) { return !!id && DEMO_GUTSCHEIN.test(id); }
@@ -733,6 +741,7 @@
   }
 
   function zielGutschein(e) {
+    if (e.art === "kraftstoff") return KS && zustand.gutscheine[KS.gsId()] ? KS.gsId() : null;
     if (e.art === "stoerung") return e.gutschein_id && zustand.gutscheine[e.gutschein_id] ? e.gutschein_id : null;
     var gs = zustand.gutscheine, t = Object.keys(gs).filter(function (k) {
       var g = gs[k]; return g.haushalt_id === e.haushalt_id && K.gutscheinAnlass(g) === "regulaer" && g.status !== "storniert" && gueltigJetzt(g);
@@ -759,6 +768,42 @@
     return { ok: true };
   }
 
+  function ereignisStelle(e) {
+    var p = e.payload || {};
+    if (e.typ === "REDEMPTION_REVERSED") {
+      var bid = p.buchung_id;
+      for (var i = 0; i < ereignisse.length; i++) {
+        var q = ereignisse[i], b = q.payload && q.payload.ausgabebuchung;
+        if (q.typ === "REDEMPTION_POSTED" && b && b.buchung_id === bid) return b.ausgabestelle_id;
+      }
+      return null;
+    }
+    return (p.ausgabebuchung && p.ausgabebuchung.ausgabestelle_id) || (p.wareneingang && p.wareneingang.ausgabestelle_id) || p.ausgabestelle_id || null;
+  }
+  function offeneBuchungenStelle(astId) {
+    return offeneBuchungen().filter(function (e) { return ereignisStelle(e) === astId; });
+  }
+  function kraftstoffOffen(astId, exp) {
+    if (!KS || astId !== KS.TANK || !KS.exportListe) return { zeilen: [], ids: [], anzahl: 0 };
+    var zeilen = [], ids = [], anzahl = 0;
+    KS.exportListe().forEach(function (x) {
+      if (x.art === "kraftstoff") {
+        var neu = !exp[x.ereignis_id], stornoNeu = x.storniert && x.storno_ereignis_id && !exp[x.storno_ereignis_id];
+        if (neu) {
+          zeilen.push({ art: "kraftstoff", zeit: x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", buchung_id: x.buchung_id, storniert: !!x.storniert, hinweis: x.storniert ? x.storno_grund : null, ast_id: astId });
+          ids.push(x.ereignis_id); anzahl++;
+          if (x.storniert && x.storno_ereignis_id) ids.push(x.storno_ereignis_id);
+        } else if (stornoNeu) {
+          zeilen.push({ art: "storno", zeit: x.storno_zeit || x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", buchung_id: x.buchung_id, hinweis: x.storno_grund || "", ast_id: astId });
+          ids.push(x.storno_ereignis_id); anzahl++;
+        }
+      } else if (!exp[x.ereignis_id]) {
+        zeilen.push({ art: x.art, zeit: x.zeit, artikel_id: x.artikel_id, menge: x.menge, einheit: "L", hinweis: x.hinweis, ast_id: astId });
+        ids.push(x.ereignis_id); anzahl++;
+      }
+    });
+    return { zeilen: zeilen, ids: ids, anzahl: anzahl };
+  }
   function offeneBuchungen() {
     var exp = ladeJson(EXPORTIERT, {});
     return R.eigeneEreignisse(teileDemo(ereignisse).normal).filter(function (e) { return !e.zeit_empfang && !exp[e.ereignis_id]; });
@@ -820,7 +865,7 @@
 
   function kopf() {
     $("k-name").textContent = stellenName(ast());
-    $("stoerung").hidden = !(!istApotheke() && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
+    $("stoerung").hidden = !(!istApotheke() && !(KS && KS.istTankstelle()) && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
   }
 
   function netz() {   // sichtbarer Sendestatus: offline / noch nicht gesendet (mit Knopf) / pausiert; verborgen, wenn alles gesendet ist
@@ -836,7 +881,7 @@
   }
 
   function zeigeSchicht() {
-    var aktive = stamm.ausgabestellen.filter(function (a) { return a.aktiv !== false && (a.rolle === "kern" || a.rolle === "kern_insulin"); });
+    var aktive = stamm.ausgabestellen.filter(KS ? KS.waehlbar : function (a) { return a.aktiv !== false && (a.rolle === "kern" || a.rolle === "kern_insulin"); });
     var box = $("ast-liste"); box.innerHTML = "";
     aktive.forEach(function (a) {
       var b = document.createElement("button");
@@ -866,13 +911,25 @@
     kopf();
     var apo = istApotheke();
     document.querySelectorAll("#s-start [data-nur]").forEach(function (b) { b.hidden = (b.dataset.nur === "apotheke") !== apo; });
+    var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
+    kachelWort(!!(KS && KS.istTankstelle()));
+    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "Зафіксувати додаткову картку на пальне"; }
+    else if (kt) kt.textContent = "Зафіксувати паперову продовольчу картку";
   }
+  function kachelWort(tank) {
+    var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
+    for (var i = 0; i < kb.childNodes.length; i++) { var n = kb.childNodes[i];
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? "Додаткова картка на пальне" : "Паперова продовольча картка"; return; } }
+  }
+  function tankJetzt() { return !!(KS && KS.istTankstelle()); }
+  function nichtGefunden() { return tankJetzt() ? ["Додаткову картку на пальне не знайдено."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
+  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : "Паперова продовольча картка"; }
 
   function scanStarten(modus) {
     vorgang = { modus: modus, gutschein_id: null, karte: null, person_id: null, mengen: {} };
     var karte = modus === "karte";
-    $("scan-titel").textContent = karte ? "Паперова продовольча картка" : "Погасити продовольчу картку";
-    $("scan-anleitung").textContent = karte ? "Відскануйте штрихкод паперової продовольчої картки або введіть номер, надрукований у нижній частині картки." : "Відскануйте код у застосунку клієнта або введіть номер продовольчої картки.";
+    $("scan-titel").textContent = karte ? kartenWortScan() : "Погасити продовольчу картку";
+    $("scan-anleitung").textContent = karte ? (tankJetzt() ? "Відскануйте штрихкод додаткової картки на пальне або введіть номер, надрукований у нижній частині картки." : "Відскануйте штрихкод паперової продовольчої картки або введіть номер, надрукований у нижній частині картки.") : "Відскануйте код у застосунку клієнта або введіть номер продовольчої картки.";
     $("scan-label").textContent = karte ? "Номер картки" : "Номер продовольчої картки";
     $("scan-eingabe").value = ""; meldung("scan-meldung", null);
     geh("scan");
@@ -885,8 +942,8 @@
 
   function aufKarteUmstellen() {
     vorgang.modus = "karte";
-    $("scan-titel").textContent = "Паперова продовольча картка";
-    $("scan-anleitung").textContent = "Відскануйте штрихкод паперової продовольчої картки або введіть номер, надрукований у нижній частині картки.";
+    $("scan-titel").textContent = kartenWortScan();
+    $("scan-anleitung").textContent = tankJetzt() ? "Відскануйте штрихкод додаткової картки на пальне або введіть номер, надрукований у нижній частині картки." : "Відскануйте штрихкод паперової продовольчої картки або введіть номер, надрукований у нижній частині картки.";
     $("scan-label").textContent = "Номер картки";
   }
   function gueltigJetzt(g) { var z = zeitraum(g), t = Date.now(); return z && z.von.getTime() <= t && t <= z.bis.getTime(); }
@@ -925,7 +982,7 @@
       if (t.length === 1) return { id: t[0], karte: gs[t[0]].papierkarte_id };
       if (t.length > 1) return { m: M.karteMehrdeutig };
     }
-    return { m: M.karteNichtGefunden };
+    return { m: nichtGefunden() };
   }
 
   function verarbeiteScan(code) {
@@ -949,6 +1006,12 @@
     meldung("scan-meldung", null);
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);
+    if (KS && KS.istKraftGutschein(g) && !KS.istTankstelle())
+      return meldung("scan-meldung", ["Додаткова картка на пальне діє лише на АЗС Тотал Зразкове", "Цю картку можна використати лише на АЗС Тотал Зразкове. Тут видача неможлива."]);
+    if (KS && KS.istTankstelle() && !KS.istKraftGutschein(g))
+      return meldung("scan-meldung", ["На АЗС Тотал Зразкове приймається лише додаткова картка на пальне", "Продовольчі картки тут не обслуговуються."]);
+    if (KS && KS.istKraftGutschein(g) && KS.rest() <= 0.0005)
+      return meldung("scan-meldung", ["Додаткову картку на пальне цього тижня вже повністю використано.", "Бензин і дизель рахуються разом: 50 літрів на тиждень. Наступний тиждень починається в понеділок."]);
     if (istZusatz(g) && K.stoerungsgutscheinVerfallen(zustand, g, K.zeitBerlin())) return meldung("scan-meldung", M.zusatzVerfallen);
     if (g.status === "abgelaufen" || zustand.perioden_geschlossen[g.periode_id] || (z && jetzt > z.bis.getTime()))
       return meldung("scan-meldung", ["Ця продовольча картка не дійсна на цей тиждень.", (z ? "Дійсна до " + datum(z.bis) + ". " : "") + "Видача за цією карткою неможлива."]);
@@ -961,6 +1024,7 @@
   }
 
   function zeigePersonen() {
+    var pz = document.querySelector('#s-person [data-geh="scan-zurueck"]'); if (pz) pz.innerHTML = tankJetzt() ? "&#8592; Інша картка" : "&#8592; Інша картка";
     var g = zustand.gutscheine[vorgang.gutschein_id], z = zeitraum(g), ms = mitglieder(g.haushalt_id);
     $("person-info").innerHTML = "<strong>" + esc(haushaltName(g.haushalt_id)) + "</strong><span>" + esc(gutscheinWort(g) + (z ? " · дійсна до " + datum(z.bis) : "") + (istDemoGutschein(g.gutschein_id) ? " · демонстраційна картка, видача лише на цьому пристрої" : "")) + "</span>";
     var box = $("person-liste"); box.innerHTML = ""; meldung("person-meldung", null);
@@ -980,6 +1044,7 @@
   }
 
   function korbZeilen() {
+    if (KS && vorgang && KS.istKraftGutschein(zustand.gutscheine[vorgang.gutschein_id])) return KS.korbZeilen();
     var g = zustand.gutscheine[vorgang.gutschein_id], jetzt = K.zeitBerlin();
     return g.positionen.filter(function (p) { return art(p.artikel_id) && passt(art(p.artikel_id)); }).map(function (p) {
       var a = art(p.artikel_id), f;
@@ -1005,12 +1070,17 @@
     var g = zustand.gutscheine[vorgang.gutschein_id];
     $("korb-info").innerHTML = "<strong>" + esc(personName(vorgang.person_id, vorgang.person_nr)) + "</strong><span>" + esc(haushaltName(g.haushalt_id) + " · " + gutscheinWort(g)) + "</span>";
     var ul = $("korb-liste"); ul.innerHTML = ""; meldung("korb-meldung", null);
-    var zeilen = korbZeilen(), irgendwas = false;
+    var zeilen = korbZeilen(), irgendwas = false, kraftKorb = !!(KS && KS.istKraftGutschein(g));
+    if (kraftKorb) {
+      var kf = document.createElement("li"); kf.className = "kraft-frei";
+      kf.textContent = "Бензин або дизель, разом ще доступно: " + menge(KS.rest(), "L");
+      ul.appendChild(kf);
+    }
     zeilen.forEach(function (z) {
       var a = z.artikel, li = document.createElement("li"), m = vorgang.mengen[a.artikel_id] || 0;
       li.className = "posten" + (z.grund ? " gesperrt" : "");
       if (z.grund) {
-        li.innerHTML = "<div class='p-name'><strong>" + esc(a.bezeichnung_de) + "</strong><span>" + esc(z.grund) + "</span></div>";
+        li.innerHTML = "<div class='p-name'><strong>" + esc(a.bezeichnung_de) + "</strong><span>" + (kraftKorb ? (begrenzt ? "лише " + esc(menge(z.frei, a.einheit)) + " в наявності" : "") : "доступно: " + esc(menge(z.frei, a.einheit)) + (begrenzt ? " (більше немає в наявності)" : "")) + "</span></div>" +
         li.addEventListener("click", function () { meldung("korb-meldung", uebersetze(z.fehler)); });
       } else {
         irgendwas = true;
@@ -1024,7 +1094,16 @@
         var setze = function (v) {
           v = Math.max(0, Math.round(v * 1000) / 1000);
           if (v > z.frei + 0.0005) { v = z.frei; meldung("korb-meldung", ["Максимум " + menge(z.frei, a.einheit) + " " + a.bezeichnung_de + " possible.", "Для цього домогосподарства на цей тиждень або на складі більше немає залишку."], "hinweis"); }
-          vorgang.mengen[a.artikel_id] = v; inp.value = v ? String(v) : ""; korbKnopf();
+          var vorherMenge = vorgang.mengen[a.artikel_id] || 0;
+          vorgang.mengen[a.artikel_id] = v;
+          if (KS && KS.istKraftGutschein(g)) {
+            var summe = KS.pruefeSumme(vorgang.mengen), freiGesamt = KS.rest();
+            if (summe > freiGesamt + 0.0005) {
+              v = Math.max(0, runde3(v - (summe - freiGesamt))); vorgang.mengen[a.artikel_id] = v;
+              meldung("korb-meldung", ["Максимум " + menge(freiGesamt, "L") + " бензину або дизелю цього тижня.", "Бензин і дизель рахуються разом: 50 літрів на тиждень."], "hinweis");
+            } else if (v !== vorherMenge && new RegExp("бензину або дизелю цього тижня").test($("korb-meldung").textContent || "")) meldung("korb-meldung", null);
+          }
+          inp.value = v ? String(v) : ""; korbKnopf();
         };
         li.querySelectorAll("[data-d]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1061,6 +1140,7 @@
     vorEinloesung(true).then(weiter, weiter);
   }
   function korbBuchenJetzt() {
+    if (KS && vorgang && KS.istKraftGutschein(zustand.gutscheine[vorgang.gutschein_id])) return kraftBuchenJetzt();
     var ids = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; });
     if (!ids.length) return meldung("korb-meldung", M.nichtsGewaehlt);
 
@@ -1139,7 +1219,7 @@
     if (rest <= 0) return meldung("rezept-meldung", M.rezeptBeliefert);
     meldung("rezept-meldung", null);
     $("rezept-eingabe").value = "";
-    rezeptVorgang = { token: token, rezept: r, rest: rest };
+    rezeptVorgang = { token: token, kraftstoff: "Видача (додаткова картка на пальне)", rezept: r, rest: rest };
     var zus = personZusatz(r.person_id);
     $("rezept-karte").innerHTML = "<p class='ok-zeile'>&#10003; Рецепт дійсний до " + esc(datumLang(r.gueltig_bis)) + "</p><dl class='beleg-daten'>" +
       "<dt>Для</dt><dd>" + esc(personName(r.person_id) + (zus ? " (" + zus + ")" : "")) + "</dd>" +
@@ -1209,7 +1289,49 @@
     weArtikel = null; meldung("we-meldung", null); zeigeWareneingang();
   }
 
+  function kraftBuchenJetzt() {
+    var r = KS.buchen(vorgang.mengen, vorgang);
+    if (!r.ok) { if (r.gekuerzt) zeigeKorb(); return meldung("korb-meldung", r.m || ["Недостатньо запасу.", "Перевірте кількість."]); }
+    var frei = KS.rest(), karte = vorgang.modus === "karte";
+    zeigeBeleg({
+      titel: "Видачу зафіксовано", zeit: r.zeit, posten: r.posten,
+      zeilen: [["Отримав(ла)", personName(vorgang.person_id, vorgang.person_nr)], ["Домогосподарство", haushaltName(KS.KARTE.haushalt_id).replace(new RegExp("^Домогосподарство "), "")],
+        [KS.KARTENWORT, "№ " + kurzNr(KS.KARTE.papierkarte_id)], ["Чек", belegNr(r.posten[0].buchung_id)]],
+      fuss: frei > 0.0005 ? "Цього тижня ще доступно: " + menge(frei, "L") + " бензину або дизелю." : "На цей тиждень усі 50 літрів бензину або дизелю вже отримано.",
+      hinweis: "Позначте видану кількість на " + KS.KARTENWORT + ".",
+      weiter: ["Наступний покупець", function () { scanStarten(karte ? "karte" : "gutschein"); }]
+    });
+  }
+  function kraftWeBuchen() {
+    var ls = $("we-lieferschein").value.trim(), lf = $("we-lieferant").value.trim();
+    if (!ls) { meldung("we-meldung", M.lieferschein); $("we-lieferschein").focus(); return; }
+    if (!wePositionen.length) return meldung("we-meldung", M.keinePosition);
+    var vorher = {}, hinweis = ("Накладна " + ls + (lf ? " · " + lf : "")).slice(0, 200), jetzt = null;
+    wePositionen.forEach(function (p) { vorher[p.artikel_id] = KS.bestandMenge(p.artikel_id); });
+    wePositionen.forEach(function (p) { jetzt = KS.bewegung(p.artikel_id, p.menge, "wareneingang", hinweis).zeit; });
+    var posten = wePositionen.map(function (p) { return { artikel_id: p.artikel_id, menge: p.menge, einheit: "L", plus: true }; });
+    var neu = wePositionen.map(function (p) { return art(p.artikel_id).bezeichnung_de + " " + menge(vorher[p.artikel_id], "L") + " → " + menge(KS.bestandMenge(p.artikel_id), "L"); });
+    wePositionen = []; weArtikel = null; $("we-lieferschein").value = ""; $("we-lieferant").value = ""; meldung("we-meldung", null);
+    zeigeBeleg({ titel: "Надходження зафіксовано", zeit: jetzt, posten: posten, zeilen: [["Накладна", ls]].concat(lf ? [["Постачальник", lf]] : []),
+      fuss: "Запас тепер: " + neu.join(", ") + ".", weiter: ["Зафіксувати іншу поставку", function () { geh("wareneingang"); }] });
+  }
+  function kraftKorrekturBuchen() {
+    var a = art(korrektur.artikel_id), roh = $("korr-menge").value, m = zahlEin(roh), notiz = $("korr-notiz").value.trim();
+    if (roh === "" || m < 0) return meldung("korr-meldung", ["Введіть кількість.", "Можна вказати 0, якщо нічого не залишилося."]);
+    if (korrektur.grund === null) return meldung("korr-meldung", M.grundFehlt);
+    var g = korrekturGruende()[korrektur.grund];
+    if (g.anlass === "sonstige" && notiz.length < 3) return meldung("korr-meldung", M.sonstigesNotiz);
+    var vor = KS.bestandMenge(a.artikel_id);
+    KS.bewegung(a.artikel_id, m - vor, "bestandskorrektur", g.text + (notiz ? ": " + notiz : ""), m);
+    geh("bestand");
+    meldung("bestand-meldung", ["Запас " + a.bezeichnung_de + " скориговано: " + menge(vor, "L") + " → " + menge(m, "L") + ".", "Причина: " + g.text + "."], "ok");
+  }
+  function korrekturGruende() {
+    if (!tankJetzt()) return KORREKTUR_GRUENDE;
+    return KORREKTUR_GRUENDE.map(function (g) { return g.text === "Бій або псування" ? { anlass: g.anlass, text: "Втрата або витік" } : g; });
+  }
   function weBuchen() {
+    if (KS && KS.istTankstelle()) return kraftWeBuchen();
     var ls = $("we-lieferschein").value.trim(), lf = $("we-lieferant").value.trim();
     if (!ls) { meldung("we-meldung", M.lieferschein); $("we-lieferschein").focus(); return; }
     if (!wePositionen.length) return meldung("we-meldung", M.keinePosition);
@@ -1256,7 +1378,7 @@
     $("korr-menge").value = b ? String(b.menge) : ""; $("korr-menge").step = String(SCHRITT[a.einheit] || 1);
     $("korr-notiz").value = ""; meldung("korr-meldung", null); meldung("bestand-meldung", null);
     var fs = $("korr-gruende"); fs.innerHTML = "<legend>Причина</legend>"; fs.hidden = start;
-    if (!start) KORREKTUR_GRUENDE.forEach(function (g, i) {
+    if (!start) korrekturGruende().forEach(function (g, i) {
       var b2 = document.createElement("button"); b2.type = "button"; b2.className = "grund"; b2.textContent = g.text; b2.setAttribute("aria-pressed", "false");
       b2.addEventListener("click", function () { korrektur.grund = i; fs.querySelectorAll(".grund").forEach(function (x) { x.setAttribute("aria-pressed", x === b2 ? "true" : "false"); }); });
       fs.appendChild(b2);
@@ -1266,6 +1388,7 @@
   }
 
   function korrekturBuchen() {
+    if (KS && KS.istTankstelle()) return kraftKorrekturBuchen();
     var a = art(korrektur.artikel_id), roh = $("korr-menge").value, m = zahlEin(roh), notiz = $("korr-notiz").value.trim(), b = bestand(a.artikel_id);
     if (roh === "" || m < 0) return meldung("korr-meldung", ["Введіть кількість.", "Також можна ввести 0, якщо нічого не залишилося."]);
     if (!korrektur.start && korrektur.grund === null) return meldung("korr-meldung", M.grundFehlt);
@@ -1286,6 +1409,7 @@
   function zeigeJournal() {
     var ul = $("journal-liste"); ul.innerHTML = "";
     var alle = R.journal(zustand, ereignisse, schicht.ast);
+    if (KS && KS.istTankstelle()) alle = KS.journal().sort(function (a, b) { return Date.parse(b.zeit) - Date.parse(a.zeit); });
     var liste = journalAlle ? alle.slice(0, 100) : alle.filter(function (e) { return heute(e.zeit); });
     $("journal-aelter").hidden = journalAlle || alle.length === liste.length;
     if (!liste.length) { ul.innerHTML = "<li class='leise'>Сьогодні операцій ще не було.</li>"; return; }
@@ -1321,6 +1445,13 @@
 
   function stornoBuchen() {
     if (!stornoBuchung.grund) return meldung("storno-meldung", M.grundFehlt);
+    if (KS && KS.istTankstelle()) {
+      var rk = KS.stornieren(stornoBuchung.buchung_id, stornoBuchung.grund);
+      if (!rk.ok) return meldung("storno-meldung", [rk.fehler]);
+      var wasK = stornoBuchung.was; geh("journal");
+      meldung("journal-meldung", ["Скасовано: " + wasK + ".", "Кількість знову доступна і повернута в запас. Заберіть товар у покупця."], "ok");
+      return;
+    }
     var r = R.erzeugeStorno(zustand, { buchung_id: stornoBuchung.buchung_id, begruendung: stornoBuchung.grund, ausgabestelle_id: schicht.ast });
     if (!r.ok) return meldung("storno-meldung", uebersetze(r.fehler));
     var u = uebernimmAlle(r.ereignisse);
@@ -1333,11 +1464,10 @@
   function namenNeu() { var imp = ladeJson(NAMEN, []); namen = baueNamen(register.concat(imp).concat(demoNamen), zuordnung.concat(imp)); }
 
   function zeigeEinstellungen() {
-    var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = offeneBuchungen().length, n = Object.keys(namen).length;
+    var a = ast(), ab = localStorage.getItem(ABGLEICH), offen = schicht ? offeneBuchungenStelle(schicht.ast).length + kraftstoffOffen(schicht.ast, ladeJson(EXPORTIERT, {})).anzahl : 0;
     $("e-ast").innerHTML = "<strong>" + esc(stellenName(a)) + "</strong>";
     $("e-adresse").textContent = (TYP[a.typ] || "Пункт видачі") + " · " + adresse(a) + " · зміна з " + uhrzeit(schicht.beginn) + "";
     $("e-sync").textContent = (ab ? "Остання синхронізація: " + zeitText(ab) : "Ще не синхронізовано") + " · " + (offen ? offen + (offen === 1 ? " операція" : " операцій") + " ще не збережено у PDF" : "усі операції збережено у PDF");
-    $("e-einwohner-stand").textContent = register.length ? "Реєстр мешканців: " + register.length + " записів, із них " + n + " прив’язано до домогосподарства." : "Реєстр мешканців не завантажено – імена відображаються як «ім’я відсутнє в реєстрі».";
   }
 
   function abgleichen(still) {
@@ -1359,17 +1489,18 @@
 
   /* PDF export only (no JSONL/CSV/blob in a foreign format): list of the transactions not yet saved, laid out like the transactions screen.
      PDF writer: js/pdfexport.js (FAPdf); download as application/pdf with the extension .pdf. */
-  var PDF_T = {"titel":"Операції на цьому пристрої","ast":"Пункт видачі","erstellt":"Створено","spalten":["Дата і час","Операція","Товар","Кількість","Чек","Примітка","Пункт видачі"],"storno":"скасовано","stornoZeile":"Скасування","auf":"до","seite":"Сторінка {n} з {m}","fuss":"FoodAllo Retail App · демонстрація з вигаданими даними","summe1":"1 операція","summeN":"операцій","schluss":"Операції також залишаються збереженими на цьому пристрої.","datei":"foodallo-transactions-","msg":["операція","операцій","збережено у PDF.","PDF лежить у завантаженнях пристрою. У цій бета-версії він не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."]};
-  function pdfZeilen(offen) {
+  var PDF_T = {"titel":"Операції пункту видачі","ast":"Пункт видачі","erstellt":"Створено","spalten":["Дата і час","Операція","Товар","Кількість","Чек","Примітка","Пункт видачі"],"storno":"скасовано","stornoZeile":"Скасування","auf":"до","seite":"Сторінка {n} з {m}","fuss":"FoodAllo Retail App · демонстрація з вигаданими даними","summe1":"1 операція","summeN":"операцій","schluss":"Операції також залишаються збереженими на цьому пристрої.","datei":"foodallo-transactions-","msg":["операція","операцій","збережено у PDF.","PDF лежить у завантаженнях пристрою. У цій бета-версії він не зчитується жодною іншою установою. Операції також залишаються збереженими на цьому пристрої."]};
+  function pdfZeilen(offen, zusatz) {
     var ids = {}, zeilen = [], gesehen = {};
     offen.forEach(function (e) { var p = e.payload || {}; var id = (p.ausgabebuchung && p.ausgabebuchung.ausgabestelle_id) || (p.wareneingang && p.wareneingang.ausgabestelle_id) || p.ausgabestelle_id; if (id) ids[id] = true; });
     Object.keys(ids).forEach(function (id) { R.journal(zustand, offen, id).forEach(function (e) { e.ast_id = id; if (e.buchung_id) gesehen[e.buchung_id] = true; zeilen.push(e); }); });
     offen.forEach(function (e) { var p = e.payload || {}; if (e.typ === "REDEMPTION_REVERSED" && !gesehen[p.buchung_id]) zeilen.push({ art: "storno", zeit: e.zeit_ereignis, buchung_id: p.buchung_id, hinweis: p.begruendung || "", ast_id: null }); });
+    (zusatz || []).forEach(function (z) { if (z.ast_id) ids[z.ast_id] = true; zeilen.push(z); });
     zeilen.sort(function (a, b) { return Date.parse(a.zeit) - Date.parse(b.zeit); });
     return { ids: Object.keys(ids), zeilen: zeilen };
   }
-  function pdfBlob(offen) {
-    var d = pdfZeilen(offen), mehrere = d.ids.length > 1, T = PDF_T;
+  function pdfBlob(offen, zusatz, astId) {
+    var d = pdfZeilen(offen, zusatz), mehrere = d.ids.length > 1, T = PDF_T;
     var sp = [{ t: T.spalten[0], b: 2.7 }, { t: T.spalten[1], b: 2.8 }, { t: T.spalten[2], b: 3 }, { t: T.spalten[3], b: 1.7, a: "r" }, { t: T.spalten[4], b: 1.2 }, { t: T.spalten[5], b: 2.6 }];
     if (mehrere) sp.push({ t: T.spalten[6], b: 2.4 });
     var zeilen = d.zeilen.map(function (e) {
@@ -1381,67 +1512,27 @@
       return z;
     });
     var namen = d.ids.map(function (id) { return zustand.ausgabestellen[id] ? stellenName(zustand.ausgabestellen[id]) : ""; }).filter(Boolean);
+    if (!mehrere && !namen.length && astId && zustand.ausgabestellen[astId]) namen = [stellenName(zustand.ausgabestellen[astId])];
     var jetzt = K.zeitBerlin(), kopf = [];
     if (!mehrere && namen.length) kopf.push(T.ast + ": " + namen[0]);
     kopf.push(T.erstellt + ": " + datumLang(jetzt) + " " + uhrzeit(jetzt));
     return FAPdf.erstellen({ titel: T.titel, kopf: kopf, spalten: sp, zeilen: zeilen, schluss: [zeilen.length === 1 ? T.summe1 : zeilen.length + " " + T.summeN, T.schluss], fuss: T.fuss, seite: T.seite, rtl: document.documentElement.dir === "rtl", sprache: document.documentElement.lang || "en" });
   }
   function exportieren() {
-    var offen = offeneBuchungen();
-    if (!offen.length) return meldung("e-meldung", ["Нових операцій немає.", "Усі операції на цьому пристрої вже збережено у PDF."], "ok");
+    if (!schicht || !schicht.ast) return meldung("e-meldung", ["Спочатку виберіть пункт видачі.", "Зберегти операції у PDF можна лише під час активної зміни в пункті видачі."]);
+    var astId = schicht.ast, name = zustand.ausgabestellen[astId] ? stellenName(zustand.ausgabestellen[astId]) : "цього пункту видачі";
+    var offen = offeneBuchungenStelle(astId), expVor = ladeJson(EXPORTIERT, {}), kraft = kraftstoffOffen(astId, expVor);
+    var anzahl = offen.length + kraft.anzahl;
+    if (!anzahl) return meldung("e-meldung", ["Нових операцій немає.", "Усі операції пункту " + name + " вже збережено у PDF."], "ok");
     var blob;
-    try { blob = pdfBlob(offen); } catch (err) { return meldung("e-meldung", [PDF_T.titel + ": PDF", String(err && err.message || err)]); }
-    FAPdf.speichern(blob, PDF_T.datei + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-"));
+    try { blob = pdfBlob(offen, kraft.zeilen, astId); } catch (err) { return meldung("e-meldung", ["Операції " + name + ": PDF", String(err && err.message || err)]); }
+    FAPdf.speichern(blob, PDF_T.datei + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + K.zeitBerlin().slice(0, 16).replace(/[:T]/g, "-"));
     var exp = ladeJson(EXPORTIERT, {});
     offen.forEach(function (e) { exp[e.ereignis_id] = true; });
+    kraft.ids.forEach(function (id) { exp[id] = true; });
     localStorage.setItem(EXPORTIERT, JSON.stringify(exp));
     zeigeEinstellungen();
-    meldung("e-meldung", [offen.length + " " + (offen.length === 1 ? PDF_T.msg[0] : PDF_T.msg[1]) + " " + PDF_T.msg[2], PDF_T.msg[3]], "ok");
-  }
-
-  function einwohnerLaden(evt) {
-    var f = evt.target.files[0]; if (!f) return;
-    var rd = new FileReader();
-    rd.onload = function () {
-      try {
-        var liste = leseListe(rd.result);
-        if (!liste.length) throw new Error("leer");
-        localStorage.setItem(NAMEN, JSON.stringify(liste)); namenNeu();
-        meldung("e-meldung", ["Список завантажено: " + liste.length + " entries.", "Прив’язані імена тепер відображаються в розділі «Хто отримує?»."], "ok");
-      } catch (e) { meldung("e-meldung", ["Список не вдалося прочитати.", "Використовуйте наданий файл без змін."]); }
-      evt.target.value = ""; zeigeEinstellungen();
-    };
-    rd.readAsText(f);
-  }
-
-  function zuruecksetzen() {
-    ereignisse = []; speichere(); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH);
-    neuBerechnen();
-    return startbestandSicherstellen();
-  }
-
-  function testdatenLaden() {
-    if (!confirm("Завантажити тестові дані? Операції на цьому пристрої буде видалено.")) return;
-    zuruecksetzen().then(function () { return abgleichen(true); }).then(function () {
-      var box = $("e-testcodes"); box.innerHTML = "";
-      var apo = istApotheke(), gs = zustand.gutscheine;
-      function knopf(text, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "zweit klein-knopf"; b.textContent = text; b.addEventListener("click", fn); box.appendChild(b); }
-      if (!apo) seedGutscheine.forEach(function (s) {
-        var g = gs[s.gutschein_id];
-        if (g.papierkarte_id) knopf("Тестова паперова картка " + kurzNr(g.papierkarte_id), function () { scanStarten("karte"); verarbeiteScan(g.papierkarte_id); });
-        else knopf("Тестова продовольча картка " + kurzNr(g.gutschein_id), function () { scanStarten("gutschein"); verarbeiteScan(g.gutschein_id); });
-      });
-      if (apo) testRezepte.forEach(function (t, i) {
-        knopf("Тестовий рецепт " + (i + 1) + " (" + String(t.bezeichnung || "").split(" ")[0] + ")", function () { rezeptStarten(); rezeptPruefen(t.token); });
-      });
-      kopf(); zeigeEinstellungen();
-      meldung("e-meldung", ["Тестові дані завантажено.", "Натисніть тестовий код, щоб почати операцію."], "ok");
-    });
-  }
-
-  function loeschen() {
-    if (!confirm("Видалити всі операції на цьому пристрої? Операції, вже збережені у PDF, залишаться у цьому PDF.")) return;
-    zuruecksetzen().then(function () { $("e-testcodes").innerHTML = ""; zeigeEinstellungen(); meldung("e-meldung", ["Операції на цьому пристрої видалено.", "Початковий запас перезавантажено."], "ok"); });
+    meldung("e-meldung", [anzahl + " " + (anzahl === 1 ? PDF_T.msg[0] : PDF_T.msg[1]) + " — " + name + " " + PDF_T.msg[2], PDF_T.msg[3]], "ok");
   }
 
   function startbestandSicherstellen() {
@@ -1552,7 +1643,7 @@
     $("k-einstellungen").addEventListener("click", function () { geh("einstellungen"); });
     $("schicht-start").addEventListener("click", schichtBeginnen);
     $("f-scan").addEventListener("submit", function (e) { e.preventDefault(); verarbeiteScan($("scan-eingabe").value); });
-    $("person-fremd").addEventListener("click", function () { meldung("person-meldung", M.nichtImHaushalt); });
+    $("person-fremd").addEventListener("click", function () { meldung("person-meldung", tankJetzt() ? [M.nichtImHaushalt[0], M.nichtImHaushalt[1].replace("власна продовольча картка", "власна картка")] : M.nichtImHaushalt); });
     $("korb-buchen").addEventListener("click", korbBuchen);
     $("f-rezept").addEventListener("submit", function (e) { e.preventDefault(); rezeptPruefen($("rezept-eingabe").value); });
     $("rezept-buchen").addEventListener("click", rezeptBuchen);
@@ -1574,9 +1665,6 @@
     $("e-schicht-ende").addEventListener("click", schichtBeenden);
     $("e-abgleich").addEventListener("click", function () { abgleichen(false); });
     $("e-export").addEventListener("click", exportieren);
-    $("e-einwohner").addEventListener("change", einwohnerLaden);
-    $("e-testdaten").addEventListener("click", testdatenLaden);
-    $("e-loeschen").addEventListener("click", loeschen);
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.FAScanner) {
       $("scan-kamera").hidden = false; $("rezept-kamera").hidden = false;
       $("scan-kamera").addEventListener("click", function () { kameraStart($("scan-eingabe"), verarbeiteScan, "scan-meldung"); });
@@ -1602,6 +1690,7 @@
       optional("daten/demo-rezeptnachweise.json"), j("daten/demo-personen.json"), optional(REGISTER_DATEI), optional(ZUORDNUNG_DATEI),
       optional(DEMO_DATEI), optionalText(LOG_DATEI), optionalText("daten/anfangsbestand.jsonl"), optional(KARTEN_DATEI), optional(MEIER_DATEI)]).then(function (x) {
       stamm = { ausgabestellen: x[0].ausgabestellen, artikel: x[1].artikel };
+      if (KS) KS.stammAnpassen(stamm);
       seedGutscheine = inLaufendeWoche(x[2].gutscheine); schema = x[3]; testRezepte = (x[4] && x[4].nachweise) || []; personenSeed = x[5].personen;
       try { demo = baueDemo(x[8]); } catch (e) { demo = null; }
       if (demo) { seedGutscheine = seedGutscheine.concat([demo.gutschein]); personenSeed = personenSeed.concat(demo.personen); demoNamen = demo.namen; }
@@ -1610,6 +1699,7 @@
         fremdKarten = fk.karten; laufzeitEreignisse = fk.ereignisse; seedGutscheine = seedGutscheine.concat(fk.gutscheine);
         fk.gutscheine.forEach(function (g) { laufzeitGutscheine[g.gutschein_id] = true; });
       } catch (e) { fremdKarten = []; laufzeitEreignisse = []; }
+      if (KS) fremdKarten = fremdKarten.filter(function (e) { return e.papierkarte_id !== KS.KARTE.papierkarte_id; }).concat([KS.kartenEintrag()]);
       register = listeAus(x[6]).concat(listeAus(x[7])); zuordnung = listeAus(x[7]); namenNeu();
 
       var gemeinsam = {};
@@ -1620,7 +1710,7 @@
       serverAktivSetzen(); fremdLaden(); neuBerechnen();
       verdrahte(); netz(); serverStart();
       schicht = ladeJson(SCHICHT, null);
-      if (schicht && !zustand.ausgabestellen[schicht.ast]) schicht = null;
+      if (schicht && (KS ? !KS.schichtGueltig(schicht) : !zustand.ausgabestellen[schicht.ast])) { schicht = null; try { localStorage.removeItem(SCHICHT); } catch (e) {} }
       return startbestandSicherstellen().then(function () { return abgleichen(true); }).then(function () {
         if (schicht) { kopf(); geh("start", true); } else { zeigeSchicht(); geh("schicht", true); }
       });

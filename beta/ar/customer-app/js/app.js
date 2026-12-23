@@ -738,7 +738,8 @@
     if (!a) return null;
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode));
+      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+        state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
@@ -823,6 +824,88 @@
       mengenHinweis: "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، للأسرة كلها في بطاقة حصص مياه الشرب هذه." +
         (verfallen ? " انتهى انقطاع الإمدادات، ولذلك لم تعد بطاقة حصص مياه الشرب هذه سارية." : ""),
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط."
+    });
+  }
+
+
+  var KRAFT_BECKER = {
+    kartenart: "kraftstoff",
+    anlass: "kraftstoff",
+    papierkarte_id: "FA-PK-14729140-900002",
+    gutschein_endung: "900002",
+    artikel: ["benzin", "diesel", "kraftstoff"],
+    liter: 50,
+    ausgabestelle: { ausgabestelle_id: "FA-R-14729140-0029", name: "محطة وقود توتال مدينة نموذجية", adresse: "الشارع النموذجي 12، حي الرمال، مدينة نموذجية" }
+  };
+
+  function kraftAbgeholt(demo, periode) {
+    var summe = 0;
+    if (typeof Abgleich !== "undefined" && Abgleich) {
+      var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
+      liste = liste.filter(function (x) { return !x || !x.ausgabestelle_id || x.ausgabestelle_id === KRAFT_BECKER.ausgabestelle.ausgabestelle_id; });
+      var m = Abgleich.abgeholt(liste, {
+        haushaltId: demo.haushalt_id, papierkarteIds: [KRAFT_BECKER.papierkarte_id], artikelNur: KRAFT_BECKER.artikel,
+        gutscheinEndungen: [KRAFT_BECKER.gutschein_endung], periodeYmd: periode.start_ymd
+      });
+      KRAFT_BECKER.artikel.forEach(function (a) { summe += Number(m[a] || 0); });
+    }
+    var evs;
+    try { evs = JSON.parse(localStorage.getItem("foodallo.retail.ereignisse.v1") || "[]"); } catch (e) { evs = []; }
+    if (Array.isArray(evs)) {
+      var gid = "FA-V-" + periode.start_ymd + "-" + KRAFT_BECKER.gutschein_endung, buchungen = {}, storniert = {}, lokal = 0;
+      evs.forEach(function (ev) {
+        if (!ev || !ev.payload) return;
+        if (ev.typ === "REDEMPTION_REVERSED" && ev.payload.buchung_id) storniert[ev.payload.buchung_id] = true;
+        if (ev.typ !== "REDEMPTION_POSTED") return;
+        var b = ev.payload.ausgabebuchung;
+        if (!b || b.status === "storniert") return;
+        if (b.gutschein_id !== gid && b.papierkarte_id !== KRAFT_BECKER.papierkarte_id) return;
+        if (KRAFT_BECKER.artikel.indexOf(b.artikel_id) < 0) return;
+        var stelle = b.ausgabestelle_id || ev.ausgabestelle_id;
+        if (stelle && stelle !== KRAFT_BECKER.ausgabestelle.ausgabestelle_id) return;
+        buchungen[b.buchung_id || ev.ereignis_id] = b;
+      });
+      Object.keys(buchungen).forEach(function (id) { if (!storniert[id]) lokal += Number(buchungen[id].menge || 0); });
+      summe = Math.max(summe, lokal);
+    }
+    return Math.round(summe * 1000) / 1000;
+  }
+
+  function kraftStelleErgaenzen(html) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var ende = html.lastIndexOf("</ul></section>");
+    if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
+    var zusatz = "</ul><h3>" + "بطاقة إضافية للوقود" + "</h3>" +
+      "<p>" + "لا يمكن استلام البنزين أو الديزل بالبطاقة الإضافية للوقود إلا في محطة الوقود هذه، وليس في متاجر المواد الغذائية أو الصيدليات:" + "</p>" +
+      "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>" + "محطة وقود" + "</span><br>" + stelle.adresse + "</li></ul>";
+    return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
+  }
+
+  function renderKraftZusatzkarte(demo, periode) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
+    var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
+    return DemoKarte.render({
+      demo: karte,
+      artikel: state.artikel,
+      periode: periode,
+      UI: UI,
+      zusatzkarte: true,
+      idSuffix: "-kraft",
+      titel: "بطاقة إضافية للوقود",
+      attribute: {
+        "data-kartenart": KRAFT_BECKER.kartenart,
+        "data-anlass": KRAFT_BECKER.anlass,
+        "data-papierkarte-id": KRAFT_BECKER.papierkarte_id,
+        "data-ausgabestelle-id": stelle.ausgabestelle_id
+      },
+      positionen: [{ artikel_id: "kraftstoff", bezeichnung: "بنزين أو ديزل", einheit: "L", jeHinweis: "معاً للأسرة كلها ولكل أسبوع",
+        zugeteilt_max: KRAFT_BECKER.liter, eingeloest: abgeholt }],
+      metaZusatz: [{ dt: "الاستلام والصرف", dd: "فقط في محطة وقود توتال مدينة نموذجية، الشارع النموذجي 12، حي الرمال، مدينة نموذجية – وليس في متاجر المواد الغذائية أو الصيدليات" }],
+      abgeholtHinweis: "يوضح «تم استلامه» عمليات الاستلام على هذه البطاقة الإضافية (البنزين والديزل معاً).",
+      mengenHinweis: "تحصلون على 50 لتراً من البنزين أو الديزل أسبوعياً، معاً للأسرة كلها على هذه البطاقة الإضافية. يُحسب البنزين والديزل معاً: بحد أقصى 50 لتراً في الأسبوع إجمالاً.",
+      nutzungHinweis: "طريقة استخدام البطاقة: اعرض البطاقة في محطة وقود توتال مدينة نموذجية. تمسح المحطة الرمز الشريطي أو يُدخل رقم البطاقة.",
+      schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط. يسجّل تطبيق \\u2066Retail App\\u2069 عمليات الاستلام على هذه البطاقة على الجهاز المعني فقط، وليس في مجموعة البيانات المشتركة."
     });
   }
 
@@ -918,7 +1001,10 @@
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
     });
+    var istBecker = state.demoKarte.familie === "Becker";
+    if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
+    if (istBecker) html = kraftStelleErgaenzen(html);
     $("#voucher-root").innerHTML = html;
     if (DemoKarte.anpassen) DemoKarte.anpassen($("#voucher-root"));
     if (DemoKarte.beobachten) DemoKarte.beobachten($("#voucher-root"));

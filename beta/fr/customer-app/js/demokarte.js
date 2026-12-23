@@ -309,7 +309,7 @@
     var dat = function (iso) { return UI ? UI.formatDateEn(iso) : iso; };
 
     var suffix = opts.idSuffix || "";
-    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
+    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '"' + Object.keys(opts.attribute || {}).map(function (k) { return " " + k + '=\"' + esc(opts.attribute[k]) + '\"'; }).join("") + ">";
     html += '<header class="lk-kopf">';
     html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "Carte de rationnement") + ' <span class="lk-vermerk">Démonstration</span></h2>';
     html += '<p class="lk-amt">Ville-Exemple · Service des résidents</p>';
@@ -346,7 +346,7 @@
     html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Article</th><th scope="col" class="num">Vous pouvez retirer</th>' +
       '<th scope="col" class="num">Déjà retiré</th><th scope="col" class="num">Reste</th></tr></thead><tbody>';
     pos.forEach(function (p) {
-      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " par personne</span></th>" +
+      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " par personne</span>") + "</th>" +
         '<td class="num">' + esc(fk(p.zugeteilt_max, p.einheit)) + "</td>" +
         '<td class="num">' + esc(fk(p.eingeloest, p.einheit)) + "</td>" +
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
@@ -355,7 +355,7 @@
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">Les quantités valent pour tout le foyer et par semaine, par exemple un rouleau de papier toilette par personne. ' +
       esc(opts.trinkwasserHinweis || "L’eau potable n’est disponible que pendant une perturbation de l’approvisionnement : 2 litres par personne et par jour (14 litres par personne et par semaine), sur une carte d’eau potable distincte.") + "</p>");
-    html += "<p>Utilisation de la carte : montrez la carte au magasin. Le magasin scanne le code-barres ou saisit le numéro de carte.</p>";
+    html += "<p>" + esc(opts.nutzungHinweis || "Utilisation de la carte : montrez la carte au magasin. Le magasin scanne le code-barres ou saisit le numéro de carte.") + "</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "Cette carte appartient à une famille fictive et sert uniquement à la démonstration. La Retail App enregistre les retraits sur cette carte uniquement sur l’appareil concerné, pas dans le jeu de données partagé.") + "</p>";
     html += "</section>";
     return html;

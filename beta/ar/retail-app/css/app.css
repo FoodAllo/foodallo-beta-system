@@ -32,7 +32,7 @@ button { font: inherit; cursor: pointer; }
 .kopf-logo { border: 0; background: none; padding: 0; display: flex; }
 .kopf-logo img { height: 28px; width: auto; display: block; }
 .kopf-ort { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; line-height: 1.2; }
-.kopf-ort strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kopf-ort strong { font-size: .92rem; white-space: normal; overflow-wrap: break-word; }
 .kopf-ort span { font-size: .8rem; }
 .kopf-menue { width: 2.9rem; height: 2.9rem; border: 1px solid var(--rand-stark); border-radius: .7rem; background: var(--weiss); font-size: 1.35rem; color: var(--ink-soft); }
 .netz { position: sticky; top: 0; z-index: 20; margin: 0; padding: .55rem .9rem; background: var(--danger); color: var(--weiss); font-weight: 700; font-size: .92rem; }
@@ -201,3 +201,4 @@ html[dir="rtl"] .alles { margin-left: 0; margin-right: auto; }
 html[dir="rtl"] .meldung.fehler, html[dir="rtl"] .meldung.ok, html[dir="rtl"] .meldung.hinweis { border-left: 0; border-right: 5px solid; }
 html[dir="rtl"] .beleg-daten dd, html[dir="rtl"] .b-menge, html[dir="rtl"] .j-menge { text-align: left; }
 html[dir="rtl"] input[dir="ltr"] { text-align: left; }
+.kraft-frei { font-weight: 600; padding: .4rem .2rem; list-style: none; }

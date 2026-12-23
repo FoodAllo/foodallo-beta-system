@@ -214,3 +214,9 @@ td.engpass-gering { background: var(--warn-bg); color: #5c4200; font-weight: 600
 .erf-zustellung { margin-left: 18px; display: grid; gap: 4px; }
 .erf-zustellung[hidden] { display: none; }
 .versand-hinweis { margin-top: 6px; }
+
+td.engpass-ok { background: #e3f3e6; color: #1d5e2a; font-weight: 600; }
+
+/* Ausgabestellen: Spalten Notstromversorgung und Sat-Internet schmal, Werte zentriert */
+#stellen-tabelle th.schmal, #stellen-tabelle td.schmal { width: 1%; text-align: center; white-space: nowrap; padding-left: 3px; padding-right: 3px; }
+#stellen-tabelle th.schmal { white-space: normal; vertical-align: bottom; }

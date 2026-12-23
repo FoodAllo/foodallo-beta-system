@@ -309,7 +309,7 @@
     var dat = function (iso) { return UI ? UI.formatDateEn(iso) : iso; };
 
     var suffix = opts.idSuffix || "";
-    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '">';
+    var html = '<section class="card lebensmittelkarte' + (opts.zusatzkarte ? " lk-zusatzkarte" : "") + '" aria-labelledby="lk-titel' + suffix + '"' + Object.keys(opts.attribute || {}).map(function (k) { return " " + k + '=\"' + esc(opts.attribute[k]) + '\"'; }).join("") + ">";
     html += '<header class="lk-kopf">';
     html += '<h2 id="lk-titel' + suffix + '">' + esc(opts.titel || "Food ration card") + ' <span class="lk-vermerk">Demonstration</span></h2>';
     html += '<p class="lk-amt">Sampletown · Registration office</p>';
@@ -346,7 +346,7 @@
     html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Item</th><th scope="col" class="num">You may collect</th>' +
       '<th scope="col" class="num">Already collected</th><th scope="col" class="num">Remaining</th></tr></thead><tbody>';
     pos.forEach(function (p) {
-      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " per person</span></th>" +
+      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " per person</span>") + "</th>" +
         '<td class="num">' + esc(fk(p.zugeteilt_max, p.einheit)) + "</td>" +
         '<td class="num">' + esc(fk(p.eingeloest, p.einheit)) + "</td>" +
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
@@ -355,7 +355,7 @@
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">The quantities apply to the whole household and per week, for example one roll of toilet paper per person. ' +
       esc(opts.trinkwasserHinweis || "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.") + "</p>");
-    html += "<p>How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.</p>";
+    html += "<p>" + esc(opts.nutzungHinweis || "How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.") + "</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.") + "</p>";
     html += "</section>";
     return html;

@@ -738,7 +738,8 @@
     if (!a) return null;
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode));
+      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+        state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
@@ -823,6 +824,88 @@
       mengenHinweis: "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card." +
         (verfallen ? " The supply disruption has ended, so this drinking water ration card is no longer valid." : ""),
       schlussHinweis: "This card belongs to a fictional family and is for demonstration only."
+    });
+  }
+
+
+  var KRAFT_BECKER = {
+    kartenart: "kraftstoff",
+    anlass: "kraftstoff",
+    papierkarte_id: "FA-PK-14729140-900002",
+    gutschein_endung: "900002",
+    artikel: ["benzin", "diesel", "kraftstoff"],
+    liter: 50,
+    ausgabestelle: { ausgabestelle_id: "FA-R-14729140-0029", name: "Total Petrol Station Sampletown", adresse: "Sample Street 12, EX1 1AA Sampletown" }
+  };
+
+  function kraftAbgeholt(demo, periode) {
+    var summe = 0;
+    if (typeof Abgleich !== "undefined" && Abgleich) {
+      var liste = (abgleichLeser ? abgleichLeser.zustand.liste : []).concat(Abgleich.lokaleListe(window.localStorage));
+      liste = liste.filter(function (x) { return !x || !x.ausgabestelle_id || x.ausgabestelle_id === KRAFT_BECKER.ausgabestelle.ausgabestelle_id; });
+      var m = Abgleich.abgeholt(liste, {
+        haushaltId: demo.haushalt_id, papierkarteIds: [KRAFT_BECKER.papierkarte_id], artikelNur: KRAFT_BECKER.artikel,
+        gutscheinEndungen: [KRAFT_BECKER.gutschein_endung], periodeYmd: periode.start_ymd
+      });
+      KRAFT_BECKER.artikel.forEach(function (a) { summe += Number(m[a] || 0); });
+    }
+    var evs;
+    try { evs = JSON.parse(localStorage.getItem("foodallo.retail.ereignisse.v1") || "[]"); } catch (e) { evs = []; }
+    if (Array.isArray(evs)) {
+      var gid = "FA-V-" + periode.start_ymd + "-" + KRAFT_BECKER.gutschein_endung, buchungen = {}, storniert = {}, lokal = 0;
+      evs.forEach(function (ev) {
+        if (!ev || !ev.payload) return;
+        if (ev.typ === "REDEMPTION_REVERSED" && ev.payload.buchung_id) storniert[ev.payload.buchung_id] = true;
+        if (ev.typ !== "REDEMPTION_POSTED") return;
+        var b = ev.payload.ausgabebuchung;
+        if (!b || b.status === "storniert") return;
+        if (b.gutschein_id !== gid && b.papierkarte_id !== KRAFT_BECKER.papierkarte_id) return;
+        if (KRAFT_BECKER.artikel.indexOf(b.artikel_id) < 0) return;
+        var stelle = b.ausgabestelle_id || ev.ausgabestelle_id;
+        if (stelle && stelle !== KRAFT_BECKER.ausgabestelle.ausgabestelle_id) return;
+        buchungen[b.buchung_id || ev.ereignis_id] = b;
+      });
+      Object.keys(buchungen).forEach(function (id) { if (!storniert[id]) lokal += Number(buchungen[id].menge || 0); });
+      summe = Math.max(summe, lokal);
+    }
+    return Math.round(summe * 1000) / 1000;
+  }
+
+  function kraftStelleErgaenzen(html) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var ende = html.lastIndexOf("</ul></section>");
+    if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
+    var zusatz = "</ul><h3>" + "Supplementary fuel card" + "</h3>" +
+      "<p>" + "Petrol or diesel on the supplementary fuel card can only be collected at this petrol station, not in grocery shops or pharmacies:" + "</p>" +
+      "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>" + "Petrol station" + "</span><br>" + stelle.adresse + "</li></ul>";
+    return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
+  }
+
+  function renderKraftZusatzkarte(demo, periode) {
+    var stelle = KRAFT_BECKER.ausgabestelle;
+    var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
+    var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
+    return DemoKarte.render({
+      demo: karte,
+      artikel: state.artikel,
+      periode: periode,
+      UI: UI,
+      zusatzkarte: true,
+      idSuffix: "-kraft",
+      titel: "Supplementary fuel card",
+      attribute: {
+        "data-kartenart": KRAFT_BECKER.kartenart,
+        "data-anlass": KRAFT_BECKER.anlass,
+        "data-papierkarte-id": KRAFT_BECKER.papierkarte_id,
+        "data-ausgabestelle-id": stelle.ausgabestelle_id
+      },
+      positionen: [{ artikel_id: "kraftstoff", bezeichnung: "Petrol OR Diesel", einheit: "L", jeHinweis: "combined per household and week",
+        zugeteilt_max: KRAFT_BECKER.liter, eingeloest: abgeholt }],
+      metaZusatz: [{ dt: "Collection and redemption", dd: "only Total Petrol Station Sampletown, Sample Street 12, EX1 1AA Sampletown – not in grocery shops or pharmacies" }],
+      abgeholtHinweis: "“Already collected” shows collections on this supplementary card (petrol and diesel combined).",
+      mengenHinweis: "You receive 50 litres of petrol OR diesel per week, combined for the whole household on this supplementary card. Petrol and diesel count together: at most 50 litres per week in total.",
+      nutzungHinweis: "How to use the card: show the card at Total Petrol Station Sampletown. The petrol station scans the barcode or types in the card number.",
+      schlussHinweis: "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set."
     });
   }
 
@@ -918,7 +1001,10 @@
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
     });
+    var istBecker = state.demoKarte.familie === "Becker";
+    if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
+    if (istBecker) html = kraftStelleErgaenzen(html);
     $("#voucher-root").innerHTML = html;
     if (DemoKarte.anpassen) DemoKarte.anpassen($("#voucher-root"));
     if (DemoKarte.beobachten) DemoKarte.beobachten($("#voucher-root"));
