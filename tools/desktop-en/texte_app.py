@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
 APP = [
+    # British address order: town then postcode, e.g. "Sample Street 1, Sampletown EX1 1AA (Sampleville)"
+    ('/* wie formatiereOrt im Kern: „Straße Nr, 12345 Musterstadt“ bzw. „Straße Nr, 12345 Musterstadt (Musterdorf)“ */', '/* wie formatiereOrt im Kern, britische Reihenfolge: „Straße Nr, Musterstadt 12345“ bzw. „Straße Nr, Musterstadt 12345 (Musterdorf)“ */'),
+    ('((e.plz || "") + " " + (e.ort || "") + ((e.ortsteil && e.ortsteil !== e.ort) ? " (" + e.ortsteil + ")" : "")).trim();', '((e.ort || "") + " " + (e.plz || "") + ((e.ortsteil && e.ortsteil !== e.ort) ? " (" + e.ortsteil + ")" : "")).trim();'),
+    ('var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();', 'var ort = ((x.wohnort || "") + " " + (x.plz || "")).trim();'),
+    ('(st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil', '(st.adresse.plz ? ", " + (st.adresse.ort || "") + " " + st.adresse.plz + ((st.adresse.ortsteil'),
     ('var PLZ_FROHBURG = ["12345"];', 'var PLZ_FROHBURG = ["EX1 1AA"];'),
     ('{ schalter: "Melderegister-Abgleich (ohne eID)", online_ausweis: "Online-Ausweis (eID)", schalter_erfassung: "Erfassung am Schalter" }', '{ schalter: "Register check (without eID)", online_ausweis: "Digital ID (eID)", schalter_erfassung: "Counter registration" }'),
     ('var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@beispiel.de", "FA-P-14729140-000014": "marvin.meier@beispiel.de", "FA-P-14729140-000018": "tom.schulze@beispiel.de" };', 'var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@example.co.uk", "FA-P-14729140-000014": "marvin.meier@example.co.uk", "FA-P-14729140-000018": "tom.schulze@example.co.uk" };'),

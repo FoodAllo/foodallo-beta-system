@@ -835,7 +835,7 @@
     gutschein_endung: "900002",
     artikel: ["benzin", "diesel", "kraftstoff"],
     liter: 50,
-    ausgabestelle: { ausgabestelle_id: "FA-R-14729140-0029", name: "Total Petrol Station Sampletown", adresse: "Sample Street 12, EX1 1AA Sampletown" }
+    ausgabestelle: { ausgabestelle_id: "FA-R-14729140-0029", name: "Total Petrol Station Sampletown", adresse: "Sample Street 12, Sampletown EX1 1AA" }
   };
 
   function kraftAbgeholt(demo, periode) {
@@ -901,7 +901,7 @@
       },
       positionen: [{ artikel_id: "kraftstoff", bezeichnung: "Petrol OR Diesel", einheit: "L", jeHinweis: "combined per household and week",
         zugeteilt_max: KRAFT_BECKER.liter, eingeloest: abgeholt }],
-      metaZusatz: [{ dt: "Collection and redemption", dd: "only Total Petrol Station Sampletown, Sample Street 12, EX1 1AA Sampletown – not in grocery shops or pharmacies" }],
+      metaZusatz: [{ dt: "Collection and redemption", dd: "only Total Petrol Station Sampletown, Sample Street 12, Sampletown EX1 1AA – not in grocery shops or pharmacies" }],
       abgeholtHinweis: "“Already collected” shows collections on this supplementary card (petrol and diesel combined).",
       mengenHinweis: "You receive 50 litres of petrol OR diesel per week, combined for the whole household on this supplementary card. Petrol and diesel count together: at most 50 litres per week in total.",
       nutzungHinweis: "How to use the card: show the card at Total Petrol Station Sampletown. The petrol station scans the barcode or types in the card number.",

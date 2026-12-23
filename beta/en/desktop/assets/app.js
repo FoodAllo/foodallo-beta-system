@@ -193,8 +193,8 @@
   function vollerName(e) { return e ? (e.vornamen + " " + e.familienname) : ""; }
   function anschrift(e) {
     if (!e) return "";
-    /* wie formatiereOrt im Kern: „Straße Nr, 12345 Sampletown“ bzw. „Straße Nr, 12345 Sampletown (Sampleville)“ */
-    return ((e.strasse || "") + " " + (e.hausnummer || "")).trim() + ", " + ((e.plz || "") + " " + (e.ort || "") + ((e.ortsteil && e.ortsteil !== e.ort) ? " (" + e.ortsteil + ")" : "")).trim();
+    /* wie formatiereOrt im Kern, britische Reihenfolge: „Straße Nr, Sampletown 12345“ bzw. „Straße Nr, Sampletown 12345 (Sampleville)“ */
+    return ((e.strasse || "") + " " + (e.hausnummer || "")).trim() + ", " + ((e.ort || "") + " " + (e.plz || "") + ((e.ortsteil && e.ortsteil !== e.ort) ? " (" + e.ortsteil + ")" : "")).trim();
   }
   function personName(pid) { var e = PERS[pid]; return e ? vollerName(e) : "unknown person"; }
   function ergaenztTag(e) { return e && e.ergaenzt ? " <span class='ergaenzt' title='Added information, not from the residents list'>added</span>" : ""; }
@@ -329,7 +329,7 @@
   function adresseAntrag(x) {
     if (!x) return "";
     var str = ((x.strasse || "") + " " + (x.hausnummer || "")).trim();
-    var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();
+    var ort = ((x.wohnort || "") + " " + (x.plz || "")).trim();
     return [str, ort].filter(Boolean).join(", ");
   }
   function ergZeichen(erg) {
@@ -1275,7 +1275,7 @@
       html = html.replace("<div class='karte'>", "<div class='karte'><p class='filterzeile'><label><input type='checkbox' id='engpass-nur'" + (engNur ? " checked" : "") + "> " + ENG_T.nur + "</label> <span class='klein' id='engpass-anzahl'>" +
         Object.keys(engIds).length + " " + ENG_T.anzahl + "</span></p><p class='hinweis'>" + ENG_T.legende + "</p>");
       liste.filter(function (st) { return !engNur || engIds[st.ausgabestelle_id]; }).sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "en"); }).forEach(function (st) {
-        var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
+        var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + (st.adresse.ort || "") + " " + st.adresse.plz + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
         html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc((st.typ === "fuel" ? "Petrol station" : typLabel(st.typ))) + "</td><td>" + esc(adr || "—") + "</td><td class='schmal'>" + (st.notstromversorgung === true ? "yes" : st.notstromversorgung === false ? "no" : "—") + "</td><td class='schmal'>" + (st.sat_internet === true ? "yes" : st.sat_internet === false ? "no" : "—") + "</td><td>" + (st.typ === "fuel" ? "Fuel (petrol, diesel)" : st.rolle === "kern_insulin" ? "Insulin" : istKern(st) ? "Food and hygiene articles" : "not included") + "</td>" +
           STELLEN_ARTIKEL.map(function (id) {
             var b = bestaendeAkt().filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];

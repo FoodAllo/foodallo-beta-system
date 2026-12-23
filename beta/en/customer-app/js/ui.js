@@ -134,7 +134,7 @@
     var line = [a.hausnummer, a.strasse].filter(Boolean).join(" ");
     var plz = a.plz == null ? "" : String(a.plz).trim();
     if (!plz || plz === "12345") plz = "EX1 1AA";
-    var ort = [plz, a.ort].filter(Boolean).join(" ");
+    var ort = [a.ort, plz].filter(Boolean).join(" ");
     if (a.ortsteil && a.ortsteil !== a.ort) ort += " (" + a.ortsteil + ")";
     return [line, ort].filter(Boolean).join(", ");
   }

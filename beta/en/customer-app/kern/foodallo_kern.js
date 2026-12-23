@@ -96,7 +96,7 @@
     var ort = String(d.ort || "").trim();
     var ot = String(d.ortsteil || "").trim();
     var zusatz = ot && ot !== ort ? " (" + ot + ")" : "";
-    var kern = (PLZ_ANZEIGE + " " + ort + zusatz).trim();
+    var kern = (ort + " " + PLZ_ANZEIGE + zusatz).trim();
     if (mitStrasse !== false && (d.strasse || d.hausnummer)) {
       var strasse = [d.strasse, d.hausnummer].filter(function (x) { return String(x || "").trim(); }).join(" ").trim();
       return kern ? strasse + ", " + kern : strasse;
