@@ -300,6 +300,12 @@
     }
     return z;
   }
+  function adresseAntrag(x) {
+    if (!x) return "";
+    var str = ((x.strasse || "") + " " + (x.hausnummer || "")).trim();
+    var ort = ((x.plz || "") + " " + (x.wohnort || "")).trim();
+    return [str, ort].filter(Boolean).join(", ");
+  }
   function ergZeichen(erg) {
     if (erg === "ok") return "<span class='pruef-ok'>✓</span>";
     if (erg === "nein") return "<span class='pruef-nein'>✗</span>";
@@ -761,15 +767,15 @@
       "<dt>Bezugsweg</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd>" +
       (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Angabe Antragsteller</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
       (a && a.person && a.person.geburtsdatum ? "<dt>Geburtsdatum (Antrag)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
-      (a && a.person && (a.person.plz || a.person.wohnort) ? "<dt>Wohnort (Antrag)</dt><dd>" + esc(((a.person.plz || "") + " " + (a.person.wohnort || "")).trim()) + "</dd>" : "") +
+      (a && a.person && (a.person.plz || a.person.wohnort || a.person.strasse) ? "<dt>Anschrift (Antrag)</dt><dd>" + esc(adresseAntrag(a.person)) + "</dd>" : "") +
       (a && a.person && a.person.personalausweisnummer ? "<dt>Personalausweis (Antrag)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
       (a && a.person && a.person.zustaendige_kommune ? "<dt>Zuständige Kommune</dt><dd>" + esc(a.person.zustaendige_kommune) + "</dd>" : "") +
       (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>Online-Ausweis (eID)</dt><dd>" + (a.person.eid_vorhanden ? "vorhanden" : "nicht vorhanden") + "</dd>" : "") +
       (a && a.person && (a.person.zustellung || a.zustellung) ? "<dt>Zustellung</dt><dd>" + ((a.person.zustellung || a.zustellung) === "abholung" ? "Abholung in der Kommune" : "Zustellung per Post") + "</dd>" : "") +
       (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
       "</dl></div></div>" +
-      (a && a.angehoerige && a.angehoerige.length ? "<h3>Mitbeantragte Familienangehörige/Kinder</h3><table><thead><tr><th>Name</th><th>Vorname</th><th>Geburtsdatum</th><th>Personal-/Kinderausweisnummer</th><th>PLZ / Wohnort</th><th>Altersgruppe</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
-        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(((m.plz || "") + " " + (m.wohnort || "")).trim() || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
+      (a && a.angehoerige && a.angehoerige.length ? "<h3>Mitbeantragte Familienangehörige/Kinder</h3><table><thead><tr><th>Name</th><th>Vorname</th><th>Geburtsdatum</th><th>Personal-/Kinderausweisnummer</th><th>Anschrift</th><th>Altersgruppe</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
+        return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(adresseAntrag(m) || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
       }).join("") + "</tbody></table>" : "");
     h += "<h3>Abgleich</h3><table><tbody>" + abgleich(e).map(function (z) {
       return "<tr><td style='width:28px'>" + ergZeichen(z.erg) + "</td><td>" + esc(z.pruef) + "</td><td>" + esc(z.text) + "</td></tr>";

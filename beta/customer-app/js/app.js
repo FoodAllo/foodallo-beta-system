@@ -1004,6 +1004,16 @@
       '<input id="' + p + 'geburtsdatum" name="angehoerige_' + idx + '_geburtsdatum" type="date" autocomplete="bday" required>' +
       '<label for="' + p + 'ausweis">Personal-/Kinderausweisnummer</label>' +
       '<input id="' + p + 'ausweis" name="angehoerige_' + idx + '_ausweis" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. 654321" required>' +
+      '<div class="reg-row-strasse">' +
+        '<div>' +
+          '<label for="' + p + 'strasse">Straße</label>' +
+          '<input id="' + p + 'strasse" name="angehoerige_' + idx + '_strasse" type="text" autocomplete="address-line1" placeholder="z. B. Musterstraße" required>' +
+        '</div>' +
+        '<div>' +
+          '<label for="' + p + 'hausnummer">Hausnummer</label>' +
+          '<input id="' + p + 'hausnummer" name="angehoerige_' + idx + '_hausnummer" type="text" placeholder="z. B. 12a" required>' +
+        '</div>' +
+      '</div>' +
       '<div class="reg-row-plz-ort">' +
         '<div>' +
           '<label for="' + p + 'plz">PLZ</label>' +
@@ -1095,6 +1105,8 @@
         vorname: vorname,
         geburtsdatum: geburtsdatum,
         ausweisnummer: ausweisnummer,
+        strasse: String(($(p + "strasse") && $(p + "strasse").value) || "").trim(),
+        hausnummer: String(($(p + "hausnummer") && $(p + "hausnummer").value) || "").trim(),
         plz: plz,
         wohnort: wohnort,
         altersgruppe: altersgruppeAusGeburt(geburtsdatum)
@@ -1116,6 +1128,8 @@
     var plz = String($("#reg-plz").value || "").trim();
     var wohnort = String($("#reg-wohnort").value || "").trim();
     var ausweis = String($("#reg-ausweis").value || "").trim();
+    var strasse = String(($("#reg-strasse") && $("#reg-strasse").value) || "").trim();
+    var hausnummer = String(($("#reg-hausnummer") && $("#reg-hausnummer").value) || "").trim();
     var mail = String($("#reg-mail").value || "").trim();
     var kommEl = $("#reg-kommune");
     var zustaendigeKommune = kommEl ? String(kommEl.value || "").trim() : "";
@@ -1124,7 +1138,7 @@
     }
     var eidVorhanden = !!($("#reg-eid-vorhanden") && $("#reg-eid-vorhanden").checked);
 
-    if (!nachname || !vorname || !geburtsdatum || !plz || !wohnort || !ausweis || !mail) {
+    if (!nachname || !vorname || !geburtsdatum || !strasse || !hausnummer || !plz || !wohnort || !ausweis || !mail) {
       setFormError("#reg-error", "Bitte füllen Sie alle Pflichtfelder aus.");
       return;
     }
@@ -1163,6 +1177,8 @@
       vorname: vorname,
       nachname: nachname,
       geburtsdatum: geburtsdatum,
+      strasse: strasse,
+      hausnummer: hausnummer,
       plz: plz,
       wohnort: wohnort,
       personalausweisnummer: ausweis,
