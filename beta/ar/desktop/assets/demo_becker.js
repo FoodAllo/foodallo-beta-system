@@ -19,9 +19,9 @@ window.FOODALLO_DEMO_BECKER = {
  "anschrift": {
   "strasse": "الشارع النموذجي",
   "hausnummer": "4",
-  "plz": "12345",
+  "plz": "",
   "ort": "مدينة نموذجية",
-  "ortsteil": "مدينة نموذجية"
+  "ortsteil": "حي الرمال"
  },
  "personen": [
   {

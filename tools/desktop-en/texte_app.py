@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Generated/updated replacements for EN Desktop
 APP = [
+    ('var PLZ_FROHBURG = ["12345"];', 'var PLZ_FROHBURG = ["EX1 1AA"];'),
     ('{ schalter: "Melderegister-Abgleich (ohne eID)", online_ausweis: "Online-Ausweis (eID)", schalter_erfassung: "Erfassung am Schalter" }', '{ schalter: "Register check (without eID)", online_ausweis: "Digital ID (eID)", schalter_erfassung: "Counter registration" }'),
     ('var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@beispiel.de", "FA-P-14729140-000014": "marvin.meier@beispiel.de", "FA-P-14729140-000018": "tom.schulze@beispiel.de" };', 'var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@example.co.uk", "FA-P-14729140-000014": "marvin.meier@example.co.uk", "FA-P-14729140-000018": "tom.schulze@example.co.uk" };'),
     ('if (k !== "papier") return "FoodAllo-App";', 'if (k !== "papier") return "FoodAllo app";'),

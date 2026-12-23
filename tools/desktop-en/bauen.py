@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "e
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv  # compare the generated files with beta/en/desktop/ (test: English build up to date)
 FEHLER = []
-CACHE = "20261223-reg"  # cache key of the English Desktop, raise on every change
+CACHE = "20261223-reg2"  # cache key of the English Desktop, raise on every change
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -73,6 +73,7 @@ def wert(k, v):
     if not isinstance(v, str): return v
     if k in ("strasse",) and v in STRASSEN: return STRASSEN[v]
     if k == "familienname": return FAMILIEN.get(v, v)
+    if k == "plz" and v == "12345": return "EX1 1AA"
     if k == "rolle_im_haushalt": return ROLLE_HH.get(v, v)
     if k == "wohnungsstatus": return WOHNUNG.get(v, v)
     if k in ("bezeichnung_de",): return ARTIKEL.get(v, v)

@@ -299,11 +299,11 @@
     if (gruppe === "elderly") return alter >= 65;
     return alter >= 18 && alter < 65;
   }
-  var PLZ_FROHBURG = ["12345"]; /* fiktive PLZ der مدينة نموذجية */
+  var PLZ_FROHBURG = []; /* fiktive PLZ der مدينة نموذجية */
   function abgleich(e) {
     var z = [], a = antrag(e.person_id);
     z.push({ pruef: "الطلب", erg: a ? "ok" : "offen", text: a ? (a.weg === "app" ? "عبر تطبيق FoodAllo، " : "لدى المكتب، ") + datumZeit(a.zeit) : "لم يصل بعد" });
-    var wohnort = /musterstadt|frohburg|sampletown/i.test(e.ort || "") || PLZ_FROHBURG.indexOf(e.plz) !== -1;
+    var wohnort = /musterstadt|frohburg|sampletown|نموذجية/i.test(e.ort || "") || PLZ_FROHBURG.indexOf(e.plz) !== -1;
     z.push({ pruef: "السكن في مدينة نموذجية", erg: wohnort ? "ok" : "nein", text: wohnort ? "مطابق" + (e.ortsteil ? " (الحي " + e.ortsteil + ")" : "") : "مختلف: " + (e.ort || "—") });
     var hw = e.wohnungsstatus !== "سكن ثانوي";
     z.push({ pruef: "السكن الرئيسي", erg: hw ? "ok" : "nein", text: hw ? "نعم" : "سكن ثانوي فقط" });

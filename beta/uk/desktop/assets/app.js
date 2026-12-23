@@ -365,7 +365,7 @@
         kanal: "papier",
         person: (function () {
           var p = { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: angaben.kanal === "app" ? "app" : "papier",
-            verifikation: verifikation("offen", zeit), anzeigename_demo: "Особа " + nummer(pid), zustaendige_kommune: "Громада Зразкове" };
+            verifikation: verifikation("offen", zeit), anzeigename_demo: "Особа " + nummer(pid), zustaendige_kommune: "Зразкова міська рада" };
           if (angaben.zustellung) p.zustellung = angaben.zustellung;
           if (angaben.mailadresse && pid === hh.vorstand) p.mailadresse = angaben.mailadresse;
           return p;
@@ -806,7 +806,7 @@
       "<dt>Надійшло</dt><dd>" + (a ? datumZeit(a.zeit) + (a.weg === "app" ? " через застосунок FoodAllo" : " на місці") : "ще не надійшла") + "</dd>" +
       "<dt>Домогосподарство</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + (hh.groesse === 1 ? " особа" : (hh.groesse >= 2 && hh.groesse <= 4 ? " особи" : " осіб")) + "</dd>" +
       "<dt>Роль у домогосподарстві</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
-      "<dt>Відповідальна громада / рада</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Громада Зразкове") + "</dd>" +
+      "<dt>Відповідальна громада / рада</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Зразкова міська рада") + "</dd>" +
       (a && mailVon(pid) ? "<dt>Електронна пошта</dt><dd>" + esc(mailVon(pid)) + "</dd>" : "") +
       "<dt>Спосіб перевірки</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
       "<dt>Використання / отримання</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
@@ -896,7 +896,7 @@
       html += "<h2>" + esc(haushaltName(hh)) + "</h2><p class='klein'>Голова домогосподарства за реєстром</p><dl class='daten'>" +
         "<dt>Ім’я</dt><dd>" + esc(v.vornamen) + "</dd><dt>Прізвище</dt><dd>" + esc(v.familienname) + "</dd>" +
         "<dt>Дата народження</dt><dd>" + datum(v.geburtsdatum) + "</dd><dt>Вулиця, будинок, поштовий індекс, населений пункт</dt><dd>" + esc(anschrift(v)) + "</dd>" +
-        "<dt>Номер паспорта / ID-картки</dt><dd>" + (v.ausweisnummer ? "№ " + esc(v.ausweisnummer) : "—") + "</dd><dt>Відповідальна громада / рада</dt><dd>Громада Зразкове</dd></dl>";
+        "<dt>Номер паспорта / ID-картки</dt><dd>" + (v.ausweisnummer ? "№ " + esc(v.ausweisnummer) : "—") + "</dd><dt>Відповідальна громада / рада</dt><dd>Зразкова міська рада</dd></dl>";
       if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Електронна пошта (необов’язково)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='name@pryklad.ua'>" +
         "<fieldset class='erf-nutzung'><legend>Як ви бажаєте користуватися FoodAllo надалі?</legend>" +
         "<label><input type='radio' name='erf-kanal' value='app'> Як застосунок</label>" +

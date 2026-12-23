@@ -19,7 +19,7 @@ window.FOODALLO_DEMO_BECKER = {
  "anschrift": {
   "strasse": "Sample Street",
   "hausnummer": "4",
-  "plz": "12345",
+  "plz": "EX1 1AA",
   "ort": "Sampletown",
   "ortsteil": "Sampletown"
  },

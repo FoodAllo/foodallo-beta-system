@@ -299,7 +299,7 @@
     if (gruppe === "elderly") return alter >= 65;
     return alter >= 18 && alter < 65;
   }
-  var PLZ_FROHBURG = ["12345"]; /* fictional postcode of Sampletown */
+  var PLZ_FROHBURG = ["EX1 1AA"]; /* fictional postcode of Sampletown */
   function abgleich(e) {
     var z = [], a = antrag(e.person_id);
     z.push({ pruef: "Application", erg: a ? "ok" : "offen", text: a ? (a.weg === "app" ? "via the FoodAllo app, " : "at the counter, ") + datumZeit(a.zeit) : "not yet received" });

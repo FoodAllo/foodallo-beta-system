@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "u
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv
 FEHLER = []
-CACHE = "20261223-reg"
+CACHE = "20261223-reg2"
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -44,6 +44,7 @@ STELLEN = {
     "0021": "М’ясна крамниця Зразківки", "0022": "Склад напоїв", "0023": "Пункт напоїв", "0024": "Напої Долини", "0025": "Фермерська крамниця",
     "0026": "Господарча крамниця Зразкового", "0027": "Привокзальний кіоск", "0028": "Гуртова база Зразківки"
 }
+VORNAMEN = {'Anna': 'Анна', 'Gerhard': 'Гергард', 'Helga': 'Гельга', 'Jonas': 'Йонас', 'Lena': 'Лена', 'Martin': 'Мартін', 'Marvin': 'Марвін', 'Mia': 'Мія', 'Paul': 'Пауль', 'Sophie': 'Софі', 'Tom': 'Том'}
 FAMILIEN = {"Müller": "Мюллер", "Becker": "Беккер", "Meier": "Маєр", "Schneider": "Шнайдер", "Fischer": "Фішер", "Weber": "Вебер", "Wagner": "Вагнер", "Hoffmann": "Гоффманн", "Schulz": "Шульц", "Koch": "Кох", "Richter": "Ріхтер", "Klein": "Кляйн", "Wolf": "Вольф", "Neumann": "Нойманн", "Schwarz": "Шварц", "Braun": "Браун", "Zimmermann": "Ціммерманн", "Krüger": "Крюгер", "Hofmann": "Гофманн", "Hartmann": "Гартманн"}
 ROLLE_HH = {
     "Haushaltsvorstand": "Голова домогосподарства", "Kind unter 18 Jahren": "Дитина до 18 років", "Kind über 18 Jahre": "Дитина старше 18 років",
@@ -79,6 +80,7 @@ def wert(k, v):
     if not isinstance(v, str): return v
     if k in ("strasse",) and v in STRASSEN: return STRASSEN[v]
     if k == "familienname": return FAMILIEN.get(v, v)
+    if k == "vornamen": return " ".join(VORNAMEN.get(x, x) for x in v.split(" "))
     if k == "rolle_im_haushalt": return ROLLE_HH.get(v, v)
     if k == "wohnungsstatus": return WOHNUNG.get(v, v)
     if k in ("bezeichnung_de",): return ARTIKEL.get(v, v)

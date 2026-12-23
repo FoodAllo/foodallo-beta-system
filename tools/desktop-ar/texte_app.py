@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Generated/updated replacements for AR Desktop
 APP = [
+    ('var PLZ_FROHBURG = ["12345"];', 'var PLZ_FROHBURG = [];'),
     ('{ schalter: "Melderegister-Abgleich (ohne eID)", online_ausweis: "Online-Ausweis (eID)", schalter_erfassung: "Erfassung am Schalter" }', '{ schalter: "التحقق عبر السجل (بدون eID)", online_ausweis: "الهوية الرقمية (eID)", schalter_erfassung: "التسجيل في المركز" }'),
     ('var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@beispiel.de", "FA-P-14729140-000014": "marvin.meier@beispiel.de", "FA-P-14729140-000018": "tom.schulze@beispiel.de" };', 'var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@example.ps", "FA-P-14729140-000014": "marvin.meier@example.ps", "FA-P-14729140-000018": "tom.schulze@example.ps" };'),
     ('if (k !== "papier") return "FoodAllo-App";', 'if (k !== "papier") return "تطبيق FoodAllo";'),
@@ -77,7 +77,7 @@ APP = [
     ('{ app: "FoodAllo-App", papier: "Lebensmittelkarte (Papier)", schalter: "Vorsprache am Schalter" }', '{ app: "تطبيق FoodAllo", papier: "بطاقة حصص غذائية (ورقية)", schalter: "الحضور لدى المكتب" }'),
     ('/* fiktive PLZ der Musterstadt */', '/* fiktive PLZ der Musterstadt */'),
     ('pruef: "Antrag", erg: a ? "ok" : "offen", text: a ? (a.weg === "app" ? "über die FoodAllo-App, " : "am Schalter, ") + datumZeit(a.zeit) : "noch nicht eingegangen"', 'pruef: "الطلب", erg: a ? "ok" : "offen", text: a ? (a.weg === "app" ? "عبر تطبيق FoodAllo، " : "لدى المكتب، ") + datumZeit(a.zeit) : "لم يصل بعد"'),
-    ('/musterstadt|frohburg/i', '/musterstadt|frohburg|sampletown/i'),
+    ('/musterstadt|frohburg/i', '/musterstadt|frohburg|sampletown|نموذجية/i'),
     ('pruef: "Wohnsitz in der Musterstadt", erg: wohnort ? "ok" : "nein", text: wohnort ? "übereinstimmend" + (e.ortsteil ? " (Ortsteil " + e.ortsteil + ")" : "") : "abweichend: " + (e.ort || "—")', 'pruef: "السكن في مدينة نموذجية", erg: wohnort ? "ok" : "nein", text: wohnort ? "مطابق" + (e.ortsteil ? " (الحي " + e.ortsteil + ")" : "") : "مختلف: " + (e.ort || "—")'),
     ('var hw = e.wohnungsstatus !== "Nebenwohnsitz";', 'var hw = e.wohnungsstatus !== "سكن ثانوي";'),
     ('pruef: "Hauptwohnsitz", erg: hw ? "ok" : "nein", text: hw ? "ja" : "nur Nebenwohnsitz"', 'pruef: "السكن الرئيسي", erg: hw ? "ok" : "nein", text: hw ? "نعم" : "سكن ثانوي فقط"'),

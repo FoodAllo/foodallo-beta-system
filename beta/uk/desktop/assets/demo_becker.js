@@ -26,7 +26,7 @@ window.FOODALLO_DEMO_BECKER = {
  "personen": [
   {
    "person_id": "FA-P-14729140-900001",
-   "vornamen": "Anna",
+   "vornamen": "Анна",
    "familienname": "Беккер",
    "altersgruppe": "adult",
    "rolle_im_haushalt": "Голова домогосподарства",
@@ -37,7 +37,7 @@ window.FOODALLO_DEMO_BECKER = {
   },
   {
    "person_id": "FA-P-14729140-900002",
-   "vornamen": "Jonas",
+   "vornamen": "Йонас",
    "familienname": "Беккер",
    "altersgruppe": "adult",
    "verifikation": {
@@ -47,7 +47,7 @@ window.FOODALLO_DEMO_BECKER = {
   },
   {
    "person_id": "FA-P-14729140-900003",
-   "vornamen": "Mia",
+   "vornamen": "Мія",
    "familienname": "Беккер",
    "altersgruppe": "child",
    "rolle_im_haushalt": "Дитина до 18 років",
