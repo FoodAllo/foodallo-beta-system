@@ -299,7 +299,7 @@
     if (gruppe === "elderly") return alter >= 65;
     return alter >= 18 && alter < 65;
   }
-  var PLZ_FROHBURG = ["12345"]; /* вигаданий поштовий індекс м. Зразкове */
+  var PLZ_FROHBURG = ["54321"]; /* вигаданий поштовий індекс м. Зразкове */
   function abgleich(e) {
     var z = [], a = antrag(e.person_id);
     z.push({ pruef: "Заява", erg: a ? "ok" : "offen", text: a ? (a.weg === "app" ? "через застосунок FoodAllo, " : "на місці, ") + datumZeit(a.zeit) : "ще не надійшла" });

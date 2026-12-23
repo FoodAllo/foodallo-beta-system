@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Generated/updated replacements for UK Desktop
 APP = [
+    ('var PLZ_FROHBURG = ["12345"];', 'var PLZ_FROHBURG = ["54321"];'),
     ('{ schalter: "Melderegister-Abgleich (ohne eID)", online_ausweis: "Online-Ausweis (eID)", schalter_erfassung: "Erfassung am Schalter" }', '{ schalter: "Перевірка за реєстром (без eID)", online_ausweis: "Дія (eID)", schalter_erfassung: "Реєстрація у центрі" }'),
     ('var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@beispiel.de", "FA-P-14729140-000014": "marvin.meier@beispiel.de", "FA-P-14729140-000018": "tom.schulze@beispiel.de" };', 'var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@pryklad.ua", "FA-P-14729140-000014": "marvin.meier@pryklad.ua", "FA-P-14729140-000018": "tom.schulze@pryklad.ua" };'),
     ('if (k !== "papier") return "FoodAllo-App";', 'if (k !== "papier") return "Застосунок FoodAllo";'),

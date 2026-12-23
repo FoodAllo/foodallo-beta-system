@@ -19,7 +19,7 @@ window.FOODALLO_DEMO_BECKER = {
  "anschrift": {
   "strasse": "вул. Зразкова",
   "hausnummer": "4",
-  "plz": "12345",
+  "plz": "54321",
   "ort": "Зразкове",
   "ortsteil": "Зразкове"
  },

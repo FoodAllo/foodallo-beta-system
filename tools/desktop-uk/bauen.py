@@ -18,7 +18,7 @@ SRC = os.path.join(ROOT, "beta", "desktop"); DST = os.path.join(ROOT, "beta", "u
 PRUEFEN = "--pruefen" in sys.argv
 AKTUELL = "--aktuell" in sys.argv
 FEHLER = []
-CACHE = "20261223-reg2"
+CACHE = "20261223-plz"
 
 def ersetze(name, src, paare):
     for alt, neu in paare:
@@ -80,6 +80,7 @@ def wert(k, v):
     if not isinstance(v, str): return v
     if k in ("strasse",) and v in STRASSEN: return STRASSEN[v]
     if k == "familienname": return FAMILIEN.get(v, v)
+    if k == "plz" and v == "12345": return "54321"
     if k == "vornamen": return " ".join(VORNAMEN.get(x, x) for x in v.split(" "))
     if k == "rolle_im_haushalt": return ROLLE_HH.get(v, v)
     if k == "wohnungsstatus": return WOHNUNG.get(v, v)
@@ -191,7 +192,7 @@ def main():
 
 README = """# FoodAllo – управління продовольчим забезпеченням (Десктоп-версія, демонстрація українською)
 **Демонстрація з вигаданими даними, не використовується жодним органом влади.** Усі особи, домогосподарства, картки, запаси та операції є вигаданими.
-Зразкове та Зразківка — вигадані назви населених пунктів, поштовий індекс 12345 — вигаданий.
+Зразкове та Зразківка — вигадані назви населених пунктів, поштовий індекс 54321 — вигаданий.
 Ця тека згенерована з beta/desktop/ скриптом tools/desktop-uk/bauen.py. Не змінюйте файли вручну; змінюйте тексти в
 tools/desktop-uk/ та перезапускайте генерацію. /de/ під час генерації не змінюється.
 - Розміщено за адресою https://demo.foodallo.com/uk/desktop/
