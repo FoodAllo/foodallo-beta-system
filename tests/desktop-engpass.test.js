@@ -27,7 +27,8 @@ async function sichtbar(p) {
         const W = window.FOODALLO_WOCHE || { datum: x => x }, von = W.datum('2026-11-10'), bis = W.datum('2026-11-17');
         D.buchungen.forEach(x => { const t = String(x.zeit).slice(0, 10); if (t >= von && t <= bis) tag[x.artikel_id] = (tag[x.artikel_id] || 0) + Number(x.menge); });
         const z = { leer: 0, krit: 0, gering: 0 }, stellen = new Set();
-        D.bestaende.forEach(b => { const m = Number(b.menge), t = (tag[b.artikel_id] || 0) / 7 / n[b.artikel_id], rw = t > 0 ? m / t : null; const s = m <= 0 ? 'leer' : rw != null && rw < 1.5 ? 'krit' : rw != null && rw < 3 ? 'gering' : null; if (s) { z[s]++; stellen.add(b.ausgabestelle_id); } });
+        D.bestaende.forEach(b => { let m = Number(b.menge), t = (tag[b.artikel_id] || 0) / 7 / n[b.artikel_id], rw = t > 0 ? m / t : null; if (b.artikel_id === 'benzin' || b.artikel_id === 'diesel') { rw = m / 800; } /* Kraftstoff: Beispiel-Tagesbedarf 800 l je Tankstelle */
+        const s = m <= 0 ? 'leer' : rw != null && rw < 1.5 ? 'krit' : rw != null && rw < 3 ? 'gering' : null; if (s) { z[s]++; stellen.add(b.ausgabestelle_id); } });
         return { z, stellen: stellen.size };
       });
       ok(`${T}: Szenariodaten enthalten Engpässe (Test sinnvoll)`, erw.stellen > 0, JSON.stringify(erw));

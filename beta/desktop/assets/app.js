@@ -481,7 +481,7 @@
     });
     Object.keys(rest).forEach(function (k) { /* Ausgabestelle mit Retail-Bewegung, aber ohne Szenariobestand dieser Ware */
       var i = k.indexOf("|"), ast = k.slice(0, i), id = k.slice(i + 1);
-      if (BESTAND_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
+      if (STELLEN_ARTIKEL.indexOf(id) === -1 || !stelleById(ast) || !(rest[k] > 0)) return;
       liste.push({ bestand_id: "FA-S-" + ast + "-" + id, ausgabestelle_id: ast, artikel_id: id, menge: rest[k], einheit: artikel(id).einheit });
     });
     BESTAND_AKT = liste; return liste;
@@ -1127,7 +1127,7 @@
     ware: "Ware", gesamt: "Ausgabestellen mit Bestandsmeldung", leer: "ohne Bestand", krit: "Reichweite unter 1,5 Tagen", gering: "Reichweite unter 3 Tagen",
     nur: "Nur Ausgabestellen mit Engpass zeigen", anzahl: "Ausgabestellen mit Engpass", tage: "Tage",
     hinweis: "Reichweite je Ausgabestelle: Bestand geteilt durch den gleichmäßigen Anteil der durchschnittlichen Tagesausgabe vom 10. bis 17.11.2026 (Näherung, Szenariodaten). Jede Ausgabestelle zählt je Ware nur in der schärfsten Stufe.",
-    legende: "Farbig markiert: ohne Bestand oder Reichweite unter 1,5 Tagen (rot), Reichweite unter 3 Tagen (gelb)." };
+    legende: "Farbig markiert: ohne Bestand oder Reichweite unter 1,5 Tagen (rot), Reichweite unter 3 Tagen (gelb), ausreichende Menge (grün). Kraftstoff: Beispiel-Tagesbedarf 800 Liter je Sorte." };
   var engNur = false;
   function tagesausgabe(art) {
     var s = 0;
@@ -1140,6 +1140,7 @@
     bestaendeAkt().forEach(function (b) {
       var st = stelleById(b.ausgabestelle_id), m = Number(b.menge) || 0, tag = tagesausgabe(b.artikel_id) / n[b.artikel_id], rw = tag > 0 ? m / tag : null, stufe = "";
       if (!st) return;
+      if (KRAFTSTOFF_TAG[b.artikel_id] != null) { rw = m / KRAFTSTOFF_TAG[b.artikel_id]; }
       if (m <= 0) stufe = "leer"; else if (rw != null && rw < 1.5) stufe = "krit"; else if (rw != null && rw < 3) stufe = "gering";
       if (stufe) res.push({ st: st, art: b.artikel_id, rw: rw, stufe: stufe });
     });
@@ -1149,7 +1150,7 @@
     var h = "<div class='karte' id='engpass-karte'><h2>" + ENG_T.titel + "</h2>";
     if (!eng.length) return h + "<p class='klein' id='engpass-nichts'>" + ENG_T.keine + "</p></div>";
     h += "<table id='engpass-tabelle'><thead><tr><th>" + ENG_T.ware + "</th><th class='num'>" + ENG_T.gesamt + "</th><th class='num'>" + ENG_T.leer + "</th><th class='num'>" + ENG_T.krit + "</th><th class='num'>" + ENG_T.gering + "</th></tr></thead><tbody>";
-    BESTAND_ARTIKEL.forEach(function (id) {
+    STELLEN_ARTIKEL.forEach(function (id) {
       var gesamt = bestaendeAkt().filter(function (b) { return b.artikel_id === id && stelleById(b.ausgabestelle_id); }).length, z = { leer: 0, krit: 0, gering: 0 };
       eng.forEach(function (e) { if (e.art === id) z[e.stufe]++; });
       if (!gesamt) return;
@@ -1240,24 +1241,31 @@
 
   /* ---------- Ausgabestellen ---------- */
   var BESTAND_ARTIKEL = ["wheat_flour", "rice", "oil", "toilet_paper", "insulin"];
+  var STELLEN_ARTIKEL = BESTAND_ARTIKEL.concat(["benzin", "diesel"]); /* Ansicht Ausgabestellen inkl. Kraftstoff */
+  /* Beispielmengen Kraftstoff: Tagesbedarf je Tankstelle (Liter), Stufen wie bei den Engpässen. */
+  var KRAFTSTOFF_TAG = { benzin: 800, diesel: 800 };
+  function stufeMenge(art, m, n) {
+    var tag = KRAFTSTOFF_TAG[art] != null ? KRAFTSTOFF_TAG[art] : tagesausgabe(art) / Math.max(1, n), rw = tag > 0 ? m / tag : null;
+    if (m <= 0) return "leer"; if (rw != null && rw < 1.5) return "krit"; if (rw != null && rw < 3) return "gering"; return "ok";
+  }
   function renderAusgabestellen(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var html = seitenTitel("Ausgabestellen", esc(dsVoll()) + " · " + d.gebiet);
     var liste = ausgabestellen().filter(function (s) { return s.aktiv !== false; });
     if (darfStellen()) {
       html += "<div class='karte'><table id='stellen-tabelle'><thead><tr><th>Ausgabestelle</th><th>Art</th><th>Anschrift</th><th>Ausgabe</th>" +
-        BESTAND_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
+        STELLEN_ARTIKEL.map(function (id) { return "<th class='num'>" + esc(artikel(id).bezeichnung_de) + "</th>"; }).join("") + "</tr></thead><tbody>";
       var engMap = {}, engIds = {}, engListe = engpaesse();
       engListe.forEach(function (e) { engMap[e.st.ausgabestelle_id + "|" + e.art] = e.stufe; engIds[e.st.ausgabestelle_id] = 1; });
       html = html.replace("<div class='karte'>", "<div class='karte'><p class='filterzeile'><label><input type='checkbox' id='engpass-nur'" + (engNur ? " checked" : "") + "> " + ENG_T.nur + "</label> <span class='klein' id='engpass-anzahl'>" +
         Object.keys(engIds).length + " " + ENG_T.anzahl + "</span></p><p class='hinweis'>" + ENG_T.legende + "</p>");
       liste.filter(function (st) { return !engNur || engIds[st.ausgabestelle_id]; }).sort(function (a, b) { return (istKern(b) ? 1 : 0) - (istKern(a) ? 1 : 0) || stelleName(a).localeCompare(stelleName(b), "de"); }).forEach(function (st) {
         var adr = st.adresse ? ((st.adresse.strasse || "") + " " + (st.adresse.hausnummer || "")).trim() + (st.adresse.plz ? ", " + st.adresse.plz + " " + (st.adresse.ort || "") + ((st.adresse.ortsteil && st.adresse.ortsteil !== st.adresse.ort) ? " (" + st.adresse.ortsteil + ")" : "") : "") : "";
-        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc(typLabel(st.typ)) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.rolle === "kern_insulin" ? "Insulin" : istKern(st) ? "Lebensmittel und Hygieneartikel" : "nicht eingebunden") + "</td>" +
-          BESTAND_ARTIKEL.map(function (id) {
+        html += "<tr" + (istKern(st) ? "" : " class='ohne'") + "><td>" + esc(stelleName(st)) + "</td><td>" + esc((st.typ === "fuel" ? "Tankstelle" : typLabel(st.typ))) + "</td><td>" + esc(adr || "—") + "</td><td>" + (st.typ === "fuel" ? "Kraftstoff (Benzin, Diesel)" : st.rolle === "kern_insulin" ? "Insulin" : istKern(st) ? "Lebensmittel und Hygieneartikel" : "nicht eingebunden") + "</td>" +
+          STELLEN_ARTIKEL.map(function (id) {
             var b = bestaendeAkt().filter(function (x) { return x.ausgabestelle_id === st.ausgabestelle_id && x.artikel_id === id; })[0];
-            var sf = engMap[st.ausgabestelle_id + "|" + id];
-            return "<td class='num" + (sf ? " engpass-" + sf : "") + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
+            var sf = b ? (engMap[st.ausgabestelle_id + "|" + id] || "ok") : "";
+            return "<td class='num" + (sf ? " engpass-" + sf : "") + "' data-stufe='" + sf + "'>" + (b ? esc(K.fmtMenge(b.menge, b.einheit)) : "") + "</td>";
           }).join("") + "</tr>";
       });
       html += "</tbody></table><p class='hinweis'>Bestände: Szenariodaten. Filialdaten © OpenStreetMap-Mitwirkende, verfügbar unter der Open Database License (ODbL) (<a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener'>https://www.openstreetmap.org/copyright</a>). Keine Partnerschaft mit den genannten Geschäften.</p></div>";
