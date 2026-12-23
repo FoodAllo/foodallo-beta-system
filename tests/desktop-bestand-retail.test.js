@@ -34,7 +34,7 @@ async function tabellen(p) {
     const t0 = await tabellen(p); ok(sp + ': Übersicht vorher: 5 Waren', t0.u.length === 5, JSON.stringify(t0.u).slice(0, 300));
     ok(sp + ': vorher keine Retail-Zeilen mit Mengen', t0.retail.length === 0, JSON.stringify(t0.retail));
     const v0 = t0.u.map(r => ({ aus: zahl(r[1]), best: zahl(r[2]) }));
-    await gehe('ausgabestellen'); const sum = async () => p.evaluate(() => [...document.querySelectorAll('#stellen-tabelle tbody tr')].map(r => r.cells[4] ? r.cells[4].textContent : ''));
+    await gehe('ausgabestellen'); const sum = async () => p.evaluate(() => [...document.querySelectorAll('#stellen-tabelle tbody tr')].map(r => (() => { const i = [...document.querySelectorAll('#stellen-tabelle thead th')].findIndex(h => /^(Weizenmehl|Wheat flour|Farine de blé|Пшеничне борошно|دقيق القمح)$/.test(h.textContent.trim())); return i >= 0 && r.cells[i] ? r.cells[i].textContent : ''; })()));
     const s0 = (await sum()).reduce((a, x) => a + (isNaN(zahl(x)) ? 0 : zahl(x)), 0);
     // fiktive Retail-Ereignisse
     const per = await p.evaluate(() => window.FOODALLO_DATEN.meta.periode_aktuell);
