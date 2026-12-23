@@ -214,6 +214,17 @@
   /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
   function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
   function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
+  /* Fiktive Demo-Mailadressen der Haushaltsvorstände (nur Anzeige, wenn der Antrag keine Mailadresse mitbringt). */
+  var DEMO_MAIL = { "FA-P-14729140-000011": "martin.mueller@beispiel.de", "FA-P-14729140-000014": "marvin.meier@beispiel.de", "FA-P-14729140-000018": "tom.schulze@beispiel.de" };
+  /* Mailadresse des Anmelders: alle Feldvarianten aus der Customer App (person.mailadresse/email, payload.mailadresse/email, antragsteller.email). */
+  function mailVon(pid) {
+    var a = antrag(pid), p = (a && a.person) || {}, r = (a && a.roh) || {}, at = r.antragsteller || p.antragsteller || {};
+    var m = p.mailadresse || p.email || r.mailadresse || r.email || at.mailadresse || at.email || "";
+    m = String(m).trim();
+    if (m) return m;
+    var e = PERS[pid], hh = e && HH[e.haushalt_id];
+    return (hh && hh.vorstand === pid && DEMO_MAIL[pid]) || "";
+  }
   function zustellungVon(pid) { var a = antrag(pid); return (a && ((a.person && a.person.zustellung) || a.zustellung)) || ""; }
   function nutzungText(pid, hh) {
     var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
@@ -231,7 +242,7 @@
         var schalter = ev.payload.kanal === "papier";
         var p = ev.payload.person;
         var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, roh: ev.payload, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -796,7 +807,7 @@
       "<dt>Haushalt</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + " Person" + (hh.groesse === 1 ? "" : "en") + "</dd>" +
       "<dt>Stellung im Haushalt</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
       "<dt>Zuständige Kommune</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Stadt Musterstadt") + "</dd>" +
-      (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
+      (a && mailVon(pid) ? "<dt>Mailadresse</dt><dd>" + esc(mailVon(pid)) + "</dd>" : "") +
       "<dt>Prüfweg</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
       "<dt>Nutzung / Bezugsweg</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
       (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Angabe Antragsteller</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
@@ -850,7 +861,7 @@
     if ($("zur-erfassung")) $("zur-erfassung").onclick = function (ev) { ev.preventDefault(); state.haushalt = PERS[pid].haushalt_id; geheZu("schalter"); };
     if ($("btn-bestaetigen")) $("btn-bestaetigen").onclick = function () {
       var n = $("nachweis-vorgelegt");
-      if (n && !n.checked) { $("bestaetigen-fehler").textContent = "Bitte die Vorlage des Nachweises bestätigen."; return; }
+      if (n && !n.checked) { $("bestaetigen-fehler").textContent = (pruefwegCode(pid) === "online_ausweis" ? "Bitte die eID-Prüfung und den Melderegister-Abgleich bestätigen." : (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") ? "Bitte bestätigen, dass der Ausweis am Schalter vorgelegt und mit dem Melderegister abgeglichen wurde." : "Bitte den Abgleich der Angaben mit dem Melderegister bestätigen."); return; }
       entscheide(pid, "bestaetigt", "", n ? nachweisText(pid, PERS[pid]) : ""); state.ablehnen = false; render();
     };
     if ($("btn-ablehnen")) $("btn-ablehnen").onclick = function () { state.ablehnen = true; render(); };
