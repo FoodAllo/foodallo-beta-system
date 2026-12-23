@@ -176,17 +176,11 @@
     if (opts.begruessung) {
       html += "<p>" + escapeHtml(opts.begruessung) + ".</p>";
     }
-    if (opts.weg === "eid") {
-      html += "<p>You signed in using an online ID card practice run. No real ID card service was called.</p>";
-      html += "<p>The Sampletown registration office still has to confirm your identity. The app itself does not confirm your identity. Please check again later.</p>";
-    } else if (opts.weg === "meldebehoerde") {
-      html += "<p>Your registration has been saved. Please go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, to have your identity checked. Bring an identity document.</p>";
-      html += "<p>Please check the app again later. Once the check is complete, your ration card will appear here.</p>";
-    } else {
-      html += "<p>The Sampletown registration office is checking your identity.</p>";
-      html += "<p>This may take a while. Please check again later.</p>";
-      html += "<p>Once the check is complete, your ration card will appear here.</p>";
-    }
+    var kommune = String(opts.kommune || "").trim() || "Sampletown Council";
+    html += "<p>Your registration has been saved and is now being checked against the population register by your responsible council (" + escapeHtml(kommune) + ").</p>";
+    html += '<div class="reg-erklaerung"><h3>How to sign in later</h3>';
+    html += "<p>After your details have been checked, you will receive your food ration card and security code separately – depending on your choice, in two separate letters to your registered address or in person at your council on presentation of photo ID (with Digital ID / eID, activation takes place directly online).</p>";
+    html += "<p>You can then sign in to the app with your email address, the PIN from your council and the security code. You can also use a printed food card directly without a smartphone.</p></div>";
     if (opts.haushaltHtml) html += opts.haushaltHtml;
     html += "</section>";
     return html;

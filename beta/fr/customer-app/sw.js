@@ -1,5 +1,5 @@
 /* FoodAllo Customer App, English variant. Same logic as the file of the same name in beta/customer-app/; user-facing text in British English. */
-const CACHE = "foodallo-customer-app-fr-8";
+const CACHE = "foodallo-customer-app-fr-9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const ASSETS = [
   "./js/demokarte.js",
   "./js/melderegister.js",
   "./desktop/assets/melderegister.js",
+  "./js/plz-ort.js",
   "./js/app.js",
   "./js/installieren.js",
   "./icons/icon-192.png",
@@ -39,7 +40,8 @@ const ASSETS = [
   "./data/demo-meier.json",
   "./kern/foodallo_kern.js",
   "./data/ereignislog.jsonl",
-  "./data/ereignislog.js"
+  "./data/ereignislog.js",
+  "./data/fr-communes.json"
 ];
 
 self.addEventListener("install", function (event) {

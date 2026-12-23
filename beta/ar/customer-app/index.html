@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8963c">
   <meta name="color-scheme" content="only light">
-  <meta name="description" content="FoodAllo – نظام للتأهب الغذائي في حالات الطوارئ: بطاقة الحصص للأغذية ومستلزمات النظافة، وعند الحاجة مياه الشرب، في مدينة نموذجية. نسخة تجريبية.">
+  <meta name="description" content="FoodAllo – نظام للتأهب الغذائي في حالات الطوارئ: بطاقة حصص غذائية للغذاء ومستلزمات النظافة وبطاقة حصص مياه الشرب عند الحاجة في مدينة نموذجية. نسخة تجريبية.">
   <title>FoodAllo – مدينة نموذجية</title>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,9 +17,9 @@
   <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
-  <a class="skip-link" href="#inhalt">تخطٍّ إلى المحتوى</a>
+  <a class="skip-link" href="#inhalt">تخطّ إلى المحتوى</a>
   <div id="online-banner" hidden role="status"></div>
-  <p class="demo-banner">عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية</p>
+  <p class="demo-banner">عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية.</p>
 
   <header class="app-header">
     <img class="logo-header" src="icons/logo-header.png" width="156" height="48" alt="FoodAllo">
@@ -29,7 +29,7 @@
     </div>
     <div class="header-actions">
       <span id="who" hidden></span>
-      <button type="button" class="btn ghost" id="btn-help">المساعدة</button>
+      <button type="button" class="btn ghost" id="btn-help">مساعدة</button>
       <button type="button" class="btn ghost" id="btn-logout" hidden>تسجيل الخروج</button>
     </div>
   </header>
@@ -39,20 +39,23 @@
       <div class="card login-card">
         <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
         <h2>تسجيل الدخول</h2>
-        <p class="lede">سجّل الدخول برقم التسجيل ورمز <bdi dir="ltr">PIN</bdi> الخاص بك. بعد تأكيد هويتك ستظهر لك بطاقة الحصص الخاصة بأسرتك.</p>
+        <p class="lede">سجّل الدخول ببريدك الإلكتروني ورمز <bdi dir="ltr">PIN</bdi> من بلديتك ورمز الأمان الخاص ببطاقة الحصص الغذائية. فور تأكيد هويتك تظهر لك بطاقة الحصص الغذائية الخاصة بأسرتك.</p>
         <form id="login-form" autocomplete="on">
-          <label for="person-id">رقم التسجيل</label>
-          <input id="person-id" name="username" dir="ltr" autocomplete="username" spellcheck="false" required>
-          <label for="pin">PIN</label>
-          <input id="pin" name="password" dir="ltr" type="password" autocomplete="current-password" required>
+          <label for="login-mail">البريد الإلكتروني</label>
+          <input id="login-mail" name="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني" spellcheck="false" required>
+          <label for="pin">رمز <bdi dir="ltr">PIN</bdi></label>
+          <input id="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="رمز PIN من البلدية" required>
+          <label for="login-code">رمز الأمان</label>
+          <input id="login-code" name="sicherheitscode" type="password" autocomplete="off" placeholder="رمز الأمان لبطاقة الحصص الغذائية" spellcheck="false" required>
           <button type="submit" class="btn primary">تسجيل الدخول</button>
         </form>
         <p id="login-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-eid">تسجيل الدخول ببطاقة الهوية الإلكترونية</button>
-        <button type="button" class="btn linkish" id="btn-melde">التسجيل عبر مكتب التسجيل المدني</button>
-        <button type="button" class="btn linkish" id="btn-register">التسجيل لأول مرة</button>
+        <div class="login-links">
+          <button type="button" class="btn linkish" id="btn-register">التسجيل لأول مرة</button>
+          <button type="button" class="btn linkish" id="btn-forgot">نسيت بيانات الدخول</button>
+        </div>
         <div class="besucher-zugang">
-          <p class="besucher-label">لتجربة هذا العرض التجريبي. تم التحقق من أسرتي <bdi dir="ltr">Meier</bdi> و<bdi dir="ltr">Becker</bdi>، ولديهما بطاقة الحصص الغذائية نفسها على الهاتف الذكي. أما أسرة <bdi dir="ltr">Mueller</bdi> فما زالت تنتظر التحقق من الهوية لدى مكتب التسجيل المدني. في هذا العرض التجريبي تنطبق بطاقات الحصص الغذائية دائماً على الأسبوع الحالي، من الاثنين إلى الأحد. ويمكن لمكتب التسجيل المدني طباعة بطاقات الحصص الغذائية لجميع الأسر في نسخة <bdi dir="ltr">Desktop</bdi>.</p>
+          <p class="besucher-label">لتجربة هذا العرض التجريبي: تم التحقق من أسرتي <bdi dir="ltr">Meier</bdi> و<bdi dir="ltr">Becker</bdi> ولديهما بطاقة الحصص الغذائية نفسها على الهاتف الذكي. أما أسرة <bdi dir="ltr">Mueller</bdi> فما زالت بانتظار التحقق من مكتب التسجيل المدني. تسري بطاقات الحصص الغذائية في هذا العرض التجريبي دائماً للأسبوع الجاري من الاثنين إلى الأحد. ويمكن لمكتب التسجيل المدني طباعة بطاقات الحصص الغذائية لجميع الأسر في نسخة <bdi dir="ltr">Desktop</bdi>.</p>
           <button type="button" class="btn" id="btn-besucher-meier">جرّب بصفة أسرة <bdi dir="ltr">Meier</bdi> (بطاقة الحصص الغذائية)</button>
           <button type="button" class="btn" id="btn-besucher-mueller">جرّب بصفة أسرة <bdi dir="ltr">Mueller</bdi> (بانتظار التحقق)</button>
           <button type="button" class="btn" id="btn-besucher-becker">جرّب بصفة أسرة <bdi dir="ltr">Becker</bdi> (بطاقة الحصص الغذائية)</button>
@@ -60,57 +63,121 @@
       </div>
     </section>
 
-    <section data-view="eid" hidden>
+    <section data-view="forgot" hidden>
       <div class="card">
-        <h2>تسجيل الدخول ببطاقة الهوية الإلكترونية</h2>
-        <p class="lede" id="eid-standin"></p>
-        <form id="eid-form">
-          <label for="eid-nachname">اسم العائلة</label>
-          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="eid-ausweis">رقم بطاقة الهوية</label>
-          <input id="eid-ausweis" name="ausweis" dir="ltr" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">التحقق من بيانات بطاقة الهوية (تشغيل تجريبي)</button>
+        <h2>نسيت بيانات الدخول</h2>
+        <p class="lede">إذا نسيت بيانات الدخول أو رمز <bdi dir="ltr">PIN</bdi>، يمكنك طلب بيانات دخول جديدة عبر البلدية المختصة هنا.</p>
+        <form id="forgot-form">
+          <label for="forgot-mail">البريد الإلكتروني</label>
+          <input id="forgot-mail" name="mailadresse" type="email" autocomplete="email" placeholder="البريد الإلكتروني" required>
+          <label for="forgot-nachname">اسم العائلة</label>
+          <input id="forgot-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="مثلاً: علي" required>
+          <label for="forgot-geburtsdatum">تاريخ الميلاد</label>
+          <input id="forgot-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+          <button type="submit" class="btn primary">طلب بيانات دخول جديدة</button>
         </form>
-        <p id="eid-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-eid">العودة إلى تسجيل الدخول</button>
-      </div>
-    </section>
-
-    <section data-view="melde" hidden>
-      <div class="card">
-        <h2>التسجيل عبر مكتب التسجيل المدني</h2>
-        <p class="lede">سجّل هنا إذا لم تكن بطاقة هويتك مزودة بوظيفة الهوية الإلكترونية. بعد ذلك توجّه شخصياً إلى مكتب التسجيل المدني في مدينة نموذجية للتحقق من هويتك.</p>
-        <form id="melde-form">
-          <label for="melde-nachname">اسم العائلة</label>
-          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="melde-ausweis">رقم بطاقة الهوية</label>
-          <input id="melde-ausweis" name="ausweis" dir="ltr" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">حفظ التسجيل</button>
-        </form>
-        <p id="melde-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-melde">العودة إلى تسجيل الدخول</button>
+        <div id="forgot-result" class="card info" hidden role="status" aria-live="polite">
+          <h3>تم تسجيل الطلب (عرض تجريبي)</h3>
+          <p>في التشغيل الاعتيادي تصدر البلدية المختصة أو مكتب التسجيل المدني بيانات دخول جديدة بعد المراجعة. لا يُرسَل أي بريد إلكتروني في هذا العرض التجريبي.</p>
+        </div>
+        <button type="button" class="btn linkish" id="btn-back-forgot">العودة إلى تسجيل الدخول</button>
       </div>
     </section>
 
     <section data-view="register" hidden>
       <div class="card">
         <h2>التسجيل لأول مرة</h2>
-        <p class="lede">سجّل هنا إذا كنت تستخدم التطبيق لأول مرة. بعد ذلك تتحقق مكتب التسجيل المدني في مدينة نموذجية من هويتك. وعندئذ فقط تظهر بطاقة الحصص الخاصة بك.</p>
+        <p class="lede">سجّل هنا إذا كنت تستخدم التطبيق لأول مرة. تتولى البلدية المختصة بعد ذلك مراجعة هويتك، وعندها فقط تظهر بطاقة الحصص الغذائية الخاصة بك.</p>
         <form id="register-form">
-          <label for="reg-alter">إلى أي فئة عمرية تنتمي؟</label>
-          <select id="reg-alter" required>
-            <option value="adult" selected>البالغون</option>
-            <option value="elderly">كبار السن</option>
-            <option value="child">الأطفال</option>
-            <option value="infant">الرضّع</option>
-          </select>
-          <label for="reg-kanal">كيف تريد استخدام بطاقة الحصص؟</label>
-          <select id="reg-kanal" required>
-            <option value="app" selected>بهذا التطبيق</option>
-            <option value="papier">بـبطاقة الحصص الغذائية (على الورق)</option>
-          </select>
+          <label for="reg-vorname">الاسم الأول</label>
+          <input id="reg-vorname" name="vorname" type="text" autocomplete="given-name" placeholder="مثلاً: أحمد" required>
+
+          <label for="reg-nachname">اسم العائلة</label>
+          <input id="reg-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="مثلاً: علي" required>
+
+          <label for="reg-geburtsdatum">تاريخ الميلاد</label>
+          <input id="reg-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+
+          <div class="reg-row-plz-ort reg-row-gaza">
+            <div>
+              <label for="reg-wohnort">المحافظة / البلدية</label>
+              <input id="reg-wohnort" name="wohnort" type="text" autocomplete="address-level2" placeholder="مثلاً: غزة، خان يونس، رفح، مدينة نموذجية" required>
+            </div>
+            <div class="reg-kommune-col">
+              <label for="reg-kommune">البلدية المختصة</label>
+              <input id="reg-kommune" name="zustaendige_kommune" type="text" class="reg-kommune-input" readonly placeholder="تُحدَّد تلقائياً" aria-live="polite">
+            </div>
+            <div class="reg-kommune-col">
+              <label for="reg-stadtteil">الحي / المخيم</label>
+              <input id="reg-stadtteil" name="stadtteil" type="text" placeholder="مثلاً: الرمال، مخيم الشاطئ، تل السلطان">
+            </div>
+          </div>
+
+          <div class="reg-row-strasse">
+            <div>
+              <label for="reg-strasse">الشارع / المعلم</label>
+              <input id="reg-strasse" name="strasse" type="text" autocomplete="address-line1" placeholder="مثلاً: شارع عمر المختار أو معلم قريب" required>
+            </div>
+            <div>
+              <label for="reg-hausnummer">رقم المبنى / الشقة (اختياري)</label>
+              <input id="reg-hausnummer" name="hausnummer" type="text" placeholder="اختياري">
+            </div>
+          </div>
+
+          <label for="reg-ausweis">رقم الهوية</label>
+          <input id="reg-ausweis" name="personalausweisnummer" type="text" autocomplete="off" spellcheck="false" placeholder="مثلاً: 123456" required>
+
+          <label for="reg-mail">البريد الإلكتروني</label>
+          <input id="reg-mail" name="mailadresse" type="email" autocomplete="email" placeholder="البريد الإلكتروني" required>
+
+          <label class="reg-check" for="reg-eid-vorhanden">
+            <input id="reg-eid-vorhanden" name="eid_vorhanden" type="checkbox">
+            <span>هل تتوفر هوية رقمية إلكترونية؟</span>
+          </label>
+          <div id="reg-eid-pin-wrap" class="reg-eid-pin-wrap" hidden>
+            <label for="reg-eid-pin">رمز <bdi dir="ltr">PIN</bdi> من 6 أرقام</label>
+            <input id="reg-eid-pin" name="eid_pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="••••••">
+            <p class="hint">عرض تجريبي – يرجى عدم إدخال رمز هوية حقيقي.</p>
+          </div>
+
+          <label class="reg-check" for="reg-hat-angehoerige">
+            <input id="reg-hat-angehoerige" name="hat_angehoerige" type="checkbox">
+            <span>تقديم طلب لأفراد الأسرة / الأطفال</span>
+          </label>
+
+          <p class="reg-haushalt-hinweis" id="reg-haushalt-hinweis" role="note"><strong>تنبيه:</strong> عند التقديم لأفراد الأسرة أو الأطفال أو الفئات الأكثر هشاشة أو المشمولين بالوصاية، تُسجَّل الحصص المستقبلية معاً على بطاقات الحصص الغذائية، وتُعامَلون حينها كأسرة واحدة مشتركة.</p>
+
+          <div id="reg-angehoerige-liste" class="reg-angehoerige-liste" hidden></div>
+
+          <fieldset class="reg-zustellung" id="reg-nutzung">
+            <legend>كيف تود استخدام FoodAllo مستقبلاً؟</legend>
+            <label class="reg-check" for="reg-kanal-app">
+              <input id="reg-kanal-app" type="radio" name="kanal" value="app" checked>
+              <span>كتطبيق على الهاتف</span>
+            </label>
+            <label class="reg-check" for="reg-kanal-papier">
+              <input id="reg-kanal-papier" type="radio" name="kanal" value="papier">
+              <span>كبطاقة حصص غذائية مطبوعة</span>
+            </label>
+            <fieldset class="reg-zustellung-sub" id="reg-zustellung-wahl" hidden>
+              <legend class="visually-hidden">كيف تود استلام بطاقة الحصص الغذائية المطبوعة؟</legend>
+              <label class="reg-check" for="reg-zustellung-abholung">
+                <input id="reg-zustellung-abholung" type="radio" name="zustellung" value="pickup">
+                <span>الاستلام من البلدية</span>
+              </label>
+              <label class="reg-check" for="reg-zustellung-post">
+                <input id="reg-zustellung-post" type="radio" name="zustellung" value="post" checked>
+                <span>التسليم عبر البريد / نقطة التوزيع</span>
+              </label>
+            </fieldset>
+          </fieldset>
           <button type="submit" class="btn primary">إرسال التسجيل</button>
         </form>
+        <div class="reg-erklaerung" id="reg-erklaerung">
+          <h3>كيف تسجّل الدخول لاحقاً</h3>
+          <p>بعد مراجعة بياناتك تتسلم بطاقة الحصص الغذائية ورمز الأمان بشكل منفصل – إما في رسالتين منفصلتين إلى عنوانك أو شخصياً لدى البلدية المختصة عند إبراز الهوية (ومع الهوية الرقمية يتم التفعيل رقمياً مباشرة).</p>
+          <p>لتسجيل الدخول في التطبيق ستحتاج حينها إلى بريدك الإلكتروني ورمز <bdi dir="ltr">PIN</bdi> من البلدية ورمز الأمان. كما يمكنك استخدام بطاقة الحصص الغذائية المطبوعة مباشرة دون هاتف ذكي.</p>
+        </div>
         <p id="reg-error" class="error" hidden role="alert"></p>
         <div id="reg-result" hidden></div>
         <button type="button" class="btn linkish" id="btn-back-login">العودة إلى تسجيل الدخول</button>
@@ -131,6 +198,7 @@
     <p class="beta">نسخة تجريبية</p>
     <p class="demo-hinweis">عرض تجريبي ببيانات افتراضية، غير مستخدم لدى أي جهة رسمية</p>
     <p class="map-credit">بيانات الخريطة: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">المساهمون في <bdi dir="ltr">OpenStreetMap</bdi></a>، <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">ترخيص قاعدة البيانات المفتوحة</a></p>
+    <p class="map-credit">المحافظات والبلديات: قائمة مرجعية محلية دون اتصال (قطاع غزة، أسماء إدارية عامة).</p>
   </footer>
 
   <noscript>
@@ -148,6 +216,7 @@
   <script src="js/demokarte.js"></script>
   <script src="./desktop/assets/melderegister.js"></script>
   <script src="js/melderegister.js"></script>
+  <script src="js/plz-ort.js"></script>
   <script src="js/app.js"></script>
   <script src="js/installieren.js" data-app="customer" defer></script>
 </body>

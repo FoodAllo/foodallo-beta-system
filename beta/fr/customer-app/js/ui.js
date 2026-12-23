@@ -176,17 +176,11 @@
     if (opts.begruessung) {
       html += "<p>" + escapeHtml(opts.begruessung) + ".</p>";
     }
-    if (opts.weg === "eid") {
-      html += "<p>Vous vous êtes connecté avec un exercice de carte d’identité en ligne. Aucun service d’identité réel n’a été appelé.</p>";
-      html += "<p>Le service des résidents de Ville-Exemple doit encore confirmer votre identité. L’application ne confirme pas elle-même votre identité. Veuillez revenir plus tard.</p>";
-    } else if (opts.weg === "meldebehoerde") {
-      html += "<p>Votre inscription a été enregistrée. Veuillez vous rendre au service des résidents de Ville-Exemple, 13–15 place du Marché, 12345 Ville-Exemple, pour faire vérifier votre identité. Apportez une pièce d’identité.</p>";
-      html += "<p>Veuillez consulter de nouveau l’application plus tard. Dès que la vérification est terminée, votre carte de rationnement apparaît ici.</p>";
-    } else {
-      html += "<p>Le service des résidents de Ville-Exemple vérifie votre identité.</p>";
-      html += "<p>Cela peut prendre un certain temps. Veuillez revenir plus tard.</p>";
-      html += "<p>Dès que la vérification est terminée, votre carte de rationnement apparaît ici.</p>";
-    }
+    var kommune = String(opts.kommune || "").trim() || "Mairie de Ville-Exemple";
+    html += "<p>Votre inscription est enregistrée et fait maintenant l’objet d’une vérification par votre mairie compétente (" + escapeHtml(kommune) + ").</p>";
+    html += '<div class="reg-erklaerung"><h3>Comment vous connecter ensuite</h3>';
+    html += "<p>Après vérification, vous recevrez votre carte alimentaire et votre code de sécurité séparément – selon votre choix, par deux courriers distincts à votre adresse ou en personne en mairie sur présentation d’une pièce d’identité (avec l’identité numérique, l’activation se fait directement en ligne).</p>";
+    html += "<p>Vous pourrez ensuite vous connecter à l’application avec votre adresse e-mail, le PIN de votre mairie et le code de sécurité. Une carte alimentaire imprimée peut également être utilisée directement sans smartphone.</p></div>";
     if (opts.haushaltHtml) html += opts.haushaltHtml;
     html += "</section>";
     return html;

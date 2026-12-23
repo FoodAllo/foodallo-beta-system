@@ -399,3 +399,132 @@ html[dir="rtl"] .lk-gross-tipp { left: auto; right: 8px; text-align: right; }
 /* RTL: the skip link is hidden off to the right, so it does not widen the page */
 .skip-link { left: auto; right: -999px; }
 .skip-link:focus { left: auto; right: 0.5rem; }
+
+/* Registration: structured fields, quick-select, eID PIN, household notice & usage choice */
+.reg-row-plz-ort {
+  display: grid;
+  grid-template-columns: 7.4rem 1fr 1fr;
+  gap: 0.7rem;
+  position: relative;
+}
+.reg-row-plz-ort.reg-row-gaza {
+  grid-template-columns: 1fr 1fr;
+}
+.reg-row-plz-ort > div { min-width: 0; }
+.reg-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  margin: 1rem 0 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.reg-check input[type="checkbox"],
+.reg-check input[type="radio"] {
+  width: 1.2rem;
+  height: 1.2rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--orange-dark);
+}
+.reg-angehoerige-liste {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0.65rem 0 0.5rem;
+}
+.reg-angehoerige-block {
+  margin: 0;
+  padding: 0.85rem 0.95rem 0.95rem;
+  border: 1px solid var(--orange-line);
+  border-radius: 12px;
+  background: #fffaf3;
+  min-width: 0;
+}
+.reg-angehoerige-block > legend {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--orange-darker);
+  padding: 0 0.35rem;
+}
+.reg-angehoerige-block label:first-of-type { margin-top: 0.35rem; }
+.reg-weitere-check {
+  margin-top: 0.95rem;
+  margin-bottom: 0;
+  background: #fff;
+}
+.plz-ort-liste {
+  position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 30;
+  list-style: none; margin: 0; padding: 0.3rem; max-height: 17rem; overflow-y: auto;
+  background: #fff; border: 1px solid var(--orange-line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.plz-ort-liste li[role="option"] {
+  display: flex; justify-content: space-between; gap: 0.75rem; align-items: center;
+  min-height: 44px; padding: 0.45rem 0.65rem; border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+}
+.plz-ort-liste li[role="option"]:hover, .plz-ort-liste li.aktiv { background: var(--orange-soft); }
+.plz-ort-liste li.aktiv { outline: 2px solid var(--orange-dark); outline-offset: -2px; }
+.plz-ort-liste .po-haupt { font-weight: 600; overflow-wrap: anywhere; }
+.plz-ort-liste .po-neben { color: var(--muted); font-size: 0.85rem; text-align: end; overflow-wrap: anywhere; }
+.plz-ort-liste .po-titel { padding: 0.35rem 0.65rem 0.25rem; font-size: 0.8rem; font-weight: 650; color: var(--orange-darker); }
+
+.login-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.45rem;
+}
+.reg-kommune-input {
+  background: #f9f5ee;
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--orange-line);
+}
+.reg-kommune-input::placeholder {
+  font-weight: 400;
+  color: var(--muted);
+}
+.reg-eid-pin-wrap {
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.7rem 0.9rem 0.8rem;
+  border: 1px solid var(--orange-line);
+  border-radius: 10px;
+  background: #fffaf3;
+}
+.reg-eid-pin-wrap label { margin-top: 0; }
+.reg-eid-pin-wrap .hint { margin: 0.35rem 0 0; }
+
+.reg-zustellung { border: 0; padding: 0; margin: 1rem 0 0.4rem; min-width: 0; }
+.reg-zustellung legend { font-weight: 600; font-size: 0.9rem; margin: 0 0 0.3rem; padding: 0; }
+.reg-zustellung .reg-check { margin: 0.4rem 0 0; }
+.reg-erklaerung { margin: 0.9rem 0 0.4rem; padding: 0.75rem 0.9rem; border-inline-start: 4px solid var(--orange); border-radius: 10px; background: var(--orange-soft); font-size: 0.88rem; color: var(--ink); }
+.reg-erklaerung h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.reg-erklaerung p { margin: 0.3rem 0 0; }
+
+.reg-zustellung-sub { border: 0; border-inline-start: 3px solid var(--orange-line); margin: 0.5rem 0 0; margin-inline-start: 0.9rem; padding: 0; padding-inline-start: 0.75rem; min-width: 0; }
+.reg-zustellung-sub[hidden] { display: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.reg-row-strasse { display: grid; grid-template-columns: 1fr 7.5rem; gap: 0.7rem; }
+.reg-row-strasse.num-first { grid-template-columns: 8.5rem 1fr; }
+.reg-row-strasse > div { min-width: 0; }
+
+.reg-haushalt-hinweis { margin: 0.45rem 0 0.6rem; padding: 0.6rem 0.8rem; border-inline-start: 4px solid var(--amber); border-radius: 10px; background: var(--amber-bg); color: var(--ink); font-size: 0.88rem; overflow-wrap: anywhere; }
+.reg-haushalt-hinweis strong { color: var(--amber); }
+
+@media (max-width: 600px) {
+  .reg-row-plz-ort { grid-template-columns: 6.8rem 1fr; gap: 0.55rem; }
+  .reg-row-plz-ort.reg-row-gaza { grid-template-columns: 1fr; }
+  .reg-kommune-col { grid-column: 1 / -1; }
+}
+@media (max-width: 420px) {
+  .reg-row-strasse { grid-template-columns: 1fr 5.8rem; gap: 0.55rem; }
+  .reg-row-strasse.num-first { grid-template-columns: 6.8rem 1fr; gap: 0.55rem; }
+}

@@ -288,8 +288,16 @@
   }
 
   function haushaltMitgliederHtml(person) {
-    if (!person || !person.haushalt_id || !Reg) return "";
-    var namen = Reg.anzeigenamenDerMitglieder(state.melderegister, person.haushalt_id);
+    if (!person || !person.haushalt_id) return "";
+    var namen = Reg ? Reg.anzeigenamenDerMitglieder(state.melderegister, person.haushalt_id) : [];
+    if (!namen.length && Array.isArray(person.angehoerige) && person.angehoerige.length) {
+      var eigen = ((person.vorname || "") + " " + (person.nachname || "")).trim();
+      if (eigen) namen.push(eigen);
+      person.angehoerige.forEach(function (a) {
+        var n = ((a.vorname || "") + " " + (a.nachname || "")).trim();
+        if (n) namen.push(n);
+      });
+    }
     return UI.renderHaushaltMitglieder(namen);
   }
 
@@ -576,6 +584,7 @@
       html += UI.renderWarten({
         begruessung: UI.begruessung(person),
         weg: person && person._anmeldeweg,
+        kommune: person && person.zustaendige_kommune,
         haushaltHtml: haushaltMitgliederHtml(person)
       });
       html += '<p class="hint">' + UI.escapeHtml(UI.wartendOhneAmtlicheId()) + "</p>";
@@ -611,6 +620,7 @@
         html += UI.renderWarten({
           begruessung: UI.begruessung(person),
           weg: person && person._anmeldeweg,
+          kommune: person && person.zustaendige_kommune,
           haushaltHtml: haushaltHtml
         });
       }
@@ -855,6 +865,28 @@
     enterApp(person);
   }
 
+  function loginMitMail(mail, pin, code) {
+    var err = $("#login-error");
+    err.hidden = true;
+    mail = String(mail || "").trim().toLowerCase();
+    pin = String(pin || "").trim();
+    code = String(code || "").trim();
+    if (!mail || !pin || !code) {
+      err.textContent = "Veuillez saisir votre adresse e-mail, votre PIN et votre code de sécurité.";
+      err.hidden = false;
+      return;
+    }
+    var person = state.personen.find(function (p) { return p && p.mailadresse && String(p.mailadresse).toLowerCase() === mail; });
+    var expected = person && state.pins[person.person_id];
+    if (!person || !expected || pin !== expected) {
+      err.textContent = "Ces identifiants ne sont pas reconnus. Veuillez vérifier votre adresse e-mail, votre PIN et votre code de sécurité. Dans cette démonstration, vous pouvez essayer les familles ci-dessous.";
+      err.hidden = false;
+      return;
+    }
+    Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
+    enterApp(person);
+  }
+
   async function enterApp(person) {
     showView("app");
     var who = $("#who");
@@ -902,6 +934,7 @@
       history.replaceState(null, "", location.pathname + location.search);
     }
     $("#pin").value = "";
+    if ($("#login-code")) $("#login-code").value = "";
     var who = $("#who");
     if (who) {
       who.textContent = "";
@@ -910,26 +943,228 @@
     showView("login");
   }
 
+  function altersgruppeAusGeburt(iso) {
+    if (Reg && typeof Reg.altersgruppeAusGeburtsdatum === "function") {
+      return Reg.altersgruppeAusGeburtsdatum(iso, new Date());
+    }
+    var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "adult";
+    var geb = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var t = new Date();
+    var jahre = t.getFullYear() - geb.getFullYear();
+    var noch = new Date(t.getFullYear(), geb.getMonth(), geb.getDate());
+    if (t < noch) jahre -= 1;
+    if (jahre < 1) return "infant";
+    if (jahre < 18) return "child";
+    if (jahre >= 65) return "elderly";
+    return "adult";
+  }
+
+  function baueAngehoerigeBlock(idx) {
+    var fs = document.createElement("fieldset");
+    fs.className = "reg-angehoerige-block";
+    fs.setAttribute("data-angehoerige-index", String(idx));
+    var p = "reg-ang-" + idx + "-";
+    fs.innerHTML =
+      "<legend>Pour qui :</legend>" +
+      '<label for="' + p + 'vorname">Prénom</label>' +
+      '<input id="' + p + 'vorname" name="angehoerige_' + idx + '_vorname" type="text" autocomplete="given-name" placeholder="ex. Léo" required>' +
+      '<label for="' + p + 'ln">Nom</label>' +
+      '<input id="' + p + 'ln" name="angehoerige_' + idx + '_ln" type="text" autocomplete="family-name" placeholder="ex. Martin" required>' +
+      '<label for="' + p + 'geburtsdatum">Date de naissance</label>' +
+      '<input id="' + p + 'geburtsdatum" name="angehoerige_' + idx + '_geburtsdatum" type="date" autocomplete="bday" required>' +
+      '<label for="' + p + 'idn">Numéro de carte nationale d’identité / passeport</label>' +
+      '<input id="' + p + 'idn" name="angehoerige_' + idx + '_idn" type="text" autocomplete="off" spellcheck="false" placeholder="ex. 654321" required>' +
+      '<div class="reg-row-strasse num-first">' +
+        '<div>' +
+          '<label for="' + p + 'hausnummer">Numéro</label>' +
+          '<input id="' + p + 'hausnummer" name="angehoerige_' + idx + '_hausnummer" type="text" placeholder="ex. 12 bis" required>' +
+        '</div>' +
+        '<div>' +
+          '<label for="' + p + 'strasse">Rue</label>' +
+          '<input id="' + p + 'strasse" name="angehoerige_' + idx + '_strasse" type="text" autocomplete="address-line1" placeholder="ex. Rue de la Paix" required>' +
+        '</div>' +
+      '</div>' +
+      '<div class="reg-row-plz-ort">' +
+        '<div>' +
+          '<label for="' + p + 'plz">Code postal</label>' +
+          '<input id="' + p + 'plz" name="angehoerige_' + idx + '_plz" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="75001" required>' +
+        '</div>' +
+        '<div>' +
+          '<label for="' + p + 'wohnort">Commune / Ville</label>' +
+          '<input id="' + p + 'wohnort" name="angehoerige_' + idx + '_wohnort" type="text" autocomplete="address-level2" placeholder="Ville-Exemple" required>' +
+        '</div>' +
+        '<div class="reg-kommune-col">' +
+          '<label for="' + p + 'kommune">Commune / Mairie compétente</label>' +
+          '<input id="' + p + 'kommune" name="angehoerige_' + idx + '_kommune" type="text" class="reg-kommune-input" readonly placeholder="déterminée automatiquement">' +
+        '</div>' +
+      '</div>' +
+      '<label class="reg-check reg-weitere-check" for="' + p + 'weitere">' +
+        '<input id="' + p + 'weitere" type="checkbox" class="reg-weitere-cb" data-angehoerige-weitere="' + idx + '">' +
+        '<span>Autres membres de la famille / enfants</span>' +
+      '</label>';
+    return fs;
+  }
+
+  function entferneAngehoerigeAb(abIdx) {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste) return;
+    var bloecke = liste.querySelectorAll(".reg-angehoerige-block");
+    for (var i = bloecke.length - 1; i >= 0; i--) {
+      var idx = Number(bloecke[i].getAttribute("data-angehoerige-index"));
+      if (idx >= abIdx) bloecke[i].remove();
+    }
+    if (!liste.querySelector(".reg-angehoerige-block")) {
+      liste.hidden = true;
+    }
+  }
+
+  function oeffneAngehoerigeBlock(idx) {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste) return;
+    liste.hidden = false;
+    if (!liste.querySelector('[data-angehoerige-index="' + idx + '"]')) {
+      liste.appendChild(baueAngehoerigeBlock(idx));
+    }
+  }
+
+  function nutzungAnzeigen() {
+    var papier = !!($("#reg-kanal-papier") && $("#reg-kanal-papier").checked);
+    var sub = $("#reg-zustellung-wahl");
+    if (sub) sub.hidden = !papier;
+    if (papier && !document.querySelector('#register-form input[name="zustellung"]:checked') && $("#reg-zustellung-post")) {
+      $("#reg-zustellung-post").checked = true;
+    }
+  }
+
+  function resetRegisterForm() {
+    var form = $("#register-form");
+    if (form) form.reset();
+    var hat = $("#reg-hat-angehoerige");
+    if (hat) hat.checked = false;
+    var eidCb = $("#reg-eid-vorhanden");
+    if (eidCb) eidCb.checked = false;
+    var pinWrap = $("#reg-eid-pin-wrap");
+    var pinInp = $("#reg-eid-pin");
+    if (pinWrap) pinWrap.hidden = true;
+    if (pinInp) { pinInp.required = false; pinInp.value = ""; }
+    nutzungAnzeigen();
+    var kommInp = $("#reg-kommune");
+    if (kommInp) kommInp.value = "";
+    entferneAngehoerigeAb(0);
+    setFormError("#reg-error", "");
+    var out = $("#reg-result");
+    if (out) out.hidden = true;
+  }
+
+  function leseAngehoerigeAusForm() {
+    var liste = $("#reg-angehoerige-liste");
+    if (!liste || liste.hidden) return [];
+    var bloecke = liste.querySelectorAll(".reg-angehoerige-block");
+    var res = [];
+    for (var i = 0; i < bloecke.length; i++) {
+      var idx = bloecke[i].getAttribute("data-angehoerige-index");
+      var p = "#reg-ang-" + idx + "-";
+      var nachname = String(($(p + "ln") && $(p + "ln").value) || "").trim();
+      var vorname = String(($(p + "vorname") && $(p + "vorname").value) || "").trim();
+      var geburtsdatum = String(($(p + "geburtsdatum") && $(p + "geburtsdatum").value) || "").trim();
+      var ausweisnummer = String(($(p + "idn") && $(p + "idn").value) || "").trim();
+      var plz = String(($(p + "plz") && $(p + "plz").value) || "").trim();
+      var wohnort = String(($(p + "wohnort") && $(p + "wohnort").value) || "").trim();
+      var stadtteil = String(($(p + "stadtteil") && $(p + "stadtteil").value) || "").trim();
+      var kommEl = $(p + "kommune");
+      var zustaendigeKommune = kommEl ? String(kommEl.value || "").trim() : "";
+      if (!zustaendigeKommune && window.FoodAlloPlzOrt && typeof window.FoodAlloPlzOrt.ermittleKommune === "function") {
+        zustaendigeKommune = window.FoodAlloPlzOrt.ermittleKommune(plz, wohnort);
+      }
+      var eintrag = {
+        nachname: nachname,
+        vorname: vorname,
+        geburtsdatum: geburtsdatum,
+        ausweisnummer: ausweisnummer,
+        strasse: String(($(p + "strasse") && $(p + "strasse").value) || "").trim(),
+        hausnummer: String(($(p + "hausnummer") && $(p + "hausnummer").value) || "").trim(),
+        plz: plz,
+        wohnort: wohnort,
+        altersgruppe: altersgruppeAusGeburt(geburtsdatum)
+      };
+      if (stadtteil) eintrag.stadtteil = stadtteil;
+      if (zustaendigeKommune) eintrag.zustaendige_kommune = zustaendigeKommune;
+      res.push(eintrag);
+    }
+    return res;
+  }
+
   async function registerPerson() {
     var err = $("#reg-error");
     var out = $("#reg-result");
     err.hidden = true;
     out.hidden = true;
+    var nachname = String($("#reg-nachname").value || "").trim();
+    var vorname = String($("#reg-vorname").value || "").trim();
+    var geburtsdatum = String($("#reg-geburtsdatum").value || "").trim();
+    var plz = String(($("#reg-plz") && $("#reg-plz").value) || "").trim();
+    var wohnort = String($("#reg-wohnort").value || "").trim();
+    var stadtteil = String(($("#reg-stadtteil") && $("#reg-stadtteil").value) || "").trim();
+    var ausweis = String($("#reg-ausweis").value || "").trim();
+    var strasse = String(($("#reg-strasse") && $("#reg-strasse").value) || "").trim();
+    var hausnummer = String(($("#reg-hausnummer") && $("#reg-hausnummer").value) || "").trim();
+    var mail = String($("#reg-mail").value || "").trim();
+    var kommEl = $("#reg-kommune");
+    var zustaendigeKommune = kommEl ? String(kommEl.value || "").trim() : "";
+    if (!zustaendigeKommune && window.FoodAlloPlzOrt && typeof window.FoodAlloPlzOrt.ermittleKommune === "function") {
+      zustaendigeKommune = window.FoodAlloPlzOrt.ermittleKommune(plz, wohnort);
+    }
+    var eidVorhanden = !!($("#reg-eid-vorhanden") && $("#reg-eid-vorhanden").checked);
+
+    if (!nachname || !vorname || !geburtsdatum || !strasse || !hausnummer || !plz || !wohnort || !ausweis || !mail) {
+      setFormError("#reg-error", "Veuillez remplir tous les champs obligatoires.");
+      return;
+    }
+    if (eidVorhanden) {
+      var pinVal = String(($("#reg-eid-pin") && $("#reg-eid-pin").value) || "").trim();
+      if (!/^[0-9]{6}$/.test(pinVal)) {
+        setFormError("#reg-error", "Veuillez saisir un PIN à 6 chiffres.");
+        return;
+      }
+    }
+    var angehoerige = leseAngehoerigeAusForm();
+    var altersgruppe = altersgruppeAusGeburt(geburtsdatum);
     var n = nextPersonNumber();
     var num = String(n).padStart(6, "0");
     var ags = konfigurierteAgs();
     var personId = "FA-P-" + ags + "-" + num;
     var haushaltId = "FA-HH-" + ags + "-" + num;
-    var kanal = $("#reg-kanal").value;
+    var kanalEl = document.querySelector('#register-form input[name="kanal"]:checked');
+    var kanal = kanalEl && kanalEl.value === "papier" ? "papier" : "app";
+    var zustEl = document.querySelector('#register-form input[name="zustellung"]:checked');
+    var zustellung = kanal === "papier" ? (zustEl && (zustEl.value === "abholung" || zustEl.value === "pickup") ? "abholung" : "post") : null;
     var flags = [];
     if (kanal === "papier") flags.push("no_digital");
-    if ($("#reg-alter").value === "elderly") flags.push("vulnerable");
+    if (altersgruppe === "elderly") flags.push("vulnerable");
+    var hhFlags = flags.slice();
+    if (hhFlags.indexOf("vulnerable") === -1 && angehoerige.some(function (a) { return a.altersgruppe === "elderly"; })) {
+      hhFlags.push("vulnerable");
+    }
     var jetzt = Store.nowIso();
+    var vollerName = (vorname + " " + nachname).trim();
     var person = {
       person_id: personId,
       haushalt_id: haushaltId,
       ags_wohnsitz: ags,
-      altersgruppe: $("#reg-alter").value,
+      altersgruppe: altersgruppe,
+      vorname: vorname,
+      nachname: nachname,
+      geburtsdatum: geburtsdatum,
+      strasse: strasse,
+      hausnummer: hausnummer,
+      plz: plz,
+      wohnort: wohnort,
+      personalausweisnummer: ausweis,
+      mailadresse: mail,
+      eid_vorhanden: eidVorhanden,
+      zustaendige_kommune: zustaendigeKommune,
+      angehoerige: angehoerige,
       flags: flags,
       kanal: kanal,
       verifikation: {
@@ -938,23 +1173,28 @@
         verfahren: "synthetisch",
         zeit: jetzt
       },
-      anzeigename_demo: "Personne " + num
+      anzeigename_demo: vollerName || ("Person " + num)
     };
+    if (stadtteil) person.stadtteil = stadtteil;
+    if (zustellung) person.zustellung = zustellung;
     var haushalt = {
       haushalt_id: haushaltId,
       ags: ags,
       ags_wohnsitz: ags,
-      groesse: 1,
+      groesse: 1 + angehoerige.length,
       person_ids: [personId],
       mitglieder: [personId],
-      flags: flags.slice()
+      flags: hhFlags
     };
     state.haushalte.push(haushalt);
     mergeLocalPerson(person, num);
-    await Store.writeCustomerEreignis({
+    var ereignisPayload = {
       person: person,
       haushalt: haushalt
-    }, { optionen: (state.referenz && state.referenz.optionen) || {} });
+    };
+    if (angehoerige.length) ereignisPayload.angehoerige = angehoerige;
+    if (zustellung) ereignisPayload.zustellung = zustellung;
+    await Store.writeCustomerEreignis(ereignisPayload, { optionen: (state.referenz && state.referenz.optionen) || {} });
     await refreshLocalEvents();
     Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
     await enterApp(person);
@@ -985,8 +1225,8 @@
     person._anmeldeweg = weg;
     verifikationAusLog(person);
     Store.setSession({
-      register_nachname: eintrag.nachname,
-      register_ausweis: String(eintrag.personalausweisnummer),
+      register_ln: eintrag.nachname,
+      register_idn: String(eintrag.personalausweisnummer),
       weg: weg,
       zeit: Store.nowIso()
     });
@@ -1032,44 +1272,74 @@
     if (btnBecker) btnBecker.addEventListener("click", function () { zeigeDemoKarte(); });
     $("#login-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      login($("#person-id").value, $("#pin").value);
+      loginMitMail($("#login-mail").value, $("#pin").value, $("#login-code").value);
     });
     $("#btn-logout").addEventListener("click", logout);
     $("#btn-register").addEventListener("click", function () {
+      resetRegisterForm();
       showView("register");
     });
-    $("#btn-eid").addEventListener("click", function () {
-      var n = $("#eid-standin");
-      if (n) n.textContent = UI.eidStandinHinweis();
-      setFormError("#eid-error", "");
-      showView("eid");
+    var hatAng = $("#reg-hat-angehoerige");
+    if (hatAng) {
+      hatAng.addEventListener("change", function () {
+        if (hatAng.checked) oeffneAngehoerigeBlock(0);
+        else entferneAngehoerigeAb(0);
+      });
+    }
+    var angListe = $("#reg-angehoerige-liste");
+    if (angListe) {
+      angListe.addEventListener("change", function (ev) {
+        var t = ev.target;
+        if (!t || !t.classList || !t.classList.contains("reg-weitere-cb")) return;
+        var idx = Number(t.getAttribute("data-angehoerige-weitere"));
+        if (t.checked) oeffneAngehoerigeBlock(idx + 1);
+        else entferneAngehoerigeAb(idx + 1);
+      });
+    }
+    var btnForgot = $("#btn-forgot");
+    if (btnForgot) {
+      btnForgot.addEventListener("click", function () {
+        var f = $("#forgot-form");
+        if (f) f.reset();
+        var res = $("#forgot-result");
+        if (res) res.hidden = true;
+        showView("forgot");
+      });
+    }
+    var forgotForm = $("#forgot-form");
+    if (forgotForm) {
+      forgotForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var res = $("#forgot-result");
+        if (res) res.hidden = false;
+      });
+    }
+    var btnBackForgot = $("#btn-back-forgot");
+    if (btnBackForgot) {
+      btnBackForgot.addEventListener("click", function () {
+        showView("login");
+      });
+    }
+    ["#reg-kanal-app", "#reg-kanal-papier"].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.addEventListener("change", nutzungAnzeigen);
     });
-    $("#btn-melde").addEventListener("click", function () {
-      setFormError("#melde-error", "");
-      showView("melde");
-    });
+    var eidCbBind = $("#reg-eid-vorhanden");
+    if (eidCbBind) {
+      eidCbBind.addEventListener("change", function () {
+        var wrap = $("#reg-eid-pin-wrap");
+        var pinInp = $("#reg-eid-pin");
+        var an = !!eidCbBind.checked;
+        if (wrap) wrap.hidden = !an;
+        if (pinInp) {
+          pinInp.required = an;
+          if (!an) pinInp.value = "";
+          else pinInp.focus();
+        }
+      });
+    }
     $("#btn-back-login").addEventListener("click", function () {
       showView("login");
-    });
-    $("#btn-back-eid").addEventListener("click", function () {
-      showView("login");
-    });
-    $("#btn-back-melde").addEventListener("click", function () {
-      showView("login");
-    });
-    $("#eid-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var r = eintragPruefen($("#eid-nachname").value, $("#eid-ausweis").value, { brauchtOnlineAusweis: true });
-      if (r.fehler) { setFormError("#eid-error", r.fehler); return; }
-      setFormError("#eid-error", "");
-      betreteAusRegister(r.eintrag, "eid");
-    });
-    $("#melde-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var r = eintragPruefen($("#melde-nachname").value, $("#melde-ausweis").value, {});
-      if (r.fehler) { setFormError("#melde-error", r.fehler); return; }
-      setFormError("#melde-error", "");
-      betreteAusRegister(r.eintrag, "meldebehoerde");
     });
     $("#btn-help").addEventListener("click", function () {
       $("#help-root").innerHTML = UI.renderHilfe();
@@ -1120,8 +1390,8 @@
           return;
         }
       }
-      if (session && session.register_nachname && session.register_ausweis) {
-        var eintrag = Reg.findeEintrag(state.melderegister, session.register_nachname, session.register_ausweis);
+      if (session && session.register_ln && session.register_idn) {
+        var eintrag = Reg.findeEintrag(state.melderegister, session.register_ln, session.register_idn);
         if (eintrag && Reg.istDigital(eintrag)) {
           await betreteAusRegister(eintrag, session.weg || "meldebehoerde");
           registerSw();

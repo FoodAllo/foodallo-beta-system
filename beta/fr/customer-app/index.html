@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr-FR">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e8963c">
   <meta name="color-scheme" content="only light">
-  <meta name="description" content="FoodAllo : carte de rationnement pour les denrées alimentaires, les articles d’hygiène et, si nécessaire, l’eau potable à Ville-Exemple. Version bêta.">
+  <meta name="description" content="FoodAllo : carte de rationnement pour l’alimentation, les produits d’hygiène et, au besoin, l’eau potable à Ville-Exemple. Version bêta.">
   <title>FoodAllo – Ville-Exemple</title>
   <link rel="stylesheet" href="css/app.css">
   <link rel="manifest" href="manifest.webmanifest">
@@ -39,18 +39,21 @@
       <div class="card login-card">
         <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
         <h2>Se connecter</h2>
-        <p class="lede">Connectez-vous avec votre numéro de connexion et votre code PIN. Dès que votre identité est confirmée, vous voyez la carte de rationnement de votre foyer.</p>
+        <p class="lede">Connectez-vous avec votre adresse e-mail, le PIN de votre mairie et le code de sécurité de votre carte alimentaire. Dès que votre identité est confirmée, vous voyez la carte de rationnement de votre foyer.</p>
         <form id="login-form" autocomplete="on">
-          <label for="person-id">Numéro de connexion</label>
-          <input id="person-id" name="username" autocomplete="username" spellcheck="false" required>
-          <label for="pin">Code PIN</label>
-          <input id="pin" name="password" type="password" autocomplete="current-password" required>
+          <label for="login-mail">Adresse e-mail</label>
+          <input id="login-mail" name="email" type="email" autocomplete="email" placeholder="nom@exemple.fr" spellcheck="false" required>
+          <label for="pin">PIN</label>
+          <input id="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN de votre mairie" required>
+          <label for="login-code">Code de sécurité</label>
+          <input id="login-code" name="sicherheitscode" type="password" autocomplete="off" placeholder="Code de sécurité de la carte alimentaire" spellcheck="false" required>
           <button type="submit" class="btn primary">Se connecter</button>
         </form>
         <p id="login-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-eid">Se connecter avec la carte d’identité en ligne</button>
-        <button type="button" class="btn linkish" id="btn-melde">S’inscrire auprès du service des résidents</button>
-        <button type="button" class="btn linkish" id="btn-register">Première inscription</button>
+        <div class="login-links">
+          <button type="button" class="btn linkish" id="btn-register">Première inscription</button>
+          <button type="button" class="btn linkish" id="btn-forgot">Identifiants oubliés</button>
+        </div>
         <div class="besucher-zugang">
           <p class="besucher-label">Pour essayer cette démonstration. Les familles Meier et Becker ont été vérifiées et ont la même carte de rationnement sur leur smartphone. La famille Mueller attend encore l’authentification par le service des résidents. Dans cette démonstration, les cartes de rationnement valent toujours pour la semaine en cours, du lundi au dimanche. Le service des résidents peut imprimer les cartes de rationnement de toutes les familles dans la version Desktop.</p>
           <button type="button" class="btn" id="btn-besucher-meier">Essayer en tant que famille Meier (carte de rationnement)</button>
@@ -60,57 +63,120 @@
       </div>
     </section>
 
-    <section data-view="eid" hidden>
+    <section data-view="forgot" hidden>
       <div class="card">
-        <h2>Se connecter avec la carte d’identité en ligne</h2>
-        <p class="lede" id="eid-standin"></p>
-        <form id="eid-form">
-          <label for="eid-nachname">Nom</label>
-          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="eid-ausweis">Numéro de la carte d’identité</label>
-          <input id="eid-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">Vérifier les données de la carte d’identité (exercice)</button>
+        <h2>Identifiants oubliés</h2>
+        <p class="lede">Si vous avez oublié vos identifiants ou votre PIN, vous pouvez demander ici de nouveaux identifiants auprès de votre mairie compétente.</p>
+        <form id="forgot-form">
+          <label for="forgot-mail">Adresse e-mail</label>
+          <input id="forgot-mail" name="mailadresse" type="email" autocomplete="email" placeholder="nom@exemple.fr" required>
+          <label for="forgot-nachname">Nom</label>
+          <input id="forgot-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="ex. Martin" required>
+          <label for="forgot-geburtsdatum">Date de naissance</label>
+          <input id="forgot-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+          <button type="submit" class="btn primary">Demander de nouveaux identifiants</button>
         </form>
-        <p id="eid-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-eid">Retour à la connexion</button>
-      </div>
-    </section>
-
-    <section data-view="melde" hidden>
-      <div class="card">
-        <h2>S’inscrire auprès du service des résidents</h2>
-        <p class="lede">Inscrivez-vous ici si votre carte d’identité n’a pas de fonction d’identité en ligne. Faites ensuite vérifier votre identité en personne au service des résidents de Ville-Exemple.</p>
-        <form id="melde-form">
-          <label for="melde-nachname">Nom</label>
-          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="melde-ausweis">Numéro de la carte d’identité</label>
-          <input id="melde-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">Enregistrer l’inscription</button>
-        </form>
-        <p id="melde-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-melde">Retour à la connexion</button>
+        <div id="forgot-result" class="card info" hidden role="status" aria-live="polite">
+          <h3>Demande enregistrée (démonstration)</h3>
+          <p>En fonctionnement normal, la mairie ou le service d’état civil compétent délivre de nouveaux identifiants après vérification. Aucun e-mail n’est envoyé dans cette démonstration.</p>
+        </div>
+        <button type="button" class="btn linkish" id="btn-back-forgot">Retour à la connexion</button>
       </div>
     </section>
 
     <section data-view="register" hidden>
       <div class="card">
         <h2>Première inscription</h2>
-        <p class="lede">Inscrivez-vous ici si vous utilisez l’application pour la première fois. Le service des résidents de Ville-Exemple vérifiera ensuite votre identité. Votre carte de rationnement n’apparaîtra qu’après cette vérification.</p>
+        <p class="lede">Inscrivez-vous ici si vous utilisez l’application pour la première fois. Votre mairie compétente vérifiera ensuite votre identité. Votre carte alimentaire apparaîtra seulement après vérification.</p>
         <form id="register-form">
-          <label for="reg-alter">À quelle tranche d’âge appartenez-vous ?</label>
-          <select id="reg-alter" required>
-            <option value="adult" selected>Adultes</option>
-            <option value="elderly">Personnes âgées</option>
-            <option value="child">Enfants</option>
-            <option value="infant">Nourrissons</option>
-          </select>
-          <label for="reg-kanal">Comment souhaitez-vous utiliser la carte de rationnement ?</label>
-          <select id="reg-kanal" required>
-            <option value="app" selected>Avec cette application</option>
-            <option value="papier">Avec une carte de rationnement (papier)</option>
-          </select>
+          <label for="reg-vorname">Prénom</label>
+          <input id="reg-vorname" name="vorname" type="text" autocomplete="given-name" placeholder="ex. Camille" required>
+
+          <label for="reg-nachname">Nom</label>
+          <input id="reg-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="ex. Martin" required>
+
+          <label for="reg-geburtsdatum">Date de naissance</label>
+          <input id="reg-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+
+          <div class="reg-row-strasse num-first">
+            <div>
+              <label for="reg-hausnummer">Numéro</label>
+              <input id="reg-hausnummer" name="hausnummer" type="text" placeholder="ex. 12 bis" required>
+            </div>
+            <div>
+              <label for="reg-strasse">Rue</label>
+              <input id="reg-strasse" name="strasse" type="text" autocomplete="address-line1" placeholder="ex. Rue de la Paix" required>
+            </div>
+          </div>
+          <div class="reg-row-plz-ort">
+            <div>
+              <label for="reg-plz">Code postal</label>
+              <input id="reg-plz" name="plz" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="75001" required>
+            </div>
+            <div>
+              <label for="reg-wohnort">Commune / Ville</label>
+              <input id="reg-wohnort" name="wohnort" type="text" autocomplete="address-level2" placeholder="Ville-Exemple" required>
+            </div>
+            <div class="reg-kommune-col">
+              <label for="reg-kommune">Commune / Mairie compétente</label>
+              <input id="reg-kommune" name="zustaendige_kommune" type="text" class="reg-kommune-input" readonly placeholder="déterminée automatiquement" aria-live="polite">
+            </div>
+          </div>
+
+          <label for="reg-ausweis">Numéro de carte nationale d’identité / passeport</label>
+          <input id="reg-ausweis" name="personalausweisnummer" type="text" autocomplete="off" spellcheck="false" placeholder="ex. 123456" required>
+
+          <label for="reg-mail">Adresse e-mail</label>
+          <input id="reg-mail" name="mailadresse" type="email" autocomplete="email" placeholder="nom@exemple.fr" required>
+
+          <label class="reg-check" for="reg-eid-vorhanden">
+            <input id="reg-eid-vorhanden" name="eid_vorhanden" type="checkbox">
+            <span>Identité numérique (France Identité / eID) disponible ?</span>
+          </label>
+          <div id="reg-eid-pin-wrap" class="reg-eid-pin-wrap" hidden>
+            <label for="reg-eid-pin">PIN à 6 chiffres</label>
+            <input id="reg-eid-pin" name="eid_pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="••••••">
+            <p class="hint">Démonstration – veuillez ne pas saisir un vrai PIN d’identité.</p>
+          </div>
+
+          <label class="reg-check" for="reg-hat-angehoerige">
+            <input id="reg-hat-angehoerige" name="hat_angehoerige" type="checkbox">
+            <span>Demande pour des membres de la famille / enfants</span>
+          </label>
+
+          <p class="reg-haushalt-hinweis" id="reg-haushalt-hinweis" role="note"><strong>Attention :</strong> Lors de la demande pour des membres de la famille, des enfants, des personnes vulnérables ou des personnes sous tutelle, les futures rations sont enregistrées ensemble sur les cartes alimentaires. Vous êtes alors considérés comme un foyer commun.</p>
+
+          <div id="reg-angehoerige-liste" class="reg-angehoerige-liste" hidden></div>
+
+          <fieldset class="reg-zustellung" id="reg-nutzung">
+            <legend>Comment souhaitez-vous utiliser FoodAllo à l’avenir ?</legend>
+            <label class="reg-check" for="reg-kanal-app">
+              <input id="reg-kanal-app" type="radio" name="kanal" value="app" checked>
+              <span>Comme application</span>
+            </label>
+            <label class="reg-check" for="reg-kanal-papier">
+              <input id="reg-kanal-papier" type="radio" name="kanal" value="papier">
+              <span>Comme carte alimentaire imprimée</span>
+            </label>
+            <fieldset class="reg-zustellung-sub" id="reg-zustellung-wahl" hidden>
+              <legend class="visually-hidden">Comment souhaitez-vous recevoir la carte alimentaire imprimée ?</legend>
+              <label class="reg-check" for="reg-zustellung-abholung">
+                <input id="reg-zustellung-abholung" type="radio" name="zustellung" value="pickup">
+                <span>Retrait en mairie</span>
+              </label>
+              <label class="reg-check" for="reg-zustellung-post">
+                <input id="reg-zustellung-post" type="radio" name="zustellung" value="post" checked>
+                <span>Envoi postal</span>
+              </label>
+            </fieldset>
+          </fieldset>
           <button type="submit" class="btn primary">Envoyer l’inscription</button>
         </form>
+        <div class="reg-erklaerung" id="reg-erklaerung">
+          <h3>Comment vous connecter ensuite</h3>
+          <p>Après vérification de vos données, vous recevez la carte alimentaire et le code de sécurité séparément – soit par deux courriers distincts à votre adresse, soit en personne en mairie sur présentation d’une pièce d’identité (avec l’identité numérique, l’activation se fait directement en ligne).</p>
+          <p>Pour vous connecter à l’application, vous aurez ensuite besoin de votre adresse e-mail, du PIN de votre mairie et du code de sécurité. Vous pouvez aussi utiliser une carte alimentaire imprimée directement sans smartphone.</p>
+        </div>
         <p id="reg-error" class="error" hidden role="alert"></p>
         <div id="reg-result" hidden></div>
         <button type="button" class="btn linkish" id="btn-back-login">Retour à la connexion</button>
@@ -131,6 +197,7 @@
     <p class="beta">Version bêta</p>
     <p class="demo-hinweis">Démonstration avec des données fictives, utilisée par aucune autorité</p>
     <p class="map-credit">Données cartographiques : © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">contributeurs d’OpenStreetMap</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">Open Database Licence</a></p>
+    <p class="map-credit">Codes postaux et communes : liste de référence hors ligne (France, dénominations administratives publiques).</p>
   </footer>
 
   <noscript>
@@ -148,6 +215,7 @@
   <script src="js/demokarte.js"></script>
   <script src="./desktop/assets/melderegister.js"></script>
   <script src="js/melderegister.js"></script>
+  <script src="js/plz-ort.js"></script>
   <script src="js/app.js"></script>
   <script src="js/installieren.js" data-app="customer" defer></script>
 </body>
