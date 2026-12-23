@@ -63,7 +63,7 @@ async function lauf(br, bt, opts) {
     await karte(p, KARTE); ok(T('2 Strichcode der Zusatzkarte erkannt'), (await sichtbar(p)).includes('s-person'), JSON.stringify(await sichtbar(p)) + ' ' + nl(await p.innerText('#scan-meldung')));
     ok(T('2 Anzeige „Zusatzkarte Kraft- und Brennstoffe“, Haushalt Becker'), /Zusatzkarte Kraft- und Brennstoffe/.test(nl(await p.innerText('#person-info'))) && /Becker/.test(nl(await p.innerText('#person-info'))), nl(await p.innerText('#person-info')));
     await zumKorb(p); const k0 = await freiText(p);
-    ok(T('2 Korb zeigt Benzin und Diesel, je frei 50 Liter'), /Benzin frei: 50 Liter/.test(k0) && /Diesel frei: 50 Liter/.test(k0), k0);
+    ok(T('2 Korb zeigt Benzin und Diesel, gemeinsamer Rest 50 Liter einmal'), /Benzin oder Diesel, zusammen noch frei: 50 Liter/.test(k0) && (k0.match(/frei:/g) || []).length === 1, k0);
     await menge(p, 'Benzin', 30); const d = await menge(p, 'Diesel', 30);
     ok(T('2 Benzin 30 + Diesel 30 wird auf zusammen 50 begrenzt (Diesel 20)'), Number(d) === 20, d + ' | ' + nl(await p.innerText('#korb-meldung')));
     await buchen(p); const bel = nl(await p.innerText('#s-beleg'));
@@ -87,7 +87,7 @@ async function lauf(br, bt, opts) {
     const ab2 = await ls(p, KEY), st = ((ab2 && ab2.ereignisse) || []).filter(x => x.typ === 'storno');
     ok(T('4 Storno im Abgleich mit Karte 900002 und Position diesel'), st.length === 1 && st[0].papierkarte_id === 'FA-PK-14729140-900002' && st[0].positionen[0].artikel_id === 'diesel' && st[0].storno_von, JSON.stringify(st));
     await start(p); await karte(p, KARTE); await zumKorb(p); const k1 = await freiText(p);
-    ok(T('4 nach Storno wieder 20 Liter frei'), /Benzin frei: 20 Liter/.test(k1) && /Diesel frei: 20 Liter/.test(k1), k1);
+    ok(T('4 nach Storno wieder 20 Liter frei'), /Benzin oder Diesel, zusammen noch frei: 20 Liter/.test(k1), k1);
     await menge(p, 'Diesel', 25); await buchen(p);
     ok(T('4 mehr als der Rest wird nicht gebucht'), !(await sichtbar(p)).includes('s-beleg') || !/Diesel 25 Liter/.test(nl(await p.innerText('#s-beleg'))), nl(await p.innerText('#korb-meldung')));
     ok(T('2-4 keine Seitenfehler'), errs.length === 0, errs.join('|')); await c.close(); }
@@ -115,7 +115,7 @@ async function lauf(br, bt, opts) {
     const ks = { version: 1, buchungen: [{ buchung_id: 'FA-X-vorwoche-1', ereignis_id: 'FA-E-vorwoche-1', zeit: vor, ausgabestelle_id: TANK, artikel_id: 'benzin', menge: 50, einheit: 'L', haushalt_id: 'FA-HH-14729140-900001', papierkarte_id: 'FA-PK-14729140-900002', gutschein_id: 'FA-V-' + moVor + '-900002', periode_id: 'FA-PER-' + moVor, storniert: false }], bewegungen: [] };
     const { c, p, errs } = await neu(b, { seed: { [KS]: ks } }); await schicht(p, 'Total'); await karte(p, KARTE);
     ok(T('7 Ausgabe der Vorwoche (50 l) sperrt die Karte diese Woche nicht'), (await sichtbar(p)).includes('s-person'), nl(await p.innerText('#scan-meldung')));
-    await zumKorb(p); ok(T('7 diese Woche wieder 50 Liter frei'), /Benzin frei: 50 Liter/.test(await freiText(p)), await freiText(p));
+    await zumKorb(p); ok(T('7 diese Woche wieder 50 Liter frei'), /zusammen noch frei: 50 Liter/.test(await freiText(p)), await freiText(p));
     ok(T('7 keine Seitenfehler'), errs.length === 0, errs.join('|')); await c.close(); }
   // 7b gleiche Buchung in dieser Woche sperrt
   { const ks = { version: 1, buchungen: [{ buchung_id: 'FA-X-diese-1', ereignis_id: 'FA-E-diese-1', zeit: new Date().toISOString(), ausgabestelle_id: TANK, artikel_id: 'diesel', menge: 50, einheit: 'L', haushalt_id: 'FA-HH-14729140-900001', papierkarte_id: 'FA-PK-14729140-900002', gutschein_id: 'FA-V-' + MO + '-900002', periode_id: 'FA-PER-' + MO, storniert: false }], bewegungen: [] };
@@ -127,7 +127,7 @@ async function lauf(br, bt, opts) {
       gutschein_id: 'FA-V-' + MO + '-900002', rezept_id: null, papierkarte_id: 'FA-PK-14729140-900002', haushalt_id: 'FA-HH-14729140-900001', periode_id: 'FA-PER-' + MO, weg: 'lebensmittelkarte', positionen: [{ artikel_id: art, menge: m, einheit: 'L' }], demo: false }, extra || {});
     const seed = { schema: 'foodallo.abgleich.retail', version: 1, aktualisiert: new Date().toISOString(), ereignisse: [fremd(1, 'kraftstoff', 20, TANK), fremd(2, 'benzin', 10, TANK), fremd(3, 'diesel', 15, 'FA-R-14729140-0001')] };
     const { c, p, errs } = await neu(b, { seed: { [KEY]: seed } }); await schicht(p, 'Total'); await karte(p, KARTE); await zumKorb(p); const k = await freiText(p);
-    ok(T('8 fremd: 20 l (Position kraftstoff) + 10 l Benzin an der Tankstelle zählen, 15 l Diesel an Edeka nicht -> 20 Liter frei'), /Benzin frei: 20 Liter/.test(k), k);
+    ok(T('8 fremd: 20 l (Position kraftstoff) + 10 l Benzin an der Tankstelle zählen, 15 l Diesel an Edeka nicht -> 20 Liter frei'), /zusammen noch frei: 20 Liter/.test(k), k);
     await start(p); await p.click('#s-start [data-geh="bestand"]'); const bs = nl(await p.innerText('#bestand-liste'));
     ok(T('8 Bestand Tankstelle: Benzin 600 − 10 = 590 Liter (Position kraftstoff ohne Sorte mindert keinen Sortenbestand)'), /Benzin.*590 Liter/.test(bs), bs);
     ok(T('8 keine Seitenfehler'), errs.length === 0, errs.join('|')); await c.close();

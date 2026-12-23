@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v46";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v47";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -929,7 +929,7 @@
 
   function kopf() {
     $("k-name").textContent = stellenName(ast());
-    $("stoerung").hidden = !(!istApotheke() && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
+    $("stoerung").hidden = !(!istApotheke() && !(KS && KS.istTankstelle()) && K.stoerungAktiv(zustand, ast().ags, "trinkwasser", K.zeitBerlin()));
   }
 
   function netz() {   // sichtbarer Sendestatus: offline / noch nicht gesendet (mit Knopf) / pausiert; verborgen, wenn alles gesendet ist
@@ -978,21 +978,32 @@
     var apo = istApotheke();
     document.querySelectorAll("#s-start [data-nur]").forEach(function (b) { b.hidden = (b.dataset.nur === "apotheke") !== apo; });
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
+    kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = KS.KARTENWORT + " erfassen"; }
     else if (kt) kt.textContent = "Lebensmittelkarte (Papier) erfassen";
   }
+
+  /* Startkachel der Karte: an der Tankstelle „Zusatzkarte Kraft- und Brennstoffe“, sonst „Lebensmittelkarte“ */
+  function kachelWort(tank) {
+    var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
+    for (var i = 0; i < kb.childNodes.length; i++) { var n = kb.childNodes[i];
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? "Zusatzkarte Kraft- und Brennstoffe" : "Lebensmittelkarte"; return; } }
+  }
+  function tankJetzt() { return !!(KS && KS.istTankstelle()); }
+  function nichtGefunden() { return tankJetzt() ? [KS.KARTENWORT + " nicht gefunden."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
 
   /* ---------- Gutschein / Lebensmittelkarte erfassen ---------- */
   function scanStarten(modus) {
     vorgang = { modus: modus, gutschein_id: null, karte: null, person_id: null, mengen: {} };
     var karte = modus === "karte";
-    $("scan-titel").textContent = karte ? "Lebensmittelkarte" : "Gutschein einlösen";
-    $("scan-anleitung").textContent = karte ? "Strichcode der Lebensmittelkarte scannen oder die Kartennummer unten auf der Karte eintippen." : "Code in der App der Kundin oder des Kunden scannen oder Gutscheinnummer eintippen.";
+    $("scan-titel").textContent = karte ? kartenWortScan() : "Gutschein einlösen";
+    $("scan-anleitung").textContent = karte ? "Strichcode der " + kartenWortScan() + " scannen oder die Kartennummer unten auf der Karte eintippen." : "Code in der App der Kundin oder des Kunden scannen oder Gutscheinnummer eintippen.";
     $("scan-label").textContent = karte ? "Kartennummer" : "Gutscheinnummer";
     $("scan-eingabe").value = ""; meldung("scan-meldung", null);
     geh("scan");
   }
 
+  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : "Lebensmittelkarte"; }
   function istKartenEingabe(s) {
     var k = String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
     return /^FAPK\d{14,16}$/.test(k) || /^\d{16}$/.test(k);
@@ -1000,8 +1011,8 @@
   /* Laufenden Vorgang auf „Lebensmittelkarte“ umstellen, ohne die Eingabe zu verlieren */
   function aufKarteUmstellen() {
     vorgang.modus = "karte";
-    $("scan-titel").textContent = "Lebensmittelkarte";
-    $("scan-anleitung").textContent = "Strichcode der Lebensmittelkarte scannen oder die Kartennummer unten auf der Karte eintippen.";
+    $("scan-titel").textContent = kartenWortScan();
+    $("scan-anleitung").textContent = "Strichcode der " + kartenWortScan() + " scannen oder die Kartennummer unten auf der Karte eintippen.";
     $("scan-label").textContent = "Kartennummer";
   }
   function gueltigJetzt(g) { var z = zeitraum(g), t = Date.now(); return z && z.von.getTime() <= t && t <= z.bis.getTime(); }
@@ -1041,7 +1052,7 @@
       if (t.length === 1) return { id: t[0], karte: gs[t[0]].papierkarte_id };
       if (t.length > 1) return { m: M.karteMehrdeutig };
     }
-    return { m: M.karteNichtGefunden };
+    return { m: nichtGefunden() };
   }
 
   function verarbeiteScan(code) {
@@ -1086,6 +1097,7 @@
   /* ---------- Wer holt ab? ---------- */
   function zeigePersonen() {
     var g = zustand.gutscheine[vorgang.gutschein_id], z = zeitraum(g), ms = mitglieder(g.haushalt_id);
+    var pz = document.querySelector('#s-person [data-geh="scan-zurueck"]'); if (pz) pz.innerHTML = tankJetzt() ? "&#8592; Andere Karte" : "&#8592; Anderer Gutschein";
     $("person-info").innerHTML = "<strong>" + esc(haushaltName(g.haushalt_id)) + "</strong><span>" + esc(gutscheinWort(g) + (z ? " · gültig bis " + datum(z.bis) : "") + (istDemoGutschein(g.gutschein_id) ? " · Demonstrationskarte, Einlösung nur auf diesem Gerät" : "")) + "</span>";
     var box = $("person-liste"); box.innerHTML = ""; meldung("person-meldung", null);
     if (!ms.length) { meldung("person-meldung", M.keinMitglied); return; }
@@ -1131,7 +1143,12 @@
     var g = zustand.gutscheine[vorgang.gutschein_id];
     $("korb-info").innerHTML = "<strong>" + esc(personName(vorgang.person_id, vorgang.person_nr)) + "</strong><span>" + esc(haushaltName(g.haushalt_id) + " · " + gutscheinWort(g)) + "</span>";
     var ul = $("korb-liste"); ul.innerHTML = ""; meldung("korb-meldung", null);
-    var zeilen = korbZeilen(), irgendwas = false;
+    var zeilen = korbZeilen(), irgendwas = false, kraftKorb = !!(KS && KS.istKraftGutschein(g));
+    if (kraftKorb) {
+      var kf = document.createElement("li"); kf.className = "kraft-frei";
+      kf.textContent = "Benzin oder Diesel, zusammen noch frei: " + menge(KS.rest(), "L");
+      ul.appendChild(kf);
+    }
     zeilen.forEach(function (z) {
       var a = z.artikel, li = document.createElement("li"), m = vorgang.mengen[a.artikel_id] || 0;
       li.className = "posten" + (z.grund ? " gesperrt" : "");
@@ -1141,7 +1158,7 @@
       } else {
         irgendwas = true;
         var begrenzt = z.bestand !== null && z.rest !== null && z.bestand < z.rest - 0.0005;
-        li.innerHTML = "<div class='p-name'><strong>" + esc(a.bezeichnung_de) + "</strong><span>frei: " + esc(menge(z.frei, a.einheit)) + (begrenzt ? " (mehr nicht vorrätig)" : "") + "</span></div>" +
+        li.innerHTML = "<div class='p-name'><strong>" + esc(a.bezeichnung_de) + "</strong><span>" + (kraftKorb ? (begrenzt ? "nur " + esc(menge(z.frei, a.einheit)) + " vorrätig" : "") : "frei: " + esc(menge(z.frei, a.einheit)) + (begrenzt ? " (mehr nicht vorrätig)" : "")) + "</span></div>" +
           "<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='weniger " + esc(a.bezeichnung_de) + "'>&minus;</button>" +
           "<input type='number' inputmode='decimal' min='0' step='any' value='" + (m || "") + "' placeholder='0' aria-label='Menge " + esc(a.bezeichnung_de) + " in " + esc(einheit(a.einheit)) + "'>" +
           "<button type='button' data-d='1' aria-label='mehr " + esc(a.bezeichnung_de) + "'>+</button></div><span class='p-einheit'>" + esc(einheit(a.einheit)) + "</span>" +
@@ -1150,13 +1167,14 @@
         var setze = function (v) {
           v = Math.max(0, Math.round(v * 1000) / 1000);
           if (v > z.frei + 0.0005) { v = z.frei; meldung("korb-meldung", ["Höchstens " + menge(z.frei, a.einheit) + " " + a.bezeichnung_de + " möglich.", "Mehr ist für diesen Haushalt diese Woche nicht frei oder nicht vorrätig."], "hinweis"); }
+          var vorherMenge = vorgang.mengen[a.artikel_id] || 0;
           vorgang.mengen[a.artikel_id] = v;
           if (KS && KS.istKraftGutschein(g)) {
             var summe = KS.pruefeSumme(vorgang.mengen), freiGesamt = KS.rest();
             if (summe > freiGesamt + 0.0005) {
               v = Math.max(0, runde3(v - (summe - freiGesamt))); vorgang.mengen[a.artikel_id] = v;
               meldung("korb-meldung", ["Höchstens " + menge(freiGesamt, "L") + " Benzin oder Diesel diese Woche.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche."], "hinweis");
-            }
+            } else if (v !== vorherMenge && /Benzin oder Diesel diese Woche/.test($("korb-meldung").textContent || "")) meldung("korb-meldung", null);   // Summe passt wieder: Hinweis löschen
           }
           inp.value = v ? String(v) : ""; korbKnopf();
         };
@@ -1270,7 +1288,7 @@
     var a = art(korrektur.artikel_id), roh = $("korr-menge").value, m = zahlEin(roh), notiz = $("korr-notiz").value.trim();
     if (roh === "" || m < 0) return meldung("korr-meldung", ["Bitte die Menge eintragen.", "Auch 0 ist möglich, wenn nichts mehr da ist."]);
     if (korrektur.grund === null) return meldung("korr-meldung", M.grundFehlt);
-    var g = KORREKTUR_GRUENDE[korrektur.grund];
+    var g = korrekturGruende()[korrektur.grund];
     if (g.anlass === "sonstige" && notiz.length < 3) return meldung("korr-meldung", M.sonstigesNotiz);
     var vor = KS.bestandMenge(a.artikel_id);
     KS.bewegung(a.artikel_id, m - vor, "bestandskorrektur", g.text + (notiz ? ": " + notiz : ""), m);
@@ -1426,6 +1444,12 @@
     });
   }
 
+  /* An der Tankstelle statt „Bruch oder Verderb“: „Verlust oder Leckage“ (Benzin, Diesel) */
+  function korrekturGruende() {
+    if (!tankJetzt()) return KORREKTUR_GRUENDE;
+    return KORREKTUR_GRUENDE.map(function (g) { return g.text === "Bruch oder Verderb" ? { anlass: g.anlass, text: "Verlust oder Leckage" } : g; });
+  }
+
   function korrekturStarten(artikelId, start) {
     korrektur = { artikel_id: artikelId, start: start, grund: null };
     var a = art(artikelId), b = bestand(artikelId);
@@ -1435,7 +1459,7 @@
     $("korr-menge").value = b ? String(b.menge) : ""; $("korr-menge").step = String(SCHRITT[a.einheit] || 1);
     $("korr-notiz").value = ""; meldung("korr-meldung", null); meldung("bestand-meldung", null);
     var fs = $("korr-gruende"); fs.innerHTML = "<legend>Grund</legend>"; fs.hidden = start;
-    if (!start) KORREKTUR_GRUENDE.forEach(function (g, i) {
+    if (!start) korrekturGruende().forEach(function (g, i) {
       var b2 = document.createElement("button"); b2.type = "button"; b2.className = "grund"; b2.textContent = g.text; b2.setAttribute("aria-pressed", "false");
       b2.addEventListener("click", function () { korrektur.grund = i; fs.querySelectorAll(".grund").forEach(function (x) { x.setAttribute("aria-pressed", x === b2 ? "true" : "false"); }); });
       fs.appendChild(b2);
@@ -1709,7 +1733,7 @@
     $("k-einstellungen").addEventListener("click", function () { geh("einstellungen"); });
     $("schicht-start").addEventListener("click", schichtBeginnen);
     $("f-scan").addEventListener("submit", function (e) { e.preventDefault(); verarbeiteScan($("scan-eingabe").value); });
-    $("person-fremd").addEventListener("click", function () { meldung("person-meldung", M.nichtImHaushalt); });
+    $("person-fremd").addEventListener("click", function () { meldung("person-meldung", tankJetzt() ? [M.nichtImHaushalt[0], M.nichtImHaushalt[1].replace("einen eigenen Gutschein", "eine eigene Karte")] : M.nichtImHaushalt); });
     $("korb-buchen").addEventListener("click", korbBuchen);
     $("f-rezept").addEventListener("submit", function (e) { e.preventDefault(); rezeptPruefen($("rezept-eingabe").value); });
     $("rezept-buchen").addEventListener("click", rezeptBuchen);
