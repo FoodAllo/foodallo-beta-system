@@ -49,14 +49,14 @@ async function lauf(br, bt, opts) {
   // 1 Auswahl der Ausgabestellen
   { const { c, p, errs } = await neu(b); await p.goto(APP, { waitUntil: 'networkidle' }); await p.waitForSelector('#ast-liste button');
     const liste = (await p.$$eval('#ast-liste button', x => x.map(e => e.innerText.replace(/\s+/g, ' ')))).join(' | ');
-    ok(T('1 Total-Tankstelle Musterstadt zur Auswahl (Tankstelle, Musterstraße 12)'), /Total-Tankstelle Tankstelle · Musterstraße 12, 12345 Musterstadt/.test(liste), liste);
+    ok(T('1 Total-Tankstelle Musterstadt zur Auswahl (Tankstelle, Musterstraße 12)'), /Total-Tankstelle Musterstadt Tankstelle · Musterstraße 12, 12345 Musterstadt/.test(liste), liste);
     ok(T('1 Tante Enso Kohren-Sahlis, Lebensmittelgeschäft Fischer, Kohrener Land-Apotheke nicht mehr zur Auswahl'), !/Tante Enso|Fischer|Land-Apotheke/.test(liste), liste);
     ok(T('1 übrige Stellen unverändert (Edeka, Lidl, Netto, Norma, beide Apotheken)'), ['Edeka', 'Lidl', 'Netto', 'Norma', 'Am Markt', 'Sonnen-Apotheke'].every(n => liste.includes(n)) && liste.split('|').length === 7, liste);
     ok(T('1 keine Seitenfehler'), errs.length === 0, errs.join('|')); await c.close(); }
 
   // 2 Ausgabe an der Tankstelle: 30 l Benzin + 30 l Diesel -> Diesel auf 20 l gekürzt, zusammen 50 l
   { const { c, p, errs } = await neu(b); await schicht(p, 'Total');
-    ok(T('2 Kopfzeile Total-Tankstelle'), /Total-Tankstelle/.test(await p.textContent('#k-name')));
+    ok(T('2 Kopfzeile Total-Tankstelle Musterstadt'), (await p.textContent('#k-name')).trim() === 'Total-Tankstelle Musterstadt', await p.textContent('#k-name'));
     await p.click('#s-start [data-geh="bestand"]'); const bs = nl(await p.innerText('#bestand-liste'));
     ok(T('2 Bestand Tankstelle: Benzin 600 Liter, Diesel 1.800 Liter (wie Desktop), keine Lebensmittel'), /Benzin.*600 Liter/.test(bs) && /Diesel.*1\.800 Liter/.test(bs) && !/Weizenmehl|Reis/.test(bs), bs);
     await start(p);
@@ -100,7 +100,7 @@ async function lauf(br, bt, opts) {
     else { await p.click('#s-start [data-geh="rezept"]').catch(() => {}); }
     const m = nl(await p.innerText('#scan-meldung').catch(() => ''));
     if (ast === 'Edeka') {
-      ok(T('5 ' + ast + ': Zusatzkarte Kraft- und Brennstoffe abgelehnt mit Hinweis auf die Total-Tankstelle'), /nur an der Total-Tankstelle/.test(m) && /Total-Tankstelle Musterstadt/.test(m) && !(await sichtbar(p)).includes('s-person'), m);
+      ok(T('5 ' + ast + ': Zusatzkarte Kraft- und Brennstoffe abgelehnt mit Hinweis auf die Total-Tankstelle'), /nur an der Total-Tankstelle Musterstadt/.test(m) && /Total-Tankstelle Musterstadt/.test(m) && !(await sichtbar(p)).includes('s-person'), m);
       await p.fill('#scan-eingabe', BECKER); await p.press('#scan-eingabe', 'Enter'); await p.waitForTimeout(400);
       ok(T('5 ' + ast + ': Lebensmittelkarte Becker weiterhin einlösbar'), (await sichtbar(p)).includes('s-person'), JSON.stringify(await sichtbar(p)));
     }

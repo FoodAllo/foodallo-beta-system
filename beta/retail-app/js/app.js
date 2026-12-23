@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v44";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v45";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -1027,9 +1027,9 @@
     meldung("scan-meldung", null);
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
     if (KS && KS.istKraftGutschein(g) && !KS.istTankstelle())
-      return meldung("scan-meldung", [KS.KARTENWORT + " nur an der Total-Tankstelle", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."]);
+      return meldung("scan-meldung", [KS.KARTENWORT + " nur an der Total-Tankstelle Musterstadt", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."]);
     if (KS && KS.istTankstelle() && !KS.istKraftGutschein(g))
-      return meldung("scan-meldung", ["An der Total-Tankstelle nur die " + KS.KARTENWORT, "Lebensmittelkarten und Gutscheine für Lebensmittel werden hier nicht eingelöst."]);
+      return meldung("scan-meldung", ["An der Total-Tankstelle Musterstadt nur die " + KS.KARTENWORT, "Lebensmittelkarten und Gutscheine für Lebensmittel werden hier nicht eingelöst."]);
     if (KS && KS.istKraftGutschein(g) && KS.rest() <= 0.0005)
       return meldung("scan-meldung", [KS.KARTENWORT + " diese Woche bereits vollständig eingelöst.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche. Die nächste Woche beginnt am Montag."]);
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);

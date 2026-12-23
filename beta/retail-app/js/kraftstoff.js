@@ -21,7 +21,7 @@
   var A = null;
   var ENTFALLEN = ["FA-R-14729140-0005", "FA-R-14729140-0006", "FA-R-14729140-0009"];
   var TANK = "FA-R-14729140-0029";
-  var TANKSTELLE = { ausgabestelle_id: TANK, ags: "14729140", name: "Total-Tankstelle", typ: "fuel", abgabekanal: "tankstelle", aktiv: true, rolle: "kern",
+  var TANKSTELLE = { ausgabestelle_id: TANK, ags: "14729140", name: "Total-Tankstelle Musterstadt", typ: "fuel", abgabekanal: "tankstelle", aktiv: true, rolle: "kern",
     adresse: { strasse: "Musterstraße", hausnummer: "12", plz: "12345", ort: "Musterstadt" } };
   var KRAFT_ARTIKEL = [
     { artikel_id: "benzin", bezeichnung_de: "Benzin", einheit: "L", gruppe: "kraftstoff", abgabekanal: "tankstelle", rezeptpflicht: false },
@@ -164,7 +164,7 @@
   function buchen(mengen, vorgang) {
     var ids = Object.keys(mengen).filter(function (k) { return mengen[k] > 0 && istKraftArtikel(k); });
     if (!ids.length) return { ok: false, m: ["Keine Menge gewählt.", "Bitte Menge eintragen."] };
-    if (!istTankstelle()) return { ok: false, m: [KARTENWORT + " nur an der Total-Tankstelle", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."] };
+    if (!istTankstelle()) return { ok: false, m: [KARTENWORT + " nur an der Total-Tankstelle Musterstadt", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."] };
     var summe = pruefeSumme(mengen), frei = rest();
     if (summe > frei + 0.0005) return { ok: false, gekuerzt: true, m: ["Höchstens " + A.menge(frei, "L") + " Benzin oder Diesel diese Woche.", "Benzin und Diesel zählen zusammen: " + KARTE.limit + " Liter pro Woche. Bereits abgeholt: " + A.menge(verbraucht(), "L") + "."] };
     for (var i = 0; i < ids.length; i++) if (mengen[ids[i]] > bestandMenge(ids[i]) + 0.0005) return { ok: false, meldung: true };
