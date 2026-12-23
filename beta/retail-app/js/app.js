@@ -3,8 +3,13 @@
    Interne Kennungen (Gutschein-, Personen-, Buchungsnummern, Ereignisarten) bleiben intern und werden nie angezeigt. */
 (function () {
   "use strict";
-  var K = window.FAKern, R = window.FARetail;
-  var APP_VERSION = "v39";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var K = window.FAKern, R = window.FARetail, KS = window.FAKraftstoff || null;
+  if (KS) KS.init({
+    get schicht() { return schicht; }, get zustand() { return zustand; }, get srv() { return srv; }, get fremd() { return fremd; },
+    montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
+    serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
+  });
+  var APP_VERSION = "v44";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -37,7 +42,7 @@
   var EINHEIT = { kg: "kg", L: "Liter", rolle: "Rollen", IE: "Einheiten", pack: "Packungen" };
   var EINHEIT_1 = { rolle: "Rolle", pack: "Packung", IE: "Einheit" };
   var SCHRITT = { kg: 0.5, L: 0.5, rolle: 1, IE: 100, pack: 1 };
-  var TYP = { supermarket: "Supermarkt", convenience: "Lebensmittelgeschäft", pharmacy: "Apotheke" };
+  var TYP = { supermarket: "Supermarkt", convenience: "Lebensmittelgeschäft", pharmacy: "Apotheke", fuel: "Tankstelle" };
   var WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   var KORREKTUR_GRUENDE = [
     { anlass: "inventur", text: "Inventur – nachgezählt" },
@@ -126,6 +131,7 @@
   function zahl(x) { return Number(x).toLocaleString("de-DE", { maximumFractionDigits: 3 }); }
   function einheit(e, n) { return (n === 1 && EINHEIT_1[e]) || EINHEIT[e] || ""; }
   function menge(x, e) { return zahl(x) + " " + einheit(e, Number(x)); }
+  function runde3(x) { return Math.round(x * 1000) / 1000; }
   function zahlEin(v) { var n = parseFloat(String(v || "").replace(",", ".")); return isFinite(n) ? n : 0; }
   function datum(d) { return WOCHENTAG[d.getDay()] + ", " + ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "."; }
   function uhrzeit(z) { var d = new Date(z); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
@@ -140,10 +146,10 @@
   function passt(a) { var s = ast(); return a.abgabekanal === "beide" || a.abgabekanal === s.abgabekanal; }
   function adresse(a) { return K.formatiereOrt(a); }
   function stellenName(a) { return K.anzeigeNameEindeutig(a, (stamm && stamm.ausgabestellen) || []); }
-  function bestand(artikelId) { return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
+  function bestand(artikelId) { if (KS && KS.istTankstelle() && KS.istKraftArtikel(artikelId)) return KS.bestand(artikelId); return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
-  function gutscheinWort(g) { return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Lebensmittelkarte Trinkwasser" : "Lebensmittelkarte") : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
+  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Lebensmittelkarte Trinkwasser" : "Lebensmittelkarte") : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
 
   function meldung(id, m, artTxt) {
     var el = $(id);
@@ -294,6 +300,7 @@
     var z = { bestaetigt: {}, abgelehnt: {} }; if (istGen(neueGen)) z.generation = neueGen;
     try { localStorage.removeItem(ABGLEICH_SPEICHER); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH); } catch (e) { /* ohne Speicher */ }
     srvSpeichern(z);
+    if (KS) KS.zuruecksetzen();
     ereignisse = []; gescanntJeBuchung = {}; fremd.fehlerZeit = 0; fremd.pause = 0; fremd.laeuft = null; fremd.statusPruefung = 0;
     fremdZuruecksetzen();
     vorgang = null; rezeptVorgang = null; wePositionen = []; weArtikel = null; korrektur = null; stornoBuchung = null;
@@ -751,6 +758,7 @@
     ereignisse.forEach(function (e) { if (istKorrektur(e)) return; ids[e.ereignis_id] = true; (e.typ === "STOCK_ADJUSTED" ? basis : rest).push(e); });
     zustand = K.nachspielen(stamm, seedGutscheine, personenSeed, laufzeitEreignisse.concat(basis, rest), { v12: true }).zustand;
     fremdAnwenden(zustand); bestandUeberlagern(zustand, ids);
+    if (KS) KS.nachNeuBerechnen();
   }
 
   /* ---------- Lebensmittelkarten der Desktopversion (Laufzeitzuordnung, nur im Speicher) ----------
@@ -787,6 +795,7 @@
   }
   /* Gutschein der laufenden Woche zu einer Desktop-Karte */
   function zielGutschein(e) {
+    if (e.art === "kraftstoff") return KS && zustand.gutscheine[KS.gsId()] ? KS.gsId() : null;
     if (e.art === "stoerung") return e.gutschein_id && zustand.gutscheine[e.gutschein_id] ? e.gutschein_id : null;
     var gs = zustand.gutscheine, t = Object.keys(gs).filter(function (k) {
       var g = gs[k]; return g.haushalt_id === e.haushalt_id && K.gutscheinAnlass(g) === "regulaer" && g.status !== "storniert" && gueltigJetzt(g);
@@ -898,7 +907,7 @@
 
   /* ---------- Schichtbeginn ---------- */
   function zeigeSchicht() {
-    var aktive = stamm.ausgabestellen.filter(function (a) { return a.aktiv !== false && (a.rolle === "kern" || a.rolle === "kern_insulin"); });
+    var aktive = stamm.ausgabestellen.filter(KS ? KS.waehlbar : function (a) { return a.aktiv !== false && (a.rolle === "kern" || a.rolle === "kern_insulin"); });
     var box = $("ast-liste"); box.innerHTML = "";
     aktive.forEach(function (a) {
       var b = document.createElement("button");
@@ -929,6 +938,9 @@
     kopf();
     var apo = istApotheke();
     document.querySelectorAll("#s-start [data-nur]").forEach(function (b) { b.hidden = (b.dataset.nur === "apotheke") !== apo; });
+    var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
+    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = KS.KARTENWORT + " erfassen"; }
+    else if (kt) kt.textContent = "Lebensmittelkarte (Papier) erfassen";
   }
 
   /* ---------- Gutschein / Lebensmittelkarte erfassen ---------- */
@@ -1014,6 +1026,12 @@
   function scanWeiter(r) {
     meldung("scan-meldung", null);
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
+    if (KS && KS.istKraftGutschein(g) && !KS.istTankstelle())
+      return meldung("scan-meldung", [KS.KARTENWORT + " nur an der Total-Tankstelle", "Diese Karte kann nur an der Total-Tankstelle Musterstadt eingelöst werden. Hier ist keine Ausgabe möglich."]);
+    if (KS && KS.istTankstelle() && !KS.istKraftGutschein(g))
+      return meldung("scan-meldung", ["An der Total-Tankstelle nur die " + KS.KARTENWORT, "Lebensmittelkarten und Gutscheine für Lebensmittel werden hier nicht eingelöst."]);
+    if (KS && KS.istKraftGutschein(g) && KS.rest() <= 0.0005)
+      return meldung("scan-meldung", [KS.KARTENWORT + " diese Woche bereits vollständig eingelöst.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche. Die nächste Woche beginnt am Montag."]);
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);
     if (istZusatz(g) && K.stoerungsgutscheinVerfallen(zustand, g, K.zeitBerlin())) return meldung("scan-meldung", M.zusatzVerfallen);
     if (g.status === "abgelaufen" || zustand.perioden_geschlossen[g.periode_id] || (z && jetzt > z.bis.getTime()))
@@ -1048,6 +1066,7 @@
 
   /* ---------- Ausgabe zusammenstellen ---------- */
   function korbZeilen() {
+    if (KS && vorgang && KS.istKraftGutschein(zustand.gutscheine[vorgang.gutschein_id])) return KS.korbZeilen();
     var g = zustand.gutscheine[vorgang.gutschein_id], jetzt = K.zeitBerlin();
     return g.positionen.filter(function (p) { return art(p.artikel_id) && passt(art(p.artikel_id)); }).map(function (p) {
       var a = art(p.artikel_id), f;
@@ -1092,7 +1111,15 @@
         var setze = function (v) {
           v = Math.max(0, Math.round(v * 1000) / 1000);
           if (v > z.frei + 0.0005) { v = z.frei; meldung("korb-meldung", ["Höchstens " + menge(z.frei, a.einheit) + " " + a.bezeichnung_de + " möglich.", "Mehr ist für diesen Haushalt diese Woche nicht frei oder nicht vorrätig."], "hinweis"); }
-          vorgang.mengen[a.artikel_id] = v; inp.value = v ? String(v) : ""; korbKnopf();
+          vorgang.mengen[a.artikel_id] = v;
+          if (KS && KS.istKraftGutschein(g)) {
+            var summe = KS.pruefeSumme(vorgang.mengen), freiGesamt = KS.rest();
+            if (summe > freiGesamt + 0.0005) {
+              v = Math.max(0, runde3(v - (summe - freiGesamt))); vorgang.mengen[a.artikel_id] = v;
+              meldung("korb-meldung", ["Höchstens " + menge(freiGesamt, "L") + " Benzin oder Diesel diese Woche.", "Benzin und Diesel zählen zusammen: 50 Liter pro Woche."], "hinweis");
+            }
+          }
+          inp.value = v ? String(v) : ""; korbKnopf();
         };
         li.querySelectorAll("[data-d]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -1129,6 +1156,7 @@
     vorEinloesung(true).then(weiter, weiter);
   }
   function korbBuchenJetzt() {
+    if (KS && vorgang && KS.istKraftGutschein(zustand.gutscheine[vorgang.gutschein_id])) return kraftBuchenJetzt();
     var ids = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; });
     if (!ids.length) return meldung("korb-meldung", M.nichtsGewaehlt);
     // Zwischenzeitlich auf einem anderen Gerät eingelöst: Mengen auf den aktuellen Rest kürzen und neu prüfen lassen, nicht still weniger buchen
@@ -1170,6 +1198,45 @@
       hinweis: istDemoGutschein(gn.gutschein_id) ? "Demonstrationskarte: Die Einlösung ist nur auf diesem Gerät gespeichert." : (karte ? "Bitte die ausgegebenen Mengen auf der Lebensmittelkarte abzeichnen." : null),
       weiter: ["Nächste Kundin / nächster Kunde", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
+  }
+
+  /* ---------- Kraftstoff (Total-Tankstelle, Zusatzkarte Kraft- und Brennstoffe) ---------- */
+  function kraftBuchenJetzt() {
+    var r = KS.buchen(vorgang.mengen, vorgang);
+    if (!r.ok) { if (r.gekuerzt) zeigeKorb(); return meldung("korb-meldung", r.m || ["Nicht genug Bestand.", "Bitte Menge prüfen."]); }
+    var frei = KS.rest(), karte = vorgang.modus === "karte";
+    zeigeBeleg({
+      titel: "Ausgabe gebucht", zeit: r.zeit, posten: r.posten,
+      zeilen: [["Abgeholt von", personName(vorgang.person_id, vorgang.person_nr)], ["Haushalt", haushaltName(KS.KARTE.haushalt_id).replace(/^Haushalt /, "")],
+        [KS.KARTENWORT, "Nr. " + kurzNr(KS.KARTE.papierkarte_id)], ["Beleg", belegNr(r.posten[0].buchung_id)]],
+      fuss: frei > 0.0005 ? "Diese Woche noch frei: " + menge(frei, "L") + " Benzin oder Diesel." : "Für diese Woche sind die 50 Liter Benzin oder Diesel abgeholt.",
+      hinweis: "Bitte die ausgegebene Menge auf der " + KS.KARTENWORT + " abzeichnen.",
+      weiter: ["Nächste Kundin / nächster Kunde", function () { scanStarten(karte ? "karte" : "gutschein"); }]
+    });
+  }
+  function kraftWeBuchen() {
+    var ls = $("we-lieferschein").value.trim(), lf = $("we-lieferant").value.trim();
+    if (!ls) { meldung("we-meldung", M.lieferschein); $("we-lieferschein").focus(); return; }
+    if (!wePositionen.length) return meldung("we-meldung", M.keinePosition);
+    var vorher = {}, hinweis = ("Lieferschein " + ls + (lf ? " · " + lf : "")).slice(0, 200), jetzt = null;
+    wePositionen.forEach(function (p) { vorher[p.artikel_id] = KS.bestandMenge(p.artikel_id); });
+    wePositionen.forEach(function (p) { jetzt = KS.bewegung(p.artikel_id, p.menge, "wareneingang", hinweis).zeit; });
+    var posten = wePositionen.map(function (p) { return { artikel_id: p.artikel_id, menge: p.menge, einheit: "L", plus: true }; });
+    var neu = wePositionen.map(function (p) { return art(p.artikel_id).bezeichnung_de + " " + menge(vorher[p.artikel_id], "L") + " → " + menge(KS.bestandMenge(p.artikel_id), "L"); });
+    wePositionen = []; weArtikel = null; $("we-lieferschein").value = ""; $("we-lieferant").value = ""; meldung("we-meldung", null);
+    zeigeBeleg({ titel: "Wareneingang gebucht", zeit: jetzt, posten: posten, zeilen: [["Lieferschein", ls]].concat(lf ? [["Lieferant", lf]] : []),
+      fuss: "Bestand jetzt: " + neu.join(", ") + ".", weiter: ["Weitere Lieferung erfassen", function () { geh("wareneingang"); }] });
+  }
+  function kraftKorrekturBuchen() {
+    var a = art(korrektur.artikel_id), roh = $("korr-menge").value, m = zahlEin(roh), notiz = $("korr-notiz").value.trim();
+    if (roh === "" || m < 0) return meldung("korr-meldung", ["Bitte die Menge eintragen.", "Auch 0 ist möglich, wenn nichts mehr da ist."]);
+    if (korrektur.grund === null) return meldung("korr-meldung", M.grundFehlt);
+    var g = KORREKTUR_GRUENDE[korrektur.grund];
+    if (g.anlass === "sonstige" && notiz.length < 3) return meldung("korr-meldung", M.sonstigesNotiz);
+    var vor = KS.bestandMenge(a.artikel_id);
+    KS.bewegung(a.artikel_id, m - vor, "bestandskorrektur", g.text + (notiz ? ": " + notiz : ""), m);
+    geh("bestand");
+    meldung("bestand-meldung", ["Bestand " + a.bezeichnung_de + " korrigiert: " + menge(vor, "L") + " → " + menge(m, "L") + ".", "Grund: " + g.text + "."], "ok");
   }
 
   /* ---------- Beleg ---------- */
@@ -1281,6 +1348,7 @@
   }
 
   function weBuchen() {
+    if (KS && KS.istTankstelle()) return kraftWeBuchen();
     var ls = $("we-lieferschein").value.trim(), lf = $("we-lieferant").value.trim();
     if (!ls) { meldung("we-meldung", M.lieferschein); $("we-lieferschein").focus(); return; }
     if (!wePositionen.length) return meldung("we-meldung", M.keinePosition);
@@ -1338,6 +1406,7 @@
   }
 
   function korrekturBuchen() {
+    if (KS && KS.istTankstelle()) return kraftKorrekturBuchen();
     var a = art(korrektur.artikel_id), roh = $("korr-menge").value, m = zahlEin(roh), notiz = $("korr-notiz").value.trim(), b = bestand(a.artikel_id);
     if (roh === "" || m < 0) return meldung("korr-meldung", ["Bitte die Menge eintragen.", "Auch 0 ist möglich, wenn nichts mehr da ist."]);
     if (!korrektur.start && korrektur.grund === null) return meldung("korr-meldung", M.grundFehlt);
@@ -1355,10 +1424,11 @@
   }
 
   /* ---------- Buchungen heute / Storno ---------- */
-  var JOURNAL_TEXT = { ausgabe: "Ausgabe (Gutschein)", karte: "Ausgabe (Lebensmittelkarte)", rezept: "Insulin auf Rezept", wareneingang: "Wareneingang", korrektur: "Bestandskorrektur", startbestand: "Startbestand" };
+  var JOURNAL_TEXT = { ausgabe: "Ausgabe (Gutschein)", karte: "Ausgabe (Lebensmittelkarte)", kraftstoff: "Ausgabe (Zusatzkarte Kraft- und Brennstoffe)", rezept: "Insulin auf Rezept", wareneingang: "Wareneingang", korrektur: "Bestandskorrektur", startbestand: "Startbestand" };
   function zeigeJournal() {
     var ul = $("journal-liste"); ul.innerHTML = "";
     var alle = R.journal(zustand, ereignisse, schicht.ast);
+    if (KS && KS.istTankstelle()) alle = KS.journal().sort(function (a, b) { return Date.parse(b.zeit) - Date.parse(a.zeit); });
     var liste = journalAlle ? alle.slice(0, 100) : alle.filter(function (e) { return heute(e.zeit); });
     $("journal-aelter").hidden = journalAlle || alle.length === liste.length;
     if (!liste.length) { ul.innerHTML = "<li class='leise'>Heute noch keine Buchungen.</li>"; return; }
@@ -1394,6 +1464,13 @@
 
   function stornoBuchen() {
     if (!stornoBuchung.grund) return meldung("storno-meldung", M.grundFehlt);
+    if (KS && KS.istTankstelle()) {
+      var rk = KS.stornieren(stornoBuchung.buchung_id, stornoBuchung.grund);
+      if (!rk.ok) return meldung("storno-meldung", [rk.fehler]);
+      var wasK = stornoBuchung.was; geh("journal");
+      meldung("journal-meldung", ["Storniert: " + wasK + ".", "Die Menge ist wieder frei und zurück im Bestand. Ware von der Kundin bzw. dem Kunden zurücknehmen."], "ok");
+      return;
+    }
     var r = R.erzeugeStorno(zustand, { buchung_id: stornoBuchung.buchung_id, begruendung: stornoBuchung.grund, ausgabestelle_id: schicht.ast });
     if (!r.ok) return meldung("storno-meldung", uebersetze(r.fehler));
     var u = uebernimmAlle(r.ereignisse);
@@ -1489,6 +1566,7 @@
   }
 
   function zuruecksetzen() {
+    if (KS) KS.zuruecksetzen();
     ereignisse = []; speichere(); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH);
     neuBerechnen();
     return startbestandSicherstellen();
@@ -1683,6 +1761,7 @@
       optional("daten/demo-rezeptnachweise.json"), j("daten/demo-personen.json"), optional(REGISTER_DATEI), optional(ZUORDNUNG_DATEI),
       optional(DEMO_DATEI), optionalText(LOG_DATEI), optionalText("daten/anfangsbestand.jsonl"), optional(KARTEN_DATEI), optional(MEIER_DATEI)]).then(function (x) {
       stamm = { ausgabestellen: x[0].ausgabestellen, artikel: x[1].artikel };
+      if (KS) KS.stammAnpassen(stamm);   // Total-Tankstelle dazu, drei entfallene Stellen nur aus der Auswahl (Speicher, Datei unverändert)
       seedGutscheine = inLaufendeWoche(x[2].gutscheine); schema = x[3]; testRezepte = (x[4] && x[4].nachweise) || []; personenSeed = x[5].personen;
       try { demo = baueDemo(x[8]); } catch (e) { demo = null; }
       if (demo) { seedGutscheine = seedGutscheine.concat([demo.gutschein]); personenSeed = personenSeed.concat(demo.personen); demoNamen = demo.namen; }
@@ -1691,6 +1770,7 @@
         fremdKarten = fk.karten; laufzeitEreignisse = fk.ereignisse; seedGutscheine = seedGutscheine.concat(fk.gutscheine);
         fk.gutscheine.forEach(function (g) { laufzeitGutscheine[g.gutschein_id] = true; });
       } catch (e) { fremdKarten = []; laufzeitEreignisse = []; }
+      if (KS) fremdKarten = fremdKarten.filter(function (e) { return e.papierkarte_id !== KS.KARTE.papierkarte_id; }).concat([KS.kartenEintrag()]);
       register = listeAus(x[6]).concat(listeAus(x[7])); zuordnung = listeAus(x[7]); namenNeu();
       // Gespeicherte Kopien gemeinsamer Demo-Ereignisse (gleiche ereignis_id) durch die Fassung der laufenden Woche ersetzen
       var gemeinsam = {};
@@ -1702,7 +1782,7 @@
       serverAktivSetzen(); fremdLaden(); neuBerechnen();
       verdrahte(); netz(); serverStart();
       schicht = ladeJson(SCHICHT, null);
-      if (schicht && !zustand.ausgabestellen[schicht.ast]) schicht = null;
+      if (schicht && (KS ? !KS.schichtGueltig(schicht) : !zustand.ausgabestellen[schicht.ast])) { schicht = null; try { localStorage.removeItem(SCHICHT); } catch (e) {} }
       return startbestandSicherstellen().then(function () { return abgleichen(true); }).then(function () {
         if (schicht) { kopf(); geh("start", true); } else { zeigeSchicht(); geh("schicht", true); }
       });
