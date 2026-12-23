@@ -210,7 +210,16 @@
     "FA-HH-14729140-000123": { weg: "online_ausweis", antrag_zeit: W.zeit("2026-11-16T18:05:00+01:00"), pruef_zeit: W.zeit("2026-11-16T18:07:00+01:00") },
     "FA-HH-14729140-000124": { weg: "schalter_erfassung" }
   };
-  var PRUEFWEG_DE = { schalter: "Prüfung am Schalter", online_ausweis: "Online-Ausweis", schalter_erfassung: "Erfassung am Schalter" };
+  var PRUEFWEG_DE = { schalter: "Melderegister-Abgleich (ohne eID)", online_ausweis: "Online-Ausweis (eID)", schalter_erfassung: "Erfassung am Schalter" };
+  /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
+  function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
+  function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
+  function zustellungVon(pid) { var a = antrag(pid); return (a && ((a.person && a.person.zustellung) || a.zustellung)) || ""; }
+  function nutzungText(pid, hh) {
+    var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
+    if (k !== "papier") return "FoodAllo-App";
+    return "Gedruckte Lebensmittelkarte" + (z === "post" ? " (Zustellung per Post)" : z === "abholung" ? " (Abholung in der Kommune)" : "");
+  }
   function pruefweg(pid) { var e = PERS[pid]; var w = e && PRUEFWEG[e.haushalt_id]; return w ? w.weg : (e && e.kanal === "papier" ? "schalter_erfassung" : "schalter"); }
   function logIdentitaet(pid) { return log().some(function (ev) { return ev.typ === "IDENTITY_VERIFIED" && ev.payload && ev.payload.person_id === pid; }); }
   function schalterLokal() { return lesen(SPEICHER.schalter, []); }
@@ -293,7 +302,13 @@
     }
     if (e.rolle_im_haushalt === "Haushaltsvorstand") {
       if (a && a.weg === "schalter") z.push({ pruef: "Personalausweis", erg: a.ausweis ? "ok" : "offen", text: a.ausweis ? "am Schalter vorgelegt und geprüft (Nr. " + (e.ausweisnummer || "—") + ")" : "nicht vorgelegt" });
-      else if (pruefweg(e.person_id) === "schalter") z.push({ pruef: "Personalausweis", erg: "offen", text: (e.ausweisnummer ? "Nr. " + e.ausweisnummer + " im Register" : "keine Nummer im Register") + ", Vorlage am Schalter erforderlich" });
+      else if (pruefweg(e.person_id) === "schalter") {
+        var angabe = String((a && a.person && a.person.personalausweisnummer) || e.ausweisnummer || "").trim();
+        if (!e.ausweisnummer) z.push({ pruef: "Personalausweis", erg: "offen", text: "keine Nummer im Melderegister" + (angabe ? ", Angabe im Antrag: Nr. " + angabe : "") });
+        else if (!angabe) z.push({ pruef: "Personalausweis", erg: "offen", text: "keine Ausweisnummer im Antrag angegeben" });
+        else if (angabe.toUpperCase() === String(e.ausweisnummer).toUpperCase()) z.push({ pruef: "Personalausweis", erg: "ok", text: "Nr. " + angabe + " stimmt mit Melderegister überein" + (e.online_ausweis ? ", Online-Ausweisfunktion aktiviert" : "") });
+        else z.push({ pruef: "Personalausweis", erg: "nein", text: "Angabe Nr. " + angabe + " weicht vom Melderegister ab (Nr. " + e.ausweisnummer + ")" });
+      }
       else z.push({ pruef: "Personalausweis", erg: e.ausweisnummer ? "ok" : "offen", text: (e.ausweisnummer ? "Nr. " + e.ausweisnummer + " im Register" : "keine Nummer im Register") + (e.online_ausweis ? ", Online-Ausweisfunktion aktiviert" : "") });
     } else {
       z.push({ pruef: "Zugehörigkeit zum Haushalt", erg: "ok", text: (e.rolle_im_haushalt || "Haushaltsangehörige Person") + (e.ergaenzt ? " (Angabe ergänzt)" : "") });
@@ -330,14 +345,20 @@
     schreiben(SPEICHER.entscheidungen, l);
   }
   /* Erfassung am Schalter: PERSON_REGISTERED mit kanal=papier (Schreibrecht der Desktopversion erst ab Version 1.2) */
-  function erfasseAmSchalter(hid, pids, ausweis) {
+  function erfasseAmSchalter(hid, pids, ausweis, angaben) {
+    angaben = angaben || {};
     var hh = HH[hid], zeit = jetztBerlin();
     var evs = pids.map(function (pid) {
       var e = PERS[pid];
       return huelle("PERSON_REGISTERED", {
         kanal: "papier",
-        person: { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: "papier",
-          verifikation: verifikation("offen", zeit), anzeigename_demo: "Person " + nummer(pid) },
+        person: (function () {
+          var p = { person_id: pid, haushalt_id: hid, ags_wohnsitz: hh.ags, altersgruppe: e.altersgruppe, flags: e.flags || [], kanal: angaben.kanal === "app" ? "app" : "papier",
+            verifikation: verifikation("offen", zeit), anzeigename_demo: "Person " + nummer(pid), zustaendige_kommune: "Stadt Musterstadt" };
+          if (angaben.zustellung) p.zustellung = angaben.zustellung;
+          if (angaben.mailadresse && pid === hh.vorstand) p.mailadresse = angaben.mailadresse;
+          return p;
+        })(),
         haushalt: { haushalt_id: hid, ags: hh.ags, groesse: hh.groesse, person_ids: hh.person_ids.slice() }
       }, zeit);
     });
@@ -734,7 +755,7 @@
     if (!liste.length) html += "<tr><td colspan='5'>Keine Vorgänge in dieser Auswahl.</td></tr>";
     liste.forEach(function (x) {
       var pid = x.p.person_id;
-      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
+      html += "<tr class='wahl" + (pid === state.person ? " aktiv" : "") + "' data-person='" + esc(pid) + "'><td>" + esc(vorgangsnummer(pid)) + "</td><td>" + esc(vollerName(x.p)) + ergaenztTag(x.p) + "</td><td>" + (x.a ? datum(x.a.zeit) : "—") + "</td><td>" + esc(pruefwegText(pid)) + "</td><td>" + statusPill(x.s.status) + "</td></tr>";
     });
     html += "</tbody></table></div><div class='karte' id='vorgang'>" + renderVorgang(state.person) + "</div></div>";
     host.innerHTML = html;
@@ -749,6 +770,17 @@
     bindVorgang();
   }
 
+  function nachweisText(pid, e) {
+    if (pruefwegCode(pid) === "online_ausweis") return "eID-Prüfung und Melderegister-Abgleich erfolgreich (direkte Freischaltung)";
+    if (zustellungVon(pid) === "abholung" || pruefweg(pid) === "schalter_erfassung") return "Ausweis am Schalter vorgelegt und mit Melderegister abgeglichen";
+    if (e && e.rolle_im_haushalt && e.rolle_im_haushalt !== "Haushaltsvorstand") return "Angaben mit dem Melderegister abgeglichen (Geburtsdatum und Anschrift stimmen überein)";
+    return "Angaben mit dem Melderegister abgeglichen (Ausweisnummer und Anschrift stimmen überein)";
+  }
+  function versandHinweis(pid) {
+    if (pruefwegCode(pid) === "online_ausweis") return "Nach Bestätigung wird der Zugang direkt digital freigeschaltet.";
+    if (zustellungVon(pid) === "abholung") return "Nach Bestätigung werden Lebensmittelkarte/PIN und Sicherheitscode bei Abholung gegen Vorlage des Ausweises ausgehändigt.";
+    return "Nach Bestätigung werden Lebensmittelkarte/PIN und Sicherheitscode getrennt versendet (zwei Briefe) bzw. bei Abholung gegen Ausweis ausgehändigt.";
+  }
   function renderVorgang(pid) {
     if (!pid) return "<p class='klein'>Kein Vorgang ausgewählt.</p>";
     var e = PERS[pid], hh = HH[e.haushalt_id], st = aktuellerStatus(pid), a = antrag(pid);
@@ -763,16 +795,15 @@
       "<dt>Eingang</dt><dd>" + (a ? datumZeit(a.zeit) + (a.weg === "app" ? " über die FoodAllo-App" : " am Schalter") : "noch nicht eingegangen") + "</dd>" +
       "<dt>Haushalt</dt><dd>" + esc(haushaltName(hh)) + ", " + hh.groesse + " Person" + (hh.groesse === 1 ? "" : "en") + "</dd>" +
       "<dt>Stellung im Haushalt</dt><dd>" + esc(e.rolle_im_haushalt || "—") + "</dd>" +
-      "<dt>Prüfweg</dt><dd>" + esc(PRUEFWEG_DE[pruefweg(pid)]) + "</dd>" +
-      "<dt>Bezugsweg</dt><dd>" + esc(KANAL_DE[hh.kanal] || "—") + "</dd>" +
+      "<dt>Zuständige Kommune</dt><dd>" + esc((a && a.person && a.person.zustaendige_kommune) || "Stadt Musterstadt") + "</dd>" +
+      (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
+      "<dt>Prüfweg</dt><dd>" + esc(pruefwegText(pid)) + "</dd>" +
+      "<dt>Nutzung / Bezugsweg</dt><dd>" + esc(nutzungText(pid, hh)) + "</dd>" +
       (a && a.person && (a.person.vorname || a.person.nachname) ? "<dt>Angabe Antragsteller</dt><dd>" + esc(((a.person.vorname || "") + " " + (a.person.nachname || "")).trim()) + "</dd>" : "") +
       (a && a.person && a.person.geburtsdatum ? "<dt>Geburtsdatum (Antrag)</dt><dd>" + datum(a.person.geburtsdatum) + "</dd>" : "") +
       (a && a.person && (a.person.plz || a.person.wohnort || a.person.strasse) ? "<dt>Anschrift (Antrag)</dt><dd>" + esc(adresseAntrag(a.person)) + "</dd>" : "") +
-      (a && a.person && a.person.personalausweisnummer ? "<dt>Personalausweis (Antrag)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
-      (a && a.person && a.person.zustaendige_kommune ? "<dt>Zuständige Kommune</dt><dd>" + esc(a.person.zustaendige_kommune) + "</dd>" : "") +
+      (a && a.person && a.person.personalausweisnummer ? "<dt>Personalausweisnummer (Antrag)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
       (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>Online-Ausweis (eID)</dt><dd>" + (a.person.eid_vorhanden ? "vorhanden" : "nicht vorhanden") + "</dd>" : "") +
-      (a && a.person && (a.person.zustellung || a.zustellung) ? "<dt>Zustellung</dt><dd>" + ((a.person.zustellung || a.zustellung) === "abholung" ? "Abholung in der Kommune" : "Zustellung per Post") + "</dd>" : "") +
-      (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
       "</dl></div></div>" +
       (a && a.angehoerige && a.angehoerige.length ? "<h3>Mitbeantragte Familienangehörige/Kinder</h3><table><thead><tr><th>Name</th><th>Vorname</th><th>Geburtsdatum</th><th>Personal-/Kinderausweisnummer</th><th>Anschrift</th><th>Altersgruppe</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {
         return "<tr><td>" + esc(m.nachname || "—") + "</td><td>" + esc(m.vorname || "—") + "</td><td>" + (m.geburtsdatum ? datum(m.geburtsdatum) : "—") + "</td><td>" + esc(m.ausweisnummer || "—") + "</td><td>" + esc(adresseAntrag(m) || "—") + "</td><td>" + esc(ALTER_DE[m.altersgruppe] || m.altersgruppe || "—") + "</td></tr>";
@@ -792,9 +823,10 @@
         : "<p>Der Antrag aus der FoodAllo-App liegt noch nicht vor. Die Prüfung ist nach Eingang möglich.</p>";
     } else if (st.status === "offen") {
       h += "<h3>Entscheidung</h3>";
-      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + (e.rolle_im_haushalt === "Haushaltsvorstand" ? "Personalausweis am Schalter vorgelegt und geprüft" : "Nachweis am Schalter vorgelegt (Personalausweis oder Geburtsurkunde)") + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
+      if (pruefweg(pid) === "schalter") h += "<p><label><input type='checkbox' id='nachweis-vorgelegt'> " + esc(nachweisText(pid, e)) + "</label></p><p class='klein' id='bestaetigen-fehler'></p>";
       h += "<div class='knoepfe'><button type='button' class='ok' id='btn-bestaetigen'>Identität bestätigen</button>" +
-        "<button type='button' class='krit' id='btn-ablehnen'>Ablehnen …</button></div>";
+        "<button type='button' class='krit' id='btn-ablehnen'>Ablehnen …</button></div>" +
+        "<p class='klein versand-hinweis'>" + esc(versandHinweis(pid)) + "</p>";
       if (state.ablehnen) {
         h += "<div class='ablehnung'><label for='grund'>Ablehnungsgrund</label><select id='grund'><option value=''>Bitte wählen</option>" +
           ["Kein Eintrag im Melderegister", "Angaben weichen vom Melderegister ab", "Kein Hauptwohnsitz in der Musterstadt", "Identität konnte nicht nachgewiesen werden", "Doppelter Antrag", "Sonstiger Grund"].map(function (g) { return "<option>" + esc(g) + "</option>"; }).join("") +
@@ -819,7 +851,7 @@
     if ($("btn-bestaetigen")) $("btn-bestaetigen").onclick = function () {
       var n = $("nachweis-vorgelegt");
       if (n && !n.checked) { $("bestaetigen-fehler").textContent = "Bitte die Vorlage des Nachweises bestätigen."; return; }
-      entscheide(pid, "bestaetigt", "", n ? "Nachweis am Schalter vorgelegt" : ""); state.ablehnen = false; render();
+      entscheide(pid, "bestaetigt", "", n ? nachweisText(pid, PERS[pid]) : ""); state.ablehnen = false; render();
     };
     if ($("btn-ablehnen")) $("btn-ablehnen").onclick = function () { state.ablehnen = true; render(); };
     if ($("btn-ablehnen-abbr")) $("btn-ablehnen-abbr").onclick = function () { state.ablehnen = false; render(); };
@@ -850,8 +882,16 @@
     if (hh) {
       var v = PERS[hh.vorstand];
       var erfasst = hh.person_ids.filter(function (pid) { return antrag(pid); });
-      html += "<h2>" + esc(haushaltName(hh)) + "</h2><dl class='daten'><dt>Haushaltsvorstand</dt><dd>" + esc(vollerName(v)) + ", geboren " + datum(v.geburtsdatum) + "</dd>" +
-        "<dt>Anschrift</dt><dd>" + esc(anschrift(v)) + "</dd><dt>Personalausweis laut Register</dt><dd>" + (v.ausweisnummer ? "Nr. " + esc(v.ausweisnummer) : "—") + "</dd><dt>Bezugsweg</dt><dd>Lebensmittelkarte (Papier)</dd></dl>";
+      html += "<h2>" + esc(haushaltName(hh)) + "</h2><p class='klein'>Haushaltsvorstand laut Melderegister</p><dl class='daten'>" +
+        "<dt>Vorname</dt><dd>" + esc(v.vornamen) + "</dd><dt>Name</dt><dd>" + esc(v.familienname) + "</dd>" +
+        "<dt>Geburtsdatum</dt><dd>" + datum(v.geburtsdatum) + "</dd><dt>Straße, Hausnummer, PLZ, Wohnort</dt><dd>" + esc(anschrift(v)) + "</dd>" +
+        "<dt>Personalausweisnummer</dt><dd>" + (v.ausweisnummer ? "Nr. " + esc(v.ausweisnummer) : "—") + "</dd><dt>Zuständige Kommune</dt><dd>Stadt Musterstadt</dd></dl>";
+      if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Mailadresse (freiwillig)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='name@beispiel.de'>" +
+        "<fieldset class='erf-nutzung'><legend>Wie möchten Sie FoodAllo künftig nutzen?</legend>" +
+        "<label><input type='radio' name='erf-kanal' value='app'> Als App</label>" +
+        "<label><input type='radio' name='erf-kanal' value='papier' checked> Als gedruckte Lebensmittelkarte</label>" +
+        "<div id='erf-zustellung' class='erf-zustellung'><label><input type='radio' name='erf-zust' value='abholung' checked> Abholung in der Kommune</label>" +
+        "<label><input type='radio' name='erf-zust' value='post'> Zustellung per Post</label></div></fieldset></div>";
       html += "<h3>Personen im Haushalt</h3><table><thead><tr><th></th><th>Name</th><th>Geburtsdatum</th><th>Stellung</th><th>Status</th></tr></thead><tbody>";
       hh.person_ids.forEach(function (pid) {
         var e = PERS[pid], ist = !!antrag(pid);
@@ -859,7 +899,7 @@
       });
       html += "</tbody></table>";
       if (erfasst.length < hh.person_ids.length) {
-        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Personalausweis des Haushaltsvorstands vorgelegt und geprüft</label>" +
+        html += "<div class='entscheidung'><label><input type='checkbox' id='erf-ausweis'> Ausweis am Schalter vorgelegt und mit Melderegister abgeglichen</label>" +
           "<div class='knoepfe'><button type='button' class='primaer' id='btn-erfassen'>Erfassung speichern</button></div><p class='klein' id='erf-fehler'></p></div>";
       } else {
         html += "<div class='entscheidung'><p>Erfasst am " + datumZeit(antrag(hh.person_ids[0]).zeit) + ". Die Identitätsprüfung erfolgt im <a href='#arbeitskorb' id='zum-korb'>Arbeitskorb</a>.</p>";
@@ -875,10 +915,13 @@
     host.querySelectorAll("tr[data-haushalt]").forEach(function (tr) { tr.onclick = function () { state.haushalt = tr.getAttribute("data-haushalt"); render(); }; });
     if ($("btn-erfassen")) $("btn-erfassen").onclick = function () {
       var pids = Array.prototype.filter.call(host.querySelectorAll(".erf-person"), function (c) { return c.checked && !c.disabled; }).map(function (c) { return c.value; });
-      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Bitte die Prüfung des Personalausweises bestätigen."; return; }
+      if (!$("erf-ausweis").checked) { $("erf-fehler").textContent = "Bitte den Abgleich des Ausweises mit dem Melderegister bestätigen."; return; }
       if (!pids.length) { $("erf-fehler").textContent = "Bitte mindestens eine Person auswählen."; return; }
-      erfasseAmSchalter(hh.haushalt_id, pids, true); render();
+      var kEl = host.querySelector("input[name='erf-kanal']:checked"), zEl = host.querySelector("input[name='erf-zust']:checked");
+      var kanalW = kEl && kEl.value === "app" ? "app" : "papier";
+      erfasseAmSchalter(hh.haushalt_id, pids, true, { mailadresse: String(($("erf-mail") && $("erf-mail").value) || "").trim(), kanal: kanalW, zustellung: kanalW === "papier" ? (zEl && zEl.value === "post" ? "post" : "abholung") : null }); render();
     };
+    host.querySelectorAll("input[name='erf-kanal']").forEach(function (r) { r.onchange = function () { var zz = $("erf-zustellung"); if (zz) zz.hidden = !(host.querySelector("input[name='erf-kanal'][value='papier']").checked); }; });
     if ($("btn-erf-zurueck")) $("btn-erf-zurueck").onclick = function () { schalterZuruecknehmen(hh.haushalt_id); render(); };
     if ($("zum-korb")) $("zum-korb").onclick = function (ev) { ev.preventDefault(); state.person = hh.person_ids[0]; state.filter = "offen"; geheZu("arbeitskorb"); };
   }
