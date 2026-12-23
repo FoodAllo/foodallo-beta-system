@@ -1,4 +1,4 @@
-var CACHE = "foodallo-retail-uk-v9";   // Bestand wie Desktopversion (Szenario-Startbestand, Bewegungen und Korrekturen aller Geräte, Zurücksetzen). en-v3: visible sync status banner (offline / n transactions not yet sent, "Надіслати зараз" button, paused notice), sticky
+var CACHE = "foodallo-retail-uk-v10";   // Bestand wie Desktopversion (Szenario-Startbestand, Bewegungen und Korrekturen aller Geräte, Zurücksetzen). en-v3: visible sync status banner (offline / n transactions not yet sent, "Надіслати зараз" button, paused notice), sticky
 var HUELLE = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/retail.js", "./js/scanner.js", "./js/app.js", "./js/pdfexport.js", "./js/installieren.js", "./js/vendor/zxing-library-0.23.0.min.js",
   "./daten/artikel.json", "kern/stammdaten-ausgabestellen.json", "./daten/demo-gutscheine.json", "./daten/anfangsbestand.jsonl", "./daten/demo-rezeptnachweise.json", "./daten/demo-personen.json", "./daten/desktop-karten.json", "./daten/melderegister-zuordnung.json", "data/melderegister/melderegister_sampletown.json",

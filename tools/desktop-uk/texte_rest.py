@@ -102,6 +102,7 @@ ZUGRIFF = [
      'sicht_text: "Лише обласні зведені дані. Запаси відображаються на обласному рівні. Без персональних даних."'),
 ]
 INDEX = [
+    ('<a class="kopf-logo-link" href="/" aria-label="Zur FoodAllo-Startseite" style="display:block;flex:none">', '<a class="kopf-logo-link" href="/" aria-label="Головна сторінка FoodAllo" style="display:block;flex:none">'),
     ('<html lang="de">',
      '<html lang="uk">'),
     ('<title>FoodAllo · Fachverfahren Lebensmittelversorgung (Beta)</title>',

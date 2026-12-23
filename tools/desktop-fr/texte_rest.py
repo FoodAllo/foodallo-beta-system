@@ -102,6 +102,7 @@ ZUGRIFF = [
      'sicht_text: "Agrégats régionaux uniquement. Les stocks restent au niveau régional. Aucune personne."'),
 ]
 INDEX = [
+    ('<a class="kopf-logo-link" href="/" aria-label="Zur FoodAllo-Startseite" style="display:block;flex:none">', '<a class="kopf-logo-link" href="/" aria-label="Page d’accueil FoodAllo" style="display:block;flex:none">'),
     ('<html lang="de">',
      '<html lang="fr">'),
     ('<title>FoodAllo · Fachverfahren Lebensmittelversorgung (Beta)</title>',

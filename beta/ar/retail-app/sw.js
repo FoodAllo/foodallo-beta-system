@@ -1,4 +1,4 @@
-var CACHE = "foodallo-retail-ar-6";   // Bestand wie Desktopversion (Szenario-Startbestand, Bewegungen und Korrekturen aller Geräte, Zurücksetzen). ar-1: Arabic Retail App (RTL), own scope beta/ar/retail-app/, own cache; sync via /ar/v1/ is never cached
+var CACHE = "foodallo-retail-ar-7";   // Bestand wie Desktopversion (Szenario-Startbestand, Bewegungen und Korrekturen aller Geräte, Zurücksetzen). ar-1: Arabic Retail App (RTL), own scope beta/ar/retail-app/, own cache; sync via /ar/v1/ is never cached
 var HUELLE = [
   "./", "./index.html", "./manifest.webmanifest", "./css/app.css", "./js/retail.js", "./js/scanner.js", "./js/app.js", "./js/pdfexport.js", "./js/installieren.js", "./js/vendor/zxing-library-0.23.0.min.js",
   "./daten/artikel.json", "kern/stammdaten-ausgabestellen.json", "./daten/demo-gutscheine.json", "./daten/anfangsbestand.jsonl", "./daten/demo-rezeptnachweise.json", "./daten/demo-personen.json", "./daten/desktop-karten.json", "./daten/melderegister-zuordnung.json", "data/melderegister/melderegister_sampletown.json",

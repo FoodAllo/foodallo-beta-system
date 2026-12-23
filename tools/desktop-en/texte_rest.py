@@ -66,6 +66,7 @@ ZUGRIFF = [
   'sicht_text: "State aggregates only. Stock remains at state level. No persons."'),
 ]
 INDEX = [
+    ('<a class="kopf-logo-link" href="/" aria-label="Zur FoodAllo-Startseite" style="display:block;flex:none">', '<a class="kopf-logo-link" href="/" aria-label="FoodAllo home page" style="display:block;flex:none">'),
  ('<html lang="de">', '<html lang="en">'),
  ('<title>FoodAllo · Fachverfahren Lebensmittelversorgung (Beta)</title>', '<title>FoodAllo · Food supply administration (Beta)</title>'),
  ('>Zum Inhalt springen</a>', '>Skip to content</a>'),

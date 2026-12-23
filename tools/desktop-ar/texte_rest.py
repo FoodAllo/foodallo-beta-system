@@ -102,6 +102,7 @@ ZUGRIFF = [
   'sicht_text: "إجماليات الولايات فقط. يبقى المخزون على مستوى الولاية. لا أشخاص."'),
 ]
 INDEX = [
+    ('<a class="kopf-logo-link" href="/" aria-label="Zur FoodAllo-Startseite" style="display:block;flex:none">', '<a class="kopf-logo-link" href="/" aria-label="الصفحة الرئيسية لـ FoodAllo" style="display:block;flex:none">'),
  ('<html lang="de">',
   '<html lang="ar" dir="rtl">'),
  ('<title>FoodAllo · Fachverfahren Lebensmittelversorgung (Beta)</title>',
