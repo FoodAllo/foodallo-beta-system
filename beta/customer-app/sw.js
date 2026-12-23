@@ -1,5 +1,5 @@
 /* FoodAllo Customer App — lokaler Service Worker, App-Shell und lokale Daten. */
-const CACHE = "foodallo-customer-app-public-36";
+const CACHE = "foodallo-customer-app-public-37";   // 37: Kartenstufen Lebensmittelkarte-Berechtigungsschein / Lebensmittelkarte-Bezugsgutschein
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./js/ui.js",
   "./js/code39.js",
   "./js/abgleich.js",
+  "../kartenstufe.js",
   "./js/demokarte.js",
   "./js/melderegister.js",
   "./desktop/assets/melderegister.js",

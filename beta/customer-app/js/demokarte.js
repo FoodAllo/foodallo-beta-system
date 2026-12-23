@@ -382,10 +382,11 @@
     html += "</div>";
 
     html += '<h3 class="lk-h3">Mengen für diese Woche</h3>';
+    if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
     if (irgendwas) {
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "„Bereits abgeholt“ zeigt die Abholungen, die in diesem Browser in der Retail App gebucht wurden.") + "</p>";
     }
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Artikel</th><th scope="col" class="num">Sie dürfen abholen</th>' +
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Artikel</th><th scope="col" class="num">' + esc(opts.spalteMenge || "Sie dürfen abholen") + '</th>' +
       '<th scope="col" class="num">Bereits abgeholt</th><th scope="col" class="num">Es bleibt noch</th></tr></thead><tbody>';
     pos.forEach(function (p) {
       html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " je Person</span>") + "</th>" +

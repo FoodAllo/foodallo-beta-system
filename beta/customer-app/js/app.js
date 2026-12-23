@@ -758,16 +758,17 @@
   function kartenStand() {
     var a = state.anzeige;
     if (!a) return null;
+    var ksStufe = kartenstufe();
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+      return [ksStufe, Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
         state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
       if (k) {
         var reg = Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
-        return k.zusatz_papierkarte_id ? { regulaer: reg, zusatz: externZusatz(k, periode) } : reg;
+        return k.zusatz_papierkarte_id ? { stufe: ksStufe, regulaer: reg, zusatz: externZusatz(k, periode) } : { stufe: ksStufe, regulaer: reg };
       }
     }
     return null;
@@ -781,6 +782,23 @@
     if (state.anzeige.art === "becker") zeigeDemoKarte(); else await renderVoucher(state.anzeige.person);
     state.anzeigeStand = neu;
     window.scrollTo(0, y);
+  }
+
+
+  /* Kartenstufen (Freigabe 23.12.2026): Stufe 1 Lebensmittelkarte-Berechtigungsschein (Standard), Stufe 2 Lebensmittelkarte-Bezugsgutschein.
+     Umschalten auf der Bundesebene in der Desktopversion; Übertragung über den bestehenden Abgleich (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([abgleichLeser ? abgleichLeser.zustand.liste : []]) : 1; } catch (e) { return 1; } }
+  function stufenOpts() {
+    if (!KS_STUFE) return {};
+    if (kartenstufe() === 2) return {
+      titel: "Lebensmittelkarte-Bezugsgutschein", spalteMenge: "Zugeteilter Bezug",
+      stufeHinweis: ["Stufe 2: Lebensmittelkarte-Bezugsgutschein.", "Die rationierten Warengruppen dieser Karte erhalten Sie gegen den Bezugsgutschein unentgeltlich, bis zum zugeteilten Bezug. Alle Waren, die nicht rationiert sind, können Sie weiter kaufen."]
+    };
+    return {
+      titel: "Lebensmittelkarte-Berechtigungsschein", spalteMenge: "Höchstmenge",
+      stufeHinweis: ["Stufe 1: Lebensmittelkarte-Berechtigungsschein.", "Die rationierten Warengruppen dieser Karte dürfen Sie bis zur Höchstmenge kaufen und bezahlen. Alle Waren, die nicht rationiert sind, können Sie frei kaufen."]
+    };
   }
 
   function renderDigitaleKarte(karte, gutschein, periode, person) {
@@ -806,7 +824,7 @@
       return { person_id: p.person_id, vornamen: p.vornamen || (reg && reg.vornamen) || "", familienname: p.familienname || karte.familie };
     });
     var demo = Object.assign({}, karte, { personen: personen });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -816,7 +834,7 @@
       abgeholtHinweis: "„Bereits abgeholt“ zeigt die Abholungen im gemeinsamen Datenbestand und die in diesem Browser in der Retail App gebuchten.",
       trinkwasserHinweis: "Trinkwasser gibt es nur während einer Versorgungsstörung: 2 Liter je Person und Tag (14 Liter je Person und Woche), auf einer zusätzlichen Karte.",
       schlussHinweis: "Diese Karte gehört zu einer erfundenen Familie und dient nur zur Demonstration."
-    });
+    }, stufenOpts()));
   }
 
   /* Zusatzkarte Trinkwasser von Familie Meier: eigene Karte im gleichen Layout wie die Lebensmittelkarte (Entscheidung David, 07.12.2026).
@@ -1038,13 +1056,13 @@
     var who = $("#who");
     who.hidden = false;
     who.textContent = "Guten Tag, Familie " + state.demoKarte.familie;
-    var html = DemoKarte.render({
+    var html = DemoKarte.render(Object.assign({
       demo: state.demoKarte,
       artikel: state.artikel,
       periode: periodNow(),
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
-    });
+    }, stufenOpts()));
     var istBecker = state.demoKarte.familie === "Becker";
     if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
@@ -1495,6 +1513,7 @@
       window.addEventListener("storage", function () { neuZeichnenWennGeaendert(); });
       window.addEventListener("focus", function () { neuZeichnenWennGeaendert(); });
       abgleichLeser.starten();
+      if (KS_STUFE) KS_STUFE.beobachten(function () { neuZeichnenWennGeaendert(); });
       var session = Store.getSession();
       if (location.hash === "#lebensmittelkarte" || (session && session.demo_karte === "becker")) {
         zeigeDemoKarte();

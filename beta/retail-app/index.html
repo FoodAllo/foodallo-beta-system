@@ -42,6 +42,7 @@
     <!-- Startseite -->
     <section id="s-start" class="screen" hidden>
       <h1 class="vh">Startseite</h1>
+      <div id="ks-stufe" class="ks-stufe" role="status" aria-live="polite"></div>
       <div class="kacheln">
         <button type="button" class="kachel haupt" data-geh="gutschein" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9638;</span>Gutschein einlösen<small>Code in der App scannen</small></button>
         <button type="button" class="kachel" data-geh="karte" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9636;</span>Lebensmittelkarte<small>Lebensmittelkarte (Papier) erfassen</small></button>
@@ -87,6 +88,7 @@
       <button type="button" class="zurueck" data-geh="person">&#8592; Andere Person</button>
       <h1>Ausgabe</h1>
       <p id="korb-info" class="info-zeile"></p>
+      <p id="ks-korb" class="ks-stufe" role="note"></p>
       <ul id="korb-liste" class="korb"></ul>
       <div id="korb-meldung" class="meldung" aria-live="polite"></div>
       <button type="button" id="korb-buchen" class="gross primaer" disabled>Ausgabe buchen</button>
@@ -212,6 +214,7 @@
   <script src="js/kraftstoff.js"></script>
   <script src="js/scanner.js"></script>
   <script src="js/pdfexport.js"></script>
+  <script src="../kartenstufe.js"></script>
   <script src="js/app.js"></script>
   <script src="js/installieren.js" data-app="retail" defer></script>
 </body>

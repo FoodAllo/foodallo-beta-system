@@ -59,13 +59,13 @@
     ROLE_BMLEH: {
       name: "Bundesministerium für Landwirtschaft, Ernährung und Heimat", amt: "",
       arbeitsplaetze: ["Ernährungsnotfallvorsorge", "Bestands- und Ausgabeübersicht"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Bundesgebiet"
     },
     ROLE_BLE: {
       name: "Bundesanstalt für Landwirtschaft und Ernährung", amt: "",
       arbeitsplaetze: ["Ernährungsnotfallvorsorge", "Bestands- und Ausgabeübersicht"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Bundesgebiet"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Arbeitskorb Identitätsprüfung", schalter: "Erfassung am Schalter", haushalte: "Haushalte", karten: "Lebensmittelkarten",
     register: "Melderegister", ausgabestellen: "Ausgabestellen", uebersicht: "Bestands- und Ausgabeübersicht", stoerungen: "Versorgungsstörungen",
-    bestaende: "Bestände", demoreset: "Demowerte auf Server zurücksetzen"
+    bestaende: "Bestände", kartenstufe: "Kartenstufe", demoreset: "Demowerte auf Server zurücksetzen"
   };
 
   var state = {
@@ -1412,10 +1412,55 @@
   }
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
+
+  /* ---------- Kartenstufen (Freigabe 23.12.2026) ----------
+     Stufe 1 „Lebensmittelkarte-Berechtigungsschein“ (Standard), Stufe 2 „Lebensmittelkarte-Bezugsgutschein“.
+     Umschalten nur auf der Bundesebene (BMLEH, BLE). Übertragung über den bestehenden Abgleich (../kartenstufe.js), ohne Serveränderung. */
+  var KST = window.FoodAlloKartenstufe || null;
+  var ksMeldung = null;
+  function ksStufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
+  function ksName(s) { return s === 2 ? "Lebensmittelkarte-Bezugsgutschein" : "Lebensmittelkarte-Berechtigungsschein"; }
+  function ksBand() {
+    var b = $("ks-band"); if (!b || !KST) return;
+    var s = ksStufe();
+    b.hidden = false;
+    b.innerHTML = "<strong>Kartenstufe " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2
+      ? "Die rationierten Warengruppen werden gegen den Bezugsgutschein unentgeltlich abgegeben, bis zum zugeteilten Bezug."
+      : "Die rationierten Warengruppen dürfen bis zur Höchstmenge gekauft und bezahlt werden.") + " Nicht rationierte Waren bleiben frei käuflich.";
+  }
+  function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
+  function renderKartenstufe(host) {
+    if (!ksBund()) { host.innerHTML = seitenTitel("Kartenstufe") + sperre("Die Kartenstufe schaltet nur die Bundesebene um."); return; }
+    var s = ksStufe();
+    var html = seitenTitel("Kartenstufe", "Bundesebene · gilt für Customer App, Retail App und alle Dienststellen");
+    html += "<div class='karte' id='ks-karte'><p>Wenn die Versorgungskrise festgestellt ist, in Deutschland nach dem ESVG durch den Bund, gilt eine von zwei Kartenstufen:</p>" +
+      "<ol><li><strong>Lebensmittelkarte-Berechtigungsschein:</strong> Bürger dürfen Höchstmengen bestimmter Warengruppen kaufen. Die rationierten Waren werden gekauft und bezahlt. Alles, was nicht rationiert ist, kann frei erworben werden.</li>" +
+      "<li><strong>Lebensmittelkarte-Bezugsgutschein:</strong> wenn so stark rationiert werden muss, weil der Staat durch Krieg oder Krise nicht mehr funktioniert oder Hunger als Waffe eingesetzt wird. Die rationierten Waren werden unentgeltlich abgegeben, Gutschein gegen Ware, bis zum zugeteilten Bezug. Andere Waren, die nicht rationiert sind, können weiter gekauft werden.</li></ol>" +
+      "<p>Die Versorgungskrise ist nach dem ESVG festgestellt. Ausgangsstand ist Stufe 1.</p>" +
+      "<p id='ks-aktuell'><strong>Aktuelle Kartenstufe: " + s + ". " + esc(ksName(s)) + "</strong></p>" +
+      "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">1. Berechtigungsschein</button>" +
+      "<button type='button' id='ks-2' class='" + (s === 2 ? "aktiv" : "") + "'" + (s === 2 ? " aria-pressed='true'" : " aria-pressed='false'") + ">2. Bezugsgutschein</button></div>" +
+      "<div id='ks-meldung' role='status' aria-live='polite'>" + (ksMeldung ? "<p>" + esc(ksMeldung) + "</p>" : "") + "</div></div>";
+    host.innerHTML = html;
+    [1, 2].forEach(function (n) {
+      var b = $("ks-" + n); if (!b) return;
+      b.onclick = function () {
+        if (ksStufe() === n) { ksMeldung = "Diese Kartenstufe gilt bereits."; render(); return; }
+        if (!window.confirm("Kartenstufe auf " + n + ". " + ksName(n) + " umschalten? Die Umschaltung erreicht Customer App, Retail App und alle Dienststellen über den Abgleich.")) return;
+        b.disabled = true;
+        KST.setzen(n).then(function (r) {
+          ksMeldung = "Umgeschaltet auf " + n + ". " + ksName(n) + ". " + (r.server === "gesendet" ? "An den Demo-Server übertragen." : (r.server === "aus" ? "Im selben Browser übertragen; der Demo-Server ist von hier nicht angebunden." : "Im selben Browser übertragen; die Übertragung an den Demo-Server wird wiederholt."));
+          render();
+        });
+      };
+    });
+  }
+
   function render() {
     BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
+    ksBand();
     var host = $("inhalt"), v = state.ansicht;
     if (ds().ansichten.indexOf(v) === -1) host.innerHTML = seitenTitel(ANSICHT_TITEL[v] || "Bereich") + sperre("Dieser Bereich steht am Arbeitsplatz „" + state.arbeitsplatz + "“ der Dienststelle " + dsVoll() + " nicht zur Verfügung.");
     else if (v === "arbeitskorb") renderArbeitskorb(host);
@@ -1428,6 +1473,7 @@
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
     else if (v === "demoreset") renderDemoReset(host);
+    else if (v === "kartenstufe") renderKartenstufe(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
     });
@@ -1449,6 +1495,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
     document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });

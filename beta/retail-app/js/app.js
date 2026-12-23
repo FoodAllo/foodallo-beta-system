@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v47";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v48";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -67,7 +67,7 @@
     nichtBestaetigt: ["Identität dieser Person ist noch nicht bestätigt.", "Bitte keine Ware ausgeben. Die Person kann sich bei der Pass- und Meldebehörde der Musterstadt bestätigen lassen."],
     keinMitglied: ["Für diesen Haushalt ist noch niemand bestätigt.", "Bitte keine Ware ausgeben und an die Pass- und Meldebehörde der Musterstadt verweisen."],
     wasser: ["Trinkwasser ist nur während einer gemeldeten Versorgungsstörung erhältlich.", "Derzeit ist keine Störung gemeldet. Bitte kein Trinkwasser über den Gutschein ausgeben."],
-    nichtsGewaehlt: ["Noch keine Menge gewählt.", "Mit + die Menge je Artikel eintragen, dann „Ausgabe buchen“ tippen."],
+    nichtsGewaehlt: ["Noch keine Menge gewählt.", "Mit + die Menge je Artikel eintragen, dann „" + (window.FoodAlloKartenstufe ? (window.FoodAlloKartenstufe.aktuell() === 2 ? "Bezug buchen" : "Kauf buchen") : "Ausgabe buchen") + "“ tippen."],
     allesAbgeholt: ["Für diesen Haushalt ist diese Woche nichts mehr frei.", "Keine weitere Ausgabe möglich. Der nächste Gutschein gilt ab Montag."],
     nichtsVorraetig: ["Gerade ist nichts davon vorrätig.", "Bitte Wareneingang buchen oder die Kundin bzw. den Kunden an eine andere Ausgabestelle verweisen."],
     rezeptLeer: ["Bitte Rezeptnachweis scannen.", "Der Code steht auf dem Rezeptnachweis, den die Kundin oder der Kunde mitbringt."],
@@ -149,7 +149,7 @@
   function bestand(artikelId) { if (KS && KS.istTankstelle() && KS.istKraftArtikel(artikelId)) return KS.bestand(artikelId); return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
-  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Lebensmittelkarte Trinkwasser" : "Lebensmittelkarte") : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
+  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "Lebensmittelkarte Trinkwasser" : (KS_STUFE ? ksText().name : "Lebensmittelkarte")) : (istZusatz(g) ? "Zusatzgutschein Trinkwasser" : "Gutschein"); }
 
   function meldung(id, m, artTxt) {
     var el = $(id);
@@ -922,6 +922,7 @@
     if (!ohneVerlauf) { try { history.pushState({ s: name }, ""); } catch (e) {} }
     var auf = { start: zeigeStart, wareneingang: zeigeWareneingang, bestand: zeigeBestand, journal: zeigeJournal, einstellungen: zeigeEinstellungen };
     if (auf[name]) auf[name]();
+    if (name !== "start") ksAnwenden();
     var f = document.querySelector("#s-" + name + " .gross-eingabe");
     if (f && (name === "scan" || name === "rezept")) setTimeout(function () { f.focus(); }, 50);
     if (name !== "scan" && name !== "rezept") kameraStop();
@@ -977,6 +978,7 @@
     kopf();
     var apo = istApotheke();
     document.querySelectorAll("#s-start [data-nur]").forEach(function (b) { b.hidden = (b.dataset.nur === "apotheke") !== apo; });
+    ksAnwenden();
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = KS.KARTENWORT + " erfassen"; }
@@ -993,17 +995,48 @@
   function nichtGefunden() { return tankJetzt() ? [KS.KARTENWORT + " nicht gefunden."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
 
   /* ---------- Gutschein / Lebensmittelkarte erfassen ---------- */
+
+  /* ---------- Kartenstufen (Freigabe 23.12.2026) ----------
+     Stufe 1 „Lebensmittelkarte-Berechtigungsschein“ (Standard): rationierte Warengruppen bis zur Höchstmenge prüfen, normaler Kauf, wird bezahlt.
+     Stufe 2 „Lebensmittelkarte-Bezugsgutschein“: rationierte Warengruppen als Bezug gegen den Gutschein buchen, unentgeltlich, ohne Preis.
+     Nicht rationierte Waren sind in beiden Stufen ein normaler Verkauf. Umschalten auf der Bundesebene in der Desktopversion (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([fremd && fremd.ereignisse ? fremd.ereignisse : []]) : 1; } catch (e) { return 1; } }
+  function ksText() {
+    var s = kartenstufe();
+    if (s === 2) return { stufe: 2, name: "Lebensmittelkarte-Bezugsgutschein", scan: "Bezugsgutschein einlösen", buchen: "Bezug buchen", korb: "Bezug gegen Gutschein", beleg: "Bezug gebucht",
+      hinweis: "Stufe 2: Lebensmittelkarte-Bezugsgutschein. Die rationierten Warengruppen werden als Bezug gegen den Gutschein gebucht, unentgeltlich und ohne Preis, bis zum zugeteilten Bezug. Nicht rationierte Waren werden normal verkauft." };
+    return { stufe: 1, name: "Lebensmittelkarte-Berechtigungsschein", scan: "Berechtigungsschein prüfen", buchen: "Kauf buchen", korb: "Kauf", beleg: "Kauf gebucht",
+      hinweis: "Stufe 1: Lebensmittelkarte-Berechtigungsschein. Die rationierten Warengruppen werden nur gegen die Höchstmenge geprüft und als normaler Kauf abgerechnet und bezahlt. Nicht rationierte Waren werden normal verkauft." };
+  }
+  function ksAnwenden() {
+    if (!KS_STUFE) return;
+    var t = ksText();
+    var kachel = document.querySelector('.kachel[data-geh="gutschein"]');
+    if (kachel) { var kl = kachel.querySelector("small"); kachel.innerHTML = '<span class="k-icon" aria-hidden="true">&#9638;</span>' + esc(t.scan) + (kl ? kl.outerHTML : "<small>Code in der App scannen</small>"); }
+    var kk = document.querySelector('.kachel[data-geh="karte"] small');
+    if (kk && !tankJetzt()) kk.textContent = t.name + " (Papier) erfassen";
+    var box = $("ks-stufe"); if (box) box.innerHTML = "<strong>Kartenstufe " + t.stufe + ": " + esc(t.name) + "</strong><span>" + esc(t.hinweis.replace(/^Stufe \d: [^.]+\. /, "")) + "</span>";
+    var kb = $("ks-korb"); if (kb) kb.textContent = t.hinweis;
+    if (vorgang && $("s-scan") && !$("s-scan").hidden) { var karte = vorgang.modus === "karte"; $("scan-titel").textContent = karte ? kartenWortScan() : t.scan; }
+    if ($("korb-buchen")) korbKnopfStufe(t);
+  }
+  function korbKnopfStufe(t) {
+    var n = Object.keys((vorgang && vorgang.mengen) || {}).filter(function (k) { return vorgang.mengen[k] > 0; }).length;
+    $("korb-buchen").textContent = n ? t.buchen + " (" + n + " Artikel)" : t.buchen;
+  }
+
   function scanStarten(modus) {
     vorgang = { modus: modus, gutschein_id: null, karte: null, person_id: null, mengen: {} };
     var karte = modus === "karte";
-    $("scan-titel").textContent = karte ? kartenWortScan() : "Gutschein einlösen";
+    $("scan-titel").textContent = karte ? kartenWortScan() : (KS_STUFE ? ksText().scan : "Gutschein einlösen");
     $("scan-anleitung").textContent = karte ? "Strichcode der " + kartenWortScan() + " scannen oder die Kartennummer unten auf der Karte eintippen." : "Code in der App der Kundin oder des Kunden scannen oder Gutscheinnummer eintippen.";
     $("scan-label").textContent = karte ? "Kartennummer" : "Gutscheinnummer";
     $("scan-eingabe").value = ""; meldung("scan-meldung", null);
     geh("scan");
   }
 
-  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : "Lebensmittelkarte"; }
+  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : (KS_STUFE ? ksText().name : "Lebensmittelkarte"); }
   function istKartenEingabe(s) {
     var k = String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
     return /^FAPK\d{14,16}$/.test(k) || /^\d{16}$/.test(k);
@@ -1199,7 +1232,9 @@
   function korbKnopf() {
     var n = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; }).length;
     $("korb-buchen").disabled = !n;
-    $("korb-buchen").textContent = n ? "Ausgabe buchen (" + n + " Artikel)" : "Ausgabe buchen";
+    var kb = KS_STUFE ? ksText().buchen : "Ausgabe buchen";
+    $("korb-buchen").textContent = n ? kb + " (" + n + " Artikel)" : kb;
+    if (KS_STUFE) { var kz = $("ks-korb"); if (kz) kz.textContent = ksText().hinweis; var kh = document.querySelector("#s-korb h1"); if (kh) kh.textContent = ksText().korb; }
   }
 
   function korbBuchen() {
@@ -1247,12 +1282,12 @@
     var rest = gn.positionen.filter(function (p) { return p.rest > 0.0005 && art(p.artikel_id) && passt(art(p.artikel_id)) && (istZusatz(gn) ? wasserFrei : !art(p.artikel_id).nur_bei_stoerung); })
       .map(function (p) { return menge(p.rest, art(p.artikel_id).einheit) + " " + art(p.artikel_id).bezeichnung_de; });
     zeigeBeleg({
-      titel: "Ausgabe gebucht", zeit: jetzt, posten: posten,
+      titel: KS_STUFE ? ksText().beleg : "Ausgabe gebucht", zeit: jetzt, posten: posten,
       zeilen: [["Abgeholt von", personName(vorgang.person_id, vorgang.person_nr)], ["Haushalt", haushaltName(gn.haushalt_id).replace(/^Haushalt /, "")],
         [gutscheinWort(gn), "Nr. " + kurzNr(karte ? (vorgang.gescannt || gn.papierkarte_id) : gn.gutschein_id)],
         ["Beleg", belegNr(posten[0].buchung_id)]],
       fuss: rest.length ? "Diese Woche noch frei: " + rest.join(", ") + "." : "Für diese Woche ist alles abgeholt.",
-      hinweis: istDemoGutschein(gn.gutschein_id) ? "Demonstrationskarte: Die Einlösung ist nur auf diesem Gerät gespeichert." : (karte ? "Bitte die ausgegebenen Mengen auf der Lebensmittelkarte abzeichnen." : null),
+      hinweis: istDemoGutschein(gn.gutschein_id) ? "Demonstrationskarte: Die Einlösung ist nur auf diesem Gerät gespeichert." : (karte ? "Bitte die ausgegebenen Mengen auf der " + (KS_STUFE ? ksText().name : "Lebensmittelkarte") + " abzeichnen." : null),
       weiter: ["Nächste Kundin / nächster Kunde", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
   }
@@ -1263,7 +1298,7 @@
     if (!r.ok) { if (r.gekuerzt) zeigeKorb(); return meldung("korb-meldung", r.m || ["Nicht genug Bestand.", "Bitte Menge prüfen."]); }
     var frei = KS.rest(), karte = vorgang.modus === "karte";
     zeigeBeleg({
-      titel: "Ausgabe gebucht", zeit: r.zeit, posten: r.posten,
+      titel: KS_STUFE ? ksText().beleg : "Ausgabe gebucht", zeit: r.zeit, posten: r.posten,
       zeilen: [["Abgeholt von", personName(vorgang.person_id, vorgang.person_nr)], ["Haushalt", haushaltName(KS.KARTE.haushalt_id).replace(/^Haushalt /, "")],
         [KS.KARTENWORT, "Nr. " + kurzNr(KS.KARTE.papierkarte_id)], ["Beleg", belegNr(r.posten[0].buchung_id)]],
       fuss: frei > 0.0005 ? "Diese Woche noch frei: " + menge(frei, "L") + " Benzin oder Diesel." : "Für diese Woche sind die 50 Liter Benzin oder Diesel abgeholt.",
@@ -1832,5 +1867,6 @@
     document.querySelectorAll("[data-app-version]").forEach(function (el) { el.textContent = t; });
   }
   versionZeigen();
+  if (KS_STUFE) KS_STUFE.beobachten(function () { ksAnwenden(); });
   start();
 })();
