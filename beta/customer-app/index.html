@@ -48,9 +48,10 @@
           <button type="submit" class="btn primary">Anmelden</button>
         </form>
         <p id="login-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-eid">Mit Online-Ausweis anmelden</button>
-        <button type="button" class="btn linkish" id="btn-melde">Anmeldung über die Pass- und Meldebehörde</button>
-        <button type="button" class="btn linkish" id="btn-register">Zum ersten Mal anmelden</button>
+        <div class="login-links">
+          <button type="button" class="btn linkish" id="btn-register">Erstmalig registrieren</button>
+          <button type="button" class="btn linkish" id="btn-forgot">Anmeldedaten vergessen</button>
+        </div>
         <div class="besucher-zugang">
           <p class="besucher-label">Zum Ausprobieren dieser Demonstration. Familie Meier und Familie Becker sind geprüft und haben dieselbe Lebensmittelkarte auf dem Smartphone. Familie Müller wartet noch auf die Authentifizierung durch die Pass- und Meldebehörde. Die Lebensmittelkarten gelten in dieser Demonstration immer für die laufende Woche, Montag bis Sonntag. Drucken kann die Pass- und Meldebehörde die Lebensmittelkarten für alle Familien in der Desktop App.</p>
           <button type="button" class="btn" id="btn-besucher-meier">Als Familie Meier ausprobieren (Lebensmittelkarte)</button>
@@ -60,42 +61,31 @@
       </div>
     </section>
 
-    <section data-view="eid" hidden>
+    <section data-view="forgot" hidden>
       <div class="card">
-        <h2>Anmeldung mit Online-Ausweis</h2>
-        <p class="lede" id="eid-standin"></p>
-        <form id="eid-form">
-          <label for="eid-nachname">Nachname</label>
-          <input id="eid-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="eid-ausweis">Ausweisnummer</label>
-          <input id="eid-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">Ausweisdaten prüfen (Übung)</button>
+        <h2>Anmeldedaten vergessen</h2>
+        <p class="lede">Wenn Sie Ihre Anmeldenummer oder Geheimzahl vergessen haben, können Sie hier neue Zugangsdaten über Ihre zuständige Kommune anfordern.</p>
+        <form id="forgot-form">
+          <label for="forgot-mail">Mailadresse</label>
+          <input id="forgot-mail" name="mailadresse" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+          <label for="forgot-nachname">Name</label>
+          <input id="forgot-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>
+          <label for="forgot-geburtsdatum">Geburtsdatum</label>
+          <input id="forgot-geburtsdatum" name="geburtsdatum" type="date" autocomplete="bday" required>
+          <button type="submit" class="btn primary">Neue Zugangsdaten anfordern</button>
         </form>
-        <p id="eid-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-eid">Zurück zur Anmeldung</button>
-      </div>
-    </section>
-
-    <section data-view="melde" hidden>
-      <div class="card">
-        <h2>Anmeldung über die Pass- und Meldebehörde</h2>
-        <p class="lede">Melden Sie sich hier an, wenn Ihr Ausweis keine Online-Ausweisfunktion hat. Danach lassen Sie Ihre Identität vor Ort in der Pass- und Meldebehörde der Musterstadt prüfen.</p>
-        <form id="melde-form">
-          <label for="melde-nachname">Nachname</label>
-          <input id="melde-nachname" name="nachname" autocomplete="family-name" required>
-          <label for="melde-ausweis">Ausweisnummer</label>
-          <input id="melde-ausweis" name="ausweis" autocomplete="off" spellcheck="false" required>
-          <button type="submit" class="btn primary">Anmeldung speichern</button>
-        </form>
-        <p id="melde-error" class="error" hidden role="alert"></p>
-        <button type="button" class="btn linkish" id="btn-back-melde">Zurück zur Anmeldung</button>
+        <div id="forgot-result" class="card info" hidden role="status" aria-live="polite">
+          <h3>Anfrage vorgemerkt (Demonstration)</h3>
+          <p>Im Regelbetrieb stellt die zuständige Kommune bzw. Pass- und Meldebehörde nach Prüfung neue Zugangsdaten aus. In dieser Demonstration wird keine E-Mail versendet.</p>
+        </div>
+        <button type="button" class="btn linkish" id="btn-back-forgot">Zurück zur Anmeldung</button>
       </div>
     </section>
 
     <section data-view="register" hidden>
       <div class="card">
-        <h2>Zum ersten Mal anmelden</h2>
-        <p class="lede">Melden Sie sich hier an, wenn Sie die App zum ersten Mal nutzen. Die Pass- und Meldebehörde der Musterstadt prüft danach Ihre Identität. Erst dann erscheint Ihr Gutschein.</p>
+        <h2>Erstmalig registrieren</h2>
+        <p class="lede">Registrieren Sie sich hier, wenn Sie die App zum ersten Mal nutzen. Ihre zuständige Kommune prüft danach Ihre Identität. Erst dann erscheint Ihr Gutschein.</p>
         <form id="register-form">
           <label for="reg-nachname">Name</label>
           <input id="reg-nachname" name="nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>
@@ -115,6 +105,10 @@
               <label for="reg-wohnort">Wohnort</label>
               <input id="reg-wohnort" name="wohnort" type="text" autocomplete="address-level2" placeholder="Musterstadt" required>
             </div>
+            <div class="reg-kommune-col">
+              <label for="reg-kommune">Zuständige Kommune</label>
+              <input id="reg-kommune" name="zustaendige_kommune" type="text" class="reg-kommune-input" readonly placeholder="wird automatisch ermittelt" aria-live="polite">
+            </div>
           </div>
 
           <label for="reg-ausweis">Personalausweisnummer</label>
@@ -122,6 +116,16 @@
 
           <label for="reg-mail">Mailadresse</label>
           <input id="reg-mail" name="mailadresse" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+
+          <label class="reg-check" for="reg-eid-vorhanden">
+            <input id="reg-eid-vorhanden" name="eid_vorhanden" type="checkbox">
+            <span>Online-Ausweis (eID) vorhanden?</span>
+          </label>
+          <div id="reg-eid-pin-wrap" class="reg-eid-pin-wrap" hidden>
+            <label for="reg-eid-pin">6-stellige PIN</label>
+            <input id="reg-eid-pin" name="eid_pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="••••••">
+            <p class="hint">Demonstration – bitte keine echte Ausweis-PIN eingeben.</p>
+          </div>
 
           <label class="reg-check" for="reg-hat-angehoerige">
             <input id="reg-hat-angehoerige" name="hat_angehoerige" type="checkbox">
@@ -157,7 +161,7 @@
     <p class="beta">Beta-Version</p>
     <p class="demo-hinweis">Demonstration mit fiktiven Daten, nicht im Einsatz bei einer Behörde</p>
     <p class="osm">Kartendaten: © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap-Mitwirkende</a>, <a href="https://opendatacommons.org/licenses/odbl/" rel="noopener noreferrer" target="_blank">Open Database License</a></p>
-    <p class="osm">Postleitzahlen und Orte: © <a href="https://www.geonames.org/" rel="noopener noreferrer" target="_blank">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener noreferrer" target="_blank">CC BY 4.0</a></p>
+    <p class="osm">Postleitzahlen und Orte: © <a href="https://www.geonames.org/" rel="noopener noreferrer" target="_blank">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="noopener noreferrer" target="_blank">CC BY 4.0</a> · Gemeindeverzeichnis: © <a href="https://www.destatis.de/" rel="noopener noreferrer" target="_blank">Destatis</a>, <a href="https://www.govdata.de/dl-de/by-2-0" rel="noopener noreferrer" target="_blank">dl-de/by-2-0</a></p>
   </footer>
 
   <noscript>

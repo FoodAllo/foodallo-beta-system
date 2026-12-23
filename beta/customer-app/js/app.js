@@ -987,6 +987,10 @@
           '<label for="' + p + 'wohnort">Wohnort</label>' +
           '<input id="' + p + 'wohnort" name="angehoerige_' + idx + '_wohnort" type="text" autocomplete="address-level2" placeholder="Musterstadt" required>' +
         '</div>' +
+        '<div class="reg-kommune-col">' +
+          '<label for="' + p + 'kommune">Zuständige Kommune</label>' +
+          '<input id="' + p + 'kommune" name="angehoerige_' + idx + '_kommune" type="text" class="reg-kommune-input" readonly placeholder="wird automatisch ermittelt">' +
+        '</div>' +
       '</div>' +
       '<label class="reg-check reg-weitere-check" for="' + p + 'weitere">' +
         '<input id="' + p + 'weitere" type="checkbox" class="reg-weitere-cb" data-angehoerige-weitere="' + idx + '">' +
@@ -1022,6 +1026,14 @@
     if (form) form.reset();
     var hat = $("#reg-hat-angehoerige");
     if (hat) hat.checked = false;
+    var eidCb = $("#reg-eid-vorhanden");
+    if (eidCb) eidCb.checked = false;
+    var pinWrap = $("#reg-eid-pin-wrap");
+    var pinInp = $("#reg-eid-pin");
+    if (pinWrap) pinWrap.hidden = true;
+    if (pinInp) { pinInp.required = false; pinInp.value = ""; }
+    var kommInp = $("#reg-kommune");
+    if (kommInp) kommInp.value = "";
     entferneAngehoerigeAb(0);
     setFormError("#reg-error", "");
     var out = $("#reg-result");
@@ -1042,7 +1054,9 @@
       var ausweisnummer = String($(p + "ausweis").value || "").trim();
       var plz = String($(p + "plz").value || "").trim();
       var wohnort = String($(p + "wohnort").value || "").trim();
-      res.push({
+      var kommEl = $(p + "kommune");
+      var zustaendigeKommune = kommEl ? String(kommEl.value || "").trim() : "";
+      var eintrag = {
         nachname: nachname,
         vorname: vorname,
         geburtsdatum: geburtsdatum,
@@ -1050,7 +1064,9 @@
         plz: plz,
         wohnort: wohnort,
         altersgruppe: altersgruppeAusGeburt(geburtsdatum)
-      });
+      };
+      if (zustaendigeKommune) eintrag.zustaendige_kommune = zustaendigeKommune;
+      res.push(eintrag);
     }
     return res;
   }
@@ -1067,9 +1083,22 @@
     var wohnort = String($("#reg-wohnort").value || "").trim();
     var ausweis = String($("#reg-ausweis").value || "").trim();
     var mail = String($("#reg-mail").value || "").trim();
+    var kommEl = $("#reg-kommune");
+    var zustaendigeKommune = kommEl ? String(kommEl.value || "").trim() : "";
+    if (!zustaendigeKommune && window.FoodAlloPlzOrt && typeof window.FoodAlloPlzOrt.ermittleKommune === "function") {
+      zustaendigeKommune = window.FoodAlloPlzOrt.ermittleKommune(plz, wohnort);
+    }
+    var eidVorhanden = !!($("#reg-eid-vorhanden") && $("#reg-eid-vorhanden").checked);
     if (!nachname || !vorname || !geburtsdatum || !plz || !wohnort || !ausweis || !mail) {
       setFormError("#reg-error", "Bitte füllen Sie alle Pflichtfelder aus.");
       return;
+    }
+    if (eidVorhanden) {
+      var pinVal = String(($("#reg-eid-pin") && $("#reg-eid-pin").value) || "").trim();
+      if (!/^[0-9]{6}$/.test(pinVal)) {
+        setFormError("#reg-error", "Bitte geben Sie eine 6-stellige PIN ein.");
+        return;
+      }
     }
     var angehoerige = leseAngehoerigeAusForm();
     var altersgruppe = altersgruppeAusGeburt(geburtsdatum);
@@ -1100,6 +1129,8 @@
       wohnort: wohnort,
       personalausweisnummer: ausweis,
       mailadresse: mail,
+      eid_vorhanden: eidVorhanden,
+      zustaendige_kommune: zustaendigeKommune,
       angehoerige: angehoerige,
       flags: flags,
       kanal: kanal,
@@ -1230,38 +1261,46 @@
         else entferneAngehoerigeAb(idx + 1);
       });
     }
-    $("#btn-eid").addEventListener("click", function () {
-      var n = $("#eid-standin");
-      if (n) n.textContent = UI.eidStandinHinweis();
-      setFormError("#eid-error", "");
-      showView("eid");
-    });
-    $("#btn-melde").addEventListener("click", function () {
-      setFormError("#melde-error", "");
-      showView("melde");
-    });
+    var btnForgot = $("#btn-forgot");
+    if (btnForgot) {
+      btnForgot.addEventListener("click", function () {
+        var f = $("#forgot-form");
+        if (f) f.reset();
+        var res = $("#forgot-result");
+        if (res) res.hidden = true;
+        showView("forgot");
+      });
+    }
+    var forgotForm = $("#forgot-form");
+    if (forgotForm) {
+      forgotForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var res = $("#forgot-result");
+        if (res) res.hidden = false;
+      });
+    }
+    var btnBackForgot = $("#btn-back-forgot");
+    if (btnBackForgot) {
+      btnBackForgot.addEventListener("click", function () {
+        showView("login");
+      });
+    }
+    var eidCbBind = $("#reg-eid-vorhanden");
+    if (eidCbBind) {
+      eidCbBind.addEventListener("change", function () {
+        var wrap = $("#reg-eid-pin-wrap");
+        var pinInp = $("#reg-eid-pin");
+        var an = !!eidCbBind.checked;
+        if (wrap) wrap.hidden = !an;
+        if (pinInp) {
+          pinInp.required = an;
+          if (!an) pinInp.value = "";
+          else pinInp.focus();
+        }
+      });
+    }
     $("#btn-back-login").addEventListener("click", function () {
       showView("login");
-    });
-    $("#btn-back-eid").addEventListener("click", function () {
-      showView("login");
-    });
-    $("#btn-back-melde").addEventListener("click", function () {
-      showView("login");
-    });
-    $("#eid-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var r = eintragPruefen($("#eid-nachname").value, $("#eid-ausweis").value, { brauchtOnlineAusweis: true });
-      if (r.fehler) { setFormError("#eid-error", r.fehler); return; }
-      setFormError("#eid-error", "");
-      betreteAusRegister(r.eintrag, "eid");
-    });
-    $("#melde-form").addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var r = eintragPruefen($("#melde-nachname").value, $("#melde-ausweis").value, {});
-      if (r.fehler) { setFormError("#melde-error", r.fehler); return; }
-      setFormError("#melde-error", "");
-      betreteAusRegister(r.eintrag, "meldebehoerde");
     });
     $("#btn-help").addEventListener("click", function () {
       $("#help-root").innerHTML = UI.renderHilfe();
