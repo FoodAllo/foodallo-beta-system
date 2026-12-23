@@ -39,12 +39,14 @@
       <div class="card login-card">
         <img class="logo-login" src="icons/logo-login.png" width="156" height="48" alt="FoodAllo">
         <h2>Anmelden</h2>
-        <p class="lede">Melden Sie sich mit Ihrer Anmeldenummer und Ihrer Geheimzahl an. Wenn Ihre Identität bestätigt ist, sehen Sie den Gutschein für Ihren Haushalt.</p>
+        <p class="lede">Melden Sie sich mit Ihrer Mailadresse, der PIN Ihrer Kommune und dem Sicherheitscode Ihrer Lebensmittelkarte an. Wenn Ihre Identität bestätigt ist, sehen Sie den Gutschein für Ihren Haushalt.</p>
         <form id="login-form" autocomplete="on">
-          <label for="person-id">Anmeldenummer</label>
-          <input id="person-id" name="username" autocomplete="username" spellcheck="false" required>
-          <label for="pin">Geheimzahl</label>
-          <input id="pin" name="password" type="password" autocomplete="current-password" required>
+          <label for="login-mail">Mailadresse</label>
+          <input id="login-mail" name="email" type="email" autocomplete="email" placeholder="name@beispiel.de" spellcheck="false" required>
+          <label for="pin">PIN</label>
+          <input id="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN Ihrer Kommune" required>
+          <label for="login-code">Sicherheitscode</label>
+          <input id="login-code" name="sicherheitscode" type="password" autocomplete="off" placeholder="Sicherheitscode der Lebensmittelkarte" spellcheck="false" required>
           <button type="submit" class="btn primary">Anmelden</button>
         </form>
         <p id="login-error" class="error" hidden role="alert"></p>
@@ -134,6 +136,18 @@
 
           <div id="reg-angehoerige-liste" class="reg-angehoerige-liste" hidden></div>
 
+          <fieldset class="reg-zustellung">
+            <legend>Wie möchten Sie Lebensmittelkarte und Sicherheitscode erhalten?</legend>
+            <label class="reg-check" for="reg-zustellung-post">
+              <input id="reg-zustellung-post" type="radio" name="zustellung" value="post" checked>
+              <span>Per Post zusenden (zwei getrennte Briefe)</span>
+            </label>
+            <label class="reg-check" for="reg-zustellung-abholung">
+              <input id="reg-zustellung-abholung" type="radio" name="zustellung" value="abholung">
+              <span>Persönlich bei der Kommune abholen</span>
+            </label>
+          </fieldset>
+
           <label for="reg-kanal">Wie möchten Sie den Gutschein nutzen?</label>
           <select id="reg-kanal" required>
             <option value="app" selected>Mit dieser App</option>
@@ -141,6 +155,11 @@
           </select>
           <button type="submit" class="btn primary">Anmeldung absenden</button>
         </form>
+        <div class="reg-erklaerung" id="reg-erklaerung">
+          <h3>So melden Sie sich später an</h3>
+          <p>Nach Prüfung Ihrer Daten erhalten Sie die Lebensmittelkarte und den Sicherheitscode getrennt – entweder in zwei Briefen an Ihre Meldeadresse oder persönlich bei Ihrer Kommune (mit Online-Ausweis erfolgt die Freischaltung direkt digital).</p>
+          <p>Für den Login in der App benötigen Sie dann Ihre Mailadresse, die PIN Ihrer Kommune und den Sicherheitscode. Die Papier-Lebensmittelkarte können Sie auch direkt ohne Smartphone nutzen.</p>
+        </div>
         <p id="reg-error" class="error" hidden role="alert"></p>
         <div id="reg-result" hidden></div>
         <button type="button" class="btn linkish" id="btn-back-login">Zurück zur Anmeldung</button>

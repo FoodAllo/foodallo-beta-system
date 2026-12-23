@@ -222,7 +222,7 @@
         var schalter = ev.payload.kanal === "papier";
         var p = ev.payload.person;
         var ang = Array.isArray(ev.payload.angehoerige) ? ev.payload.angehoerige : (Array.isArray(p.angehoerige) ? p.angehoerige : []);
-        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, lokal: false, ausweis: schalter, uebermittelt: schalter };
+        return { zeit: ev.zeit_ereignis, weg: schalter ? "schalter" : "app", altersgruppe: p.altersgruppe, person: p, angehoerige: ang, zustellung: ev.payload.zustellung, lokal: false, ausweis: schalter, uebermittelt: schalter };
       }
     }
     var s = schalterLokal();
@@ -765,6 +765,7 @@
       (a && a.person && a.person.personalausweisnummer ? "<dt>Personalausweis (Antrag)</dt><dd>" + esc(a.person.personalausweisnummer) + "</dd>" : "") +
       (a && a.person && a.person.zustaendige_kommune ? "<dt>Zuständige Kommune</dt><dd>" + esc(a.person.zustaendige_kommune) + "</dd>" : "") +
       (a && a.person && typeof a.person.eid_vorhanden === "boolean" ? "<dt>Online-Ausweis (eID)</dt><dd>" + (a.person.eid_vorhanden ? "vorhanden" : "nicht vorhanden") + "</dd>" : "") +
+      (a && a.person && (a.person.zustellung || a.zustellung) ? "<dt>Zustellung</dt><dd>" + ((a.person.zustellung || a.zustellung) === "abholung" ? "Persönliche Abholung bei der Kommune" : "Per Post (2 getrennte Briefe)") + "</dd>" : "") +
       (a && a.person && a.person.mailadresse ? "<dt>Mailadresse</dt><dd>" + esc(a.person.mailadresse) + "</dd>" : "") +
       "</dl></div></div>" +
       (a && a.angehoerige && a.angehoerige.length ? "<h3>Mitbeantragte Familienangehörige/Kinder</h3><table><thead><tr><th>Name</th><th>Vorname</th><th>Geburtsdatum</th><th>Personal-/Kinderausweisnummer</th><th>PLZ / Wohnort</th><th>Altersgruppe</th></tr></thead><tbody>" + a.angehoerige.map(function (m) {

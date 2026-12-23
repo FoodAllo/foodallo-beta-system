@@ -501,3 +501,12 @@ html.lk-gross-offen, html.lk-gross-offen body { overflow: hidden; }
   .reg-row-plz-ort { grid-template-columns: 6.2rem 1fr; gap: 0.55rem; }
   .reg-kommune-col { grid-column: 1 / -1; }
 }
+
+/* Zustellung Lebensmittelkarte/Sicherheitscode und Erklärung zur späteren Anmeldung */
+.reg-zustellung { border: 0; padding: 0; margin: 1rem 0 0.4rem; min-width: 0; }
+.reg-zustellung legend { font-weight: 600; font-size: 0.9rem; margin: 0 0 0.3rem; padding: 0; }
+.reg-zustellung .reg-check { margin: 0.4rem 0 0; }
+.reg-check input[type="radio"] { width: 1.2rem; height: 1.2rem; min-height: 0; margin: 0; padding: 0; flex: 0 0 auto; accent-color: var(--orange-dark); }
+.reg-erklaerung { margin: 0.9rem 0 0.4rem; padding: 0.75rem 0.9rem; border-left: 4px solid var(--orange); border-radius: 10px; background: var(--orange-soft); font-size: 0.88rem; color: var(--ink); }
+.reg-erklaerung h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.reg-erklaerung p { margin: 0.3rem 0 0; }

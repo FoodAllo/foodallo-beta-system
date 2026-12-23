@@ -889,6 +889,31 @@
     enterApp(person);
   }
 
+  /* Anmeldung mit Mailadresse, PIN der Kommune und Sicherheitscode der Lebensmittelkarte.
+     Demonstration: bekannt sind nur in diesem Browser registrierte Personen (PIN = ausgegebene Demo-PIN);
+     der Sicherheitscode wird erst mit der Lebensmittelkarte ausgegeben und hier nur auf Form geprüft. */
+  function loginMitMail(mail, pin, code) {
+    var err = $("#login-error");
+    err.hidden = true;
+    mail = String(mail || "").trim().toLowerCase();
+    pin = String(pin || "").trim();
+    code = String(code || "").trim();
+    if (!mail || !pin || !code) {
+      err.textContent = "Bitte geben Sie Mailadresse, PIN und Sicherheitscode ein.";
+      err.hidden = false;
+      return;
+    }
+    var person = state.personen.find(function (p) { return p && p.mailadresse && String(p.mailadresse).toLowerCase() === mail; });
+    var expected = person && state.pins[person.person_id];
+    if (!person || !expected || pin !== expected) {
+      err.textContent = "Diese Anmeldedaten sind nicht bekannt. Bitte prüfen Sie Mailadresse, PIN und Sicherheitscode. In dieser Demonstration können Sie die Familien unten ausprobieren.";
+      err.hidden = false;
+      return;
+    }
+    Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
+    enterApp(person);
+  }
+
   async function enterApp(person) {
     showView("app");
     var who = $("#who");
@@ -938,6 +963,7 @@
       history.replaceState(null, "", location.pathname + location.search);
     }
     $("#pin").value = "";
+    if ($("#login-code")) $("#login-code").value = "";
     var who = $("#who");
     if (who) {
       who.textContent = "";
@@ -1089,6 +1115,8 @@
       zustaendigeKommune = window.FoodAlloPlzOrt.ermittleKommune(plz, wohnort);
     }
     var eidVorhanden = !!($("#reg-eid-vorhanden") && $("#reg-eid-vorhanden").checked);
+    var zustEl = document.querySelector('#register-form input[name="zustellung"]:checked');
+    var zustellung = zustEl && zustEl.value === "abholung" ? "abholung" : "post";
     if (!nachname || !vorname || !geburtsdatum || !plz || !wohnort || !ausweis || !mail) {
       setFormError("#reg-error", "Bitte füllen Sie alle Pflichtfelder aus.");
       return;
@@ -1130,6 +1158,7 @@
       personalausweisnummer: ausweis,
       mailadresse: mail,
       eid_vorhanden: eidVorhanden,
+      zustellung: zustellung,
       zustaendige_kommune: zustaendigeKommune,
       angehoerige: angehoerige,
       flags: flags,
@@ -1158,6 +1187,7 @@
       haushalt: haushalt
     };
     if (angehoerige.length) ereignisPayload.angehoerige = angehoerige;
+    ereignisPayload.zustellung = zustellung;
     await Store.writeCustomerEreignis(ereignisPayload, { optionen: (state.referenz && state.referenz.optionen) || {} });
     await refreshLocalEvents();
     Store.setSession({ person_id: person.person_id, zeit: Store.nowIso() });
@@ -1237,7 +1267,7 @@
     if (btnBecker) btnBecker.addEventListener("click", function () { zeigeDemoKarte(); });
     $("#login-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
-      login($("#person-id").value, $("#pin").value);
+      loginMitMail($("#login-mail").value, $("#pin").value, $("#login-code").value);
     });
     $("#btn-logout").addEventListener("click", logout);
     $("#btn-register").addEventListener("click", function () {
