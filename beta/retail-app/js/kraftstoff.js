@@ -124,7 +124,8 @@
   /* Bestand an der Tankstelle: Beispielmenge + eigene Bewegungen + Bewegungen anderer Geräte aus dem Abgleich, nie unter 0 */
   function bestandMenge(artId) {
     var d = laden(), m = KRAFT_START[artId] || 0, eigene = {}, storniert = {};
-    d.buchungen.forEach(function (b) { eigene[b.buchung_id] = true; if (b.artikel_id === artId) m += b.storniert ? 0 : -b.menge; });
+    d.buchungen.forEach(function (b) { eigene[b.buchung_id] = true; eigene[b.ereignis_id] = true; if (b.storno_ereignis_id) eigene[b.storno_ereignis_id] = true;
+      if (b.artikel_id === artId) m += b.storniert ? 0 : -b.menge; });
     d.bewegungen.forEach(function (w) { eigene[w.ereignis_id] = true; if (w.artikel_id === artId) m += w.delta; });
     var alle = alleEintraege();
     alle.forEach(function (x) { if (x.typ === "storno") storniert[x.storno_von || x.buchung_id] = true; });

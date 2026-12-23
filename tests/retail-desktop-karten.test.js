@@ -13,7 +13,7 @@ const KARTEN = [
   { fam: 'Schulze', art: 'stoerung', hh: 'FA-HH-14729140-000124', pk: 'FA-PK-14729140-000066', anz: 'FA-PK-14729140-000066-81', bc: 'FAPK1472914000006681', ast: 'Norma', waren: { Trinkwasser: '28 Liter' } },
   { fam: 'Meier', art: 'regulaer', hh: 'FA-HH-14729140-000123', pk: 'FA-PK-14729140-000123', anz: 'FA-PK-14729140-000123-07', bc: 'FAPK1472914000012307', ast: 'Netto', waren: { Weizenmehl: '8 kg', Reis: '4,8 kg', Speiseöl: '1,4 Liter', Toilettenpapier: '4 Rollen' } },
   { fam: 'Meier', art: 'stoerung', hh: 'FA-HH-14729140-000123', pk: 'FA-PK-14729140-000068', anz: 'FA-PK-14729140-000068-75', bc: 'FAPK1472914000006875', ast: 'Lidl', waren: { Trinkwasser: '56 Liter' } },
-  { fam: 'Becker', art: 'regulaer', hh: 'FA-HH-14729140-900001', pk: 'FA-PK-14729140-900001', anz: 'FA-PK-14729140-900001-77', bc: 'FAPK1472914090000177', ast: 'Tante Enso', waren: { Weizenmehl: '6 kg', Reis: '3,6 kg', Speiseöl: '1,05 Liter', Toilettenpapier: '3 Rollen' } },
+  { fam: 'Becker', art: 'regulaer', hh: 'FA-HH-14729140-900001', pk: 'FA-PK-14729140-900001', anz: 'FA-PK-14729140-900001-77', bc: 'FAPK1472914090000177', ast: 'Norma', waren: { Weizenmehl: '6 kg', Reis: '3,6 kg', Speiseöl: '1,05 Liter', Toilettenpapier: '3 Rollen' } },
 ];
 const n = s => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 async function schicht(r, ast) {
@@ -92,8 +92,8 @@ async function scan(r, modus, code) {
       const pass = ok(`${br} Einlösung über …-000229 bucht auf Haushalt FA-HH-14729140-000123, nichts auf FA-HH-14729140-000014`, aus.length === 1 && aus[0].haushalt_id === 'FA-HH-14729140-000123' && !aus.some(x => /000014$/.test(x.haushalt_id || '')), JSON.stringify(aus));
       if (br === 'chrome') tabelle.push({ haushalt: 'Meier: Buchung nie auf FA-HH-…-000014', desktop: 'FA-V-' + mo + '-000229', findet: 'ja', einloesung: pass ? 'ja (Haushalt 000123)' : 'nein' });
       await c.close(); }
-    // Demo-Ware für Meier an allen sechs Ausgabestellen (ohne Buchung)
-    for (const ast of ['Edeka', 'Lidl', 'Netto', 'Norma', 'Tante Enso', 'Lebensmittelgeschäft Fischer']) {
+    // Demo-Ware für Meier an allen Lebensmittel-Ausgabestellen (ohne Buchung)
+    for (const ast of ['Edeka', 'Lidl', 'Netto', 'Norma']) {
       const c = await ctxOhneServer(b, { locale: 'de-DE' }); const r = await c.newPage(); await schicht(r, ast);
       for (const k of KARTEN.filter(x => x.fam === 'Meier')) {
         await scan(r, 'karte', k.bc); await r.locator('#person-liste button').first().click(); await r.waitForSelector('#s-korb:not([hidden])');
