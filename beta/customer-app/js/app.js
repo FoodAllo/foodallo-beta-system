@@ -996,10 +996,10 @@
     var p = "reg-ang-" + idx + "-";
     fs.innerHTML =
       "<legend>Für wen:</legend>" +
-      '<label for="' + p + 'nachname">Name</label>' +
-      '<input id="' + p + 'nachname" name="angehoerige_' + idx + '_nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>' +
       '<label for="' + p + 'vorname">Vorname</label>' +
       '<input id="' + p + 'vorname" name="angehoerige_' + idx + '_vorname" type="text" autocomplete="given-name" placeholder="z. B. Kim" required>' +
+      '<label for="' + p + 'nachname">Name</label>' +
+      '<input id="' + p + 'nachname" name="angehoerige_' + idx + '_nachname" type="text" autocomplete="family-name" placeholder="z. B. Muster" required>' +
       '<label for="' + p + 'geburtsdatum">Geburtsdatum</label>' +
       '<input id="' + p + 'geburtsdatum" name="angehoerige_' + idx + '_geburtsdatum" type="date" autocomplete="bday" required>' +
       '<label for="' + p + 'ausweis">Personal-/Kinderausweisnummer</label>' +
