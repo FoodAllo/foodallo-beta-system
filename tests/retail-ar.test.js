@@ -119,7 +119,7 @@ const zaehlung = {};
   ok('B book button Arabic with count', /تسجيل التسليم \(\d+ أصناف\)/.test(await p.textContent('#korb-buchen')), await p.textContent('#korb-buchen'));
   await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 });
   const beleg = await p.textContent('#s-beleg'); await pr('B receipt', '#s-beleg'); await shot('05-receipt');
-  ok('B receipt: المدينة النموذجية 12345', /المدينة النموذجية 12345/.test(beleg), beleg.slice(0, 200));
+  ok('B receipt: المدينة النموذجية without postcode', /المدينة النموذجية/.test(beleg) && !/12345/.test(beleg), beleg.slice(0, 200));
   ok('B receipt: items in Arabic', /دقيق القمح/.test(beleg) && /أرز/.test(beleg) && /ورق التواليت/.test(beleg), beleg.slice(0, 300));
   ok('B receipt: card number and receipt number in <bdi dir="ltr">', (await p.locator('#beleg dd bdi[dir="ltr"]').count()) >= 2, String(await p.locator('#beleg dd bdi[dir="ltr"]').count()));
   ok('B send status banner #netz visible (pending, sticky), Arabic', await p.isVisible('#netz') && /لم تُرسل إلى الخادم بعد/.test(await p.textContent('#netz')) && (await p.evaluate(() => getComputedStyle(document.getElementById('netz')).position)) === 'sticky', await p.textContent('#netz'));

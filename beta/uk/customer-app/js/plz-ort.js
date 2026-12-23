@@ -31,7 +31,7 @@
   function ermittleKommune(plz, ort) {
     var pc = normCode(plz);
     var on = norm(ort);
-    if (pc === "12345" || on === norm("Зразкове")) return "Зразкова міська рада";
+    if (pc === "12345" || pc === "54321" || on === norm("Зразкове")) return "Зразкова міська рада";
     if (!DATEN) return "";
     if (pc) {
       var hit = DATEN.find(function (d) { return d.pn === pc; });

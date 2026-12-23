@@ -61,7 +61,7 @@
     return ot && n.indexOf(ot) < 0 ? n + " " + ot : n;
   }
 
-  var PLZ_ANZEIGE = "12345";
+  var PLZ_ANZEIGE = "54321";
   function plzAnzeige(plz) { return PLZ_ANZEIGE; }
   function anschriftVon(obj) {
     if (!obj) return {};

@@ -126,13 +126,14 @@
     return c;
   }
 
-  var MELDEBEHOERDE_ANSCHRIFT = "13–15 Market Square, Sampletown 12345";
+  var MELDEBEHOERDE_ANSCHRIFT = "13–15 Market Square, Sampletown EX1 1AA";
 
   function adresseText(s) {
     if (!s || !s.adresse) return "";
     var a = s.adresse;
     var line = [a.hausnummer, a.strasse].filter(Boolean).join(" ");
     var plz = a.plz == null ? "" : String(a.plz).trim();
+    if (!plz || plz === "12345") plz = "EX1 1AA";
     var ort = [plz, a.ort].filter(Boolean).join(" ");
     if (a.ortsteil && a.ortsteil !== a.ort) ort += " (" + a.ortsteil + ")";
     return [line, ort].filter(Boolean).join(", ");
@@ -204,7 +205,7 @@
     return '<section class="card warn" aria-live="polite">' +
       "<h2>Your identity could not be confirmed</h2>" +
       "<p>You cannot use a ration card at the moment.</p>" +
-      "<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown 12345. " +
+      "<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA. " +
       "Bring an identity document.</p>" +
       "<p>If the check succeeds later, your ration card will appear here.</p>" +
       "</section>";
@@ -228,7 +229,7 @@
     var html = '<section class="card info">';
     html += "<h2>You use a food ration card</h2>";
     html += "<p>The quantities on the food ration card are the same as in the app. " +
-      "You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>";
+      "You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA.</p>";
     var code = buergercode(gutschein);
     if (code) {
       html += "<p>Your card number is: <strong>" + escapeHtml(code) + "</strong></p>";
@@ -378,7 +379,7 @@
       "This may take a while. After that, the ration card for your household is issued. Please check again later.</p>" +
       "<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>" +
       "<h3>My identity was not confirmed. What can I do?</h3>" +
-      "<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345. Bring an identity document.</p>" +
+      "<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA. Bring an identity document.</p>" +
       "<h3>Where do I collect food?</h3>" +
       "<p>At the shops listed in the app under “Where you can collect”. " +
       "Show your ration card in the app (your ration card number) or your food ration card there. The shop books the collection, not this app.</p>" +
@@ -393,7 +394,7 @@
       "The quantity is 2 litres per person per day, so 14 litres per person per week. " +
       "If there is no drinking water on a ration card, nothing additional is currently planned.</p>" +
       "<h3>I do not have the app, only a food ration card.</h3>" +
-      "<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>" +
+      "<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA.</p>" +
       "<h3>The app will not go online.</h3>" +
       "<p>Your most recently saved details remain visible. You can still collect at the shop. " +
       "New checks and new ration cards appear as soon as the connection is back.</p>" +
@@ -401,9 +402,9 @@
       "<p>If your ID card has the online ID function, you can use the practice route in the app. " +
       "This is a local practice run. No real ID card service is called. The registration office still has to confirm your identity afterwards.</p>" +
       "<h3>My ID card has no online function.</h3>" +
-      "<p>Then register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.</p>" +
+      "<p>Then register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA, with an identity document.</p>" +
       "<h3>I use a food ration card and no app.</h3>" +
-      "<p>Then this app is not intended for you. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>" +
+      "<p>Then this app is not intended for you. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA.</p>" +
       "</section>";
   }
 
@@ -444,11 +445,11 @@
   }
 
   function keinOnlineAusweisHinweis() {
-    return "Your ID card has no online ID function. Please register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.";
+    return "Your ID card has no online ID function. Please register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA, with an identity document.";
   }
 
   function analogKeinAppKonto() {
-    return "You use a food ration card. This app is not intended for you. You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.";
+    return "You use a food ration card. This app is not intended for you. You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown EX1 1AA.";
   }
 
   function registerUnbekannt() {

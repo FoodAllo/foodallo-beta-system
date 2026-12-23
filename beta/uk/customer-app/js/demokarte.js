@@ -270,7 +270,7 @@
   function anschriftText(a) {
     if (!a) return "";
     var teil = a.ortsteil && a.ortsteil !== a.ort ? " (" + a.ortsteil + ")" : "";
-    return [[a.hausnummer, a.strasse].filter(Boolean).join(" "), ((a.plz || "12345") + " " + (a.ort || "Зразкове") + teil).trim()].filter(Boolean).join(", ");
+    return [[a.hausnummer, a.strasse].filter(Boolean).join(" "), ((a.plz && String(a.plz).trim() !== "12345" ? a.plz : "54321") + " " + (a.ort || "Зразкове") + teil).trim()].filter(Boolean).join(", ");
   }
 
   function render(opts) {

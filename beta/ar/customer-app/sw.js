@@ -1,5 +1,5 @@
 /* FoodAllo Customer App، النسخة العربية. المنطق نفسه كما في الملف ذي الاسم نفسه في beta/customer-app/؛ النصوص الظاهرة للمستخدم بالعربية. */
-const CACHE = "foodallo-customer-app-ar-6";
+const CACHE = "foodallo-customer-app-ar-7";
 const ASSETS = [
   "./",
   "./index.html",

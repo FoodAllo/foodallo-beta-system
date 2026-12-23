@@ -31,7 +31,7 @@
   function ermittleKommune(plz, ort) {
     var pc = normCode(plz);
     var on = norm(ort);
-    if (pc === "12345" || on === norm("Sampletown")) return "Sampletown Council";
+    if (pc === "12345" || pc === "EX11AA" || on === norm("Sampletown")) return "Sampletown Council";
     if (!DATEN) return "";
     if (pc) {
       var hit = DATEN.find(function (d) { return d.pn === pc; });

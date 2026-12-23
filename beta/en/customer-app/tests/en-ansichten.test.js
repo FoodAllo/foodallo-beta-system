@@ -68,7 +68,7 @@ const pruefe = (name, text) => {
     await p.click("#btn-besucher-meier"); await p.waitForSelector(".lk-zusatzkarte"); await p.waitForTimeout(800);
     const me = await sammle(p, "main"); pruefe(bn + " Meier (food ration card, drinking water ration card, issuing points)", me); await shot("meier-cards");
     ok(bn + ": Meier greeting English, card titles, en-GB date (e.g. 7 December 2026), units litres/kg", /Hello, Meier family/.test(await p.innerText("#who")) && new RegExp("Valid this week: Monday, \\d{1,2} (" + MONATE + ") \\d{4} to Sunday, \\d{1,2} (" + MONATE + ") \\d{4}").test(me) && /56 litres/.test(me) && /8 kg/.test(me), (me.match(/Valid this week[^\n]*/) || [""])[0]);
-    ok(bn + ": issuing points are English (Sampletown 12345, Supermarket, Pharmacy)", /12345 Sampletown/.test(me) && /Pharmacy/.test(me) && /Supermarket/.test(me) && !/Musterstadt/.test(me));
+    ok(bn + ": issuing points are English (EX1 1AA Sampletown, Supermarket, Pharmacy)", /EX1 1AA Sampletown/.test(me) && !/12345/.test(me) && /Pharmacy/.test(me) && /Supermarket/.test(me) && !/Musterstadt/.test(me));
     // large barcode view
     await p.click(".lebensmittelkarte:not(.lk-zusatzkarte) .lk-gross-knopf"); await p.waitForSelector("#lk-gross"); await p.waitForTimeout(400);
     const gr = await p.evaluate(() => document.getElementById("lk-gross").innerText + "\n" + document.getElementById("lk-gross").getAttribute("aria-label") + "\n" + [...document.querySelectorAll("#lk-gross [aria-label]")].map(e => e.getAttribute("aria-label")).join("\n"));

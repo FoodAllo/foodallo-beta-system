@@ -118,7 +118,7 @@ function dateien(dir, acc) { for (const e of fs.readdirSync(dir, { withFileTypes
   pruefe('B redemption basket', await text()); await shot('04-redemption');
   await p.click('#korb-buchen'); await p.waitForSelector('#beleg-start', { state: 'visible', timeout: 8000 });
   const beleg = await p.textContent('#s-beleg'); pruefe('B receipt', beleg); await shot('05-receipt');
-  ok('B receipt: Sampletown 12345', /Sampletown 12345/.test(beleg), beleg.slice(0, 200));
+  ok('B receipt: Sampletown EX1 1AA', /Sampletown EX1 1AA/.test(beleg) && !/12345/.test(beleg), beleg.slice(0, 200));
   ok('B receipt: en-GB date and time', /\d\d\/\d\d\/\d{4}, \d\d:\d\d/.test(beleg), beleg.slice(0, 200));
   ok('B receipt: items in English', /Wheat flour/.test(beleg) && /Rice/.test(beleg) && /Toilet paper/.test(beleg));
   await p.emulateMedia({ media: 'print' }); pruefe('B receipt (print view)', await text()); await p.emulateMedia({ media: 'screen' });
