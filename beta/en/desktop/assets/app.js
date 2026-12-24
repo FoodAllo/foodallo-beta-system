@@ -59,13 +59,13 @@
     ROLE_BMLEH: {
       name: "Federal ministry for food and agriculture", amt: "",
       arbeitsplaetze: ["Food emergency preparedness", "Stock and distribution overview"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Federal territory"
     },
     ROLE_BLE: {
       name: "Federal agency for food and agriculture", amt: "",
       arbeitsplaetze: ["Food emergency preparedness", "Stock and distribution overview"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Federal territory"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Identity check worklist", schalter: "Counter registration", haushalte: "Households", karten: "Food ration cards",
     register: "Population register", ausgabestellen: "Distribution points", uebersicht: "Stock and distribution overview", stoerungen: "Supply disruptions",
-    bestaende: "Stock", demoreset: "Reset demo data on server"
+    bestaende: "Stock", kartenstufe: "Card stage", demoreset: "Reset demo data on server"
   };
 
   var state = {
@@ -603,6 +603,9 @@
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
   var KARTENART_DE = { regulaer: "Food ration card", stoerung: "Drinking water ration card", kraftstoff: "Supplementary fuel card" };
+  /* Zusatzkarten und reguläre Karte folgen derselben Kartenstufe (Übertragung des deutschen Stands 19641a5) */
+  function ksEndung() { return kartenstufe() === 2 ? "supply voucher" : "entitlement certificate"; }
+  function kartenartName(art) { var b = KARTENART_DE[art] || ""; return b && KST ? b + " – " + ksEndung() : b; }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Demo: synchronisation on this device only";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -1015,7 +1018,7 @@
       }).join("<br>");
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "Additional drinking water: " + fmtZahl(wasserMenge(g)) + " litres" + (stoerungAktiv(g.stoerung_id) ? "" : " (expired at the end of the disruption)"); });
-      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(KARTENART_DE[k.art]) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " entitled person" : " entitled people") + "</span>" : "<span class='klein'>no card yet (no confirmed person)</span>";
+      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " entitled person" : " entitled people") + "</span>" : "<span class='klein'>no card yet (no confirmed person)</span>";
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Voucher in the FoodAllo app" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Food ration card in the app, can be printed on request</span>" : "") : "<span class='klein'>no allocation yet (no confirmed person) · card after the check is completed</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + (hh.groesse === 1 ? " person" : " people") + "</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
@@ -1044,7 +1047,8 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "Drinking water ration card" :kraft ? "Supplementary fuel card" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "only while the supply disruption lasts" :kraft ? "50 litres of petrol or diesel per week (shared allowance)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "only while the supply disruption lasts" :kraft ? "50 litres of petrol or diesel per week (shared allowance)" : "",
+      spalteMenge: (zusatz || kraft) && KST ? (kartenstufe() === 2 ? "Allocated entitlement" : "Maximum quantity") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: kraft ? ["Total Petrol Station Sampletown"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
@@ -1068,7 +1072,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + (h.groesse === 1 ? " person" : " people") + "</span></td><td>—</td><td><span class='status grau'>card after the check is completed</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " litres of drinking water" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " litres of petrol or diesel, Total Petrol Station Sampletown only" : "allocation in the current week") + "</span></td><td><span class='status " + (/^(draft, )?to be printed/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " litres of drinking water" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " litres of petrol or diesel, Total Petrol Station Sampletown only" : "allocation in the current week") + "</span></td><td><span class='status " + (/^(draft, )?to be printed/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>One food ration card per household for the allocation period and, during a supply disruption, a separate drinking water ration card. Households with the FoodAllo app have the card in the app and can also have it printed here.</p></div><div>";
@@ -1412,10 +1416,54 @@
   }
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
+
+  /* ---------- Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026) ----------
+     Stufe 1 (Standard), Stufe 2. Umschalten nur auf der obersten Ebene. Übertragung über den bestehenden Abgleich (../kartenstufe.js), ohne Serveränderung. */
+  var KST = window.FoodAlloKartenstufe || null;
+  var ksMeldung = null;
+  function kartenstufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
+  function ksName(s) { return s === 2 ? "Food ration card – supply voucher" : "Food ration card – entitlement certificate"; }
+  function ksZusatzName(basis) { return basis + " – " + ksEndung(); }
+  function ksBand() {
+    var b = $("ks-band"); if (!b || !KST) return;
+    var s = kartenstufe();
+    b.hidden = false;
+    b.innerHTML = "<strong>" + "Card stage" + " " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2 ? "The rationed product groups are issued against the supply voucher without payment, up to the allocated entitlement." : "The rationed product groups may be bought and paid for up to the maximum quantity.") + " Goods that are not rationed remain purchasable without restriction." +
+      " Supplementary cards: " + esc(ksZusatzName("Drinking water ration card")) + ", " + esc(ksZusatzName("Supplementary fuel card")) + ".";
+  }
+  function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
+  function renderKartenstufe(host) {
+    if (!ksBund()) { host.innerHTML = seitenTitel("Card stage") + sperre("Only the national level can switch the card stage."); return; }
+    var s = kartenstufe();
+    var html = seitenTitel("Card stage", "National level · applies to the Customer App, the Retail App and all offices");
+    html += "<div class='karte' id='ks-karte'><p>" + "Once the supply crisis has been established, one of two card stages applies:" + "</p>" +
+      "<ol><li><strong>" + "Food ration card – entitlement certificate" + ":</strong> " + "Citizens may buy maximum quantities of certain product groups. The rationed goods are bought and paid for. Everything that is not rationed can be bought without restriction." + "</li>" +
+      "<li><strong>" + "Food ration card – supply voucher" + ":</strong> " + "when rationing has to be so strict because the state no longer functions due to war or crisis, or hunger is used as a weapon. The rationed goods are issued without payment, voucher against goods, up to the allocated entitlement. Other goods that are not rationed can still be bought." + "</li></ol>" +
+      "<p>" + "The supply crisis has been established. The starting point is stage 1." + "</p>" +
+      "<p id='ks-aktuell'><strong>" + "Current card stage: " + " " + s + ". " + esc(ksName(s)) + "</strong></p>" +
+      "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "1. Entitlement certificate" + "</button>" +
+      "<button type='button' id='ks-2' class='" + (s === 2 ? "aktiv" : "") + "'" + (s === 2 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "2. Supply voucher" + "</button></div>" +
+      "<div id='ks-meldung' role='status' aria-live='polite'>" + (ksMeldung ? "<p>" + esc(ksMeldung) + "</p>" : "") + "</div></div>";
+    host.innerHTML = html;
+    [1, 2].forEach(function (n) {
+      var b = $("ks-" + n); if (!b) return;
+      b.onclick = function () {
+        if (kartenstufe() === n) { ksMeldung = "This card stage already applies."; render(); return; }
+        if (!window.confirm("Switch the card stage to " + n + ". " + ksName(n) + "? The switch reaches the Customer App, the Retail App and all offices through the synchronisation.")) return;
+        b.disabled = true;
+        KST.setzen(n).then(function (r) {
+          ksMeldung = "Switched to " + n + ". " + ksName(n) + ". " + (r.server === "gesendet" ? "Transmitted to the demo server." : (r.server === "aus" ? "Transmitted in the same browser; the demo server is not connected from here." : "Transmitted in the same browser; transmission to the demo server will be retried."));
+          render();
+        });
+      };
+    });
+  }
+
   function render() {
     BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
+    ksBand();
     var host = $("inhalt"), v = state.ansicht;
     if (ds().ansichten.indexOf(v) === -1) host.innerHTML = seitenTitel(ANSICHT_TITEL[v] || "Area") + sperre("This area is not available at the workplace ‘" + state.arbeitsplatz + "’ of " + dsVoll() + ".");
     else if (v === "arbeitskorb") renderArbeitskorb(host);
@@ -1427,6 +1475,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "kartenstufe") renderKartenstufe(host);
     else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
@@ -1449,6 +1498,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
     document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });

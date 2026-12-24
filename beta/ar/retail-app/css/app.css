@@ -202,3 +202,4 @@ html[dir="rtl"] .meldung.fehler, html[dir="rtl"] .meldung.ok, html[dir="rtl"] .m
 html[dir="rtl"] .beleg-daten dd, html[dir="rtl"] .b-menge, html[dir="rtl"] .j-menge { text-align: left; }
 html[dir="rtl"] input[dir="ltr"] { text-align: left; }
 .kraft-frei { font-weight: 600; padding: .4rem .2rem; list-style: none; }
+.ks-stufe { margin: .6em 0 1em; padding: .6em .8em; border-inline-start: 4px solid #2e7d32; background: #f1f8f1; } .ks-stufe strong { display: block; } .ks-stufe span { display: block; font-size: .95em; }

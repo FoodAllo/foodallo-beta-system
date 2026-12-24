@@ -1,5 +1,5 @@
 /* FoodAllo Customer App, English variant. Same logic as the file of the same name in beta/customer-app/; user-facing text in British English. */
-const CACHE = "foodallo-customer-app-uk-12";
+const CACHE = "foodallo-customer-app-uk-13";   // Kartenstufen
 const ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const ASSETS = [
   "./js/melderegister.js",
   "./desktop/assets/melderegister.js",
   "./js/plz-ort.js",
+  "../kartenstufe.js",
   "./js/app.js",
   "./js/installieren.js",
   "./icons/icon-192.png",

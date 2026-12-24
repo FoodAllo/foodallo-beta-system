@@ -343,7 +343,8 @@
     if (irgendwas) {
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "\u201cAlready collected\u201d shows the collections booked in this browser in the Retail App.") + "</p>";
     }
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Item</th><th scope="col" class="num">You may collect</th>' +
+    if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Item</th><th scope="col" class="num">' + esc(opts.spalteMenge || "You may collect") + '</th>' +
       '<th scope="col" class="num">Already collected</th><th scope="col" class="num">Remaining</th></tr></thead><tbody>';
     pos.forEach(function (p) {
       html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " per person</span>") + "</th>" +

@@ -59,13 +59,13 @@
     ROLE_BMLEH: {
       name: "Міністерство продовольства та сільського господарства", amt: "",
       arbeitsplaetze: ["Продовольча готовність до надзвичайних ситуацій", "Огляд запасів і видачі"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Загальнонаціональний рівень"
     },
     ROLE_BLE: {
       name: "Національне агентство з продовольства та сільського господарства", amt: "",
       arbeitsplaetze: ["Продовольча готовність до надзвичайних ситуацій", "Огляд запасів і видачі"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Загальнонаціональний рівень"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Черга перевірки особи", schalter: "Реєстрація на місці", haushalte: "Домогосподарства", karten: "Продовольчі картки",
     register: "Реєстр мешканців", ausgabestellen: "Пункти видачі", uebersicht: "Огляд запасів і видачі", stoerungen: "Перебої з постачанням",
-    bestaende: "Запаси", demoreset: "Скинути демо-дані на сервері"
+    bestaende: "Запаси", kartenstufe: "Ступінь картки", demoreset: "Скинути демо-дані на сервері"
   };
 
   var state = {
@@ -603,6 +603,9 @@
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
   var KARTENART_DE = { regulaer: "Продовольча картка", stoerung: "Картка на питну воду", kraftstoff: "Додаткова картка на пальне" };
+  /* Zusatzkarten und reguläre Karte folgen derselben Kartenstufe (Übertragung des deutschen Stands 19641a5) */
+  function ksEndung() { return kartenstufe() === 2 ? "талон на отримання" : "посвідчення на право придбання"; }
+  function kartenartName(art) { var b = KARTENART_DE[art] || ""; return b && KST ? b + " – " + ksEndung() : b; }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Демо: синхронізація лише на цьому пристрої";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -1015,7 +1018,7 @@
       }).join("<br>");
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "Додатково питна вода: " + fmtZahl(wasserMenge(g)) + " л" + (stoerungAktiv(g.stoerung_id) ? "" : " (термін дії завершився із закінченням перебою)"); });
-      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(KARTENART_DE[k.art]) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " особа з правом отримання" : (ks[0].berechtigt.length >= 2 && ks[0].berechtigt.length <= 4 ? " особи з правом отримання" : " осіб із правом отримання")) + "</span>" : "<span class='klein'>картки ще немає (немає підтверджених осіб)</span>";
+      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " особа з правом отримання" : (ks[0].berechtigt.length >= 2 && ks[0].berechtigt.length <= 4 ? " особи з правом отримання" : " осіб із правом отримання")) + "</span>" : "<span class='klein'>картки ще немає (немає підтверджених осіб)</span>";
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Талон у застосунку FoodAllo" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Продовольча картка в застосунку, за бажанням можна роздрукувати</span>" : "") : "<span class='klein'>розподілу ще немає (немає підтверджених осіб) · картка після перевірки</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + (hh.groesse === 1 ? " особа" : (hh.groesse >= 2 && hh.groesse <= 4 ? " особи" : " осіб")) + "</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
@@ -1044,7 +1047,8 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "Картка на питну воду" :kraft ? "Додаткова картка на пальне" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" :kraft ? "50 літрів бензину або дизелю на тиждень (спільний ліміт)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" :kraft ? "50 літрів бензину або дизелю на тиждень (спільний ліміт)" : "",
+      spalteMenge: (zusatz || kraft) && KST ? (kartenstufe() === 2 ? "Виділений обсяг" : "Максимальна кількість") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: kraft ? ["АЗС Тотал Зразкове"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
@@ -1068,7 +1072,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + (h.groesse === 1 ? " особа" : (h.groesse >= 2 && h.groesse <= 4 ? " особи" : " осіб")) + "</span></td><td>—</td><td><span class='status grau'>картка після перевірки</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " л питної води" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " л бензину або дизелю, лише АЗС Тотал Зразкове" : "розподіл на поточний тиждень") + "</span></td><td><span class='status " + (/^(чернетка, )?до друку/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " л питної води" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " л бензину або дизелю, лише АЗС Тотал Зразкове" : "розподіл на поточний тиждень") + "</span></td><td><span class='status " + (/^(чернетка, )?до друку/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>Одна продовольча картка на домогосподарство на період розподілу та, під час перебою з водопостачанням, окрема картка на питну воду. Домогосподарства із застосунком FoodAllo мають картку в застосунку та можуть також отримати її друковану версію тут.</p></div><div>";
@@ -1412,10 +1416,54 @@
   }
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
+
+  /* ---------- Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026) ----------
+     Stufe 1 (Standard), Stufe 2. Umschalten nur auf der obersten Ebene. Übertragung über den bestehenden Abgleich (../kartenstufe.js), ohne Serveränderung. */
+  var KST = window.FoodAlloKartenstufe || null;
+  var ksMeldung = null;
+  function kartenstufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
+  function ksName(s) { return s === 2 ? "Продовольча картка – талон на отримання" : "Продовольча картка – посвідчення на право придбання"; }
+  function ksZusatzName(basis) { return basis + " – " + ksEndung(); }
+  function ksBand() {
+    var b = $("ks-band"); if (!b || !KST) return;
+    var s = kartenstufe();
+    b.hidden = false;
+    b.innerHTML = "<strong>" + "Ступінь картки" + " " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2 ? "Нормовані групи товарів видаються за талоном на отримання без оплати, у межах виділеного обсягу." : "Нормовані групи товарів можна купувати й оплачувати в межах максимальної кількості.") + " Ненормовані товари можна й надалі купувати вільно." +
+      " Додаткові картки: " + esc(ksZusatzName("Картка на питну воду")) + ", " + esc(ksZusatzName("Додаткова картка на пальне")) + ".";
+  }
+  function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
+  function renderKartenstufe(host) {
+    if (!ksBund()) { host.innerHTML = seitenTitel("Ступінь картки") + sperre("Ступінь картки перемикає лише національний рівень."); return; }
+    var s = kartenstufe();
+    var html = seitenTitel("Ступінь картки", "Національний рівень · діє для Customer App, Retail App і всіх установ");
+    html += "<div class='karte' id='ks-karte'><p>" + "Коли кризу постачання встановлено, діє один із двох ступенів картки:" + "</p>" +
+      "<ol><li><strong>" + "Продовольча картка – посвідчення на право придбання" + ":</strong> " + "Громадяни можуть купувати максимальні кількості певних груп товарів. Нормовані товари купуються й оплачуються. Усе, що не нормується, можна придбати вільно." + "</li>" +
+      "<li><strong>" + "Продовольча картка – талон на отримання" + ":</strong> " + "коли нормування має бути настільки суворим, бо держава через війну чи кризу більше не функціонує або голод використовується як зброя. Нормовані товари видаються без оплати, талон в обмін на товар, у межах виділеного обсягу. Інші ненормовані товари можна й надалі купувати." + "</li></ol>" +
+      "<p>" + "Кризу постачання встановлено. Початковий ступінь – 1." + "</p>" +
+      "<p id='ks-aktuell'><strong>" + "Поточний ступінь картки: " + " " + s + ". " + esc(ksName(s)) + "</strong></p>" +
+      "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "1. Посвідчення на право придбання" + "</button>" +
+      "<button type='button' id='ks-2' class='" + (s === 2 ? "aktiv" : "") + "'" + (s === 2 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "2. Талон на отримання" + "</button></div>" +
+      "<div id='ks-meldung' role='status' aria-live='polite'>" + (ksMeldung ? "<p>" + esc(ksMeldung) + "</p>" : "") + "</div></div>";
+    host.innerHTML = html;
+    [1, 2].forEach(function (n) {
+      var b = $("ks-" + n); if (!b) return;
+      b.onclick = function () {
+        if (kartenstufe() === n) { ksMeldung = "Цей ступінь картки вже діє."; render(); return; }
+        if (!window.confirm("Перемкнути ступінь картки на " + n + ". " + ksName(n) + "? Перемикання дійде до Customer App, Retail App і всіх установ через синхронізацію.")) return;
+        b.disabled = true;
+        KST.setzen(n).then(function (r) {
+          ksMeldung = "Перемкнено на " + n + ". " + ksName(n) + ". " + (r.server === "gesendet" ? "Передано на демо-сервер." : (r.server === "aus" ? "Передано в тому самому браузері; демо-сервер звідси не підключено." : "Передано в тому самому браузері; передавання на демо-сервер буде повторено."));
+          render();
+        });
+      };
+    });
+  }
+
   function render() {
     BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
+    ksBand();
     var host = $("inhalt"), v = state.ansicht;
     if (ds().ansichten.indexOf(v) === -1) host.innerHTML = seitenTitel(ANSICHT_TITEL[v] || "Розділ") + sperre("Цей розділ недоступний для робочого місця «" + state.arbeitsplatz + "» установи " + dsVoll() + ".");
     else if (v === "arbeitskorb") renderArbeitskorb(host);
@@ -1427,6 +1475,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "kartenstufe") renderKartenstufe(host);
     else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
@@ -1449,6 +1498,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
     document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });

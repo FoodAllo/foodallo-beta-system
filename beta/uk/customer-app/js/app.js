@@ -736,16 +736,17 @@
   function kartenStand() {
     var a = state.anzeige;
     if (!a) return null;
+    var ksStufe = kartenstufe();
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+      return [ksStufe, Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
         state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
       if (k) {
         var reg = Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
-        return k.zusatz_papierkarte_id ? { regulaer: reg, zusatz: externZusatz(k, periode) } : reg;
+        return k.zusatz_papierkarte_id ? { stufe: ksStufe, regulaer: reg, zusatz: externZusatz(k, periode) } : { stufe: ksStufe, regulaer: reg };
       }
     }
     return null;
@@ -760,6 +761,33 @@
     state.anzeigeStand = neu;
     window.scrollTo(0, y);
   }
+
+
+  /* Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026): Stufe 1 Standard, Stufe 2.
+     Umschalten auf der obersten Ebene in der Desktopversion; Übertragung über den bestehenden Abgleich (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([abgleichLeser ? abgleichLeser.zustand.liste : []]) : 1; } catch (e) { return 1; } }
+  function stufenName(basis) { return basis + " – " + (kartenstufe() === 2 ? "талон на отримання" : "посвідчення на право придбання"); }
+  function stufenOpts() {
+    if (!KS_STUFE) return {};
+    if (kartenstufe() === 2) return {
+      titel: "Продовольча картка – талон на отримання", spalteMenge: "Виділений обсяг",
+      stufeHinweis: ["Ступінь 2: Продовольча картка – талон на отримання.", "Нормовані групи товарів за цією карткою ви отримуєте за талоном на отримання без оплати, у межах виділеного обсягу. Усі ненормовані товари можна й надалі купувати."]
+    };
+    return {
+      titel: "Продовольча картка – посвідчення на право придбання", spalteMenge: "Максимальна кількість",
+      stufeHinweis: ["Ступінь 1: Продовольча картка – посвідчення на право придбання.", "Нормовані групи товарів за цією карткою ви можете купувати й оплачувати в межах максимальної кількості. Усі ненормовані товари можна купувати вільно."]
+    };
+  }
+
+  /* Zusatzkarten folgen derselben Kartenstufe wie die Lebensmittelkarte. */
+  function zusatzStufenOpts(basis) {
+    if (!KS_STUFE) return {};
+    var zwei = kartenstufe() === 2, name = stufenName(basis);
+    if (zwei) return { titel: name, spalteMenge: "Виділений обсяг", stufeHinweis: ["Ступінь 2: {n}.".replace("{n}", name), "Кількість за цією додатковою карткою ви отримуєте за талоном на отримання без оплати, у межах виділеного обсягу."] };
+    return { titel: name, spalteMenge: "Максимальна кількість", stufeHinweis: ["Ступінь 1: {n}.".replace("{n}", name), "Кількість за цією додатковою карткою ви можете купувати й оплачувати в межах максимальної кількості."] };
+  }
+  function kraftKartenName() { var o = zusatzStufenOpts("Додаткова картка на пальне"); return o.titel || "Додаткова картка на пальне"; }
 
   function renderDigitaleKarte(karte, gutschein, periode, person) {
     var art = {};
@@ -784,7 +812,7 @@
       return { person_id: p.person_id, vornamen: p.vornamen || (reg && reg.vornamen) || "", familienname: p.familienname || karte.familie };
     });
     var demo = Object.assign({}, karte, { personen: personen });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -794,7 +822,7 @@
       abgeholtHinweis: "«Уже отримано» показує видачі зі спільного набору даних і ті, що зафіксовані в цьому браузері в Retail App.",
       trinkwasserHinweis: "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) за окремою карткою на питну воду.",
       schlussHinweis: "Ця картка належить вигаданій родині та призначена лише для демонстрації."
-    });
+    }, stufenOpts()));
   }
 
   function renderZusatzkarte(karte, gutschein, periode) {
@@ -809,7 +837,7 @@
     var demo = Object.assign({}, karte, { personen: personen, papierkarte_id: karte.zusatz_papierkarte_id });
     var stoOpts = { ereignisse: state.ereignisse || [], now: new Date(), zeit: new Date() };
     var verfallen = V.stoerungsgutscheinVerfallen(gutschein, stoOpts);
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -824,7 +852,7 @@
       mengenHinweis: "Питна вода надається лише під час перебою з водопостачанням: 2 літри на особу на день (14 літрів на особу на тиждень) для всього домогосподарства за цією карткою на питну воду." +
         (verfallen ? " Перебій із водопостачанням завершився, тому ця картка на питну воду більше не дійсна." : ""),
       schlussHinweis: "Ця картка належить вигаданій родині та призначена лише для демонстрації."
-    });
+    }, zusatzStufenOpts("Картка на питну воду")));
   }
 
 
@@ -875,8 +903,9 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var ende = html.lastIndexOf("</ul></section>");
     if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
-    var zusatz = "</ul><h3>" + "Додаткова картка на пальне" + "</h3>" +
-      "<p>" + "Бензин або дизель за додатковою карткою на пальне можна отримати лише на цій АЗС, не в продуктових магазинах чи аптеках:" + "</p>" +
+    var kn = kraftKartenName();
+    var zusatz = "</ul><h3>" + kn + "</h3>" +
+      "<p>" + "Бензин або дизель за карткою «" + kn + "» можна отримати лише на цій АЗС, не в продуктових магазинах чи аптеках:" + "</p>" +
       "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>" + "АЗС" + "</span><br>" + stelle.adresse + "</li></ul>";
     return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
   }
@@ -885,7 +914,7 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
     var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: karte,
       artikel: state.artikel,
       periode: periode,
@@ -906,7 +935,7 @@
       mengenHinweis: "Ви отримуєте 50 літрів бензину АБО дизелю на тиждень разом на все домогосподарство за цією додатковою карткою. Бензин і дизель рахуються разом: загалом не більше 50 літрів на тиждень.",
       nutzungHinweis: "Як користуватися карткою: покажіть картку на АЗС Тотал Зразкове. АЗС відсканує штрихкод або введе номер картки.",
       schlussHinweis: "Ця картка належить вигаданій родині та призначена лише для демонстрації. Retail App фіксує видачі за цією карткою лише на відповідному пристрої, а не у спільному наборі даних."
-    });
+    }, zusatzStufenOpts("Додаткова картка на пальне")));
   }
 
   function renderStellen(showPharmaciesHighlight, person) {
@@ -994,13 +1023,13 @@
     var who = $("#who");
     who.hidden = false;
     who.textContent = "Добрий день, родина " + state.demoKarte.familie;
-    var html = DemoKarte.render({
+    var html = DemoKarte.render(Object.assign({
       demo: state.demoKarte,
       artikel: state.artikel,
       periode: periodNow(),
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
-    });
+    }, stufenOpts()));
     var istBecker = state.demoKarte.familie === "Becker";
     if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
@@ -1460,6 +1489,7 @@
 
       abgleichLeser = Abgleich.leser({ win: window, beiNeu: function () { neuZeichnenWennGeaendert(); } });
       window.addEventListener("storage", function () { neuZeichnenWennGeaendert(); });
+      if (KS_STUFE) KS_STUFE.beobachten(function () { neuZeichnenWennGeaendert(); });
       window.addEventListener("focus", function () { neuZeichnenWennGeaendert(); });
       abgleichLeser.starten();
       var session = Store.getSession();

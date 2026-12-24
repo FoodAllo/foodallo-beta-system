@@ -736,16 +736,17 @@
   function kartenStand() {
     var a = state.anzeige;
     if (!a) return null;
+    var ksStufe = kartenstufe();
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+      return [ksStufe, Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
         state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
       if (k) {
         var reg = Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
-        return k.zusatz_papierkarte_id ? { regulaer: reg, zusatz: externZusatz(k, periode) } : reg;
+        return k.zusatz_papierkarte_id ? { stufe: ksStufe, regulaer: reg, zusatz: externZusatz(k, periode) } : { stufe: ksStufe, regulaer: reg };
       }
     }
     return null;
@@ -760,6 +761,33 @@
     state.anzeigeStand = neu;
     window.scrollTo(0, y);
   }
+
+
+  /* Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026): Stufe 1 Standard, Stufe 2.
+     Umschalten auf der obersten Ebene in der Desktopversion; Übertragung über den bestehenden Abgleich (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([abgleichLeser ? abgleichLeser.zustand.liste : []]) : 1; } catch (e) { return 1; } }
+  function stufenName(basis) { return basis + " – " + (kartenstufe() === 2 ? "قسيمة صرف" : "شهادة استحقاق"); }
+  function stufenOpts() {
+    if (!KS_STUFE) return {};
+    if (kartenstufe() === 2) return {
+      titel: "بطاقة الحصص الغذائية – قسيمة صرف", spalteMenge: "الحصة المخصصة",
+      stufeHinweis: ["المرحلة 2: بطاقة الحصص الغذائية – قسيمة صرف.", "تحصل على مجموعات السلع المقنَّنة في هذه البطاقة مقابل قسيمة الصرف دون مقابل، حتى الحصة المخصصة. ويمكن الاستمرار في شراء جميع السلع غير المقنَّنة."]
+    };
+    return {
+      titel: "بطاقة الحصص الغذائية – شهادة استحقاق", spalteMenge: "الحد الأقصى للكمية",
+      stufeHinweis: ["المرحلة 1: بطاقة الحصص الغذائية – شهادة استحقاق.", "يجوز لك شراء مجموعات السلع المقنَّنة في هذه البطاقة ودفع ثمنها حتى الحد الأقصى للكمية. ويمكن شراء جميع السلع غير المقنَّنة بحرية."]
+    };
+  }
+
+  /* Zusatzkarten folgen derselben Kartenstufe wie die Lebensmittelkarte. */
+  function zusatzStufenOpts(basis) {
+    if (!KS_STUFE) return {};
+    var zwei = kartenstufe() === 2, name = stufenName(basis);
+    if (zwei) return { titel: name, spalteMenge: "الحصة المخصصة", stufeHinweis: ["المرحلة 2: {n}.".replace("{n}", name), "تحصل على الكمية في هذه البطاقة الإضافية مقابل قسيمة الصرف دون مقابل، حتى الحصة المخصصة."] };
+    return { titel: name, spalteMenge: "الحد الأقصى للكمية", stufeHinweis: ["المرحلة 1: {n}.".replace("{n}", name), "يجوز لك شراء الكمية في هذه البطاقة الإضافية ودفع ثمنها حتى الحد الأقصى للكمية."] };
+  }
+  function kraftKartenName() { var o = zusatzStufenOpts("بطاقة إضافية للوقود"); return o.titel || "بطاقة إضافية للوقود"; }
 
   function renderDigitaleKarte(karte, gutschein, periode, person) {
     var art = {};
@@ -784,7 +812,7 @@
       return { person_id: p.person_id, vornamen: p.vornamen || (reg && reg.vornamen) || "", familienname: p.familienname || karte.familie };
     });
     var demo = Object.assign({}, karte, { personen: personen });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -794,7 +822,7 @@
       abgeholtHinweis: "يعرض «تم استلامه» عمليات الاستلام في مجموعة البيانات المشتركة وتلك التي سُجّلت في هذا المتصفح في تطبيق ⁦Retail App⁩.",
       trinkwasserHinweis: "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، في بطاقة حصص مياه الشرب منفصلة.",
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط."
-    });
+    }, stufenOpts()));
   }
 
   function renderZusatzkarte(karte, gutschein, periode) {
@@ -809,7 +837,7 @@
     var demo = Object.assign({}, karte, { personen: personen, papierkarte_id: karte.zusatz_papierkarte_id });
     var stoOpts = { ereignisse: state.ereignisse || [], now: new Date(), zeit: new Date() };
     var verfallen = V.stoerungsgutscheinVerfallen(gutschein, stoOpts);
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -824,7 +852,7 @@
       mengenHinweis: "لا تتوفر مياه الشرب إلا عند انقطاع إمدادات المياه: لتران لكل شخص في اليوم (14 لتراً لكل شخص في الأسبوع)، للأسرة كلها في بطاقة حصص مياه الشرب هذه." +
         (verfallen ? " انتهى انقطاع الإمدادات، ولذلك لم تعد بطاقة حصص مياه الشرب هذه سارية." : ""),
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط."
-    });
+    }, zusatzStufenOpts("بطاقة حصص مياه الشرب")));
   }
 
 
@@ -875,8 +903,9 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var ende = html.lastIndexOf("</ul></section>");
     if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
-    var zusatz = "</ul><h3>" + "بطاقة إضافية للوقود" + "</h3>" +
-      "<p>" + "لا يمكن استلام البنزين أو الديزل بالبطاقة الإضافية للوقود إلا في محطة الوقود هذه، وليس في متاجر المواد الغذائية أو الصيدليات:" + "</p>" +
+    var kn = kraftKartenName();
+    var zusatz = "</ul><h3>" + kn + "</h3>" +
+      "<p>" + "لا يمكن استلام البنزين أو الديزل ببطاقة «" + kn + "» إلا في محطة الوقود هذه، وليس في متاجر المواد الغذائية أو الصيدليات:" + "</p>" +
       "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>" + "محطة وقود" + "</span><br>" + stelle.adresse + "</li></ul>";
     return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
   }
@@ -885,7 +914,7 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
     var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: karte,
       artikel: state.artikel,
       periode: periode,
@@ -906,7 +935,7 @@
       mengenHinweis: "تحصلون على 50 لتراً من البنزين أو الديزل أسبوعياً، معاً للأسرة كلها على هذه البطاقة الإضافية. يُحسب البنزين والديزل معاً: بحد أقصى 50 لتراً في الأسبوع إجمالاً.",
       nutzungHinweis: "طريقة استخدام البطاقة: اعرض البطاقة في محطة وقود توتال مدينة نموذجية. تمسح المحطة الرمز الشريطي أو يُدخل رقم البطاقة.",
       schlussHinweis: "هذه البطاقة تخص أسرة افتراضية وهي للعرض التجريبي فقط. يسجّل تطبيق ⁦Retail App⁩ عمليات الاستلام على هذه البطاقة على الجهاز المعني فقط، وليس في مجموعة البيانات المشتركة."
-    });
+    }, zusatzStufenOpts("بطاقة إضافية للوقود")));
   }
 
   function renderStellen(showPharmaciesHighlight, person) {
@@ -994,13 +1023,13 @@
     var who = $("#who");
     who.hidden = false;
     who.textContent = "مرحباً، أسرة " + state.demoKarte.familie;
-    var html = DemoKarte.render({
+    var html = DemoKarte.render(Object.assign({
       demo: state.demoKarte,
       artikel: state.artikel,
       periode: periodNow(),
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
-    });
+    }, stufenOpts()));
     var istBecker = state.demoKarte.familie === "Becker";
     if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
@@ -1460,6 +1489,7 @@
 
       abgleichLeser = Abgleich.leser({ win: window, beiNeu: function () { neuZeichnenWennGeaendert(); } });
       window.addEventListener("storage", function () { neuZeichnenWennGeaendert(); });
+      if (KS_STUFE) KS_STUFE.beobachten(function () { neuZeichnenWennGeaendert(); });
       window.addEventListener("focus", function () { neuZeichnenWennGeaendert(); });
       abgleichLeser.starten();
       var session = Store.getSession();

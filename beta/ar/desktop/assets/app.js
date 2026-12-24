@@ -59,13 +59,13 @@
     ROLE_BMLEH: {
       name: "الوزارة الاتحادية للزراعة والأغذية", amt: "",
       arbeitsplaetze: ["التأهب الغذائي في حالات الطوارئ", "نظرة عامة على المخزون والكميات المسلَّمة"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "الإقليم الاتحادي"
     },
     ROLE_BLE: {
       name: "الوكالة الاتحادية للزراعة والأغذية", amt: "",
       arbeitsplaetze: ["التأهب الغذائي في حالات الطوارئ", "نظرة عامة على المخزون والكميات المسلَّمة"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "الإقليم الاتحادي"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "قائمة عمل التحقق من الهوية", schalter: "التسجيل لدى المكتب", haushalte: "الأسر", karten: "بطاقات الحصص الغذائية",
     register: "سجل السكان", ausgabestellen: "نقاط التوزيع", uebersicht: "نظرة عامة على المخزون والكميات المسلَّمة", stoerungen: "انقطاعات الإمداد",
-    bestaende: "المخزون", demoreset: "إعادة تعيين بيانات العرض التجريبي على الخادم"
+    bestaende: "المخزون", kartenstufe: "مرحلة البطاقة", demoreset: "إعادة تعيين بيانات العرض التجريبي على الخادم"
   };
 
   var state = {
@@ -603,6 +603,9 @@
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
   var KARTENART_DE = { regulaer: "بطاقة حصص غذائية", stoerung: "بطاقة حصص مياه الشرب", kraftstoff: "بطاقة إضافية للوقود" };
+  /* Zusatzkarten und reguläre Karte folgen derselben Kartenstufe (Übertragung des deutschen Stands 19641a5) */
+  function ksEndung() { return kartenstufe() === 2 ? "قسيمة صرف" : "شهادة استحقاق"; }
+  function kartenartName(art) { var b = art === "regulaer" ? "بطاقة الحصص الغذائية" : (KARTENART_DE[art] || ""); return b && KST ? b + " – " + ksEndung() : (KARTENART_DE[art] || ""); }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "عرض تجريبي: المزامنة على هذا الجهاز فقط";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -1015,7 +1018,7 @@
       }).join("<br>");
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "ماء شرب إضافي: " + fmtZahl(wasserMenge(g)) + " لتر" + (stoerungAktiv(g.stoerung_id) ? "" : " (انتهت صلاحيته بانتهاء الانقطاع)"); });
-      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(KARTENART_DE[k.art]) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + " " + (ks[0].berechtigt.length === 1 ? "شخص مستحق" : "أشخاص مستحقون") + "</span>" : "<span class='klein'>لا توجد بطاقة بعد (لا يوجد شخص مؤكد)</span>";
+      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + " " + (ks[0].berechtigt.length === 1 ? "شخص مستحق" : "أشخاص مستحقون") + "</span>" : "<span class='klein'>لا توجد بطاقة بعد (لا يوجد شخص مؤكد)</span>";
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "قسيمة في تطبيق FoodAllo" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>بطاقة الحصص الغذائية في التطبيق، ويمكن طباعتها عند الطلب</span>" : "") : "<span class='klein'>لا يوجد تخصيص بعد (لا يوجد شخص مؤكد) · البطاقة بعد اكتمال التحقق</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + " " + (hh.groesse === 1 ? "شخص" : "أشخاص") + "</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
@@ -1044,7 +1047,8 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "بطاقة حصص مياه الشرب" :kraft ? "بطاقة إضافية للوقود" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "فقط ما دام انقطاع الإمداد مستمراً" :kraft ? "50 لتراً من البنزين أو الديزل أسبوعياً (حصة مشتركة)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "فقط ما دام انقطاع الإمداد مستمراً" :kraft ? "50 لتراً من البنزين أو الديزل أسبوعياً (حصة مشتركة)" : "",
+      spalteMenge: (zusatz || kraft) && KST ? (kartenstufe() === 2 ? "الحصة المخصصة" : "الحد الأقصى للكمية") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: kraft ? ["محطة وقود توتال مدينة نموذجية"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
@@ -1068,7 +1072,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + " " + (h.groesse === 1 ? "شخص" : "أشخاص") + "</span></td><td>—</td><td><span class='status grau'>البطاقة بعد اكتمال التحقق</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " لتر من ماء الشرب" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " لتر بنزين أو ديزل، فقط في محطة وقود توتال مدينة نموذجية" : "التخصيص في الأسبوع الحالي") + "</span></td><td><span class='status " + (/^(مسودة، )?للطباعة/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " لتر من ماء الشرب" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " لتر بنزين أو ديزل، فقط في محطة وقود توتال مدينة نموذجية" : "التخصيص في الأسبوع الحالي") + "</span></td><td><span class='status " + (/^(مسودة، )?للطباعة/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>بطاقة حصص غذائية واحدة لكل أسرة لفترة التخصيص، وأثناء انقطاع الإمداد بطاقة حصص منفصلة لمياه الشرب. الأسر التي لديها تطبيق FoodAllo لديها البطاقة في التطبيق ويمكنها أيضاً الحصول عليها مطبوعة هنا.</p></div><div>";
@@ -1412,10 +1416,54 @@
   }
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
+
+  /* ---------- Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026) ----------
+     Stufe 1 (Standard), Stufe 2. Umschalten nur auf der obersten Ebene. Übertragung über den bestehenden Abgleich (../kartenstufe.js), ohne Serveränderung. */
+  var KST = window.FoodAlloKartenstufe || null;
+  var ksMeldung = null;
+  function kartenstufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
+  function ksName(s) { return s === 2 ? "بطاقة الحصص الغذائية – قسيمة صرف" : "بطاقة الحصص الغذائية – شهادة استحقاق"; }
+  function ksZusatzName(basis) { return basis + " – " + ksEndung(); }
+  function ksBand() {
+    var b = $("ks-band"); if (!b || !KST) return;
+    var s = kartenstufe();
+    b.hidden = false;
+    b.innerHTML = "<strong>" + "مرحلة البطاقة" + " " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2 ? "تُسلَّم مجموعات السلع المقنَّنة مقابل قسيمة الصرف دون مقابل، حتى الحصة المخصصة." : "يجوز شراء مجموعات السلع المقنَّنة ودفع ثمنها حتى الحد الأقصى للكمية.") + " وتبقى السلع غير المقنَّنة قابلة للشراء بحرية." +
+      " البطاقات الإضافية: " + esc(ksZusatzName("بطاقة حصص مياه الشرب")) + ", " + esc(ksZusatzName("بطاقة إضافية للوقود")) + ".";
+  }
+  function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
+  function renderKartenstufe(host) {
+    if (!ksBund()) { host.innerHTML = seitenTitel("مرحلة البطاقة") + sperre("لا يغيّر مرحلة البطاقة إلا المستوى الوطني."); return; }
+    var s = kartenstufe();
+    var html = seitenTitel("مرحلة البطاقة", "المستوى الوطني · يسري على Customer App وRetail App وجميع الجهات");
+    html += "<div class='karte' id='ks-karte'><p>" + "عند ثبوت أزمة الإمداد، تسري إحدى مرحلتَي البطاقة:" + "</p>" +
+      "<ol><li><strong>" + "بطاقة الحصص الغذائية – شهادة استحقاق" + ":</strong> " + "يجوز للمواطنين شراء كميات قصوى من مجموعات سلع معينة. وتُشترى السلع المقنَّنة ويُدفع ثمنها. ويمكن الحصول بحرية على كل ما هو غير مقنَّن." + "</li>" +
+      "<li><strong>" + "بطاقة الحصص الغذائية – قسيمة صرف" + ":</strong> " + "عندما يجب أن يكون التقنين شديداً إلى هذا الحد لأن الدولة لم تعد تعمل بسبب الحرب أو الأزمة، أو لأن الجوع يُستخدم سلاحاً. وتُسلَّم السلع المقنَّنة دون مقابل، قسيمة مقابل سلعة، حتى الحصة المخصصة. ويمكن الاستمرار في شراء السلع الأخرى غير المقنَّنة." + "</li></ol>" +
+      "<p>" + "أزمة الإمداد ثابتة. نقطة البداية هي المرحلة 1." + "</p>" +
+      "<p id='ks-aktuell'><strong>" + "مرحلة البطاقة الحالية: " + " " + s + ". " + esc(ksName(s)) + "</strong></p>" +
+      "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "1. شهادة استحقاق" + "</button>" +
+      "<button type='button' id='ks-2' class='" + (s === 2 ? "aktiv" : "") + "'" + (s === 2 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "2. قسيمة صرف" + "</button></div>" +
+      "<div id='ks-meldung' role='status' aria-live='polite'>" + (ksMeldung ? "<p>" + esc(ksMeldung) + "</p>" : "") + "</div></div>";
+    host.innerHTML = html;
+    [1, 2].forEach(function (n) {
+      var b = $("ks-" + n); if (!b) return;
+      b.onclick = function () {
+        if (kartenstufe() === n) { ksMeldung = "مرحلة البطاقة هذه سارية بالفعل."; render(); return; }
+        if (!window.confirm("تغيير مرحلة البطاقة إلى " + n + ". " + ksName(n) + "؟ يصل هذا التغيير إلى Customer App وRetail App وجميع الجهات عبر المزامنة.")) return;
+        b.disabled = true;
+        KST.setzen(n).then(function (r) {
+          ksMeldung = "تم التغيير إلى " + n + ". " + ksName(n) + ". " + (r.server === "gesendet" ? "تم الإرسال إلى خادم العرض التجريبي." : (r.server === "aus" ? "تم النقل في المتصفح نفسه؛ خادم العرض التجريبي غير متصل من هنا." : "تم النقل في المتصفح نفسه؛ ستتم إعادة الإرسال إلى خادم العرض التجريبي."));
+          render();
+        });
+      };
+    });
+  }
+
   function render() {
     BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
+    ksBand();
     var host = $("inhalt"), v = state.ansicht;
     if (ds().ansichten.indexOf(v) === -1) host.innerHTML = seitenTitel(ANSICHT_TITEL[v] || "قسم") + sperre("هذا القسم غير متاح في محطة العمل «" + state.arbeitsplatz + "» لدى " + dsVoll() + ".");
     else if (v === "arbeitskorb") renderArbeitskorb(host);
@@ -1427,6 +1475,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "kartenstufe") renderKartenstufe(host);
     else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
@@ -1449,6 +1498,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
     document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });

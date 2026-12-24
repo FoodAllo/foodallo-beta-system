@@ -143,5 +143,5 @@
   }
   function server() { return { generation: srv.generation, ort: SERVER.charAt(0) === "/" ? "même origine" : "github.io", aktiv: srv.aktiv, zustand: srv.zustand, verbunden: srv.verbunden, stand: srv.stand, anzahl: srv.liste.length, zuletzt: srv.zuletzt, fehler: srv.fehler, takt: TAKT, versuche: srv.versuche, url: SERVER.charAt(0) === "/" ? global.location.origin + SERVER : SERVER }; }
   serverHolen();
-  global.FOODALLO_ABGLEICH = { SCHLUESSEL: SCHLUESSEL, lies: lies, beobachte: beobachte, beobachteStatus: beobachteStatus, server: server, holen: serverHolen, zuruecksetzen: zuruecksetzen };
+  global.FOODALLO_ABGLEICH = { SCHLUESSEL: SCHLUESSEL, lies: lies, beobachte: beobachte, beobachteStatus: beobachteStatus, server: server, serverListe: function () { return srv.liste.slice(); }, holen: serverHolen, zuruecksetzen: zuruecksetzen };
 })(window);

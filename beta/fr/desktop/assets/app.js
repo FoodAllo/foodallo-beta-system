@@ -59,13 +59,13 @@
     ROLE_BMLEH: {
       name: "Ministère fédéral de l’alimentation et de l’agriculture", amt: "",
       arbeitsplaetze: ["Préparation alimentaire d’urgence", "Vue d’ensemble des stocks et des distributions"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Territoire fédéral"
     },
     ROLE_BLE: {
       name: "Agence fédérale de l’alimentation et de l’agriculture", amt: "",
       arbeitsplaetze: ["Préparation alimentaire d’urgence", "Vue d’ensemble des stocks et des distributions"],
-      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "demoreset"],
+      ansichten: ["uebersicht", "stoerungen", "ausgabestellen", "bestaende", "kartenstufe", "demoreset"],
       gebiet: "Territoire fédéral"
     }
   };
@@ -73,7 +73,7 @@
   var ANSICHT_TITEL = {
     arbeitskorb: "Liste de contrôle d’identité", schalter: "Enregistrement au guichet", haushalte: "Foyers", karten: "Cartes de rationnement",
     register: "Registre de la population", ausgabestellen: "Points de distribution", uebersicht: "Vue d’ensemble des stocks et des distributions", stoerungen: "Perturbations de l’approvisionnement",
-    bestaende: "Stocks", demoreset: "Réinitialiser les données de démonstration sur le serveur"
+    bestaende: "Stocks", kartenstufe: "Niveau de carte", demoreset: "Réinitialiser les données de démonstration sur le serveur"
   };
 
   var state = {
@@ -603,6 +603,9 @@
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
   var KARTENART_DE = { regulaer: "Carte de rationnement alimentaire", stoerung: "Carte d’eau potable", kraftstoff: "Carte complémentaire carburant" };
+  /* Zusatzkarten und reguläre Karte folgen derselben Kartenstufe (Übertragung des deutschen Stands 19641a5) */
+  function ksEndung() { return kartenstufe() === 2 ? "bon d’approvisionnement" : "certificat d’autorisation"; }
+  function kartenartName(art) { var b = KARTENART_DE[art] || ""; return b && KST ? b + " – " + ksEndung() : b; }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Démo : synchronisation sur cet appareil uniquement";
   function abgHinweis() { /* Demo-Server erreichbar: gemeinsamer Abgleich; sonst Rückfall im selben Browser */
@@ -1015,7 +1018,7 @@
       }).join("<br>");
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "Eau potable supplémentaire : " + fmtZahl(wasserMenge(g)) + " litres" + (stoerungAktiv(g.stoerung_id) ? "" : " (expirée à la fin de la perturbation)"); });
-      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(KARTENART_DE[k.art]) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " personne ayant droit" : " personnes ayant droit") + "</span>" : "<span class='klein'>pas encore de carte (aucune personne confirmée)</span>";
+      if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " personne ayant droit" : " personnes ayant droit") + "</span>" : "<span class='klein'>pas encore de carte (aucune personne confirmée)</span>";
       else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Bon dans l’application FoodAllo" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Carte de rationnement dans l’application, imprimable sur demande</span>" : "") : "<span class='klein'>pas encore d’attribution (aucune personne confirmée) · carte après la vérification</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + (hh.groesse === 1 ? " personne" : " personnes") + "</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
@@ -1044,7 +1047,8 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? "Carte d’eau potable" :kraft ? "Carte complémentaire carburant" : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "uniquement pendant la perturbation de l’approvisionnement" :kraft ? "50 litres d’essence ou de diesel par semaine (contingent commun)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "uniquement pendant la perturbation de l’approvisionnement" :kraft ? "50 litres d’essence ou de diesel par semaine (contingent commun)" : "",
+      spalteMenge: (zusatz || kraft) && KST ? (kartenstufe() === 2 ? "Quantité attribuée" : "Quantité maximale") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),
       ausgabestellen: kraft ? ["Station-service Total Ville-Exemple"] : ausgabestellen().filter(istKern).map(stelleName), logo: "assets/logos/dark_logo_transparent_background.png"
@@ -1068,7 +1072,7 @@
       if (!l.length) html += "<tr class='wahl" + (h.haushalt_id === state.haushalt ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='regulaer'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + h.groesse + (h.groesse === 1 ? " personne" : " personnes") + "</span></td><td>—</td><td><span class='status grau'>carte après la vérification</span></td></tr>";
       l.forEach(function (kk) {
         var stt = kartenStatus(kk), aktiv = h.haushalt_id === state.haushalt && k && kk.art === k.art;
-        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(KARTENART_DE[kk.art]) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " litres d’eau potable" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " litres d’essence ou de diesel, uniquement Station-service Total Ville-Exemple" : "attribution de la semaine en cours") + "</span></td><td><span class='status " + (/^(brouillon, )?à imprimer/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
+        html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " litres d’eau potable" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " litres d’essence ou de diesel, uniquement Station-service Total Ville-Exemple" : "attribution de la semaine en cours") + "</span></td><td><span class='status " + (/^(brouillon, )?à imprimer/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
     html += "</tbody></table><p class='klein'>Une carte de rationnement par foyer pour la période d’attribution et, pendant une perturbation de l’approvisionnement, une carte d’eau potable distincte. Les foyers équipés de l’application FoodAllo ont la carte dans l’application et peuvent aussi la faire imprimer ici.</p></div><div>";
@@ -1412,10 +1416,54 @@
   }
   function geheZu(v) { state.ansicht = v; state.suche = ""; history.replaceState(null, "", location.pathname + location.search + "#" + v); render(); window.scrollTo(0, 0); }
 
+
+  /* ---------- Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026) ----------
+     Stufe 1 (Standard), Stufe 2. Umschalten nur auf der obersten Ebene. Übertragung über den bestehenden Abgleich (../kartenstufe.js), ohne Serveränderung. */
+  var KST = window.FoodAlloKartenstufe || null;
+  var ksMeldung = null;
+  function kartenstufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
+  function ksName(s) { return s === 2 ? "Carte de rationnement alimentaire – bon d’approvisionnement" : "Carte de rationnement alimentaire – certificat d’autorisation"; }
+  function ksZusatzName(basis) { return basis + " – " + ksEndung(); }
+  function ksBand() {
+    var b = $("ks-band"); if (!b || !KST) return;
+    var s = kartenstufe();
+    b.hidden = false;
+    b.innerHTML = "<strong>" + "Niveau de carte" + " " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2 ? "Les groupes de produits rationnés sont remis contre le bon d’approvisionnement, sans paiement, jusqu’à la quantité attribuée." : "Les groupes de produits rationnés peuvent être achetés et payés jusqu’à la quantité maximale.") + " Les produits non rationnés restent librement achetables." +
+      " Cartes complémentaires : " + esc(ksZusatzName("Carte d’eau potable")) + ", " + esc(ksZusatzName("Carte complémentaire carburant")) + ".";
+  }
+  function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
+  function renderKartenstufe(host) {
+    if (!ksBund()) { host.innerHTML = seitenTitel("Niveau de carte") + sperre("Seul le niveau national peut changer le niveau de carte."); return; }
+    var s = kartenstufe();
+    var html = seitenTitel("Niveau de carte", "Niveau national · s’applique à la Customer App, à la Retail App et à tous les services");
+    html += "<div class='karte' id='ks-karte'><p>" + "Lorsque la crise d’approvisionnement est constatée, l’un des deux niveaux de carte s’applique :" + "</p>" +
+      "<ol><li><strong>" + "Carte de rationnement alimentaire – certificat d’autorisation" + ":</strong> " + "Les citoyens peuvent acheter des quantités maximales de certains groupes de produits. Les produits rationnés sont achetés et payés. Tout ce qui n’est pas rationné peut être acquis librement." + "</li>" +
+      "<li><strong>" + "Carte de rationnement alimentaire – bon d’approvisionnement" + ":</strong> " + "lorsque le rationnement doit être si strict parce que l’État ne fonctionne plus en raison d’une guerre ou d’une crise, ou que la faim est utilisée comme arme. Les produits rationnés sont remis sans paiement, bon contre marchandise, jusqu’à la quantité attribuée. Les autres produits non rationnés peuvent toujours être achetés." + "</li></ol>" +
+      "<p>" + "La crise d’approvisionnement est constatée. Le niveau de départ est le niveau 1." + "</p>" +
+      "<p id='ks-aktuell'><strong>" + "Niveau de carte actuel : " + " " + s + ". " + esc(ksName(s)) + "</strong></p>" +
+      "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "1. Certificat d’autorisation" + "</button>" +
+      "<button type='button' id='ks-2' class='" + (s === 2 ? "aktiv" : "") + "'" + (s === 2 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "2. Bon d’approvisionnement" + "</button></div>" +
+      "<div id='ks-meldung' role='status' aria-live='polite'>" + (ksMeldung ? "<p>" + esc(ksMeldung) + "</p>" : "") + "</div></div>";
+    host.innerHTML = html;
+    [1, 2].forEach(function (n) {
+      var b = $("ks-" + n); if (!b) return;
+      b.onclick = function () {
+        if (kartenstufe() === n) { ksMeldung = "Ce niveau de carte s’applique déjà."; render(); return; }
+        if (!window.confirm("Passer le niveau de carte à " + n + ". " + ksName(n) + " ? Ce changement atteint la Customer App, la Retail App et tous les services par la synchronisation.")) return;
+        b.disabled = true;
+        KST.setzen(n).then(function (r) {
+          ksMeldung = "Passé à " + n + ". " + ksName(n) + ". " + (r.server === "gesendet" ? "Transmis au serveur de démonstration." : (r.server === "aus" ? "Transmis dans le même navigateur ; le serveur de démonstration n’est pas connecté d’ici." : "Transmis dans le même navigateur ; la transmission au serveur de démonstration sera renouvelée."));
+          render();
+        });
+      };
+    });
+  }
+
   function render() {
     BEW = null; BESTAND_AKT = null;
     if (!state.rolle) return;
     kopf();
+    ksBand();
     var host = $("inhalt"), v = state.ansicht;
     if (ds().ansichten.indexOf(v) === -1) host.innerHTML = seitenTitel(ANSICHT_TITEL[v] || "Domaine") + sperre("Ce domaine n’est pas disponible pour le poste de travail « " + state.arbeitsplatz + " » de " + dsVoll() + ".");
     else if (v === "arbeitskorb") renderArbeitskorb(host);
@@ -1427,6 +1475,7 @@
     else if (v === "stoerungen") renderStoerungen(host);
     else if (v === "ausgabestellen") renderAusgabestellen(host);
     else if (v === "bestaende") renderBestaende(host);
+    else if (v === "kartenstufe") renderKartenstufe(host);
     else if (v === "demoreset") renderDemoReset(host);
     document.querySelectorAll("nav.reiter a[data-view]").forEach(function (a) {
       a.onclick = function (ev) { ev.preventDefault(); state.ablehnen = false; geheZu(a.getAttribute("data-view")); };
@@ -1449,6 +1498,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
     document.addEventListener("focusout", function () { setTimeout(abgNachholen, 0); });

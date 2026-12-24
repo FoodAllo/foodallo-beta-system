@@ -153,7 +153,7 @@
         "<div>Address<br><strong>" + escapeHtml(opts.anschrift || "according to the population register") + "</strong></div>" +
         "<div class=\"breit\">Entitled persons<br><strong>" + personen + "</strong></div>" +
       "</div>" +
-      "<table class=\"karten-tabelle\"><thead><tr><th>Goods</th><th class=\"num\">You may collect</th><th class=\"num\">Already collected</th><th class=\"num\">Still remaining</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<table class=\"karten-tabelle\"><thead><tr><th>Goods</th><th class=\"num\">" + escapeHtml(opts.spalteMenge || "You may collect") + "</th><th class=\"num\">Already collected</th><th class=\"num\">Still remaining</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (opts.allesAbgeholt ? "<p class=\"karten-alles\">Everything for this week has been collected.</p>" : "") +
       "<p class=\"karten-stand\">Last collection: " + escapeHtml(opts.letzteAbholung || "none yet this week") + (opts.druckstand ? "<br><span data-druckstand>Printed: " + escapeHtml(opts.druckstand) + "</span>" : "") + "</p>" +
       '<div class="barcode-wrap">' + (compact ? strichcodeA6(k.code_barcode) : code39Svg(k.code_barcode, { height: 48, narrow: 2 })) +

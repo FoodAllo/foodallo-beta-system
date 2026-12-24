@@ -65,7 +65,7 @@
     nichtBestaetigt: ["لم يتم تأكيد هوية هذا الشخص بعد.", "يرجى عدم تسليم أي سلع. يمكن للشخص تأكيد هويته لدى مكتب جهة التسجيل المحلية."],
     keinMitglied: ["لم يتم تأكيد هوية أي فرد من هذه الأسرة بعد.", "يرجى عدم تسليم أي سلع وتوجيه العميل إلى مكتب جهة التسجيل المحلية."],
     wasser: ["مياه الشرب متاحة فقط أثناء انقطاع إمداد معلَن.", "لا يوجد حالياً انقطاع إمداد معلَن. يرجى عدم تسليم مياه الشرب على بطاقة الحصص الغذائية هذه."],
-    nichtsGewaehlt: ["لم يتم اختيار أي كمية بعد.", "استخدم + لإدخال الكمية لكل صنف، ثم اضغط «تسجيل التسليم»."],
+    nichtsGewaehlt: ["لم يتم اختيار أي كمية بعد.", "استخدم + لإدخال الكمية لكل صنف، ثم اضغط «" + (window.FoodAlloKartenstufe ? (window.FoodAlloKartenstufe.aktuell() === 2 ? "تسجيل الصرف" : "تسجيل الشراء") : "تسجيل التسليم") + "»."],
     allesAbgeholt: ["لم يتبقَّ شيء لهذه الأسرة هذا الأسبوع.", "لا يمكن إجراء تسليم آخر. بطاقة الحصص الغذائية التالية سارية اعتباراً من يوم الاثنين."],
     nichtsVorraetig: ["لا يتوفر شيء منه في المخزون حالياً.", "يرجى تسجيل البضائع الواردة أو توجيه العميل إلى نقطة توزيع أخرى."],
     rezeptLeer: ["يرجى مسح إثبات الوصفة الطبية.", "الرمز مطبوع على إثبات الوصفة الطبية الذي يحضره العميل."],
@@ -147,7 +147,12 @@
   function bestand(artikelId) { if (KS && KS.istTankstelle() && KS.istKraftArtikel(artikelId)) return KS.bestand(artikelId); return zustand.bestand[K.bestandId(schicht.ast, artikelId)] || null; }
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
-  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return KS.KARTENWORT; return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? "بطاقة حصص مياه الشرب الورقية" : "بطاقة الحصص الغذائية الورقية") : (istZusatz(g) ? "بطاقة حصص مياه الشرب الإضافية" : "بطاقة الحصص الغذائية"); }
+  /* Zusatzkarten mit Stufenbezeichnung (Übertragung des deutschen Stands 19641a5) */
+  function ksEndung() { return kartenstufe() === 2 ? "قسيمة صرف" : "شهادة استحقاق"; }
+  function stufenName(basis) { return KS_STUFE ? basis + " – " + ksEndung() : basis; }
+  function kraftKartenName() { return stufenName(KS ? KS.KARTENWORT : "بطاقة إضافية للوقود"); }
+  function wasserKartenName() { return stufenName("بطاقة حصص مياه الشرب"); }
+  function gutscheinWort(g) { if (KS && KS.istKraftGutschein(g)) return kraftKartenName(); return vorgang && vorgang.modus === "karte" ? (istZusatz(g) ? wasserKartenName() : (KS_STUFE ? ksText().name : "بطاقة الحصص الغذائية الورقية")) : (istZusatz(g) ? "بطاقة حصص مياه الشرب الإضافية" : "بطاقة الحصص الغذائية"); }
 
   function meldung(id, m, artTxt) {
     var el = $(id);
@@ -861,6 +866,7 @@
     if (!ohneVerlauf) { try { history.pushState({ s: name }, ""); } catch (e) {} }
     var auf = { start: zeigeStart, wareneingang: zeigeWareneingang, bestand: zeigeBestand, journal: zeigeJournal, einstellungen: zeigeEinstellungen };
     if (auf[name]) auf[name]();
+    if (name !== "start") ksAnwenden();
     var f = document.querySelector("#s-" + name + " .gross-eingabe");
     if (f && (name === "scan" || name === "rezept")) setTimeout(function () { f.focus(); }, 50);
     if (name !== "scan" && name !== "rezept") kameraStop();
@@ -915,23 +921,63 @@
     var apo = istApotheke();
     document.querySelectorAll("#s-start [data-nur]").forEach(function (b) { b.hidden = (b.dataset.nur === "apotheke") !== apo; });
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
+    ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
-    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "تسجيل البطاقة الإضافية للوقود"; }
+    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "تسجيل: " + kraftKartenName() + ""; }
     else if (kt) kt.textContent = "تسجيل بطاقة حصص غذائية ورقية";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
     for (var i = 0; i < kb.childNodes.length; i++) { var n = kb.childNodes[i];
-      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? "بطاقة إضافية للوقود" : "بطاقة الحصص الغذائية الورقية"; return; } }
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = tank ? kraftKartenName() : (KS_STUFE ? ksText().name : "بطاقة الحصص الغذائية الورقية"); return; } }
   }
   function tankJetzt() { return !!(KS && KS.istTankstelle()); }
-  function nichtGefunden() { return tankJetzt() ? ["لم يتم العثور على البطاقة الإضافية للوقود."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
-  function kartenWortScan() { return tankJetzt() ? KS.KARTENWORT : "بطاقة الحصص الغذائية الورقية"; }
+  function nichtGefunden() { return tankJetzt() ? ["لم يتم العثور على: " + kraftKartenName() + "."].concat(M.karteNichtGefunden.slice(1)) : M.karteNichtGefunden; }
+
+  /* ---------- Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026) ----------
+     Stufe 1 (Standard): rationierte Warengruppen bis zur Höchstmenge prüfen, normaler Kauf, wird bezahlt.
+     Stufe 2: rationierte Warengruppen als Bezug gegen den Gutschein buchen, unentgeltlich, ohne Preis.
+     Nicht rationierte Waren sind in beiden Stufen ein normaler Verkauf. Umschalten auf der obersten Ebene in der Desktopversion (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([fremd && fremd.ereignisse ? fremd.ereignisse : []]) : 1; } catch (e) { return 1; } }
+  function ksText() {
+    var s = kartenstufe();
+    if (s === 2) return { stufe: 2, name: "بطاقة الحصص الغذائية – قسيمة صرف", scan: "صرف قسيمة الصرف", buchen: "تسجيل الصرف", korb: "صرف مقابل القسيمة", beleg: "تم تسجيل الصرف",
+      hinweis: "المرحلة 2: بطاقة الحصص الغذائية – قسيمة صرف. " + "تُسجَّل مجموعات السلع المقنَّنة كصرف مقابل القسيمة، دون مقابل ودون سعر، حتى الحصة المخصصة. وتُباع السلع غير المقنَّنة كالمعتاد." };
+    return { stufe: 1, name: "بطاقة الحصص الغذائية – شهادة استحقاق", scan: "التحقق من شهادة الاستحقاق", buchen: "تسجيل الشراء", korb: "شراء", beleg: "تم تسجيل الشراء",
+      hinweis: "المرحلة 1: بطاقة الحصص الغذائية – شهادة استحقاق. " + "يتم التحقق من مجموعات السلع المقنَّنة مقابل الحد الأقصى للكمية فقط، وتُحتسب وتُدفع كعملية شراء عادية. وتُباع السلع غير المقنَّنة كالمعتاد." };
+  }
+  function ksAnwenden() {
+    if (!KS_STUFE) return;
+    var t = ksText();
+    var kachel = document.querySelector('.kachel[data-geh="gutschein"]');
+    if (kachel) { var kl = kachel.querySelector("small"); kachel.innerHTML = '<span class="k-icon" aria-hidden="true">&#9638;</span>' + esc(t.scan) + (kl ? kl.outerHTML : "<small>" + "امسح الرمز في التطبيق" + "</small>"); }
+    var kk = document.querySelector('.kachel[data-geh="karte"] small');
+    if (kk && !tankJetzt()) kk.textContent = "تسجيل: {n} (ورقية)".replace("{n}", t.name);
+    var box = $("ks-stufe"); if (box) box.innerHTML = "<strong>" + "مرحلة البطاقة" + " " + t.stufe + ": " + esc(t.name) + "</strong><span>" + esc(t.hinweis.replace(/^[^:]+: [^.]+\. /, "")) + "</span>" +
+      (tankJetzt() ? "<span>" + "البطاقة الإضافية هنا: " + esc(kraftKartenName()) + "</span>" : "<span>" + "بطاقة حصص مياه الشرب: " + esc(wasserKartenName()) + "</span>");
+    var kb = $("ks-korb"); if (kb) kb.textContent = ksKorbText(t);
+    if (vorgang && $("s-scan") && !$("s-scan").hidden) { var karte = vorgang.modus === "karte"; $("scan-titel").textContent = karte ? kartenWortScan() : t.scan; }
+    if ($("korb-buchen")) korbKnopfStufe(t);
+  }
+  function ksKorbText(t) {
+    var g = vorgang && vorgang.gutschein_id && zustand ? zustand.gutscheine[vorgang.gutschein_id] : null;
+    var name = g && KS && KS.istKraftGutschein(g) ? kraftKartenName() : (g && istZusatz(g) ? wasserKartenName() : null);
+    if (!name) return t.hinweis;
+    var regel = g && KS && KS.istKraftGutschein(g) ? " يسري: 50 لتراً من البنزين أو الديزل في الأسبوع معاً، فقط في محطة وقود توتال مدينة نموذجية." : " لا تتوفر مياه الشرب إلا أثناء انقطاع معلَن في الإمداد.";
+    if (t.stufe === 2) return "المرحلة 2: {n}. ".replace("{n}", name) + "تُسجَّل الكمية كصرف مقابل القسيمة، دون مقابل ودون سعر، حتى الحصة المخصصة." + regel;
+    return "المرحلة 1: {n}. ".replace("{n}", name) + "يتم التحقق من الكمية مقابل الحد الأقصى للكمية فقط، وتُحتسب وتُدفع كعملية شراء عادية." + regel;
+  }
+  function korbKnopfStufe(t) {
+    var n = Object.keys((vorgang && vorgang.mengen) || {}).filter(function (k) { return vorgang.mengen[k] > 0; }).length;
+    $("korb-buchen").textContent = n ? t.buchen + " (" + n + " " + "أصناف" + ")" : t.buchen;
+  }
+  function kartenWortScan() { return tankJetzt() ? kraftKartenName() : (KS_STUFE ? ksText().name : "بطاقة الحصص الغذائية الورقية"); }
 
   function scanStarten(modus) {
     vorgang = { modus: modus, gutschein_id: null, karte: null, person_id: null, mengen: {} };
     var karte = modus === "karte";
-    $("scan-titel").textContent = karte ? kartenWortScan() : "صرف بطاقة الحصص الغذائية";
+    $("scan-titel").textContent = karte ? kartenWortScan() : (KS_STUFE ? ksText().scan : "صرف بطاقة الحصص الغذائية");
     $("scan-anleitung").textContent = karte ? (tankJetzt() ? "امسح الرمز الشريطي للبطاقة الإضافية للوقود أو أدخل رقم البطاقة المطبوع في أسفلها." : "امسح الرمز الشريطي لبطاقة الحصص الغذائية الورقية أو أدخل رقم البطاقة المطبوع في أسفلها.") : "امسح الرمز في تطبيق Customer App لدى العميل أو أدخل رقم بطاقة الحصص الغذائية.";
     $("scan-label").textContent = karte ? "رقم البطاقة" : "رقم بطاقة الحصص الغذائية";
     $("scan-eingabe").value = ""; meldung("scan-meldung", null);
@@ -1010,11 +1056,11 @@
     var g = zustand.gutscheine[r.id], z = zeitraum(g), jetzt = Date.now();
     if (g.status === "storniert") return meldung("scan-meldung", M.gesperrt);
     if (KS && KS.istKraftGutschein(g) && !KS.istTankstelle())
-      return meldung("scan-meldung", ["البطاقة الإضافية للوقود في محطة وقود توتال مدينة نموذجية فقط", "لا يمكن صرف هذه البطاقة إلا في محطة وقود توتال مدينة نموذجية. لا يمكن التسليم هنا."]);
+      return meldung("scan-meldung", ["فقط في محطة وقود توتال مدينة نموذجية: " + kraftKartenName(), "لا يمكن صرف هذه البطاقة إلا في محطة وقود توتال مدينة نموذجية. لا يمكن التسليم هنا."]);
     if (KS && KS.istTankstelle() && !KS.istKraftGutschein(g))
-      return meldung("scan-meldung", ["في محطة وقود توتال مدينة نموذجية تُقبل البطاقة الإضافية للوقود فقط", "لا تُصرف بطاقات الحصص الغذائية هنا."]);
+      return meldung("scan-meldung", ["في محطة وقود توتال مدينة نموذجية تُقبل فقط: " + kraftKartenName(), "لا تُصرف بطاقات الحصص الغذائية هنا."]);
     if (KS && KS.istKraftGutschein(g) && KS.rest() <= 0.0005)
-      return meldung("scan-meldung", ["تم صرف البطاقة الإضافية للوقود بالكامل هذا الأسبوع.", "يُحسب البنزين والديزل معاً: 50 لتراً في الأسبوع. يبدأ الأسبوع التالي يوم الاثنين."]);
+      return meldung("scan-meldung", ["تم الصرف بالكامل هذا الأسبوع: " + kraftKartenName() + ".", "يُحسب البنزين والديزل معاً: 50 لتراً في الأسبوع. يبدأ الأسبوع التالي يوم الاثنين."]);
     if (istZusatz(g) && K.stoerungsgutscheinVerfallen(zustand, g, K.zeitBerlin())) return meldung("scan-meldung", M.zusatzVerfallen);
     if (g.status === "abgelaufen" || zustand.perioden_geschlossen[g.periode_id] || (z && jetzt > z.bis.getTime()))
       return meldung("scan-meldung", ["بطاقة الحصص الغذائية هذه غير سارية لهذا الأسبوع.", (z ? "كانت سارية حتى " + datum(z.bis) + ". " : "") + "لا تسليم على بطاقة الحصص الغذائية هذه."]);
@@ -1129,7 +1175,9 @@
   function korbKnopf() {
     var n = Object.keys(vorgang.mengen).filter(function (k) { return vorgang.mengen[k] > 0; }).length;
     $("korb-buchen").disabled = !n;
-    $("korb-buchen").textContent = n ? "تسجيل التسليم (" + n + " أصناف)" : "تسجيل التسليم";
+    var kb = KS_STUFE ? ksText().buchen : "تسجيل التسليم";
+    $("korb-buchen").textContent = n ? kb + " (" + n + " " + "أصناف" + ")" : kb;
+    if (KS_STUFE) { var kz = $("ks-korb"); if (kz) kz.textContent = ksKorbText(ksText()); var kh = document.querySelector("#s-korb h1"); if (kh) kh.textContent = ksText().korb; }
   }
 
   function korbBuchen() {
@@ -1177,12 +1225,12 @@
     var rest = gn.positionen.filter(function (p) { return p.rest > 0.0005 && art(p.artikel_id) && passt(art(p.artikel_id)) && (istZusatz(gn) ? wasserFrei : !art(p.artikel_id).nur_bei_stoerung); })
       .map(function (p) { return menge(p.rest, art(p.artikel_id).einheit) + " " + art(p.artikel_id).bezeichnung_de; });
     zeigeBeleg({
-      titel: "تم تسجيل التسليم", zeit: jetzt, posten: posten,
+      titel: KS_STUFE ? ksText().beleg : "تم تسجيل التسليم", zeit: jetzt, posten: posten,
       zeilen: [["المستلم", personName(vorgang.person_id, vorgang.person_nr)], ["الأسرة", haushaltName(gn.haushalt_id).replace(/^الأسرة /, "")],
         [gutscheinWort(gn), "رقم " + kurzNr(karte ? (vorgang.gescannt || gn.papierkarte_id) : gn.gutschein_id)],
         ["الإيصال", belegNr(posten[0].buchung_id)]],
       fuss: rest.length ? "ما زال متاحاً هذا الأسبوع: " + rest.join("، ") + "." : "تم استلام كل شيء لهذا الأسبوع.",
-      hinweis: istDemoGutschein(gn.gutschein_id) ? "بطاقة تجريبية: يُحفظ الصرف على هذا الجهاز فقط." : (karte ? "يرجى التوقيع بالأحرف الأولى على الكميات المسلَّمة في بطاقة الحصص الغذائية الورقية." : null),
+      hinweis: istDemoGutschein(gn.gutschein_id) ? "بطاقة تجريبية: يُحفظ الصرف على هذا الجهاز فقط." : (karte ? "يرجى التوقيع بالأحرف الأولى على الكميات المسلَّمة في: " + (KS_STUFE ? ksText().name : "بطاقة الحصص الغذائية الورقية") + "." : null),
       weiter: ["العميل التالي", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
   }
@@ -1297,11 +1345,11 @@
     if (!r.ok) { if (r.gekuerzt) zeigeKorb(); return meldung("korb-meldung", r.m || ["المخزون غير كافٍ.", "يرجى التحقق من الكمية."]); }
     var frei = KS.rest(), karte = vorgang.modus === "karte";
     zeigeBeleg({
-      titel: "تم تسجيل التسليم", zeit: r.zeit, posten: r.posten,
+      titel: KS_STUFE ? ksText().beleg : "تم تسجيل التسليم", zeit: r.zeit, posten: r.posten,
       zeilen: [["استلمها", personName(vorgang.person_id, vorgang.person_nr)], ["الأسرة", haushaltName(KS.KARTE.haushalt_id).replace(new RegExp("^أسرة "), "")],
-        [KS.KARTENWORT, "رقم " + kurzNr(KS.KARTE.papierkarte_id)], ["الإيصال", belegNr(r.posten[0].buchung_id)]],
+        [kraftKartenName(), "رقم " + kurzNr(KS.KARTE.papierkarte_id)], ["الإيصال", belegNr(r.posten[0].buchung_id)]],
       fuss: frei > 0.0005 ? "المتبقي هذا الأسبوع: " + menge(frei, "L") + " بنزين أو ديزل." : "تم استلام الـ 50 لتراً من البنزين أو الديزل لهذا الأسبوع.",
-      hinweis: "يرجى التوقيع على الكمية المسلَّمة على " + KS.KARTENWORT + ".",
+      hinweis: "يرجى التوقيع على الكمية المسلَّمة على: " + kraftKartenName() + ".",
       weiter: ["العميل التالي", function () { scanStarten(karte ? "karte" : "gutschein"); }]
     });
   }
@@ -1408,6 +1456,14 @@
       : ["تم تصحيح مخزون " + a.bezeichnung_de + ": " + menge(vor, a.einheit) + " → " + menge(m, a.einheit) + ".", "السبب: " + g.text + "."], "ok");
   }
 
+  function journalWort(e) {
+    if (!KS_STUFE || !e) return JOURNAL_TEXT[e && e.art];
+    var zwei = kartenstufe() === 2, vor = zwei ? "صرف" : "شراء";
+    if (e.art === "kraftstoff") return vor + " (" + kraftKartenName() + ")";
+    if (e.art === "karte") return vor + " (" + (e.artikel_id === "water" ? wasserKartenName() : ksText().name) + ")";
+    return JOURNAL_TEXT[e.art];
+  }
+
   var JOURNAL_TEXT = { ausgabe: "التسليم (بطاقة الحصص الغذائية)", karte: "التسليم (بطاقة الحصص الغذائية الورقية)", rezept: "الإنسولين بوصفة طبية", wareneingang: "البضائع الواردة", korrektur: "تصحيح المخزون", startbestand: "المخزون الافتتاحي" };
   function zeigeJournal() {
     var ul = $("journal-liste"); ul.innerHTML = "";
@@ -1422,7 +1478,7 @@
       li.className = "j-zeile" + (e.storniert ? " storniert" : "");
 
       li.innerHTML = "<div class='j-zeit'>" + (journalAlle && !heute(e.zeit) ? "<span class='j-datum'>" + esc(datumLang(e.zeit)) + "</span>" : "") + "<span>" + esc(uhrzeit(e.zeit)) + "</span></div>" +
-        "<div class='j-text'><strong>" + esc(JOURNAL_TEXT[e.art]) + "</strong><span class='j-artikel'>" + esc(a ? a.bezeichnung_de : "") + (e.buchung_id ? " · الإيصال " + ltr(belegNr(e.buchung_id)) : "") + "</span>" +
+        "<div class='j-text'><strong>" + esc(journalWort(e)) + "</strong><span class='j-artikel'>" + esc(a ? a.bezeichnung_de : "") + (e.buchung_id ? " · الإيصال " + ltr(belegNr(e.buchung_id)) : "") + "</span>" +
         (e.storniert ? "<span class='badge'>ملغاة</span>" : "") + (e.hinweis && e.art !== "startbestand" ? "<span class='leise j-hinweis'>" + codes(esc(e.hinweis)) + "</span>" : "") + "</div>" +
         "<div class='j-menge'>" + esc(was) + "</div>";
       if (e.buchung_id && !e.storniert) {
@@ -1509,7 +1565,7 @@
     var zeilen = d.zeilen.map(function (e) {
       var a = art(e.artikel_id), e2 = a ? a.einheit : e.einheit;
       var was = e.art === "storno" ? "" : (e.art === "wareneingang" ? "+" + menge(e.menge, e2) : (e.art === "korrektur" || e.art === "startbestand" ? T.auf + " " + menge(e.menge, e2) : menge(e.menge, e2)));
-      var z = [datumLang(e.zeit) + " " + uhrzeit(e.zeit), e.art === "storno" ? T.stornoZeile : JOURNAL_TEXT[e.art] + (e.storniert ? " (" + T.storno + ")" : ""), a ? a.bezeichnung_de : "", was,
+      var z = [datumLang(e.zeit) + " " + uhrzeit(e.zeit), e.art === "storno" ? T.stornoZeile : journalWort(e) + (e.storniert ? " (" + T.storno + ")" : ""), a ? a.bezeichnung_de : "", was,
         e.buchung_id ? belegNr(e.buchung_id) : "", e.hinweis && e.art !== "startbestand" ? e.hinweis : ""];
       if (mehrere) z.push(e.ast_id && zustand.ausgabestellen[e.ast_id] ? stellenName(zustand.ausgabestellen[e.ast_id]) : "");
       return z;
@@ -1742,5 +1798,6 @@
     document.querySelectorAll("[data-app-version]").forEach(function (el) { el.innerHTML = t; });
   }
   versionZeigen();
+  if (KS_STUFE) KS_STUFE.beobachten(function () { ksAnwenden(); });
   start();
 })();

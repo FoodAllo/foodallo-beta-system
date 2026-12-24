@@ -344,7 +344,8 @@
     if (irgendwas) {
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "«Уже отримано» показує видачі, зафіксовані в цьому браузері в Retail App.") + "</p>";
     }
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Товар</th><th scope="col" class="num">Дозволено отримати</th>' +
+    if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Товар</th><th scope="col" class="num">' + esc(opts.spalteMenge || "Дозволено отримати") + '</th>' +
       '<th scope="col" class="num">Уже отримано</th><th scope="col" class="num">Залишок</th></tr></thead><tbody>';
     pos.forEach(function (p) {
       html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " на особу</span>") + "</th>" +

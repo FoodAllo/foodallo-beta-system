@@ -343,7 +343,8 @@
     if (irgendwas) {
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "\u00ab\u00a0Déjà retiré\u00a0\u00bb indique les retraits enregistrés dans ce navigateur dans la Retail App.") + "</p>";
     }
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Article</th><th scope="col" class="num">Vous pouvez retirer</th>' +
+    if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Article</th><th scope="col" class="num">' + esc(opts.spalteMenge || "Vous pouvez retirer") + '</th>' +
       '<th scope="col" class="num">Déjà retiré</th><th scope="col" class="num">Reste</th></tr></thead><tbody>';
     pos.forEach(function (p) {
       html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " par personne</span>") + "</th>" +

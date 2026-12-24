@@ -153,7 +153,7 @@
         "<div>العنوان<br><strong>" + escapeHtml(opts.anschrift || "وفق سجل السكان") + "</strong></div>" +
         "<div class=\"breit\">الأشخاص المستحقون<br><strong>" + personen + "</strong></div>" +
       "</div>" +
-      "<table class=\"karten-tabelle\"><thead><tr><th>السلعة</th><th class=\"num\">يمكنك استلام</th><th class=\"num\">تم استلامه</th><th class=\"num\">المتاح بعد</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<table class=\"karten-tabelle\"><thead><tr><th>السلعة</th><th class=\"num\">" + escapeHtml(opts.spalteMenge || "يمكنك استلام") + "</th><th class=\"num\">تم استلامه</th><th class=\"num\">المتاح بعد</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (opts.allesAbgeholt ? "<p class=\"karten-alles\">تم استلام كل شيء لهذا الأسبوع.</p>" : "") +
       "<p class=\"karten-stand\">آخر استلام: " + escapeHtml(opts.letzteAbholung || "لا يوجد بعد في هذا الأسبوع") + (opts.druckstand ? "<br><span data-druckstand>تاريخ الطباعة: " + escapeHtml(opts.druckstand) + "</span>" : "") + "</p>" +
       '<div class="barcode-wrap">' + (compact ? strichcodeA6(k.code_barcode) : code39Svg(k.code_barcode, { height: 48, narrow: 2 })) +

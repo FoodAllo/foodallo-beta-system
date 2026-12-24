@@ -190,3 +190,4 @@ input { display: block; width: 100%; font: inherit; font-size: 1.05rem; padding:
   .beleg .haken-ok { color: var(--beleg-papier) !important; }
 }
 .kraft-frei { font-weight: 600; padding: .4rem .2rem; list-style: none; }
+.ks-stufe { margin: .6em 0 1em; padding: .6em .8em; border-inline-start: 4px solid #2e7d32; background: #f1f8f1; } .ks-stufe strong { display: block; } .ks-stufe span { display: block; font-size: .95em; }

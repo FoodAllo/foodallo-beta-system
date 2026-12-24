@@ -736,16 +736,17 @@
   function kartenStand() {
     var a = state.anzeige;
     if (!a) return null;
+    var ksStufe = kartenstufe();
     var periode = periodNow();
     if (a.art === "becker" && state.demoKarte) {
-      return [Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
+      return [ksStufe, Abgleich.groesser(DemoKarte.lokalEingeloest(state.demoKarte, periode), externFuer(state.demoKarte, periode)),
         state.demoKarte.familie === "Becker" ? kraftAbgeholt(state.demoKarte, periode) : null];
     }
     if (a.art === "person") {
       var k = digitaleKarteFuer(a.person);
       if (k) {
         var reg = Abgleich.groesser(retailLokalFuer(k.haushalt_id, periode), externFuer(k, periode));
-        return k.zusatz_papierkarte_id ? { regulaer: reg, zusatz: externZusatz(k, periode) } : reg;
+        return k.zusatz_papierkarte_id ? { stufe: ksStufe, regulaer: reg, zusatz: externZusatz(k, periode) } : { stufe: ksStufe, regulaer: reg };
       }
     }
     return null;
@@ -760,6 +761,33 @@
     state.anzeigeStand = neu;
     window.scrollTo(0, y);
   }
+
+
+  /* Kartenstufen (Übertragung des deutschen Stands 19641a5, 24.12.2026): Stufe 1 Standard, Stufe 2.
+     Umschalten auf der obersten Ebene in der Desktopversion; Übertragung über den bestehenden Abgleich (../kartenstufe.js). */
+  var KS_STUFE = window.FoodAlloKartenstufe || null;
+  function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([abgleichLeser ? abgleichLeser.zustand.liste : []]) : 1; } catch (e) { return 1; } }
+  function stufenName(basis) { return basis + " – " + (kartenstufe() === 2 ? "supply voucher" : "entitlement certificate"); }
+  function stufenOpts() {
+    if (!KS_STUFE) return {};
+    if (kartenstufe() === 2) return {
+      titel: "Food ration card – supply voucher", spalteMenge: "Allocated entitlement",
+      stufeHinweis: ["Stage 2: Food ration card – supply voucher.", "You receive the rationed product groups on this card against the supply voucher without payment, up to the allocated entitlement. All goods that are not rationed can still be bought."]
+    };
+    return {
+      titel: "Food ration card – entitlement certificate", spalteMenge: "Maximum quantity",
+      stufeHinweis: ["Stage 1: Food ration card – entitlement certificate.", "You may buy and pay for the rationed product groups on this card up to the maximum quantity. All goods that are not rationed can be bought without restriction."]
+    };
+  }
+
+  /* Zusatzkarten folgen derselben Kartenstufe wie die Lebensmittelkarte. */
+  function zusatzStufenOpts(basis) {
+    if (!KS_STUFE) return {};
+    var zwei = kartenstufe() === 2, name = stufenName(basis);
+    if (zwei) return { titel: name, spalteMenge: "Allocated entitlement", stufeHinweis: ["Stage 2: {n}.".replace("{n}", name), "You receive the quantity on this supplementary card against the supply voucher without payment, up to the allocated entitlement."] };
+    return { titel: name, spalteMenge: "Maximum quantity", stufeHinweis: ["Stage 1: {n}.".replace("{n}", name), "You may buy and pay for the quantity on this supplementary card up to the maximum quantity."] };
+  }
+  function kraftKartenName() { var o = zusatzStufenOpts("Supplementary fuel card"); return o.titel || "Supplementary fuel card"; }
 
   function renderDigitaleKarte(karte, gutschein, periode, person) {
     var art = {};
@@ -784,7 +812,7 @@
       return { person_id: p.person_id, vornamen: p.vornamen || (reg && reg.vornamen) || "", familienname: p.familienname || karte.familie };
     });
     var demo = Object.assign({}, karte, { personen: personen });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -794,7 +822,7 @@
       abgeholtHinweis: "\u201cAlready collected\u201d shows the collections in the shared data set and those booked in this browser in the Retail App.",
       trinkwasserHinweis: "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.",
       schlussHinweis: "This card belongs to a fictional family and is for demonstration only."
-    });
+    }, stufenOpts()));
   }
 
   function renderZusatzkarte(karte, gutschein, periode) {
@@ -809,7 +837,7 @@
     var demo = Object.assign({}, karte, { personen: personen, papierkarte_id: karte.zusatz_papierkarte_id });
     var stoOpts = { ereignisse: state.ereignisse || [], now: new Date(), zeit: new Date() };
     var verfallen = V.stoerungsgutscheinVerfallen(gutschein, stoOpts);
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: demo,
       artikel: state.artikel,
       periode: periode,
@@ -824,7 +852,7 @@
       mengenHinweis: "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card." +
         (verfallen ? " The supply disruption has ended, so this drinking water ration card is no longer valid." : ""),
       schlussHinweis: "This card belongs to a fictional family and is for demonstration only."
-    });
+    }, zusatzStufenOpts("Drinking water ration card")));
   }
 
 
@@ -875,8 +903,9 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var ende = html.lastIndexOf("</ul></section>");
     if (ende < 0 || html.indexOf('class="card stellen"') < 0) return html;
-    var zusatz = "</ul><h3>" + "Supplementary fuel card" + "</h3>" +
-      "<p>" + "Petrol or diesel on the supplementary fuel card can only be collected at this petrol station, not in grocery shops or pharmacies:" + "</p>" +
+    var kn = kraftKartenName();
+    var zusatz = "</ul><h3>" + kn + "</h3>" +
+      "<p>" + "Petrol or diesel on the " + kn + " can only be collected at this petrol station, not in grocery shops or pharmacies:" + "</p>" +
       "<ul class='stellen-list'><li><strong>" + stelle.name + "</strong> <span class='typ'>" + "Petrol station" + "</span><br>" + stelle.adresse + "</li></ul>";
     return html.slice(0, ende) + zusatz + html.slice(ende + "</ul>".length);
   }
@@ -885,7 +914,7 @@
     var stelle = KRAFT_BECKER.ausgabestelle;
     var abgeholt = Math.min(kraftAbgeholt(demo, periode), KRAFT_BECKER.liter);
     var karte = Object.assign({}, demo, { papierkarte_id: KRAFT_BECKER.papierkarte_id });
-    return DemoKarte.render({
+    return DemoKarte.render(Object.assign({
       demo: karte,
       artikel: state.artikel,
       periode: periode,
@@ -906,7 +935,7 @@
       mengenHinweis: "You receive 50 litres of petrol OR diesel per week, combined for the whole household on this supplementary card. Petrol and diesel count together: at most 50 litres per week in total.",
       nutzungHinweis: "How to use the card: show the card at Total Petrol Station Sampletown. The petrol station scans the barcode or types in the card number.",
       schlussHinweis: "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set."
-    });
+    }, zusatzStufenOpts("Supplementary fuel card")));
   }
 
   function renderStellen(showPharmaciesHighlight, person) {
@@ -994,13 +1023,13 @@
     var who = $("#who");
     who.hidden = false;
     who.textContent = "Hello, " + state.demoKarte.familie + " family";
-    var html = DemoKarte.render({
+    var html = DemoKarte.render(Object.assign({
       demo: state.demoKarte,
       artikel: state.artikel,
       periode: periodNow(),
       extern: externFuer(state.demoKarte, periodNow()),
       UI: UI
-    });
+    }, stufenOpts()));
     var istBecker = state.demoKarte.familie === "Becker";
     if (istBecker) html += renderKraftZusatzkarte(state.demoKarte, periodNow());
     html += renderStellen(false, { ags_wohnsitz: konfigurierteAgs() });
@@ -1460,6 +1489,7 @@
 
       abgleichLeser = Abgleich.leser({ win: window, beiNeu: function () { neuZeichnenWennGeaendert(); } });
       window.addEventListener("storage", function () { neuZeichnenWennGeaendert(); });
+      if (KS_STUFE) KS_STUFE.beobachten(function () { neuZeichnenWennGeaendert(); });
       window.addEventListener("focus", function () { neuZeichnenWennGeaendert(); });
       abgleichLeser.starten();
       var session = Store.getSession();

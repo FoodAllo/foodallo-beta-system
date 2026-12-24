@@ -153,7 +153,7 @@
         "<div>Адреса<br><strong>" + escapeHtml(opts.anschrift || "за реєстром мешканців") + "</strong></div>" +
         "<div class=\"breit\">Мають право на отримання<br><strong>" + personen + "</strong></div>" +
       "</div>" +
-      "<table class=\"karten-tabelle\"><thead><tr><th>Товар</th><th class=\"num\">Дозволено отримати</th><th class=\"num\">Уже отримано</th><th class=\"num\">Залишок</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<table class=\"karten-tabelle\"><thead><tr><th>Товар</th><th class=\"num\">" + escapeHtml(opts.spalteMenge || "Дозволено отримати") + "</th><th class=\"num\">Уже отримано</th><th class=\"num\">Залишок</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (opts.allesAbgeholt ? "<p class=\"karten-alles\">На цей тиждень усе отримано.</p>" : "") +
       "<p class=\"karten-stand\">Останнє отримання: " + escapeHtml(opts.letzteAbholung || "ще не було цього тижня") + (opts.druckstand ? "<br><span data-druckstand>Дата друку: " + escapeHtml(opts.druckstand) + "</span>" : "") + "</p>" +
       '<div class="barcode-wrap">' + (compact ? strichcodeA6(k.code_barcode) : code39Svg(k.code_barcode, { height: 48, narrow: 2 })) +

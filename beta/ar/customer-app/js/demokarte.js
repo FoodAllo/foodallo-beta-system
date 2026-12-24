@@ -343,7 +343,8 @@
     if (irgendwas) {
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "يعرض «تم استلامه» عمليات الاستلام التي سُجّلت في هذا المتصفح في تطبيق ⁦Retail App⁩.") + "</p>";
     }
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">الصنف</th><th scope="col" class="num">يمكنك استلام</th>' +
+    if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">الصنف</th><th scope="col" class="num">' + esc(opts.spalteMenge || "يمكنك استلام") + '</th>' +
       '<th scope="col" class="num">تم استلامه</th><th scope="col" class="num">المتاح بعد</th></tr></thead><tbody>';
     pos.forEach(function (p) {
       html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " لكل شخص</span>") + "</th>" +
