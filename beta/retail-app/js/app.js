@@ -986,7 +986,7 @@
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = kraftKartenName() + " erfassen"; }
-    else if (kt) kt.textContent = "Lebensmittelkarte (Papier) erfassen";
+    else if (kt) kt.textContent = (KS_STUFE ? ksText().name : "Lebensmittelkarte") + " (Papier) erfassen";
   }
 
   /* Startkachel der Karte: an der Tankstelle „Zusatzkarte Kraft- und Brennstoffe“, sonst „Lebensmittelkarte“ */
