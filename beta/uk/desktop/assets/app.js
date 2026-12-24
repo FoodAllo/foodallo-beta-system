@@ -1047,7 +1047,7 @@
     var zusatz = k.art === "stoerung", kraft = k.art === "kraftstoff", ab = abholungenKarte(k);
     return K.renderKarte({
       letzteAbholung: ab.letzte, allesAbgeholt: ab.alles, druckstand: datumZeit(jetztBerlin()),
-      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : "", vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" :kraft ? "50 літрів бензину або дизелю на тиждень (спільний ліміт)" : "",
+      titel: zusatz ? kartenartName("stoerung") : kraft ? kartenartName("kraftstoff") : (KST ? ksName(kartenstufe()) : ""), vermerk: "", /* wie Customer App (public-17): eigene Zusatzkarte mit eigenem Titel */ gueltigHinweis: zusatz ? "лише на час перебою з водопостачанням" :kraft ? "50 літрів бензину або дизелю на тиждень (спільний ліміт)" : "",
       spalteMenge: (zusatz || kraft) && KST ? (kartenstufe() === 2 ? "Виділений обсяг" : "Максимальна кількість") : null,
       format: state.format, karte: k.karte, gutschein: ab.gutschein, haushalt: hh, periode: periodeObj(PERIODE_LAUFEND), katalog: D.artikel,
       haushaltName: haushaltName(hh), personen: k.berechtigt.map(personName), anschrift: anschrift(PERS[hh.vorstand]),

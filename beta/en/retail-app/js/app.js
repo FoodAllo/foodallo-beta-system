@@ -921,7 +921,7 @@
     ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "Record " + kraftKartenName() + ""; }
-    else if (kt) kt.textContent = "Record a food ration card (paper)";
+    else if (kt) kt.textContent = KS_STUFE ? "Record {n} (paper)".replace("{n}", ksText().name) : "Record a food ration card (paper)";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;

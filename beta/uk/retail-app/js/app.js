@@ -921,7 +921,7 @@
     ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "Зафіксувати: " + kraftKartenName() + ""; }
-    else if (kt) kt.textContent = "Зафіксувати паперову продовольчу картку";
+    else if (kt) kt.textContent = KS_STUFE ? "Зафіксувати: {n} (паперова)".replace("{n}", ksText().name) : "Зафіксувати паперову продовольчу картку";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;

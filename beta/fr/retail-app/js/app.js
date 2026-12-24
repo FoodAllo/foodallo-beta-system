@@ -921,7 +921,7 @@
     ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "Saisir : " + kraftKartenName() + ""; }
-    else if (kt) kt.textContent = "Saisir une carte de rationnement (papier)";
+    else if (kt) kt.textContent = KS_STUFE ? "Saisir : {n} (papier)".replace("{n}", ksText().name) : "Saisir une carte de rationnement (papier)";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;

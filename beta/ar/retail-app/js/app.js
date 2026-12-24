@@ -924,7 +924,7 @@
     ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
     if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "تسجيل: " + kraftKartenName() + ""; }
-    else if (kt) kt.textContent = "تسجيل بطاقة حصص غذائية ورقية";
+    else if (kt) kt.textContent = KS_STUFE ? "تسجيل: {n} (ورقية)".replace("{n}", ksText().name) : "تسجيل بطاقة حصص غذائية ورقية";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
