@@ -98,7 +98,12 @@
       if (x.typ === "storno") { storniert[x.storno_von || x.buchung_id] = true; } /* Retail-Oberfläche: storno_von = buchung_id der Ausgabe */
       else if (x.typ === "ausgabe") ausgaben.push(x);
       else if (x.typ === "wareneingang") wareneingaenge.push(x);
-      else if (x.typ === "bestandskorrektur") korrekturen.push(x); /* Mengenänderung (positiv oder negativ) aus der Bestandskorrektur der Retail App */
+      else if (x.typ === "bestandskorrektur") { /* Mengenänderung (positiv oder negativ) aus der Bestandskorrektur der Retail App */
+        /* Kartenstufe (Artikelkennung „kartenstufe“, seit 23.12.2026) ist keine Ware: nicht in Bestände, Ausgaben, Engpässe einrechnen.
+           Die Kartenstufe selbst liest den Eintrag weiter aus dem Speicher (../kartenstufe.js bzw. ../../kartenstufe.js). */
+        var pos = Array.isArray(x.positionen) ? x.positionen.filter(function (q) { return !(q && q.artikel_id === "kartenstufe"); }) : x.positionen;
+        if (!Array.isArray(x.positionen) || pos.length) { if (Array.isArray(x.positionen) && pos.length !== x.positionen.length) { var kx = {}; Object.keys(x).forEach(function (f) { kx[f] = x[f]; }); kx.positionen = pos; x = kx; } korrekturen.push(x); }
+      }
     });
     return { ausgaben: ausgaben.filter(function (x) { return !storniert[x.buchung_id]; }), wareneingaenge: wareneingaenge, korrekturen: korrekturen };
   }
