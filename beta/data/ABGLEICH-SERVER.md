@@ -73,3 +73,64 @@ Damit eingelöste Demo-Karten (zum Beispiel Meier und Becker) für weitere Vorf�
 - **Customer App** (liest, optional): Abholungen der eigenen Karte über `GET /v1/ereignisse` anzeigen.
 - Aktiv auf `https://foodallo.github.io` und auf jedem anderen ausliefernden Host (gleicher Ursprung). Lokale Tests laufen ohne Server (Rückfall), außer `localStorage`
   `foodallo.abgleich.server.test` = `1`.
+
+## Versorgungsstörungen melden (seit 01.01.2027, nur Deutsch)
+
+Der Handel meldet kommende Versorgungsstörungen über die Kachel „Versorgungsstörung melden“ der deutschen Retail App.
+Die Desktopversion liest die Meldungen für ihr Registerblatt. Eigener Endpunkt, **kein** Teil des Ereignis-Abgleichs:
+Der Upload-Rumpf `{schema:"foodallo.abgleich.retail",version:1,ereignisse:[…]}` und das Schema bleiben unverändert.
+Gespeichert wird je Sprache in deren eigener SQLite (neue Tabelle `versorgungsstoerungen`, wird beim Start des Dienstes angelegt).
+Vorerst ist nur `/de/v1/versorgungsstoerungen` vorgesehen; `/v1/versorgungsstoerungen` ohne Präfix zeigt auf denselben Bestand wie `/de/`.
+
+### Datensatz
+
+```json
+{
+  "id": "FA-VS-FA-R-14729140-0001-20270101T183000123-ab12",
+  "zeitpunkt": "2027-01-01T18:30:00+01:00",
+  "art": "food",
+  "text": "Mehllieferung verschiebt sich voraussichtlich.",
+  "erwartetAb": "2027-01-05",
+  "filiale": { "id": "FA-R-14729140-0001", "name": "Edeka" },
+  "region": { "ags": "14729140", "kommune": "Musterstadt", "kreis": "Landkreis Leipzig", "land": "Freistaat Sachsen" }
+}
+```
+
+- `id`: `FA-VS-<Filialkennung>-<Zeitstempel>`, von der Retail App vergeben (Zeitstempel `JJJJMMTThhmmssSSS` plus kurzer Zufallsteil).
+- `zeitpunkt`: ISO 8601 **mit** Zeitzone. Beim POST wird `gemeldetAm` als Alias angenommen; gespeichert und zurückgegeben wird nur `zeitpunkt`.
+  Sind beide gesetzt und verschieden, wird die Meldung abgelehnt.
+- `art`: `food` oder `nonfood`.
+- `text`: Pflicht, 1 bis 1000 Zeichen (nach Entfernen von Leerzeichen am Rand).
+- `erwartetAb`: `JJJJ-MM-TT` oder `null`.
+- `filiale`: `{ id: FA-R-…, name }`, die Ausgabestelle der laufenden Schicht.
+- `region`: `{ ags, kommune, kreis, land }`, automatisch aus der Ausgabestelle (AGS) und dem Regionsmodell der Desktopversion.
+- Kein Feld für Warengruppen: die Desktopversion leitet sie selbst aus dem Text ab.
+
+### `POST /de/v1/versorgungsstoerungen`
+
+`Content-Type: application/json`, Rumpf ist **eine** Meldung (Objekt wie oben). Optional Kopfzeile `X-FoodAllo-Generation: <n>`.
+
+| Status | Antwort |
+|---|---|
+| 201 | `{ "status": "angenommen", "id": …, "generation": n }` |
+| 200 | gleiche `id` mit gleichem Inhalt erneut: `{ "status": "doppelt", "id": …, "generation": n }` (unschädlich, kein Duplikat) |
+| 409 | gleiche `id` mit anderem Inhalt: `{ "fehler": "id", … }`; oder Generation weicht ab: `{ "fehler": "generation", "generation": <aktuell> }`, nichts gespeichert |
+| 422 | Prüfung fehlgeschlagen: `{ "fehler": "<Grund>" }` |
+| 400 | kein gültiges JSON · 403 fremde Herkunft · 413 über 64 KiB · 415 kein JSON-Typ · 429 zu viele Anfragen · 507 Speicher voll (5000 Meldungen) |
+
+### `GET /de/v1/versorgungsstoerungen`
+
+Ohne Abfrageparameter. Antwort 200:
+
+```json
+{ "generation": 1, "versorgungsstoerungen": [ …Datensätze, neueste zuerst (Reihenfolge des Eingangs)… ] }
+```
+
+### Demo-Zurücksetzen
+
+`POST /<sprache>/v1/demo-zuruecksetzen` leert auch die Versorgungsstörungen dieser Sprache (vorherige Sicherung wie bisher) und erhöht `generation`.
+Die Retail App sendet Meldungen mit `X-FoodAllo-Generation`; bei 409 oder geänderter Generation verwirft sie ihre noch nicht gesendeten Meldungen und sendet sie nicht erneut.
+Ohne Verbindung bleiben Meldungen auf dem Gerät (`localStorage` `foodallo.retail.versorgungsstoerungen.v1`) und werden später gesendet.
+
+Servercode dieser Änderung: `tools/demo-server/abgleich_server.py` im Repo (Kopie des Betriebscodes `/workspace/foodallo/demo-server/abgleich_server.py` plus Endpunkt).
+Der Betriebscode liegt außerhalb des Repos und wird getrennt auf den Server kopiert; danach ist ein Neustart des Dienstes nötig. Eine Migration ist nicht nötig (Tabelle wird automatisch angelegt).

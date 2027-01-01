@@ -207,3 +207,12 @@ input { display: block; width: 100%; font: inherit; font-size: 1.05rem; padding:
 }
 .kraft-frei { font-weight: 600; padding: .4rem .2rem; list-style: none; }
 .ks-stufe { margin: .6em 0 1em; padding: .6em .8em; border-left: 4px solid #2e7d32; background: #f1f8f1; } .ks-stufe strong { display: block; } .ks-stufe span { display: block; font-size: .95em; }
+
+/* Versorgungsstörung melden (seit 01.01.2027) */
+textarea { display: block; width: 100%; font: inherit; font-size: 1.05rem; padding: .7rem .8rem; border: 1.5px solid var(--rand-stark); border-radius: .75rem; background: var(--weiss); color: var(--ink); resize: vertical; }
+textarea:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.vs-art .haken { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); font-weight: 700; }
+.vs-art .haken input { width: 1.6rem; height: 1.6rem; min-height: 1.6rem; flex: 0 0 auto; margin: 0; accent-color: var(--gruen); }
+.pflicht { font-weight: 500; color: var(--muted); }
+.vs-herkunft { margin-top: .9rem; }
+.vs-herkunft p { margin: .15rem 0; }
