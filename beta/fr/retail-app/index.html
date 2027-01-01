@@ -50,6 +50,7 @@
         <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Réception de marchandises<small>Enregistrer une livraison</small></button>
         <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Stock<small>consulter et corriger</small></button>
         <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Opérations du jour<small>consulter et annuler</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>Signaler une perturbation de l’approvisionnement<small>signaler les pénuries à venir de produits alimentaires ou non alimentaires</small></button>
       </div>
     </section>
 
@@ -175,6 +176,36 @@
     </section>
 
     
+    <!-- Supply disruption report (since 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Page d’accueil</button>
+      <h1>Signaler une perturbation de l’approvisionnement</h1>
+      <p class="leise">Signalez les perturbations à venir de l’approvisionnement, par exemple des livraisons manquantes ou retardées.</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>Type de perturbation <span class="pflicht">(obligatoire)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>Alimentaire</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>Non alimentaire</span></label>
+        </fieldset>
+        <label for="vs-text">Description <span class="pflicht">(obligatoire)</span></label>
+        <textarea id="vs-text" rows="8" maxlength="1000" placeholder="Indiquez ici les produits ou groupes de produits parmi les denrées alimentaires de base concernées ou les biens essentiels. Votre signalement sera regroupé en conséquence pour établir une vue d’ensemble."></textarea>
+        <label for="vs-datum">Prévu à partir du <span class="leise">(facultatif)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">Le point de vente et la région sont repris automatiquement :</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">Envoyer le signalement</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">Retour à la page d’accueil</button>
+        <button type="button" class="gross zweit" id="vs-weitere">Nouveau signalement</button>
+      </div>
+    </section>
+
     <section id="s-storno" class="screen" hidden>
       <button type="button" class="zurueck" data-geh="journal">&#8592; Opérations</button>
       <h1>Annuler la distribution</h1>

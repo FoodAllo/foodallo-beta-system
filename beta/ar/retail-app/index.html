@@ -50,6 +50,7 @@
         <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>البضائع الواردة<small>تسجيل توريد</small></button>
         <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>المخزون<small>عرض وتصحيح</small></button>
         <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>عمليات اليوم<small>عرض وإلغاء</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>الإبلاغ عن انقطاع الإمداد<small>الإبلاغ عن نقص متوقع في المواد الغذائية أو غير الغذائية</small></button>
       </div>
     </section>
 
@@ -175,6 +176,36 @@
     </section>
 
     
+    <!-- Supply disruption report (since 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8594; الصفحة الرئيسية</button>
+      <h1>الإبلاغ عن انقطاع الإمداد</h1>
+      <p class="leise">أبلغوا عن الانقطاعات المتوقعة في الإمداد، مثل الشحنات المفقودة أو المتأخرة.</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>نوع الانقطاع <span class="pflicht">(إلزامي)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>مواد غذائية</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>مواد غير غذائية</span></label>
+        </fieldset>
+        <label for="vs-text">الوصف <span class="pflicht">(إلزامي)</span></label>
+        <textarea id="vs-text" rows="8" maxlength="1000" placeholder="أدخلوا هنا السلع أو مجموعات السلع من الأغذية الأساسية المعنية أو السلع الضرورية. سيُجمع بلاغكم وفقاً لذلك لتكوين صورة شاملة."></textarea>
+        <label for="vs-datum">متوقع اعتباراً من <span class="leise">(اختياري)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">يُدرج الفرع والمنطقة تلقائياً:</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">إرسال البلاغ</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">العودة إلى الصفحة الرئيسية</button>
+        <button type="button" class="gross zweit" id="vs-weitere">بلاغ آخر</button>
+      </div>
+    </section>
+
     <section id="s-storno" class="screen" hidden>
       <button type="button" class="zurueck" data-geh="journal">&#8594; العمليات</button>
       <h1>إلغاء التسليم</h1>

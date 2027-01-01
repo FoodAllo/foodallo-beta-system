@@ -50,6 +50,7 @@
         <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Incoming goods<small>Book a delivery</small></button>
         <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Stock<small>view and correct</small></button>
         <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Today’s transactions<small>view and cancel</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>Report supply disruption<small>report upcoming shortages of food or non-food items</small></button>
       </div>
     </section>
 
@@ -175,6 +176,36 @@
     </section>
 
     
+    <!-- Supply disruption report (since 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Start page</button>
+      <h1>Report supply disruption</h1>
+      <p class="leise">Report upcoming disruptions to supply, for example missing or delayed deliveries.</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>Type of disruption <span class="pflicht">(required)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>Food</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>Non-food</span></label>
+        </fieldset>
+        <label for="vs-text">Description <span class="pflicht">(required)</span></label>
+        <textarea id="vs-text" rows="8" maxlength="1000" placeholder="Enter here the goods or product groups of relevant staple foods or essential goods. Your report will be grouped accordingly to build an overall picture."></textarea>
+        <label for="vs-datum">Expected from <span class="leise">(optional)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">Branch and region are filled in automatically:</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">Send report</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">Back to start page</button>
+        <button type="button" class="gross zweit" id="vs-weitere">Another report</button>
+      </div>
+    </section>
+
     <section id="s-storno" class="screen" hidden>
       <button type="button" class="zurueck" data-geh="journal">&#8592; Transactions</button>
       <h1>Cancel distribution</h1>

@@ -50,6 +50,7 @@
         <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Надходження товарів<small>Зафіксувати поставку</small></button>
         <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Запаси<small>перегляд і коригування</small></button>
         <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Операції за сьогодні<small>перегляд і скасування</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>Повідомити про перебої з постачанням<small>повідомити про майбутній дефіцит продовольчих або непродовольчих товарів</small></button>
       </div>
     </section>
 
@@ -175,6 +176,36 @@
     </section>
 
     
+    <!-- Supply disruption report (since 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Головна</button>
+      <h1>Повідомити про перебої з постачанням</h1>
+      <p class="leise">Повідомте про майбутні перебої з постачанням, наприклад про відсутні або затримані поставки.</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>Тип перебоїв <span class="pflicht">(обов’язково)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>Продовольчі товари</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>Непродовольчі товари</span></label>
+        </fieldset>
+        <label for="vs-text">Опис <span class="pflicht">(обов’язково)</span></label>
+        <textarea id="vs-text" rows="8" maxlength="1000" placeholder="Вкажіть тут товари або товарні групи відповідних основних продуктів харчування чи життєво необхідних товарів. Ваше повідомлення буде відповідно узагальнено для формування загальної картини."></textarea>
+        <label for="vs-datum">Очікується з <span class="leise">(необов’язково)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">Торгова точка і регіон підставляються автоматично:</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">Надіслати повідомлення</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">На головну</button>
+        <button type="button" class="gross zweit" id="vs-weitere">Ще одне повідомлення</button>
+      </div>
+    </section>
+
     <section id="s-storno" class="screen" hidden>
       <button type="button" class="zurueck" data-geh="journal">&#8592; Операції</button>
       <h1>Скасувати видачу</h1>

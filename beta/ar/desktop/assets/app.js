@@ -35,7 +35,7 @@
     ROLE_STADT_FROHBURG: {
       name: "مدينة نموذجية", amt: "مكتب التسجيل",
       arbeitsplaetze: ["معالجة معاملات تسجيل السكان", "إصدار بطاقات الحصص الغذائية"],
-      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen", "demoreset"],
+      ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen", "stoerungen", "demoreset"],
       gebiet: "مدينة نموذجية"
     },
     ROLE_LRA_LK_LEIPZIG: {
@@ -1240,12 +1240,95 @@
     if ($("zu-stoerungen")) $("zu-stoerungen").onclick = function (ev) { ev.preventDefault(); geheZu("stoerungen"); };
   }
 
+
+  /* ---------- Meldungen des Handels zu kommenden Versorgungsstörungen (Retail App) ----------
+     Lesen und Stichwortregeln: assets/versorgungsstoerungen.js. Hier nur Anzeige, Regionsfilter und Zusammenfassung. */
+  var VS = window.FOODALLO_VERSORGUNGSSTOERUNGEN || null;
+  var VS_SCHWELLE = 3; /* flächendeckend: mindestens 3 verschiedene Filialen derselben Kommune melden dieselbe Warengruppe */
+  var vsRegion = "";
+  function vsFilialSchluessel(m) { return m.filiale.id || ("name:" + m.filiale.name.toLowerCase()); }
+  function vsRegionsSchluessel(m) { return m.region.ags || m.region.kommune || m.region.kreis || m.region.land || "بدون منطقة"; }
+  function vsRegionsName(m) {
+    var r = m.region, t = r.kommune || r.kreis || r.land || "بدون منطقة";
+    return t;
+  }
+  /* Fiktive Beispielgebiete entsprechen den jeweiligen Zuständigkeiten:
+     Musterstadt 99101001 -> Kommune, Musterkreis 99101 -> Landkreis, Musterland 991 -> Bundesland.
+     Amtliche AGS echter Servermeldungen werden weiterhin über die bestehenden Schlüssel der Sichtrechte zugeordnet. */
+  var VS_MUSTER = { kommune: "99101001", kreis: "99101", land: "991" };
+  function vsImRaum(m) {
+    var r = Z.rolle(state.rolle), g = m.region;
+    if (r.ebene === "bund") return true;
+    if (g.ags) {
+      var ags = String(g.ags);
+      if (r.ebene === "kommune") return ags === String(Z.AGS_FROHBURG) || ags === VS_MUSTER.kommune;
+      if (r.ebene === "kreis") return ags.indexOf(String(Z.AGS_LK_LEIPZIG)) === 0 || ags.indexOf(VS_MUSTER.kreis) === 0;
+      return ags.indexOf(String(Z.AGS_SACHSEN)) === 0 || ags.indexOf(VS_MUSTER.land) === 0;
+    }
+    if (r.ebene === "kommune") return /^مدينة نموذجية$/i.test(g.kommune) || /^musterstadt$/i.test(g.kommune);
+    if (r.ebene === "kreis") return /landkreis leipzig|musterkreis|المنطقة النموذجية/i.test(g.kreis) || /^musterstadt$/i.test(g.kommune) || /^مدينة نموذجية$/i.test(g.kommune);
+    return !g.land || /^musterland$/i.test(g.land) || /^الولاية النموذجية$/i.test(g.land) || (/sachsen/i.test(g.land) && !/anhalt/i.test(g.land));
+  }
+  function vsDatum(iso) { return iso ? datum(iso) : "—"; }
+  function vsZeit(iso) { return iso ? datumZeit(iso) : "—"; }
+  function meldungenHandelHtml() {
+    if (!VS) return "";
+    var st = VS.stand(), namenZeigen = darfStellen();
+    var html = "<div class='karte' id='vs-handel'><h2>بلاغات المتاجر عن انقطاعات الإمداد المتوقعة</h2>";
+    if (!st.geladen) return html + "<p class='klein' id='vs-laden'>جارٍ تحميل البلاغات …</p></div>";
+    var alle = st.meldungen.filter(vsImRaum);
+    var regionen = [], gesehen = {};
+    alle.forEach(function (m) { var k = vsRegionsSchluessel(m); if (!gesehen[k]) { gesehen[k] = vsRegionsName(m); regionen.push(k); } });
+    regionen.sort(function (a, b) { return gesehen[a].localeCompare(gesehen[b], "ar-u-nu-latn"); });
+    if (vsRegion && regionen.indexOf(vsRegion) === -1) vsRegion = "";
+    var liste = alle.filter(function (m) { return !vsRegion || vsRegionsSchluessel(m) === vsRegion; });
+    html += "<p class='klein' id='vs-quelle' data-quelle='" + esc(st.quelle) + "'>" + (st.quelle === "server" ? "بلاغات المتاجر على خادم العرض التجريبي" + (st.generation != null ? " · الجيل " + esc(st.generation) : "") : "بلاغات تجريبية افتراضية (لا توجد بلاغات من المتاجر على خادم العرض التجريبي)") + " · " + liste.length + (liste.length === 1 ? " بلاغ" : " بلاغات") + "</p>";
+    html += "<p class='filterzeile'><label for='vs-region'>المنطقة: </label><select id='vs-region'><option value=''>جميع المناطق</option>" +
+      regionen.map(function (k) { return "<option value='" + esc(k) + "'" + (k === vsRegion ? " selected" : "") + ">" + esc(gesehen[k]) + "</option>"; }).join("") + "</select></p>";
+    /* Zusammenfassung je Warengruppe und Region: verschiedene Filialen */
+    var gruppen = {}, reihe = [];
+    liste.forEach(function (m) {
+      VS.gruppenVon(m.text).forEach(function (gid) {
+        var rk = vsRegionsSchluessel(m), k = gid + "|" + rk;
+        if (!gruppen[k]) { gruppen[k] = { gid: gid, region: vsRegionsName(m), filialen: {}, meldungen: 0, arten: {} }; reihe.push(k); }
+        gruppen[k].filialen[vsFilialSchluessel(m)] = 1; gruppen[k].meldungen++; if (m.art) gruppen[k].arten[m.art] = 1;
+      });
+    });
+    var ordnung = VS.GRUPPEN.map(function (g) { return g.id; });
+    reihe.sort(function (a, b) { var x = gruppen[a], y = gruppen[b]; return ordnung.indexOf(x.gid) - ordnung.indexOf(y.gid) || x.region.localeCompare(y.region, "ar-u-nu-latn"); });
+    html += "<h3>ملخص حسب مجموعة السلع والمنطقة</h3><table id='vs-zusammenfassung'><thead><tr><th>مجموعة السلع</th><th>المنطقة</th><th class='num'>الفروع المبلِّغة</th><th class='num'>البلاغات</th><th>التصنيف</th><th>مواد غذائية/مواد غير غذائية</th></tr></thead><tbody>";
+    if (!reihe.length) html += "<tr><td colspan='6'>لا توجد بلاغات.</td></tr>";
+    reihe.forEach(function (k) {
+      var g = gruppen[k], n = Object.keys(g.filialen).length, flaechig = n >= VS_SCHWELLE;
+      var arten = [g.arten.food ? "مواد غذائية" : "", g.arten.nonfood ? "مواد غير غذائية" : ""].filter(Boolean).join("، ") || "—";
+      html += "<tr data-gruppe='" + g.gid + "' data-region='" + esc(g.region) + "' data-filialen='" + n + "' data-umfang='" + (flaechig ? "flaechendeckend" : "lokal") + "'><td>" + esc(VS.gruppenName(g.gid)) + "</td><td>" + esc(g.region) + "</td><td class='num'>" + n + "</td><td class='num'>" + g.meldungen + "</td><td><span class='status " + (flaechig ? "abgelehnt" : "grau") + "'>" + (flaechig ? "واسع النطاق" : "محلي") + "</span></td><td>" + arten + "</td></tr>";
+    });
+    html += "</tbody></table><p class='hinweis' id='vs-schwelle'>التصنيف: «واسع النطاق» إذا أبلغت " + VS_SCHWELLE + " فروع مختلفة على الأقل في البلدية نفسها عن مجموعة السلع نفسها؛ وإلا «محلي». تُحسب الفروع المختلفة، وتُحسب البلاغات المتعددة من الفرع نفسه مرة واحدة. تُحدَّد مجموعات السلع من النصوص الحرة بواسطة قوائم كلمات مفتاحية ثابتة.</p>";
+    /* Einzelmeldungen, neueste zuerst */
+    html += "<h3>البلاغات الفردية</h3><table id='vs-meldungen'><thead><tr><th>تاريخ البلاغ</th><th>النوع</th><th>المنطقة</th>" + (namenZeigen ? "<th>الفرع</th>" : "") + "<th>مجموعة السلع</th><th>متوقع اعتباراً من</th><th>البلاغ</th></tr></thead><tbody>";
+    if (!liste.length) html += "<tr><td colspan='" + (namenZeigen ? 7 : 6) + "'>لا توجد بلاغات.</td></tr>";
+    liste.slice().sort(function (a, b) { return a.zeitpunkt < b.zeitpunkt ? 1 : a.zeitpunkt > b.zeitpunkt ? -1 : 0; }).forEach(function (m) {
+      var kz = m.art === "food" ? "<span class='status bestaetigt'>مواد غذائية</span>" : m.art === "nonfood" ? "<span class='status offen'>مواد غير غذائية</span>" : "—";
+      var reg = [m.region.kommune, m.region.kreis && m.region.kreis !== m.region.kommune ? m.region.kreis : "", m.region.land].filter(Boolean).join("، ") || "—";
+      html += "<tr data-id='" + esc(m.id) + "'><td>" + esc(vsZeit(m.zeitpunkt)) + "</td><td>" + kz + "</td><td>" + esc(reg) + "</td>" + (namenZeigen ? "<td>" + esc(m.filiale.name || m.filiale.id || "—") + "</td>" : "") +
+        "<td>" + esc(VS.gruppenVon(m.text).map(VS.gruppenName).join(", ")) + "</td><td>" + esc(m.erwartetAb ? vsDatum(m.erwartetAb) : "غير محدد") + "</td>" +
+        "<td><details class='vs-text'><summary>عرض النص الأصلي</summary><p>" + esc(m.text || "—") + "</p></details></td></tr>";
+    });
+    html += "</tbody></table>" + (namenZeigen ? "" : "<p class='hinweis'>لا تُعرض الفروع الفردية في هذا المستوى؛ تُعرض الأعداد فقط.</p>") + "</div>";
+    return html;
+  }
+  function meldungenHandelBinden(host) {
+    var sel = $("vs-region");
+    if (sel) sel.onchange = function () { vsRegion = sel.value; renderStoerungen(host); };
+  }
+
   /* ---------- Versorgungsstörungen ---------- */
   function renderStoerungen(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var liste = stoerungen().filter(function (s) { return Z.agsImRaum(r, s.p.ags); });
     var html = seitenTitel("انقطاعات الإمداد", esc(d.name) + " · نطاق الاختصاص " + d.gebiet);
-    html += "<div class='karte'><table id='stoerung-tabelle'><thead><tr><th>النوع</th><th>المنطقة</th><th>البداية</th><th>النهاية</th><th>الحالة</th><th class='num'>السكان في المنطقة</th><th class='num'>الأسر المشاركة</th><th>تخصيص خاص</th></tr></thead><tbody>";
+    html += meldungenHandelHtml();
+    html += "<div class='karte' id='vs-festgestellt'><h2>انقطاعات الإمداد المثبتة (سيناريو)</h2><table id='stoerung-tabelle'><thead><tr><th>النوع</th><th>المنطقة</th><th>البداية</th><th>النهاية</th><th>الحالة</th><th class='num'>السكان في المنطقة</th><th class='num'>الأسر المشاركة</th><th>تخصيص خاص</th></tr></thead><tbody>";
     if (!liste.length) html += "<tr><td colspan='8'>لم يُبلَّغ عن انقطاعات في الإمداد.</td></tr>";
     liste.forEach(function (s) {
       var gebiet = (r.aggregationsebene === "fall" || r.aggregationsebene === "gemeinde") ? gemeindeName(s.p.ags) + "، المنطقة النموذجية" : r.aggregationsebene === "kreis" ? "المنطقة النموذجية (بلدية واحدة)" : "الولاية النموذجية (بلدية واحدة)";
@@ -1255,6 +1338,8 @@
         (s.ende ? "<span class='status grau'>منتهٍ</span>" : "<span class='status abgelehnt'>مستمر</span>") + "</td><td class='num'>" + fmtZahl(ew, 0) + "</td><td class='num'>" + fallzahl(hh, s.p.ags) + "</td><td>" + (s.p.art === "trinkwasser" ? "ماء الشرب: قسيمة إضافية أو بطاقة حصص لمياه الشرب، 14 لتراً لكل شخص" : "—") + "</td></tr>";
     });
     html += "</tbody></table><p class='hinweis'>أعداد الحالات الأقل من " + Z.KLEINZAHL_STANDARD + " لا تُعرض.</p></div>";
+    meldungenHandelBinden(host);
+    if (VS && !VS.stand().geladen && !VS.stand().laeuft) VS.laden();
     host.innerHTML = html;
   }
 
@@ -1498,6 +1583,7 @@
     var hash = location.hash.replace("#", "") || q.ansicht || null;
     $("btn-abmelden").onclick = abmelden;
     if (ABG) { ABG.beobachte(abgAenderung); if (ABG.beobachteStatus) ABG.beobachteStatus(abgAnzeige); }
+    if (VS) VS.beobachte(function () { if (state.rolle && state.ansicht === "stoerungen") render(); });
     if (KST) { KST.beobachten(function () { if (state.rolle && !state.druck) render(); }); KST.nachsenden(); window.addEventListener("online", function () { KST.nachsenden(); }); }
     window.addEventListener("beforeprint", function () { abgDruck = true; });
     window.addEventListener("afterprint", function () { abgDruck = false; abgNachholen(); });
