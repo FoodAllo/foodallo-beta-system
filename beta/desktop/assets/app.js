@@ -1252,17 +1252,22 @@
     var r = m.region, t = r.kommune || r.kreis || r.land || "ohne Region";
     return t;
   }
+  /* Fiktive Beispielgebiete entsprechen den jeweiligen Zuständigkeiten:
+     Musterstadt 99101001 -> Kommune, Musterkreis 99101 -> Landkreis, Musterland 991 -> Bundesland.
+     Amtliche AGS echter Servermeldungen werden weiterhin über die bestehenden Schlüssel der Sichtrechte zugeordnet. */
+  var VS_MUSTER = { kommune: "99101001", kreis: "99101", land: "991" };
   function vsImRaum(m) {
     var r = Z.rolle(state.rolle), g = m.region;
     if (r.ebene === "bund") return true;
     if (g.ags) {
-      if (r.ebene === "kommune") return String(g.ags) === String(Z.AGS_FROHBURG);
-      if (r.ebene === "kreis") return String(g.ags).indexOf(String(Z.AGS_LK_LEIPZIG)) === 0;
-      return String(g.ags).indexOf("14") === 0;
+      var ags = String(g.ags);
+      if (r.ebene === "kommune") return ags === String(Z.AGS_FROHBURG) || ags === VS_MUSTER.kommune;
+      if (r.ebene === "kreis") return ags.indexOf(String(Z.AGS_LK_LEIPZIG)) === 0 || ags.indexOf(VS_MUSTER.kreis) === 0;
+      return ags.indexOf(String(Z.AGS_SACHSEN)) === 0 || ags.indexOf(VS_MUSTER.land) === 0;
     }
-    if (r.ebene === "kommune") return /musterstadt/i.test(g.kommune);
-    if (r.ebene === "kreis") return /landkreis leipzig/i.test(g.kreis) || /musterstadt/i.test(g.kommune);
-    return !g.land || /sachsen/i.test(g.land) && !/anhalt/i.test(g.land);
+    if (r.ebene === "kommune") return /^musterstadt$/i.test(g.kommune);
+    if (r.ebene === "kreis") return /landkreis leipzig|musterkreis/i.test(g.kreis) || /^musterstadt$/i.test(g.kommune);
+    return !g.land || /^musterland$/i.test(g.land) || (/sachsen/i.test(g.land) && !/anhalt/i.test(g.land));
   }
   function vsDatum(iso) { return iso ? datum(iso) : "—"; }
   function vsZeit(iso) { if (!iso) return "—"; var d = new Date(iso); if (isNaN(d.getTime())) return datum(iso); try { return d.toLocaleString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " Uhr"; } catch (e) { return datumZeit(iso); } }
