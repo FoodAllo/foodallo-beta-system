@@ -9,7 +9,7 @@
     montagBerlin: function (t) { return montagBerlin(t); }, ladeJson: function (k, d) { return ladeJson(k, d); },
     serverPlanen: function () { serverPlanen(); }, netz: function () { netz(); }, art: function (id) { return art(id); }, menge: function (x, e) { return menge(x, e); }
   });
-  var APP_VERSION = "v49";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
+  var APP_VERSION = "v50";   // gleich der Cache-Kennung in sw.js (foodallo-retail-v24), sichtbar in Fußzeile und Einstellungen
   var SPEICHER = "foodallo.retail.ereignisse.v1";
   var EXPORTIERT = "foodallo.retail.exportiert.v1";
   var SCHICHT = "foodallo.retail.schicht.v2";
@@ -305,6 +305,7 @@
     try { localStorage.removeItem(ABGLEICH_SPEICHER); localStorage.removeItem(EXPORTIERT); localStorage.removeItem(ABGLEICH); } catch (e) { /* ohne Speicher */ }
     srvSpeichern(z);
     if (KS) KS.zuruecksetzen();
+    vsZuruecksetzen();
     ereignisse = []; gescanntJeBuchung = {}; fremd.fehlerZeit = 0; fremd.pause = 0; fremd.laeuft = null; fremd.statusPruefung = 0;
     fremdZuruecksetzen();
     vorgang = null; rezeptVorgang = null; wePositionen = []; weArtikel = null; korrektur = null; stornoBuchung = null;
@@ -411,13 +412,13 @@
   }
   function serverStart() {
     if (!srv.aktiv) return;
-    window.addEventListener("online", function () { serverSenden("online"); fremdHolen(); srvAnzeige(); });
+    window.addEventListener("online", function () { serverSenden("online"); vsSenden(); fremdHolen(); srvAnzeige(); });
     window.addEventListener("offline", function () { srvAnzeige(); fremdAnzeige(); });
-    window.addEventListener("focus", function () { serverSenden("focus"); fremdHolen(); });
+    window.addEventListener("focus", function () { serverSenden("focus"); vsSenden(); fremdHolen(); });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) fremdHolen(); });
-    srv.timer = setInterval(function () { serverSenden("takt"); }, SERVER_TAKT);
+    srv.timer = setInterval(function () { serverSenden("takt"); vsSenden(); }, SERVER_TAKT);
     fremd.timer = setInterval(function () { if (!document.hidden) fremdHolen(); }, FREMD_TAKT);
-    serverSenden("start"); fremdHolen();
+    serverSenden("start"); vsSenden(); fremdHolen();
   }
 
   /* ---------- Einlösungen anderer Geräte (GET /v1/ereignisse?seit=N) ----------
@@ -924,7 +925,7 @@
     $("kopf").hidden = name === "schicht";
     window.scrollTo(0, 0);
     if (!ohneVerlauf) { try { history.pushState({ s: name }, ""); } catch (e) {} }
-    var auf = { start: zeigeStart, wareneingang: zeigeWareneingang, bestand: zeigeBestand, journal: zeigeJournal, einstellungen: zeigeEinstellungen };
+    var auf = { start: zeigeStart, wareneingang: zeigeWareneingang, bestand: zeigeBestand, journal: zeigeJournal, einstellungen: zeigeEinstellungen, versorgungsstoerung: vsZeigeFormular };
     if (auf[name]) auf[name]();
     if (name !== "start") ksAnwenden();
     var f = document.querySelector("#s-" + name + " .gross-eingabe");
@@ -941,10 +942,13 @@
     var el = $("netz"), tx = $("netz-text"), kn = $("netz-senden"); if (!el || !tx || !kn) return;
     var on = navigator.onLine !== false, n = 0;
     try { if (srv.aktiv) n = srvOffen(srvZustand()).length; } catch (e) { n = 0; }
-    var text = "", knopf = false, warn = false;
-    if (!on) { text = "Offline – Buchungen werden auf dem Gerät gespeichert." + (n ? " " + n + " Buchung(en) noch nicht an den Server gesendet." : ""); }
+    var text = "", knopf = false, warn = false, v = 0;
+    try { if (srv.aktiv) v = vsOffen().length; } catch (e) { v = 0; }
+    var vt = v ? " " + v + " Meldung(en) zur Versorgungsstörung noch nicht an den Server gesendet." : "";
+    if (!on) { text = "Offline – Buchungen werden auf dem Gerät gespeichert." + (n ? " " + n + " Buchung(en) noch nicht an den Server gesendet." : "") + vt; }
+    else if (v && !n) { text = vt.trim(); knopf = true; warn = true; }
     else if (srv.gesperrt && n) { text = "Senden pausiert (Antwort " + srv.gesperrt + "). Seite neu laden. Offen: " + n; warn = true; }
-    else if (n) { text = n + " Buchung(en) noch nicht an den Server gesendet."; knopf = true; warn = true; }
+    else if (n) { text = n + " Buchung(en) noch nicht an den Server gesendet." + vt; knopf = true; warn = true; }
     el.hidden = !text; el.classList.toggle("offen", warn && on);
     tx.textContent = text; kn.hidden = !knopf;
   }
@@ -1773,6 +1777,111 @@
   }
 
   /* ---------- Start ---------- */
+
+  /* ---------- Versorgungsstörung melden (seit 01.01.2027, nur Deutsch; Vertrag: ../data/ABGLEICH-SERVER.md) ----------
+     Neue Kachel auf der Startseite. Filiale = Ausgabestelle der laufenden Schicht, Region = fiktive Region der Demo (Musterstadt, Musterkreis, Musterland,
+     AGS 99101001, wie im Desktop-Reiter Versorgungsstörungen, b6b59aa). Die Meldung geht per POST an
+     /v1/versorgungsstoerungen des Demo-Servers. Ohne Verbindung bleibt sie in der eigenen Warteschlange VS_SPEICHER und wird später
+     gesendet (Start, online, focus, Takt, „Jetzt senden“). Erneutes Senden ist unschädlich (Server ist je id idempotent).
+     Jede Meldung trägt die Generation, unter der sie entstand; nach einer Demo-Zurücksetzung werden offene Meldungen verworfen, nie erneut gesendet. */
+  var VS_SPEICHER = "foodallo.retail.versorgungsstoerungen.v1";
+  var VS_MAX_TEXT = 1000;
+  var VS_REGION = { ags: "99101001", kommune: "Musterstadt", kreis: "Musterkreis", land: "Musterland" };   // nur fiktive Region in den Meldungen
+  var vsLaeuft = false;
+  function vsLaden() { var l = ladeJson(VS_SPEICHER, []); return Array.isArray(l) ? l.filter(function (m) { return m && m.id; }) : []; }
+  function vsSpeichern(l) { try { localStorage.setItem(VS_SPEICHER, JSON.stringify(l)); } catch (e) { /* Speicher voll */ } }
+  function vsOffen() { return vsLaden().filter(function (m) { return m.status === "offen"; }); }
+  function vsRegion() { return { ags: VS_REGION.ags, kommune: VS_REGION.kommune, kreis: VS_REGION.kreis, land: VS_REGION.land }; }
+  function vsNeueId(astId) {
+    var d = new Date(), p = function (n, l) { return String(n).padStart(l || 2, "0"); };
+    var z = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3);
+    return "FA-VS-" + astId + "-" + z + "-" + Math.random().toString(36).slice(2, 6);
+  }
+  function vsZeigeFormular() {
+    $("f-vs").hidden = false; $("vs-bestaetigung").hidden = true;
+    document.querySelectorAll('input[name="vs-art"]').forEach(function (r) { r.checked = false; });
+    $("vs-text").value = ""; $("vs-datum").value = "";
+    meldung("vs-meldung", null);
+    var a = ast(), reg = vsRegion();
+    $("vs-filiale").textContent = "Filiale: " + stellenName(a) + " (" + a.ausgabestelle_id + ")";
+    $("vs-region").textContent = "Region: " + reg.kommune + ", " + reg.kreis + ", " + reg.land;
+  }
+  function vsAbsenden(e) {
+    if (e) e.preventDefault();
+    var artEl = document.querySelector('input[name="vs-art"]:checked'), art = artEl ? artEl.value : "";
+    var text = $("vs-text").value.trim(), datum = $("vs-datum").value;
+    if (!art) { meldung("vs-meldung", ["Bitte Food oder Nonfood wählen."]); return; }
+    if (!text) { meldung("vs-meldung", ["Bitte die Störung kurz beschreiben."]); $("vs-text").focus(); return; }
+    if (text.length > VS_MAX_TEXT) { meldung("vs-meldung", ["Die Beschreibung ist zu lang (höchstens " + VS_MAX_TEXT + " Zeichen)."]); return; }
+    if (datum && !/^\d{4}-\d\d-\d\d$/.test(datum)) { meldung("vs-meldung", ["Bitte „Erwartet ab“ als Datum angeben oder leer lassen."]); return; }
+    var a = ast();
+    var m = { id: vsNeueId(a.ausgabestelle_id), zeitpunkt: K.zeitBerlin(), art: art, text: text, erwartetAb: datum || null,
+      filiale: { id: a.ausgabestelle_id, name: stellenName(a) }, region: vsRegion(), status: "offen", generation: srvGeneration() };
+    var l = vsLaden(); l.push(m); vsSpeichern(l);
+    vsBestaetigung(m.id, "wartet");
+    netz();
+    vsSenden().then(function () {
+      var x = vsLaden().filter(function (y) { return y.id === m.id; })[0];
+      if (x && !$("vs-bestaetigung").hidden) vsBestaetigung(m.id, x.status);
+    });
+  }
+  function vsBestaetigung(id, status) {
+    var el = $("vs-bestaetigung-text"), t;
+    if (status === "gesendet") t = ["Meldung gesendet.", "Vielen Dank. Die Meldung wurde an den Demo-Server übermittelt."];
+    else if (status === "abgelehnt") t = ["Meldung nicht angenommen.", "Der Server hat die Meldung abgelehnt. Bitte die Marktleitung informieren."];
+    else if (status === "verworfen") t = ["Meldung verworfen.", "Die Demodaten auf dem Server wurden zurückgesetzt."];
+    else t = ["Meldung gespeichert.", srv.aktiv ? "Sie wird an den Demo-Server gesendet, sobald eine Verbindung besteht." : "Sie ist auf diesem Gerät gespeichert."];
+    el.className = "meldung " + (status === "abgelehnt" || status === "verworfen" ? "hinweis" : "ok");
+    el.innerHTML = "<strong>" + esc(t[0]) + "</strong><span>" + esc(t[1]) + "</span>";
+    el.dataset.id = id;
+    $("f-vs").hidden = true; $("vs-bestaetigung").hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function vsSenden() {   // sendet offene Meldungen nacheinander; antwortet immer
+    if (!srv.aktiv || vsLaeuft || navigator.onLine === false) return Promise.resolve();
+    var offen = vsOffen(); if (!offen.length) return Promise.resolve();
+    vsLaeuft = true;
+    var ep = resetEpoche;
+    function eins(m) {
+      var kopf = { "Content-Type": "application/json" }, gen = srvGeneration();
+      if (gen !== null) kopf[GEN_KOPF] = String(gen);
+      var ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, SERVER_ZEITLIMIT) : null;
+      var rumpf = { id: m.id, zeitpunkt: m.zeitpunkt, art: m.art, text: m.text, erwartetAb: m.erwartetAb || null, filiale: m.filiale, region: m.region };
+      return fetch(serverBasis() + "/v1/versorgungsstoerungen", { method: "POST", headers: kopf, cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined, body: JSON.stringify(rumpf) })
+        .then(function (r) { return r.text().then(function (txt) { var j = null; try { j = JSON.parse(txt); } catch (x) { j = null; } return { status: r.status, json: j }; }); })
+        .then(function (a) {
+          clearTimeout(t);
+          if (ep !== resetEpoche) return false;
+          if (a.status === 409 && a.json && a.json.fehler === "generation") {
+            var g = istGen(a.json.generation) ? a.json.generation : null;
+            if (!(g !== null && srvGeneration() === g)) demoZuruecksetzen(g);
+            return false;
+          }
+          var l = vsLaden(), x = l.filter(function (y) { return y.id === m.id; })[0];
+          if (!x) return true;
+          if (a.status === 200 || a.status === 201) { x.status = "gesendet"; vsSpeichern(l); return true; }
+          if (a.status === 409 || a.status === 400 || a.status === 413 || a.status === 422) { x.status = "abgelehnt"; x.grund = a.json && a.json.fehler ? String(a.json.fehler).slice(0, 200) : "HTTP " + a.status; vsSpeichern(l); return true; }
+          return false;   // 403, 415, 429, 5xx, Netz: später erneut
+        }, function () { clearTimeout(t); return false; });
+    }
+    function weiter(i) {
+      if (i >= offen.length || ep !== resetEpoche) return Promise.resolve();
+      return eins(offen[i]).then(function (ok) { return ok ? weiter(i + 1) : undefined; });
+    }
+    return fremdStatusPruefen(FREMD_ZEITLIMIT).then(function (zurueck) {
+      if (zurueck || ep !== resetEpoche) return undefined;   // Demo-Zurücksetzung erkannt: Meldungen der alten Generation sind verworfen
+      ep = resetEpoche;
+      return weiter(0);
+    }).then(function () { vsLaeuft = false; netz(); vsBestaetigungAktualisieren(); }, function () { vsLaeuft = false; });
+  }
+  function vsBestaetigungAktualisieren() {
+    var box = $("vs-bestaetigung"), el = $("vs-bestaetigung-text");
+    if (!box || box.hidden || !el.dataset.id) return;
+    var x = vsLaden().filter(function (y) { return y.id === el.dataset.id; })[0];
+    vsBestaetigung(el.dataset.id, x ? x.status : "verworfen");
+  }
+  function vsZuruecksetzen() { try { localStorage.removeItem(VS_SPEICHER); } catch (e) { /* ohne Speicher */ } vsLaeuft = false; }
+
   function verdrahte() {
     document.querySelectorAll("[data-geh]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1787,6 +1896,8 @@
     $("k-start").addEventListener("click", function () { geh("start"); });
     $("k-einstellungen").addEventListener("click", function () { geh("einstellungen"); });
     $("schicht-start").addEventListener("click", schichtBeginnen);
+    $("f-vs").addEventListener("submit", vsAbsenden);
+    $("vs-weitere").addEventListener("click", vsZeigeFormular);
     $("f-scan").addEventListener("submit", function (e) { e.preventDefault(); verarbeiteScan($("scan-eingabe").value); });
     $("person-fremd").addEventListener("click", function () { meldung("person-meldung", tankJetzt() ? [M.nichtImHaushalt[0], M.nichtImHaushalt[1].replace("einen eigenen Gutschein", "eine eigene Karte")] : M.nichtImHaushalt); });
     $("korb-buchen").addEventListener("click", korbBuchen);
@@ -1819,7 +1930,7 @@
     $("kamera-tippen").addEventListener("click", function () { var z = kameraZiel; kameraStop(); if (z) z.input.focus(); });
     $("kamera-wechseln").addEventListener("click", kameraWechseln);
     $("kamera-zoom").addEventListener("click", kameraZoom);
-    window.addEventListener("online", netz); window.addEventListener("offline", netz); if ($("netz-senden")) $("netz-senden").addEventListener("click", function () { serverSenden("online"); fremdHolen(); });
+    window.addEventListener("online", netz); window.addEventListener("offline", netz); if ($("netz-senden")) $("netz-senden").addEventListener("click", function () { serverSenden("online"); vsSenden(); fremdHolen(); });
     window.addEventListener("popstate", function (e) {
       var s = e.state && e.state.s;
       if (!schicht) return geh("schicht", true);

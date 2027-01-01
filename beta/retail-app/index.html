@@ -51,6 +51,7 @@
         <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>Wareneingang<small>Lieferung buchen</small></button>
         <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>Bestand<small>ansehen und korrigieren</small></button>
         <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>Buchungen heute<small>ansehen und stornieren</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>Versorgungsstörung melden<small>kommende Engpässe bei Food oder Nonfood melden</small></button>
       </div>
     </section>
 
@@ -173,6 +174,36 @@
       <ul id="journal-liste" class="journal"></ul>
       <button type="button" id="journal-aelter" class="zweit">Ältere Buchungen anzeigen</button>
       <div id="journal-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    <!-- Versorgungsstörung melden (seit 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; Startseite</button>
+      <h1>Versorgungsstörung melden</h1>
+      <p class="leise">Melden Sie kommende Störungen in der Versorgung, zum Beispiel ausbleibende oder verspätete Lieferungen.</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>Art der Störung <span class="pflicht">(Pflicht)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>Food</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>Nonfood</span></label>
+        </fieldset>
+        <label for="vs-text">Beschreibung <span class="pflicht">(Pflicht)</span></label>
+        <textarea id="vs-text" rows="5" maxlength="1000" placeholder="Was ist betroffen, und was erwarten Sie?"></textarea>
+        <label for="vs-datum">Erwartet ab <span class="leise">(optional)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">Filiale und Region werden automatisch übernommen:</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">Meldung absenden</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">Zur Startseite</button>
+        <button type="button" class="gross zweit" id="vs-weitere">Weitere Meldung</button>
+      </div>
     </section>
 
     <!-- Storno -->
