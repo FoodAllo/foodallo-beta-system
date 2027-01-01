@@ -113,6 +113,7 @@ async function lauf(br, bt, opts) {
     if (shots) await p.screenshot({ path: path.join(shots, '1-kachel-startseite.png'), fullPage: true });
     await kachel.click(); await p.waitForSelector('#s-versorgungsstoerung:not([hidden])');
     ok(T('A2 Formular: Food/Nonfood, Text, erwartet ab, Knopf'), await p.locator('input[name="vs-art"][value="food"]').count() === 1 && await p.locator('input[name="vs-art"][value="nonfood"]').count() === 1 && await p.isVisible('#vs-text') && await p.getAttribute('#vs-datum', 'type') === 'date' && (await p.textContent('#vs-senden')).trim() === 'Meldung absenden');
+    ok(T('A2a Beschreibung: Hinweistext und leeres Feld'), (await p.getAttribute('#vs-text', 'placeholder')) === "Tragen Sie hier Waren oder Warengruppen relevanter Grundnahrungsmittel oder lebensnotwendiger Güter ein. Ihre Meldung wird entsprechend für ein Gesamtbild zusammengefasst." && (await p.inputValue('#vs-text')) === '');
     const beschriftung = await p.textContent('#s-versorgungsstoerung');
     ok(T('A3 Beschriftungen Food, Nonfood, erwartet ab, Pflicht'), /Food/.test(beschriftung) && /Nonfood/.test(beschriftung) && /Erwartet ab/.test(beschriftung) && /Pflicht/.test(beschriftung));
     ok(T('A4 keine Eingabe für Filiale oder Region'), await p.locator('#s-versorgungsstoerung input:not([type=radio]):not([type=date]), #s-versorgungsstoerung select').count() === 0);
