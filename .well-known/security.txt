@@ -1,0 +1,4 @@
+Contact: mailto:assistant@foodallo.com
+Expires: 2028-01-01T19:00:00Z
+Preferred-Languages: de, en
+Canonical: https://demo.foodallo.com/.well-known/security.txt
