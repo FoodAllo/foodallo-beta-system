@@ -24,6 +24,30 @@ LIMIT = {"POST": (30, 60.0), "GET": (240, 60.0)}  # Anfragen je IP und Minute
 # Demowerte zurücksetzen (POST /<land>/v1/demo-zuruecksetzen): sichert den Bestand dieses Landes, beginnt neu und zählt die Generation hoch.
 SICHERUNG = os.environ.get("FA_SICHERUNG", os.path.join(os.path.dirname(os.path.abspath(DB)), "sicherung"))
 MAX_SICHERUNGEN, RESET_ABSTAND, BESTAETIGUNG = 20, 300.0, "ZURUECKSETZEN"  # letzte 20 Sicherungen; höchstens 1 Reset je 5 Minuten und Land
+# Zusaetzlicher Schutz fuer das Zuruecksetzen (Security, 01.01.2027):
+# - FA_RESET_TOKEN: ist die Umgebungsvariable gesetzt (mindestens 16 Zeichen), muss jede Anfrage zum Zuruecksetzen den Header
+#   "X-FoodAllo-Reset-Token" mit genau diesem Wert mitschicken. Ohne Variable bleibt das bisherige Verhalten (Desktop-Demo unveraendert).
+# - FA_RESET_MAX_TAG: hoechstens so viele erfolgreiche Zuruecksetzungen je Land in 24 Stunden (Vorgabe 12; 0 = keine Grenze).
+RESET_TOKEN = os.environ.get("FA_RESET_TOKEN", "").strip()
+if RESET_TOKEN and len(RESET_TOKEN) < 16:
+    raise SystemExit("FA_RESET_TOKEN muss mindestens 16 Zeichen haben")
+try: RESET_MAX_TAG = int(os.environ.get("FA_RESET_MAX_TAG", "12"))
+except ValueError: RESET_MAX_TAG = 12
+
+def reset_token_ok(gesendet):
+    """True, wenn kein Token verlangt wird oder der gesendete Wert passt (Vergleich in konstanter Zeit)."""
+    if not RESET_TOKEN: return True
+    import hmac
+    return isinstance(gesendet, str) and hmac.compare_digest(gesendet.strip().encode("utf-8"), RESET_TOKEN.encode("utf-8"))
+
+def resets_letzte_24h():
+    """Anzahl der Zuruecksetzungen dieses Landes in den letzten 24 Stunden (Tabelle zuruecksetzungen)."""
+    if RESET_MAX_TAG <= 0: return 0
+    try:
+        grenze = datetime.fromtimestamp(time.time() - 86400).astimezone().isoformat(timespec="seconds")
+        return int(db.execute("SELECT COUNT(*) FROM zuruecksetzungen WHERE zeit >= ?", (grenze,)).fetchone()[0])
+    except sqlite3.Error:
+        return 0
 SICHERUNG_MUSTER = re.compile(r"^vor-reset-\d+-\d{8}-\d{6}\.sqlite$")
 
 ID = r"[A-Za-z0-9][A-Za-z0-9-]{0,79}"
@@ -295,6 +319,9 @@ class H(BaseHTTPRequestHandler):
         if not (self.headers.get("Content-Type") or "").startswith("application/json"): return self.antwort(415, {"fehler": "nur application/json"})
         try: laenge = int(self.headers.get("Content-Length") or "0")
         except ValueError: laenge = -1
+        if reset and not reset_token_ok(self.headers.get("X-FoodAllo-Reset-Token")):
+            print(jetzt_iso(), "Zuruecksetzen abgelehnt: Reset-Token fehlt oder falsch", flush=True)
+            return self.antwort(403, {"fehler": "Zuruecksetzen nicht erlaubt"})
         if reset and laenge == 0: return self.antwort(422, {"fehler": "Bestaetigung fehlt"})
         if not 0 < laenge <= MAX_BODY: return self.antwort(413, {"fehler": "Groesse unzulaessig (max 64 KiB)"})
         try: d = json.loads(self.rfile.read(laenge).decode("utf-8"))
@@ -302,6 +329,9 @@ class H(BaseHTTPRequestHandler):
         if reset:
             if not isinstance(d, dict) or d.get("bestaetigung") != BESTAETIGUNG: return self.antwort(422, {"fehler": "Bestaetigung fehlt oder falsch"})
             with sperre:
+                if RESET_MAX_TAG > 0 and resets_letzte_24h() >= RESET_MAX_TAG:
+                    print(jetzt_iso(), "Zuruecksetzen abgelehnt: Tagesgrenze erreicht", flush=True)
+                    return self.antwort(429, {"fehler": "zu viele Zuruecksetzungen in 24 Stunden"}, {"Retry-After": "3600"})
                 try: art, erg = zuruecksetzen()
                 except Exception as e:
                     print(jetzt_iso(), "Zuruecksetzen fehlgeschlagen:", repr(e), flush=True)
