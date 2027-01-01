@@ -220,3 +220,9 @@ td.engpass-ok { background: #e3f3e6; color: #1d5e2a; font-weight: 600; }
 /* Ausgabestellen: Spalten Notstromversorgung und Sat-Internet schmal, Werte zentriert */
 #stellen-tabelle th.schmal, #stellen-tabelle td.schmal { width: 1%; text-align: center; white-space: nowrap; padding-left: 3px; padding-right: 3px; }
 #stellen-tabelle th.schmal { white-space: normal; vertical-align: bottom; }
+
+/* Versorgungsstörungen: Meldungen des Handels */
+#vs-handel h3 { margin: 14px 0 6px; font-size: 15px; }
+#vs-festgestellt h2, #vs-handel h2 { margin-top: 0; }
+details.vs-text summary { cursor: pointer; }
+details.vs-text p { margin: 6px 0 0; white-space: pre-wrap; }
