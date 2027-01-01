@@ -1779,19 +1779,19 @@
   /* ---------- Start ---------- */
 
   /* ---------- Versorgungsstörung melden (seit 01.01.2027, nur Deutsch; Vertrag: ../data/ABGLEICH-SERVER.md) ----------
-     Neue Kachel auf der Startseite. Filiale = Ausgabestelle der laufenden Schicht, Region aus deren AGS (Referenzkommune Musterstadt,
-     Landkreis Leipzig, Freistaat Sachsen wie im Regionsmodell der Desktopversion). Die Meldung geht per POST an
+     Neue Kachel auf der Startseite. Filiale = Ausgabestelle der laufenden Schicht, Region = fiktive Region der Demo (Musterstadt, Musterkreis, Musterland,
+     AGS 99101001, wie im Desktop-Reiter Versorgungsstörungen, b6b59aa). Die Meldung geht per POST an
      /v1/versorgungsstoerungen des Demo-Servers. Ohne Verbindung bleibt sie in der eigenen Warteschlange VS_SPEICHER und wird später
      gesendet (Start, online, focus, Takt, „Jetzt senden“). Erneutes Senden ist unschädlich (Server ist je id idempotent).
      Jede Meldung trägt die Generation, unter der sie entstand; nach einer Demo-Zurücksetzung werden offene Meldungen verworfen, nie erneut gesendet. */
   var VS_SPEICHER = "foodallo.retail.versorgungsstoerungen.v1";
   var VS_MAX_TEXT = 1000;
-  var VS_REGION = { ags: "14729140", kommune: "Musterstadt", kreis: "Landkreis Leipzig", land: "Freistaat Sachsen" };
+  var VS_REGION = { ags: "99101001", kommune: "Musterstadt", kreis: "Musterkreis", land: "Musterland" };   // nur fiktive Region in den Meldungen
   var vsLaeuft = false;
   function vsLaden() { var l = ladeJson(VS_SPEICHER, []); return Array.isArray(l) ? l.filter(function (m) { return m && m.id; }) : []; }
   function vsSpeichern(l) { try { localStorage.setItem(VS_SPEICHER, JSON.stringify(l)); } catch (e) { /* Speicher voll */ } }
   function vsOffen() { return vsLaden().filter(function (m) { return m.status === "offen"; }); }
-  function vsRegion(a) { var o = { ags: (a && a.ags) || VS_REGION.ags, kommune: VS_REGION.kommune, kreis: VS_REGION.kreis, land: VS_REGION.land }; return o; }
+  function vsRegion() { return { ags: VS_REGION.ags, kommune: VS_REGION.kommune, kreis: VS_REGION.kreis, land: VS_REGION.land }; }
   function vsNeueId(astId) {
     var d = new Date(), p = function (n, l) { return String(n).padStart(l || 2, "0"); };
     var z = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + p(d.getMilliseconds(), 3);
@@ -1802,7 +1802,7 @@
     document.querySelectorAll('input[name="vs-art"]').forEach(function (r) { r.checked = false; });
     $("vs-text").value = ""; $("vs-datum").value = "";
     meldung("vs-meldung", null);
-    var a = ast(), reg = vsRegion(a);
+    var a = ast(), reg = vsRegion();
     $("vs-filiale").textContent = "Filiale: " + stellenName(a) + " (" + a.ausgabestelle_id + ")";
     $("vs-region").textContent = "Region: " + reg.kommune + ", " + reg.kreis + ", " + reg.land;
   }
@@ -1816,7 +1816,7 @@
     if (datum && !/^\d{4}-\d\d-\d\d$/.test(datum)) { meldung("vs-meldung", ["Bitte „Erwartet ab“ als Datum angeben oder leer lassen."]); return; }
     var a = ast();
     var m = { id: vsNeueId(a.ausgabestelle_id), zeitpunkt: K.zeitBerlin(), art: art, text: text, erwartetAb: datum || null,
-      filiale: { id: a.ausgabestelle_id, name: stellenName(a) }, region: vsRegion(a), status: "offen", generation: srvGeneration() };
+      filiale: { id: a.ausgabestelle_id, name: stellenName(a) }, region: vsRegion(), status: "offen", generation: srvGeneration() };
     var l = vsLaden(); l.push(m); vsSpeichern(l);
     vsBestaetigung(m.id, "wartet");
     netz();

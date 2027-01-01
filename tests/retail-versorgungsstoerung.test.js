@@ -50,15 +50,15 @@ async function neu(b, opt) {
 const vsListe = p => p.evaluate(k => JSON.parse(localStorage.getItem(k) || '[]'), VSKEY);
 const vsPosts = log => log.posts.filter(x => /versorgungsstoerungen$/.test(x.pfad));
 
-function api(methode, pfad, body, kopf) {
+function api(methode, pfad, body, kopf, port) {
   return new Promise((res, rej) => {
     const daten = body === undefined ? null : (typeof body === 'string' ? body : JSON.stringify(body));
     const h = Object.assign({ Origin: 'https://demo.foodallo.com' }, kopf || {}); if (daten !== null) { h['Content-Type'] = h['Content-Type'] || 'application/json'; h['Content-Length'] = Buffer.byteLength(daten); }
-    const q = http.request({ host: '127.0.0.1', port: PORT, path: pfad, method: methode, headers: h }, r => { const t = []; r.on('data', d => t.push(d)); r.on('end', () => { let j = null; try { j = JSON.parse(Buffer.concat(t).toString()); } catch (e) {} res({ status: r.statusCode, json: j }); }); });
+    const q = http.request({ host: '127.0.0.1', port: port || PORT, path: pfad, method: methode, headers: h }, r => { const t = []; r.on('data', d => t.push(d)); r.on('end', () => { let j = null; try { j = JSON.parse(Buffer.concat(t).toString()); } catch (e) {} res({ status: r.statusCode, json: j }); }); });
     q.on('error', rej); if (daten !== null) q.write(daten); q.end();
   });
 }
-const REGION = { ags: '14729140', kommune: 'Musterstadt', kreis: 'Landkreis Leipzig', land: 'Freistaat Sachsen' };
+const REGION = { ags: '99101001', kommune: 'Musterstadt', kreis: 'Musterkreis', land: 'Musterland' };
 function meldung(i, extra) { return Object.assign({ id: 'FA-VS-FA-R-14729140-0002-2027010' + i + 'T100000000-t' + i, zeitpunkt: '2027-01-0' + i + 'T10:00:00+01:00', art: 'food', text: 'Testmeldung ' + i, erwartetAb: null, filiale: { id: 'FA-R-14729140-0002', name: 'Lidl' }, region: REGION }, extra || {}); }
 
 async function lauf(br, bt, opts) {
@@ -82,7 +82,7 @@ async function lauf(br, bt, opts) {
     ok(T('S7 GET: 3 Meldungen, kein Duplikat, neueste zuerst'), L.length === 3 && L[0].id === meldung(3).id && L[2].id === meldung(1).id, L.map(x => x.id));
     ok(T('S8 Felder genau id, zeitpunkt, art, text, erwartetAb, filiale, region'), L.every(x => JSON.stringify(Object.keys(x).sort()) === JSON.stringify(['art', 'erwartetAb', 'filiale', 'id', 'region', 'text', 'zeitpunkt'])), L[0]);
     ok(T('S9 Alias gespeichert als zeitpunkt'), L[1].zeitpunkt === '2027-01-02T10:00:00+01:00' && L[1].art === 'nonfood' && L[1].erwartetAb === '2027-01-09', L[1]);
-    ok(T('S10 filiale und region als Objekte'), L[0].filiale.id === 'FA-R-14729140-0002' && L[0].region.kreis === 'Landkreis Leipzig' && L[0].region.ags === '14729140', L[0]);
+    ok(T('S10 filiale und region als Objekte'), L[0].filiale.id === 'FA-R-14729140-0002' && L[0].region.kreis === 'Musterkreis' && L[0].region.land === 'Musterland' && L[0].region.ags === '99101001', L[0]);
     const faelle = [
       ['art fehlt', m => { delete m.art; }], ['art ungültig', m => { m.art = 'sonstiges'; }],
       ['text fehlt', m => { delete m.text; }], ['text leer', m => { m.text = '   '; }], ['text zu lang', m => { m.text = 'x'.repeat(1001); }],
@@ -90,7 +90,7 @@ async function lauf(br, bt, opts) {
       ['zeitpunkt ohne Zone', m => { m.zeitpunkt = '2027-01-01T10:00:00'; }], ['zeitpunkt fehlt', m => { delete m.zeitpunkt; }],
       ['id fehlt', m => { delete m.id; }], ['id falsches Präfix', m => { m.id = 'XYZ-1'; }],
       ['filiale fehlt', m => { delete m.filiale; }], ['filiale.id ungültig', m => { m.filiale = { id: 'Edeka', name: 'Edeka' }; }],
-      ['region fehlt', m => { delete m.region; }], ['region.ags fehlt', m => { m.region = { kommune: 'Musterstadt', kreis: 'Landkreis Leipzig', land: 'Freistaat Sachsen' }; }],
+      ['region fehlt', m => { delete m.region; }], ['region.ags fehlt', m => { m.region = { kommune: 'Musterstadt', kreis: 'Musterkreis', land: 'Musterland' }; }],
       ['unbekanntes Feld', m => { m.warengruppe = 'mehl'; }],
       ['zeitpunkt und gemeldetAm widersprüchlich', m => { m.gemeldetAm = '2027-01-03T11:00:00+01:00'; }],
     ];
@@ -118,7 +118,7 @@ async function lauf(br, bt, opts) {
     ok(T('A4 keine Eingabe für Filiale oder Region'), await p.locator('#s-versorgungsstoerung input:not([type=radio]):not([type=date]), #s-versorgungsstoerung select').count() === 0);
     const fil = await p.textContent('#vs-filiale'), reg = await p.textContent('#vs-region');
     ok(T('A5 Filiale automatisch (Edeka, FA-R-14729140-0001)'), /Edeka/.test(fil) && /FA-R-14729140-0001/.test(fil), fil);
-    ok(T('A6 Region automatisch (Musterstadt, Landkreis Leipzig, Freistaat Sachsen)'), /Musterstadt/.test(reg) && /Landkreis Leipzig/.test(reg) && /Freistaat Sachsen/.test(reg), reg);
+    ok(T('A6 Region automatisch (Musterstadt, Musterkreis, Musterland)'), /Musterstadt/.test(reg) && /Musterkreis/.test(reg) && /Musterland/.test(reg) && !/Landkreis Leipzig|Freistaat Sachsen|14729140/.test(reg), reg);
     if (shots) await p.screenshot({ path: path.join(shots, '2-formular.png'), fullPage: true });
     const vorher = vsPosts(log).length;
     await p.click('#vs-senden'); await warte(p, 300);
@@ -152,7 +152,8 @@ async function lauf(br, bt, opts) {
     ok(T('A21 Server hat beide Meldungen der App'), r.json.versorgungsstoerungen.filter(x => x.filiale.id === 'FA-R-14729140-0001').length === 2, r.json.versorgungsstoerungen.map(x => x.id));
     await p.click('#vs-bestaetigung >> text=Zur Startseite'); await p.waitForSelector('#s-start:not([hidden])');
     ok(T('A22 zurück zur Startseite'), await p.isVisible('#s-start'));
-    ok(T('A23 keine Seitenfehler'), errs.length === 0, errs);
+    ok(T('A23 keine echten Regionsnamen in den Meldungen der App'), (await vsListe(p)).every(x => JSON.stringify(x.region) === JSON.stringify(REGION)) && !/Landkreis Leipzig|Freistaat Sachsen/.test(JSON.stringify(vsPosts(log))), await vsListe(p));
+    ok(T('A24 keine Seitenfehler'), errs.length === 0, errs);
     await c.close();
   }
   { // Tankstelle und Offline-Warteschlange
@@ -200,6 +201,28 @@ async function lauf(br, bt, opts) {
     ok(T('R5 Server weiterhin ohne Meldungen'), r.json.versorgungsstoerungen.length === 0, r.json);
     ok(T('R6 keine Seitenfehler'), errs.length === 0, errs);
     await c.close();
+  }
+
+  { // Demo-Zurücksetzen löscht die Meldungen: eigene lokale Serverinstanz mit eigener Temp-Datenbank (ohne 5-Minuten-Sperre)
+    const port2 = PORT + 1; const db2 = '/tmp/fa-vs-reset-' + process.pid + '.sqlite';
+    for (const x of ['', '-wal', '-shm']) { try { fs.unlinkSync(db2 + x); } catch (e) {} }
+    const s2 = spawn('python3', [SERVER_PY], { env: Object.assign({}, process.env, { FA_DB: db2, FA_PORT: String(port2), FA_LAND: 'de', FA_SICHERUNG: '/tmp/fa-vs-reset-sicherung-' + process.pid }), stdio: 'ignore' });
+    await new Promise(r => setTimeout(r, 1200));
+    try {
+      const a = (m, p, b) => api(m, p, b, undefined, port2);
+      let r = await a('POST', '/de/v1/versorgungsstoerungen', meldung(1));
+      const r2 = await a('POST', '/de/v1/versorgungsstoerungen', meldung(2, { art: 'nonfood' }));
+      let g = await a('GET', '/de/v1/versorgungsstoerungen');
+      ok(T('Z1 vor dem Zurücksetzen: 2 Meldungen, Generation 1'), r.status === 201 && r2.status === 201 && g.json.versorgungsstoerungen.length === 2 && g.json.generation === 1, g.json);
+      r = await a('POST', '/de/v1/demo-zuruecksetzen', { bestaetigung: 'ZURUECKSETZEN' });
+      ok(T('Z2 POST demo-zuruecksetzen: 200, Generation 2'), r.status === 200 && r.json.generation === 2, r);
+      g = await a('GET', '/de/v1/versorgungsstoerungen');
+      ok(T('Z3 nach dem Zurücksetzen: leere Liste und neue Generation 2'), g.status === 200 && Array.isArray(g.json.versorgungsstoerungen) && g.json.versorgungsstoerungen.length === 0 && g.json.generation === 2, g.json);
+      r = await a('POST', '/de/v1/versorgungsstoerungen', meldung(3), );
+      g = await a('GET', '/de/v1/versorgungsstoerungen');
+      ok(T('Z4 neue Meldung nach dem Zurücksetzen wird angenommen'), r.status === 201 && g.json.versorgungsstoerungen.length === 1 && g.json.generation === 2, g.json);
+      ok(T('Z5 Region der gespeicherten Meldung ist die fiktive Region'), JSON.stringify(g.json.versorgungsstoerungen[0].region) === JSON.stringify(REGION), g.json.versorgungsstoerungen[0]);
+    } finally { s2.kill(); }
   }
   {
     const { c, p } = await neu(b); await p.click('#kachel-vs');

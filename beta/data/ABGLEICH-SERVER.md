@@ -92,7 +92,7 @@ Vorerst ist nur `/de/v1/versorgungsstoerungen` vorgesehen; `/v1/versorgungsstoer
   "text": "Mehllieferung verschiebt sich voraussichtlich.",
   "erwartetAb": "2027-01-05",
   "filiale": { "id": "FA-R-14729140-0001", "name": "Edeka" },
-  "region": { "ags": "14729140", "kommune": "Musterstadt", "kreis": "Landkreis Leipzig", "land": "Freistaat Sachsen" }
+  "region": { "ags": "99101001", "kommune": "Musterstadt", "kreis": "Musterkreis", "land": "Musterland" }
 }
 ```
 
@@ -103,7 +103,7 @@ Vorerst ist nur `/de/v1/versorgungsstoerungen` vorgesehen; `/v1/versorgungsstoer
 - `text`: Pflicht, 1 bis 1000 Zeichen (nach Entfernen von Leerzeichen am Rand).
 - `erwartetAb`: `JJJJ-MM-TT` oder `null`.
 - `filiale`: `{ id: FA-R-…, name }`, die Ausgabestelle der laufenden Schicht.
-- `region`: `{ ags, kommune, kreis, land }`, automatisch aus der Ausgabestelle (AGS) und dem Regionsmodell der Desktopversion.
+- `region`: `{ ags, kommune, kreis, land }`, automatisch gesetzt. Für die Meldungen gilt nur die fiktive Region `{"ags":"99101001","kommune":"Musterstadt","kreis":"Musterkreis","land":"Musterland"}` (wie Desktop b6b59aa). Die Filialkennung `FA-R-14729140-…` bleibt unverändert.
 - Kein Feld für Warengruppen: die Desktopversion leitet sie selbst aus dem Text ab.
 
 ### `POST /de/v1/versorgungsstoerungen`
