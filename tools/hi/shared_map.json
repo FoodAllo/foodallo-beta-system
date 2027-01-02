@@ -1,0 +1,506 @@
+[
+  [
+    "Demonstration with fictional data (Sampletown, postcode 12345), not in use by any authority.",
+    "काल्पनिक डेटा के साथ प्रदर्शन (नमूना नगर, पिन कोड 123456), किसी भी प्राधिकरण द्वारा उपयोग में नहीं।"
+  ],
+  [
+    "Demonstration with fictional data, not in use by any authority.",
+    "काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं।"
+  ],
+  [
+    "Demonstration with fictional data, not in use by any authority",
+    "काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं"
+  ],
+  [
+    "Fictional scenario data for the demonstration.",
+    "प्रदर्शन के लिए काल्पनिक परिदृश्य डेटा।"
+  ],
+  [
+    "Initial stock (fictional demonstration scenario, no stocktake)",
+    "प्रारंभिक स्टॉक (काल्पनिक प्रदर्शन परिदृश्य, कोई वास्तविक स्टॉक गणना नहीं)"
+  ],
+  [
+    "Initial stock (scenario, no stocktake)",
+    "प्रारंभिक स्टॉक (परिदृश्य, कोई वास्तविक स्टॉक गणना नहीं)"
+  ],
+  [
+    "Address not yet known",
+    "पता अभी ज्ञात नहीं है"
+  ],
+  [
+    "No address in OpenStreetMap.",
+    "OpenStreetMap में कोई पता नहीं।"
+  ],
+  [
+    "Desktop issue.",
+    "Desktop से जारी।"
+  ],
+  [
+    "Sampletown Council",
+    "नगर पालिका नमूना नगर"
+  ],
+  [
+    "Sampletown",
+    "नमूना नगर"
+  ],
+  [
+    "Sample Village",
+    "आदर्श ग्राम"
+  ],
+  [
+    "Sampleville",
+    "आदर्श ग्राम"
+  ],
+  [
+    "Sample District",
+    "नमूना जिला"
+  ],
+  [
+    "Sample State",
+    "नमूना राज्य"
+  ],
+  [
+    "EX1 1AA",
+    "123456"
+  ],
+  [
+    "Sample Street",
+    "आदर्श मार्ग"
+  ],
+  [
+    "Market Square",
+    "बाज़ार चौक"
+  ],
+  [
+    "Station Road",
+    "स्टेशन रोड"
+  ],
+  [
+    "Meadow Mill Lane",
+    "हरित मिल गली"
+  ],
+  [
+    "Riverside Walk",
+    "नदी किनारा मार्ग"
+  ],
+  [
+    "Riverside",
+    "नदी किनारा"
+  ],
+  [
+    "Church Street",
+    "मंदिर मार्ग"
+  ],
+  [
+    "High Street",
+    "मुख्य बाज़ार मार्ग"
+  ],
+  [
+    "Oak Lane",
+    "बरगद गली"
+  ],
+  [
+    "Hill Road",
+    "पहाड़ी मार्ग"
+  ],
+  [
+    "Park Road",
+    "पार्क रोड"
+  ],
+  [
+    "Mill Road",
+    "मिल रोड"
+  ],
+  [
+    "North Road",
+    "उत्तर मार्ग"
+  ],
+  [
+    "South Street",
+    "दक्षिण मार्ग"
+  ],
+  [
+    "Tante Enso Sampletown",
+    "नमूना नगर किराना केंद्र"
+  ],
+  [
+    "Netto Marken-Discount",
+    "सब्ज़ी और अनाज भंडार"
+  ],
+  [
+    "Netto Beverage Discount",
+    "पेय पदार्थ केंद्र"
+  ],
+  [
+    "Market Square Pharmacy",
+    "बाज़ार चौक फार्मेसी"
+  ],
+  [
+    "Sun Pharmacy",
+    "सूर्य फार्मेसी"
+  ],
+  [
+    "Country Pharmacy",
+    "ग्रामीण फार्मेसी"
+  ],
+  [
+    "Sampletown Butcher",
+    "नमूना नगर खाद्य भंडार"
+  ],
+  [
+    "Sampleville Butcher",
+    "आदर्श ग्राम खाद्य भंडार"
+  ],
+  [
+    "Total Service Station Sampletown",
+    "नमूना नगर ईंधन स्टेशन"
+  ],
+  [
+    "Total Service Station",
+    "नमूना नगर ईंधन स्टेशन"
+  ],
+  [
+    "Golden Crust Bakery",
+    "स्वर्ण बेकरी"
+  ],
+  [
+    "Oak Patisserie",
+    "बरगद बेकरी"
+  ],
+  [
+    "Hill Bakery",
+    "पहाड़ी बेकरी"
+  ],
+  [
+    "Beverage Warehouse",
+    "पेयजल एवं पेय भंडार"
+  ],
+  [
+    "Valley Drinks",
+    "घाटी पेय भंडार"
+  ],
+  [
+    "Farm Shop",
+    "किसान हाट"
+  ],
+  [
+    "Station Kiosk",
+    "स्टेशन कियोस्क"
+  ],
+  [
+    "Sampleville Wholesale",
+    "आदर्श ग्राम थोक भंडार"
+  ],
+  [
+    "Edeka",
+    "हरित बाज़ार"
+  ],
+  [
+    "Lidl",
+    "घाटी किराना स्टोर"
+  ],
+  [
+    "Norma",
+    "उत्तर सुपरमार्केट"
+  ],
+  [
+    "Rossmann",
+    "दैनिक उपयोग भंडार"
+  ],
+  [
+    "Wheat flour",
+    "गेहूं का आटा"
+  ],
+  [
+    "Drinking water",
+    "पेयजल"
+  ],
+  [
+    "Cooking oil",
+    "खाद्य तेल"
+  ],
+  [
+    "Toilet paper",
+    "टॉयलेट पेपर"
+  ],
+  [
+    "Rolled oats",
+    "ओट्स"
+  ],
+  [
+    "Pasta",
+    "पास्ता"
+  ],
+  [
+    "Rice",
+    "चावल"
+  ],
+  [
+    "Insulin",
+    "इंसुलिन"
+  ],
+  [
+    "Petrol",
+    "पेट्रोल"
+  ],
+  [
+    "Diesel",
+    "डीज़ल"
+  ],
+  [
+    "Fuel",
+    "ईंधन"
+  ],
+  [
+    "Bread",
+    "रोटी / ब्रेड"
+  ],
+  [
+    "Milk",
+    "दूध"
+  ],
+  [
+    "Sugar",
+    "चीनी"
+  ],
+  [
+    "Salt",
+    "नमक"
+  ],
+  [
+    "Pulses",
+    "दालें"
+  ],
+  [
+    "Head of household",
+    "परिवार के मुखिया"
+  ],
+  [
+    "head of household",
+    "परिवार के मुखिया"
+  ],
+  [
+    "Child under 18",
+    "18 वर्ष से कम आयु का बच्चा"
+  ],
+  [
+    "child under 18",
+    "18 वर्ष से कम आयु का बच्चा"
+  ],
+  [
+    "Child over 18",
+    "18 वर्ष से अधिक आयु का सदस्य"
+  ],
+  [
+    "Person in care",
+    "देखभाल के अधीन व्यक्ति"
+  ],
+  [
+    "dependent person",
+    "आश्रित व्यक्ति"
+  ],
+  [
+    "Household member",
+    "परिवार का सदस्य"
+  ],
+  [
+    "Spouse",
+    "जीवनसाथी"
+  ],
+  [
+    "Partner",
+    "साथी"
+  ],
+  [
+    "Family Meier",
+    "शर्मा परिवार"
+  ],
+  [
+    "Meier family",
+    "शर्मा परिवार"
+  ],
+  [
+    "Family Becker",
+    "वर्मा परिवार"
+  ],
+  [
+    "Becker family",
+    "वर्मा परिवार"
+  ],
+  [
+    "Family Müller",
+    "पटेल परिवार"
+  ],
+  [
+    "Müller family",
+    "पटेल परिवार"
+  ],
+  [
+    "Family Mueller",
+    "पटेल परिवार"
+  ],
+  [
+    "Mueller family",
+    "पटेल परिवार"
+  ],
+  [
+    "Family Schulze",
+    "गुप्ता परिवार"
+  ],
+  [
+    "Schulze family",
+    "गुप्ता परिवार"
+  ],
+  [
+    "Meier",
+    "शर्मा"
+  ],
+  [
+    "Becker",
+    "वर्मा"
+  ],
+  [
+    "Müller",
+    "पटेल"
+  ],
+  [
+    "Mueller",
+    "पटेल"
+  ],
+  [
+    "Schulze",
+    "गुप्ता"
+  ],
+  [
+    "Schneider",
+    "सिंह"
+  ],
+  [
+    "Fischer",
+    "मेहता"
+  ],
+  [
+    "Weber",
+    "जोशी"
+  ],
+  [
+    "Wagner",
+    "कपूर"
+  ],
+  [
+    "Hoffmann",
+    "नायर"
+  ],
+  [
+    "Schulz",
+    "राव"
+  ],
+  [
+    "Koch",
+    "देसाई"
+  ],
+  [
+    "Richter",
+    "कुमार"
+  ],
+  [
+    "Klein",
+    "चोपड़ा"
+  ],
+  [
+    "Wolf",
+    "बंसल"
+  ],
+  [
+    "Neumann",
+    "मल्होत्रा"
+  ],
+  [
+    "Schwarz",
+    "अग्रवाल"
+  ],
+  [
+    "Braun",
+    "तिवारी"
+  ],
+  [
+    "Zimmermann",
+    "पांडे"
+  ],
+  [
+    "Krüger",
+    "मिश्रा"
+  ],
+  [
+    "Hofmann",
+    "नायर"
+  ],
+  [
+    "Hartmann",
+    "सक्सेना"
+  ],
+  [
+    "Anna",
+    "अनीता"
+  ],
+  [
+    "Gerhard",
+    "अशोक"
+  ],
+  [
+    "Helga",
+    "सुनीता"
+  ],
+  [
+    "Jonas",
+    "रोहित"
+  ],
+  [
+    "Lena",
+    "प्रिया"
+  ],
+  [
+    "Martin",
+    "अनिल"
+  ],
+  [
+    "Marvin",
+    "विक्रम"
+  ],
+  [
+    "Mia",
+    "काव्या"
+  ],
+  [
+    "Paul",
+    "राहुल"
+  ],
+  [
+    "Sophie",
+    "नेहा"
+  ],
+  [
+    "Tom",
+    "आरव"
+  ],
+  [
+    "Klaus",
+    "राजेश"
+  ],
+  [
+    "Sabine",
+    "मीरा"
+  ],
+  [
+    "Peter",
+    "सुरेश"
+  ],
+  [
+    "Lukas",
+    "अर्जुन"
+  ],
+  [
+    "Emma",
+    "अनन्या"
+  ]
+]

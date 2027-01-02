@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="hi" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="robots" content="noindex, nofollow">
+  <title>FoodAllo Distribution</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.ico" sizes="any">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="kopf" id="kopf" hidden>
+    <a class="kopf-logo" id="k-start" href="/" aria-label="FoodAllo मुखपृष्ठ">
+      <img src="icons/logo-farbe-900.png" alt="FoodAllo" width="132" height="28">
+    </a>
+    <div class="kopf-ort">
+      <strong id="k-name">–</strong>
+    </div>
+    <button type="button" class="kopf-menue" id="k-einstellungen" aria-label="सेटिंग्स">&#9881;</button>
+  </header>
+  <p id="netz" class="netz" role="status" aria-live="polite" hidden><span id="netz-text"></span> <button type="button" id="netz-senden" class="netz-knopf" hidden>अभी भेजें</button></p>
+  <p id="fremd-stand" class="stand-hinweis" role="status" hidden></p>
+  <p id="demo-reset" class="stand-hinweis" role="status" hidden></p>
+  <div id="stoerung" class="banner" role="status" hidden>पेयजल आपूर्ति व्यवधान घोषित किया गया है — पेयजल वितरित किया जा सकता है।</div>
+
+  <main id="main">
+    
+    <section id="s-schicht" class="screen dunkel">
+      <img class="logo-dunkel-grund" src="icons/logo-farbe-900.png" alt="FoodAllo" width="260" height="56">
+      <p class="hinweis-fiktiv">काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं</p>
+      <h1>शिफ्ट शुरू करें</h1>
+      <p class="schritt">वितरण केंद्र चुनें</p>
+      <div id="ast-liste" class="auswahl" role="radiogroup" aria-label="वितरण केंद्र"></div>
+      <div id="schicht-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="schicht-start" class="gross primaer" disabled>शिफ्ट शुरू करें</button>
+    </section>
+
+    
+    <section id="s-start" class="screen" hidden>
+      <h1 class="vh">मुखपृष्ठ</h1>
+      <div id="ks-stufe" class="ks-stufe" role="status" aria-live="polite"></div>
+      <div class="kacheln">
+        <button type="button" class="kachel haupt" data-geh="gutschein" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9638;</span>राशन कार्ड पर वितरण<small>ऐप में कोड स्कैन करें</small></button>
+        <button type="button" class="kachel" data-geh="karte" data-nur="handel"><span class="k-icon" aria-hidden="true">&#9636;</span>खाद्य राशन कार्ड<small>कागज़ी खाद्य राशन कार्ड दर्ज करें</small></button>
+        <button type="button" class="kachel haupt" data-geh="rezept" data-nur="apotheke"><span class="k-icon" aria-hidden="true">&#10010;</span>प्रिस्क्रिप्शन पर इंसुलिन<small>प्रिस्क्रिप्शन रिकॉर्ड स्कैन करें</small></button>
+        <button type="button" class="kachel" data-geh="wareneingang"><span class="k-icon" aria-hidden="true">&#8681;</span>स्टॉक प्राप्ति<small>डिलीवरी दर्ज करें</small></button>
+        <button type="button" class="kachel" data-geh="bestand"><span class="k-icon" aria-hidden="true">&#9783;</span>स्टॉक<small>देखें और सुधारें</small></button>
+        <button type="button" class="kachel" data-geh="journal"><span class="k-icon" aria-hidden="true">&#9776;</span>आज के लेन-देन<small>देखें और रद्द करें</small></button>
+        <button type="button" class="kachel" data-geh="versorgungsstoerung" id="kachel-vs"><span class="k-icon" aria-hidden="true">&#9888;</span>आपूर्ति व्यवधान की सूचना दें<small>report upcoming shortages of food or non-food items</small></button>
+      </div>
+    </section>
+
+    
+    <section id="s-scan" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; रद्द करें</button>
+      <h1 id="scan-titel">राशन कार्ड पर वितरण</h1>
+      <p id="scan-anleitung" class="leise">ग्राहक के ऐप में कोड स्कैन करें या राशन कार्ड संख्या दर्ज करें।</p>
+      <form id="f-scan" autocomplete="off" novalidate>
+        <label for="scan-eingabe" id="scan-label">राशन कार्ड संख्या</label>
+        <input id="scan-eingabe" class="gross-eingabe" inputmode="text" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="scan-kamera" class="gross zweit" hidden>&#128247; कैमरे से स्कैन करें</button>
+        <div id="kamera" class="kamera" hidden>
+          <div class="kamera-bild"><video id="kamera-video" playsinline muted autoplay></video><div class="kamera-band" aria-hidden="true"></div></div>
+          <p class="kamera-hinweis"><strong>बारकोड को फ्रेम में लगभग 15–20 सेमी दूरी पर सीधा रखें।</strong> <span id="kamera-status" class="leise"></span><br><small id="kamera-diagnose" class="kamera-diagnose leise"></small></p>
+          <div class="kamera-knoepfe"><button type="button" id="kamera-tippen" class="zweit">संख्या दर्ज करें</button><button type="button" id="kamera-zoom" class="zweit" hidden>Zoom</button><button type="button" id="kamera-wechseln" class="zweit" hidden>कैमरा बदलें</button><button type="button" id="kamera-stop" class="zweit">कैमरा बंद करें</button></div>
+        </div>
+        <div id="scan-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" class="gross primaer">जारी रखें</button>
+      </form>
+    </section>
+
+    
+    <section id="s-person" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="scan-zurueck">&#8592; अन्य राशन कार्ड</button>
+      <h1>सामान कौन प्राप्त कर रहा है?</h1>
+      <p id="person-info" class="info-zeile"></p>
+      <p class="leise">पहचान पत्र जांचें और सामान लेने वाले व्यक्ति पर टैप करें।</p>
+      <div id="person-liste" class="auswahl"></div>
+      <button type="button" id="person-fremd" class="gross zweit">व्यक्ति सूची में नहीं है</button>
+      <div id="person-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korb" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="person">&#8592; अन्य व्यक्ति</button>
+      <h1>Distribution</h1>
+      <p id="korb-info" class="info-zeile"></p>
+      <p id="ks-korb" class="ks-stufe" role="note"></p>
+      <ul id="korb-liste" class="korb"></ul>
+      <div id="korb-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korb-buchen" class="gross primaer" disabled>वितरण दर्ज करें</button>
+    </section>
+
+    
+    <section id="s-rezept" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; रद्द करें</button>
+      <h1>प्रिस्क्रिप्शन पर इंसुलिन</h1>
+      <form id="f-rezept" autocomplete="off" novalidate>
+        <label for="rezept-eingabe">प्रिस्क्रिप्शन रिकॉर्ड स्कैन करें</label>
+        <input id="rezept-eingabe" class="gross-eingabe" spellcheck="false" enterkeyhint="go">
+        <button type="button" id="rezept-kamera" class="gross zweit" hidden>&#128247; कैमरे से स्कैन करें</button>
+        <button type="submit" class="gross zweit">प्रिस्क्रिप्शन जांचें</button>
+      </form>
+      <div id="rezept-meldung" class="meldung" aria-live="polite"></div>
+      <div id="rezept-ergebnis" hidden>
+        <div id="rezept-karte" class="karte"></div>
+        <label class="haken"><input type="checkbox" id="rezept-ausweis"> पहचान पत्र जांचा गया: सामान लेने वाला व्यक्ति ही प्रिस्क्रिप्शन धारक है।</label>
+        <label for="rezept-menge">वितरित करने की मात्रा (इकाइयाँ)</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-100" aria-label="कम">&minus;</button><input id="rezept-menge" type="number" inputmode="numeric" min="0" step="100"><button type="button" data-schritt="100" aria-label="अधिक">+</button></div>
+        <div class="schnell"><button type="button" data-menge="300">300</button><button type="button" data-menge="1000">1,000</button><button type="button" data-menge="max">संपूर्ण शेष मात्रा</button></div>
+        <button type="button" id="rezept-buchen" class="gross primaer" disabled>दवा वितरण दर्ज करें</button>
+      </div>
+    </section>
+
+    
+    <section id="s-beleg" class="screen" hidden>
+      <div id="beleg" class="beleg"></div>
+      <button type="button" class="gross primaer" id="beleg-weiter">अगला ग्राहक</button>
+      <button type="button" class="gross zweit" id="beleg-drucken">रसीद प्रिंट करें</button>
+      <button type="button" class="gross zweit" id="beleg-start">मुखपृष्ठ पर जाएँ</button>
+    </section>
+
+    
+    <section id="s-wareneingang" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; मुखपृष्ठ</button>
+      <h1>स्टॉक प्राप्ति</h1>
+      <label for="we-lieferschein">डिलीवरी चालान संख्या</label>
+      <input id="we-lieferschein" class="gross-eingabe" maxlength="40" inputmode="text" autocomplete="off">
+      <label for="we-lieferant">आपूर्तिकर्ता (वैकल्पिक)</label>
+      <input id="we-lieferant" maxlength="60" autocomplete="off">
+      <p class="schritt">वस्तु चुनें</p>
+      <div id="we-artikel" class="artikelwahl"></div>
+      <div id="we-eingabe" hidden>
+        <label for="we-menge" id="we-menge-label">प्राप्त मात्रा</label>
+        <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="कम">&minus;</button><input id="we-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="अधिक">+</button></div>
+        <button type="button" id="we-hinzu" class="gross zweit">पंक्ति जोड़ें</button>
+      </div>
+      <ul id="we-positionen" class="positionen"></ul>
+      <div id="we-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="we-buchen" class="gross primaer" disabled>स्टॉक प्राप्ति दर्ज करें</button>
+    </section>
+
+    
+    <section id="s-bestand" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; मुखपृष्ठ</button>
+      <h1>स्टॉक</h1>
+      <ul id="bestand-liste" class="bestand"></ul>
+      <div id="bestand-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <section id="s-korrektur" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="bestand">&#8592; Stock</button>
+      <h1 id="korr-titel">स्टॉक सुधारें</h1>
+      <p id="korr-info" class="info-zeile"></p>
+      <label for="korr-menge" id="korr-menge-label">गिनती की गई मात्रा</label>
+      <div class="stepper gross-stepper"><button type="button" data-schritt="-1" aria-label="कम">&minus;</button><input id="korr-menge" type="number" inputmode="decimal" min="0"><button type="button" data-schritt="1" aria-label="अधिक">+</button></div>
+      <fieldset id="korr-gruende" class="gruende"><legend>कारण</legend></fieldset>
+      <label for="korr-notiz">टिप्पणी (वैकल्पिक)</label>
+      <input id="korr-notiz" maxlength="120" autocomplete="off">
+      <div id="korr-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="korr-buchen" class="gross primaer">सुधार दर्ज करें</button>
+    </section>
+
+    
+    <section id="s-journal" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; मुखपृष्ठ</button>
+      <h1>आज के लेन-देन</h1>
+      <ul id="journal-liste" class="journal"></ul>
+      <button type="button" id="journal-aelter" class="zweit">पुराने लेन-देन दिखाएँ</button>
+      <div id="journal-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+
+    
+    <!-- Supply disruption report (since 01.01.2027) -->
+    <section id="s-versorgungsstoerung" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; मुखपृष्ठ</button>
+      <h1>आपूर्ति व्यवधान की सूचना दें</h1>
+      <p class="leise">आगामी आपूर्ति व्यवधान की सूचना दें, जैसे देरी से आने वाली या रद्द डिलीवरी।</p>
+      <form id="f-vs" novalidate>
+        <fieldset class="gruende vs-art" id="vs-art">
+          <legend>Type of disruption <span class="pflicht">(आवश्यक)</span></legend>
+          <label class="haken"><input type="radio" name="vs-art" value="food"> <span>खाद्य सामग्री</span></label>
+          <label class="haken"><input type="radio" name="vs-art" value="nonfood"> <span>गैर-खाद्य सामग्री</span></label>
+        </fieldset>
+        <label for="vs-text">Description <span class="pflicht">(आवश्यक)</span></label>
+        <textarea id="vs-text" rows="8" maxlength="1000" placeholder="यहाँ मुख्य खाद्यान्न या आवश्यक वस्तुओं के नाम लिखें (जैसे चावल, आटा, दाल, तेल, दूध, दवा)। आपकी सूचना समग्र स्थिति के लिए स्वतः वर्गीकृत की जाएगी।"></textarea>
+        <label for="vs-datum">Expected from <span class="leise">(वैकल्पिक)</span></label>
+        <input id="vs-datum" type="date">
+        <div class="karte vs-herkunft">
+          <p class="leise klein">शाखा और क्षेत्र स्वतः भरे जाते हैं:</p>
+          <p id="vs-filiale"></p>
+          <p id="vs-region" class="leise"></p>
+        </div>
+        <div id="vs-meldung" class="meldung" aria-live="polite"></div>
+        <button type="submit" id="vs-senden" class="gross primaer">सूचना भेजें</button>
+      </form>
+      <div id="vs-bestaetigung" hidden>
+        <div id="vs-bestaetigung-text" class="meldung ok" role="status" aria-live="polite"></div>
+        <button type="button" class="gross primaer" data-geh="start">मुखपृष्ठ पर वापस जाएँ</button>
+        <button type="button" class="gross zweit" id="vs-weitere">Another report</button>
+      </div>
+    </section>
+
+    <section id="s-storno" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="journal">&#8592; लेन-देन</button>
+      <h1>वितरण रद्द करें</h1>
+      <p id="storno-info" class="info-zeile"></p>
+      <fieldset id="storno-gruende" class="gruende"><legend>कारण</legend></fieldset>
+      <div id="storno-meldung" class="meldung" aria-live="polite"></div>
+      <button type="button" id="storno-buchen" class="gross gefahr-knopf">लेन-देन रद्द करें</button>
+    </section>
+
+    
+    <section id="s-einstellungen" class="screen" hidden>
+      <button type="button" class="zurueck" data-geh="start">&#8592; मुखपृष्ठ</button>
+      <h1>सेटिंग्स</h1>
+      <div class="karte">
+        <h2>वितरण केंद्र</h2>
+        <p id="e-ast"></p>
+        <p id="e-adresse" class="leise"></p>
+        <button type="button" id="e-schicht-ende" class="gross zweit">शिफ्ट समाप्त करें</button>
+      </div>
+      <div class="karte">
+        <h2>डेटा</h2>
+        <p id="e-sync" class="leise"></p>
+        <p id="e-server" class="leise klein" aria-live="polite"></p>
+        <button type="button" id="e-abgleich" class="gross zweit">अभी सिंक करें</button>
+        <button type="button" id="e-export" class="gross zweit">लेन-देन को PDF के रूप में सहेजें</button>
+        <p class="leise klein">Saves the transactions of the selected distribution point as a PDF document. In this beta the PDF is only saved on this device and is not read by any other party.</p>
+        <p class="leise klein">Retail App <span data-app-version>संस्करण hi-v1</span></p>
+      </div>
+      <div id="e-meldung" class="meldung" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="fuss"><span class="beta">बीटा</span> <span class="app-version" data-app-version>संस्करण hi-v1</span> · <span class="hinweis-fiktiv">काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं।</span><br>© <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap योगदानकर्ता</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">Open Database License (ODbL) 1.0</a>। स्थान के नाम नमूना नगर और आदर्श ग्राम रखे गए हैं; वितरण केंद्रों के नाम और पते काल्पनिक हैं।</footer>
+
+  <script src="kern/foodallo_kern.js"></script>
+  <script src="js/retail.js"></script>
+  <script src="js/kraftstoff.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/pdfexport.js"></script>
+  <script src="../kartenstufe.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/installieren.js" data-app="retail" defer></script>
+</body>
+</html>

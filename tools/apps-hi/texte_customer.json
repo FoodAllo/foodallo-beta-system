@@ -1,0 +1,922 @@
+[
+  [
+    "FoodAllo: ration card for food, hygiene items and, where needed, drinking water in Sampletown. Beta version.",
+    "FoodAllo: नमूना नगर में खाद्यान्न, स्वच्छता वस्तुओं और आवश्यकता पड़ने पर पेयजल के लिए राशन कार्ड। बीटा संस्करण।"
+  ],
+  [
+    "FoodAllo – Sampletown",
+    "FoodAllo – नमूना नगर"
+  ],
+  [
+    "Skip to content",
+    "सीधे मुख्य सामग्री पर जाएँ"
+  ],
+  [
+    "Demonstration with fictional data, not in use by any authority",
+    "काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं"
+  ],
+  [
+    "Sampletown",
+    "नमूना नगर"
+  ],
+  [
+    "Help",
+    "सहायता"
+  ],
+  [
+    "Sign out",
+    "लॉग आउट"
+  ],
+  [
+    "Sign in",
+    "लॉग इन करें"
+  ],
+  [
+    "Sign in with your sign-in number and your PIN. Once your identity is confirmed, you will see the ration card for your household.",
+    "अपनी लॉगिन संख्या और पिन से लॉग इन करें। आपकी पहचान सत्यापित होने के बाद आपको अपने परिवार का राशन कार्ड दिखाई देगा।"
+  ],
+  [
+    "Sign-in number",
+    "लॉगिन संख्या"
+  ],
+  [
+    "PIN",
+    "पिन"
+  ],
+  [
+    "Sign in with online ID card",
+    "ऑनलाइन पहचान पत्र से लॉग इन करें"
+  ],
+  [
+    "Register via the registration office",
+    "नगर पालिका कार्यालय के माध्यम से पंजीकरण करें"
+  ],
+  [
+    "Register for the first time",
+    "पहली बार पंजीकरण करें"
+  ],
+  [
+    "To try out this demonstration. The Meier and Becker families have been checked and have the same food ration card on their smartphone. The Mueller family is still waiting for authentication by the registration office. In this demonstration, the food ration cards always apply to the current week, Monday to Sunday. The registration office can print the food ration cards for all families in the Desktop version.",
+    "इस प्रदर्शन को आज़माने के लिए: शर्मा और वर्मा परिवार सत्यापित हैं और उनके फ़ोन पर समान खाद्य राशन कार्ड उपलब्ध है। पटेल परिवार अभी नगर पालिका द्वारा सत्यापन की प्रतीक्षा कर रहा है। इस प्रदर्शन में खाद्य राशन कार्ड हमेशा चालू सप्ताह (सोमवार से रविवार) के लिए मान्य होते हैं। स्थानीय प्राधिकरण Desktop संस्करण में सभी परिवारों के लिए राशन कार्ड प्रिंट कर सकता है।"
+  ],
+  [
+    "Try as the Meier family (food ration card)",
+    "शर्मा परिवार के रूप में आज़माएँ (खाद्य राशन कार्ड)"
+  ],
+  [
+    "Try as the Mueller family (authentication pending)",
+    "पटेल परिवार के रूप में आज़माएँ (सत्यापन प्रतीक्षित)"
+  ],
+  [
+    "Try as the Becker family (food ration card)",
+    "वर्मा परिवार के रूप में आज़माएँ (खाद्य राशन कार्ड)"
+  ],
+  [
+    "Surname",
+    "उपनाम"
+  ],
+  [
+    "ID card number",
+    "पहचान पत्र संख्या"
+  ],
+  [
+    "Check ID card details (practice run)",
+    "पहचान पत्र विवरण जांचें (अभ्यास)"
+  ],
+  [
+    "Back to sign-in",
+    "लॉग इन पर वापस जाएँ"
+  ],
+  [
+    "Register here if your ID card has no online ID function. Afterwards, have your identity checked in person at the Sampletown registration office.",
+    "यदि आपके पहचान पत्र में ऑनलाइन सत्यापन सुविधा नहीं है, तो यहाँ पंजीकरण करें। इसके बाद नमूना नगर कार्यालय में स्वयं जाकर अपनी पहचान सत्यापित कराएँ।"
+  ],
+  [
+    "Save registration",
+    "पंजीकरण सहेजें"
+  ],
+  [
+    "Register here if you are using the app for the first time. The Sampletown registration office will then check your identity. Only then will your ration card appear.",
+    "यदि आप पहली बार ऐप उपयोग कर रहे हैं, तो यहाँ पंजीकरण करें। इसके बाद नमूना नगर कार्यालय आपकी पहचान सत्यापित करेगा। तभी आपका राशन कार्ड दिखाई देगा।"
+  ],
+  [
+    "Which age group do you belong to?",
+    "आप किस आयु वर्ग में आते हैं?"
+  ],
+  [
+    "Adults",
+    "वयस्क"
+  ],
+  [
+    "Older people",
+    "वरिष्ठ नागरिक"
+  ],
+  [
+    "Children",
+    "बच्चे"
+  ],
+  [
+    "Infants",
+    "शिशु"
+  ],
+  [
+    "How would you like to use the ration card?",
+    "आप राशन कार्ड का उपयोग कैसे करना चाहते हैं?"
+  ],
+  [
+    "With this app",
+    "इस ऐप के साथ"
+  ],
+  [
+    "With a food ration card (on paper)",
+    "कागज़ी खाद्य राशन कार्ड के साथ"
+  ],
+  [
+    "Submit registration",
+    "पंजीकरण जमा करें"
+  ],
+  [
+    "Back",
+    "वापस"
+  ],
+  [
+    "Beta version",
+    "बीटा संस्करण"
+  ],
+  [
+    "Map data: ©",
+    "मानचित्र डेटा: ©"
+  ],
+  [
+    "OpenStreetMap contributors",
+    "OpenStreetMap योगदानकर्ता"
+  ],
+  [
+    "This app needs JavaScript in your browser.",
+    "इस ऐप के लिए आपके ब्राउज़र में JavaScript आवश्यक है।"
+  ],
+  [
+    "Could not load ",
+    "लोड नहीं हो सका: "
+  ],
+  [
+    "None of the sources could be reached: ",
+    "कोई भी स्रोत उपलब्ध नहीं हो सका: "
+  ],
+  [
+    "<section class=\"card warn\"><h2>Notice</h2><p>",
+    "<section class=\"card warn\"><h2>सूचना</h2><p>"
+  ],
+  [
+    "\\u201cAlready collected\\u201d shows the collections in the shared data set and those booked in this browser in the Retail App.",
+    "“पहले ही लिया गया” साझा डेटा और इस ब्राउज़र के Retail App में दर्ज वितरण दर्शाता है।"
+  ],
+  [
+    "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on a separate drinking water ration card.",
+    "पेयजल केवल जल आपूर्ति व्यवधान के दौरान उपलब्ध होता है: प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर), अलग पेयजल राशन कार्ड पर।"
+  ],
+  [
+    "This card belongs to a fictional family and is for demonstration only.",
+    "यह कार्ड एक काल्पनिक परिवार का है और केवल प्रदर्शन के लिए है।"
+  ],
+  [
+    "Drinking water ration card",
+    "पेयजल राशन कार्ड"
+  ],
+  [
+    "Expired",
+    "समाप्त"
+  ],
+  [
+    "Drinking water",
+    "पेयजल"
+  ],
+  [
+    "\\u201cAlready collected\\u201d shows the collections on this drinking water ration card in the shared data set and those booked in this browser in the Retail App.",
+    "“पहले ही लिया गया” इस पेयजल राशन कार्ड पर साझा डेटा और इस ब्राउज़र के Retail App में दर्ज वितरण दर्शाता है।"
+  ],
+  [
+    "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), for the whole household on this drinking water ration card.",
+    "पेयजल केवल आपूर्ति व्यवधान के दौरान उपलब्ध होता है: प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर), इस पेयजल राशन कार्ड पर पूरे परिवार के लिए।"
+  ],
+  [
+    " The supply disruption has ended, so this drinking water ration card is no longer valid.",
+    " आपूर्ति व्यवधान समाप्त हो गया है, इसलिए यह पेयजल राशन कार्ड अब मान्य नहीं है।"
+  ],
+  [
+    "Person ",
+    "व्यक्ति "
+  ],
+  [
+    "The registration could not be saved. Please try again later.",
+    "पंजीकरण सहेजा नहीं जा सका। कृपया बाद में पुनः प्रयास करें।"
+  ],
+  [
+    "Large barcode, card number ",
+    "बड़ा बारकोड, कार्ड संख्या "
+  ],
+  [
+    "<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"Close\">✕ Close</button>",
+    "<button type=\"button\" class=\"lk-gross-zu\" aria-label=\"बंद करें\">✕ बंद करें</button>"
+  ],
+  [
+    "<p class=\"lk-gross-tipp\">Turn the screen brightness up · Tap to close</p><div class=\"lk-gross-box\"></div>",
+    "<p class=\"lk-gross-tipp\">स्क्रीन की चमक बढ़ाएँ · बंद करने के लिए टैप करें</p><div class=\"lk-gross-box\"></div>"
+  ],
+  [
+    "Close",
+    "बंद करें"
+  ],
+  [
+    "Food ration card",
+    "खाद्य राशन कार्ड"
+  ],
+  [
+    " <span class=\"lk-vermerk\">Demonstration</span></h2>",
+    " <span class=\"lk-vermerk\">प्रदर्शन</span></h2>"
+  ],
+  [
+    "<p class=\"lk-amt\">Sampletown · Registration office</p>",
+    "<p class=\"lk-amt\">नमूना नगर · स्थानीय पंजीकरण कार्यालय</p>"
+  ],
+  [
+    "<p class=\"lk-status\">Status: ",
+    "<p class=\"lk-status\">स्थिति: "
+  ],
+  [
+    "<span class=\"pill status-gueltig\">Valid</span>",
+    "<span class=\"pill status-gueltig\">मान्य</span>"
+  ],
+  [
+    " <span class=\"pill status-ausgeschoepft\">All collected</span>",
+    " <span class=\"pill status-ausgeschoepft\">पूर्णतः प्राप्त</span>"
+  ],
+  [
+    " <span class=\"pill status-teilweise_eingeloest\">Partly collected</span>",
+    " <span class=\"pill status-teilweise_eingeloest\">आंशिक रूप से प्राप्त</span>"
+  ],
+  [
+    "<p class=\"lk-gueltig\">Valid this week: Monday, ",
+    "<p class=\"lk-gueltig\">इस सप्ताह मान्य: सोमवार, "
+  ],
+  [
+    " to Sunday, ",
+    " से रविवार, "
+  ],
+  [
+    "<p class=\"hint\">In this demonstration, the card always applies to the current week, Monday to Sunday.</p>",
+    "<p class=\"hint\">इस प्रदर्शन में कार्ड हमेशा चालू सप्ताह (सोमवार से रविवार) के लिए मान्य होता है।</p>"
+  ],
+  [
+    "<div><dt>Household</dt><dd>",
+    "<div><dt>परिवार</dt><dd>"
+  ],
+  [
+    "<div><dt>Address</dt><dd>",
+    "<div><dt>पता</dt><dd>"
+  ],
+  [
+    "<div><dt>People in the household</dt><dd>",
+    "<div><dt>परिवार के सदस्य</dt><dd>"
+  ],
+  [
+    "<p class=\"lk-code-label\">Card number</p>",
+    "<p class=\"lk-code-label\">कार्ड संख्या</p>"
+  ],
+  [
+    "\" title=\"Show large\">",
+    "\" title=\"बड़ा दिखाएँ\">"
+  ],
+  [
+    "\"><span class=\"lk-gross-knopf-titel\">Show large</span>",
+    "\"><span class=\"lk-gross-knopf-titel\">बड़ा दिखाएँ</span>"
+  ],
+  [
+    "<span class=\"lk-scan-hinweis\">To scan, please tap \\u201cShow large\\u201d</span></button>",
+    "<span class=\"lk-scan-hinweis\">स्कैन करने के लिए कृपया “बड़ा दिखाएँ” पर टैप करें</span></button>"
+  ],
+  [
+    "<h3 class=\"lk-h3\">Quantities for this week</h3>",
+    "<h3 class=\"lk-h3\">इस सप्ताह की मात्रा</h3>"
+  ],
+  [
+    "\\u201cAlready collected\\u201d shows the collections booked in this browser in the Retail App.",
+    "“पहले ही लिया गया” इस ब्राउज़र के Retail App में दर्ज वितरण दर्शाता है।"
+  ],
+  [
+    "\"><thead><tr><th scope=\"col\">Item</th><th scope=\"col\" class=\"num\">You may collect</th>",
+    "\"><thead><tr><th scope=\"col\">वस्तु</th><th scope=\"col\" class=\"num\">अनुमत मात्रा</th>"
+  ],
+  [
+    "<th scope=\"col\" class=\"num\">Already collected</th><th scope=\"col\" class=\"num\">Remaining</th></tr></thead><tbody>",
+    "<th scope=\"col\" class=\"num\">पहले ही लिया गया</th><th scope=\"col\" class=\"num\">शेष</th></tr></thead><tbody>"
+  ],
+  [
+    " per person</span></th>",
+    " प्रति व्यक्ति</span></th>"
+  ],
+  [
+    "<p class=\"hint\">The quantities apply to the whole household and per week, for example one roll of toilet paper per person. ",
+    "<p class=\"hint\">ये मात्राएँ पूरे परिवार और एक सप्ताह के लिए हैं, उदाहरण के लिए प्रति व्यक्ति एक रोल टॉयलेट पेपर। "
+  ],
+  [
+    "<p>How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.</p>",
+    "<p>कार्ड का उपयोग: दुकान में कार्ड दिखाएँ। दुकानदार बारकोड स्कैन करेगा या कार्ड संख्या दर्ज करेगा।</p>"
+  ],
+  [
+    "This card belongs to a fictional family and is for demonstration only. The Retail App books collections on this card only on the respective device, not in the shared data set.",
+    "यह कार्ड एक काल्पनिक परिवार का है और केवल प्रदर्शन के लिए है।"
+  ],
+  [
+    "international units",
+    "अंतर्राष्ट्रीय इकाइयाँ"
+  ],
+  [
+    "Supermarket",
+    "सुपरमार्केट"
+  ],
+  [
+    "Grocery shop",
+    "किराना दुकान"
+  ],
+  [
+    "Pharmacy",
+    "फार्मेसी"
+  ],
+  [
+    "Drugstore",
+    "दैनिक उपयोग दुकान"
+  ],
+  [
+    "Kiosk",
+    "कियोस्क"
+  ],
+  [
+    "Butcher",
+    "खाद्य भंडार"
+  ],
+  [
+    "Bakery",
+    "बेकरी"
+  ],
+  [
+    "Beverage shop",
+    "पेय भंडार"
+  ],
+  [
+    "Farm shop",
+    "किसान हाट"
+  ],
+  [
+    "Wholesale",
+    "थोक भंडार"
+  ],
+  [
+    "Ready to collect",
+    "प्राप्त करने हेतु उपलब्ध"
+  ],
+  [
+    "Partly collected",
+    "आंशिक रूप से प्राप्त"
+  ],
+  [
+    "All collected",
+    "पूर्णतः प्राप्त"
+  ],
+  [
+    "No longer valid",
+    "अब मान्य नहीं"
+  ],
+  [
+    "The week is over",
+    "सप्ताह समाप्त हो गया है"
+  ],
+  [
+    "Under review",
+    "समीक्षाधीन"
+  ],
+  [
+    "Confirmed",
+    "सत्यापित"
+  ],
+  [
+    "Not confirmed",
+    "असत्यापित"
+  ],
+  [
+    "Your account",
+    "आपका खाता"
+  ],
+  [
+    "Hello",
+    "नमस्ते"
+  ],
+  [
+    "international unit",
+    "अंतर्राष्ट्रीय इकाई"
+  ],
+  [
+    "Open",
+    "खोलें"
+  ],
+  [
+    "Shop",
+    "दुकान"
+  ],
+  [
+    "13–15 Market Square, Sampletown 12345",
+    "13–15 बाज़ार चौक, नमूना नगर 123456"
+  ],
+  [
+    "These quantities apply for one week, Monday to Sunday.",
+    "ये मात्राएँ एक सप्ताह (सोमवार से रविवार) के लिए मान्य हैं।"
+  ],
+  [
+    "These quantities apply from ",
+    "ये मात्राएँ इस तिथि से मान्य हैं: "
+  ],
+  [
+    " (one week, Monday to Sunday).",
+    " (एक सप्ताह, सोमवार से रविवार)।"
+  ],
+  [
+    "<h2>Your details are being checked</h2>",
+    "<h2>आपके विवरण की जांच की जा रही है</h2>"
+  ],
+  [
+    "<p>You signed in using an online ID card practice run. No real ID card service was called.</p>",
+    "<p>आपने ऑनलाइन पहचान पत्र अभ्यास के माध्यम से लॉग इन किया है। किसी वास्तविक पहचान सेवा से संपर्क नहीं किया गया।</p>"
+  ],
+  [
+    "<p>The Sampletown registration office still has to confirm your identity. The app itself does not confirm your identity. Please check again later.</p>",
+    "<p>नमूना नगर कार्यालय द्वारा आपकी पहचान सत्यापित किया जाना शेष है। ऐप स्वयं पहचान सत्यापित नहीं करता। कृपया बाद में पुनः जांचें।</p>"
+  ],
+  [
+    "<p>Your registration has been saved. Please go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, to have your identity checked. Bring an identity document.</p>",
+    "<p>आपका पंजीकरण सहेजा गया है। कृपया पहचान सत्यापन के लिए पहचान पत्र के साथ नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 जाएँ।</p>"
+  ],
+  [
+    "<p>Please check the app again later. Once the check is complete, your ration card will appear here.</p>",
+    "<p>कृपया बाद में ऐप पुनः देखें। जांच पूरी होने के बाद आपका राशन कार्ड यहाँ दिखाई देगा।</p>"
+  ],
+  [
+    "<p>The Sampletown registration office is checking your identity.</p>",
+    "<p>नमूना नगर कार्यालय आपकी पहचान की जांच कर रहा है।</p>"
+  ],
+  [
+    "<p>This may take a while. Please check again later.</p>",
+    "<p>इसमें थोड़ा समय लग सकता है। कृपया बाद में पुनः जांचें।</p>"
+  ],
+  [
+    "<p>Once the check is complete, your ration card will appear here.</p>",
+    "<p>जांच पूरी होने के बाद आपका राशन कार्ड यहाँ दिखाई देगा।</p>"
+  ],
+  [
+    "<h2>People in your household</h2>",
+    "<h2>आपके परिवार के सदस्य</h2>"
+  ],
+  [
+    "<p>These people belong to your household:</p>",
+    "<p>आपके परिवार में निम्नलिखित सदस्य शामिल हैं:</p>"
+  ],
+  [
+    "<h2>Your identity could not be confirmed</h2>",
+    "<h2>आपकी पहचान सत्यापित नहीं हो सकी</h2>"
+  ],
+  [
+    "<p>You cannot use a ration card at the moment.</p>",
+    "<p>आप फिलहाल राशन कार्ड का उपयोग नहीं कर सकते।</p>"
+  ],
+  [
+    "<p>Please contact the Sampletown registration office, 13–15 Market Square, Sampletown 12345. ",
+    "<p>कृपया नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 से संपर्क करें। "
+  ],
+  [
+    "Bring an identity document.</p>",
+    "अपना पहचान पत्र साथ लाएँ।</p>"
+  ],
+  [
+    "<p>If the check succeeds later, your ration card will appear here.</p>",
+    "<p>बाद में सत्यापन सफल होने पर आपका राशन कार्ड यहाँ दिखाई देगा।</p>"
+  ],
+  [
+    "<h2>Your ration card is not here yet</h2>",
+    "<h2>आपका राशन कार्ड अभी जारी नहीं हुआ है</h2>"
+  ],
+  [
+    "<p>Your identity has been confirmed. The ration card for your household is still being issued.</p>",
+    "<p>आपकी पहचान सत्यापित हो गई है। आपके परिवार का राशन कार्ड जारी किया जा रहा है।</p>"
+  ],
+  [
+    "<p>In this demonstration, issued ration cards always apply to the current week, Monday to Sunday.</p>",
+    "<p>इस प्रदर्शन में जारी राशन कार्ड हमेशा चालू सप्ताह (सोमवार से रविवार) के लिए मान्य होते हैं।</p>"
+  ],
+  [
+    "<p>Please check again later. You do not need to do anything else.</p>",
+    "<p>कृपया बाद में पुनः जांचें। आपको और कुछ करने की आवश्यकता नहीं है।</p>"
+  ],
+  [
+    "<p>Your registration has been saved. The Sampletown registration office is now checking your details. ",
+    "<p>आपका पंजीकरण सहेजा गया है। नमूना नगर कार्यालय अब आपके विवरण की जांच कर रहा है। "
+  ],
+  [
+    "Please check again later to see whether your ration card is ready. Remember your PIN.</p>",
+    "कृपया बाद में जांचें कि आपका राशन कार्ड जारी हुआ या नहीं। अपना पिन याद रखें।</p>"
+  ],
+  [
+    "<h2>You use a food ration card</h2>",
+    "<h2>आप कागज़ी खाद्य राशन कार्ड उपयोग करते हैं</h2>"
+  ],
+  [
+    "<p>The quantities on the food ration card are the same as in the app. ",
+    "<p>कागज़ी खाद्य राशन कार्ड पर मात्राएँ ऐप के समान ही होती हैं। "
+  ],
+  [
+    "You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+    "आप यह कार्ड नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 से प्राप्त कर सकते हैं।</p>"
+  ],
+  [
+    "<p>Your card number is: <strong>",
+    "<p>आपकी कार्ड संख्या है: <strong>"
+  ],
+  [
+    "Item",
+    "वस्तु"
+  ],
+  [
+    " <span class=\"typ\">Additional because of a supply disruption</span>",
+    " <span class=\"typ\">आपूर्ति व्यवधान के कारण अतिरिक्त</span>"
+  ],
+  [
+    "<div><dt>You may collect</dt><dd>",
+    "<div><dt>अनुमत मात्रा</dt><dd>"
+  ],
+  [
+    "<div><dt>Already collected</dt><dd>",
+    "<div><dt>पहले ही लिया गया</dt><dd>"
+  ],
+  [
+    "<div><dt>Remaining</dt><dd><strong>",
+    "<div><dt>शेष</dt><dd><strong>"
+  ],
+  [
+    "<div class=\"bar\" role=\"progressbar\" aria-label=\"Already collected: ",
+    "<div class=\"bar\" role=\"progressbar\" aria-label=\"पहले ही लिया गया: "
+  ],
+  [
+    " per cent\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"",
+    " प्रतिशत\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\""
+  ],
+  [
+    "Additional drinking water ration card because of a supply disruption",
+    "आपूर्ति व्यवधान के कारण अतिरिक्त पेयजल राशन कार्ड"
+  ],
+  [
+    "Food ration card for your household",
+    "आपके परिवार के लिए खाद्य राशन कार्ड"
+  ],
+  [
+    "<p>Your ration card number: <strong>",
+    "<p>आपकी राशन कार्ड संख्या: <strong>"
+  ],
+  [
+    "<p>Status: <span class=\"pill status-",
+    "<p>स्थिति: <span class=\"pill status-"
+  ],
+  [
+    "<p>The quantities apply to your whole household (",
+    "<p>ये मात्राएँ आपके पूरे परिवार ("
+  ],
+  [
+    " people). Every confirmed person in the household may collect.</p>",
+    " सदस्य) के लिए हैं। परिवार का कोई भी सत्यापित सदस्य सामान ले सकता है।</p>"
+  ],
+  [
+    "<p>The quantities apply to your whole household. Every confirmed person in the household may collect.</p>",
+    "<p>ये मात्राएँ आपके पूरे परिवार के लिए हैं। परिवार का कोई भी सत्यापित सदस्य सामान ले सकता है।</p>"
+  ],
+  [
+    "<p>The quantities apply per person and week, for example one roll of toilet paper per person. ",
+    "<p>मात्राएँ प्रति व्यक्ति प्रति सप्ताह निर्धारित हैं, जैसे प्रति व्यक्ति एक रोल टॉयलेट पेपर। "
+  ],
+  [
+    "Drinking water is only available during a supply disruption: 2 litres per person per day (14 litres per person per week), on an additional drinking water ration card.</p>",
+    "पेयजल केवल आपूर्ति व्यवधान के दौरान अतिरिक्त पेयजल राशन कार्ड पर उपलब्ध है: प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर)।</p>"
+  ],
+  [
+    "<p class=\"stoerung\">This drinking water ration card has expired because the supply disruption has ended.</p>",
+    "<p class=\"stoerung\">आपूर्ति व्यवधान समाप्त होने के कारण यह पेयजल राशन कार्ड समाप्त हो गया है।</p>"
+  ],
+  [
+    "<p class=\"stoerung\">This drinking water ration card applies in addition because the drinking water supply is currently restricted.</p>",
+    "<p class=\"stoerung\">पेयजल आपूर्ति सीमित होने के कारण यह अतिरिक्त पेयजल राशन कार्ड वर्तमान में मान्य है।</p>"
+  ],
+  [
+    "<p>Valid until ",
+    "<p>मान्य अवधि: "
+  ],
+  [
+    "<p>Valid until the end of the supply disruption.</p>",
+    "<p>आपूर्ति व्यवधान समाप्त होने तक मान्य।</p>"
+  ],
+  [
+    "<p class=\"stoerung\">Because of a disruption to the drinking water supply, you can collect additional drinking water.</p>",
+    "<p class=\"stoerung\">पेयजल आपूर्ति में व्यवधान के कारण आप अतिरिक्त पेयजल प्राप्त कर सकते हैं।</p>"
+  ],
+  [
+    "<h2>Insulin and prescription</h2>",
+    "<h2>इंसुलिन और प्रिस्क्रिप्शन</h2>"
+  ],
+  [
+    "<p>You have a valid prescription. You can only get insulin at a pharmacy in Sampletown or Sampleville. ",
+    "<p>आपके पास वैध प्रिस्क्रिप्शन है। आप इंसुलिन केवल नमूना नगर या आदर्श ग्राम की किसी फार्मेसी से प्राप्त कर सकते हैं। "
+  ],
+  [
+    "Only you may redeem the prescription, not other people in your household.</p>",
+    "केवल आप ही इस प्रिस्क्रिप्शन पर दवा ले सकते हैं, परिवार का अन्य कोई सदस्य नहीं।</p>"
+  ],
+  [
+    "<p>Quantity: ",
+    "<p>मात्रा: "
+  ],
+  [
+    "<p>The prescription is valid from ",
+    "<p>प्रिस्क्रिप्शन मान्य है: "
+  ],
+  [
+    "<p>You can only get insulin with a prescription and only at a pharmacy. ",
+    "<p>इंसुलिन केवल प्रिस्क्रिप्शन के साथ और केवल फार्मेसी से ही मिलता है। "
+  ],
+  [
+    "There is currently no valid prescription on file for you.</p>",
+    "वर्तमान में आपके नाम पर कोई वैध प्रिस्क्रिप्शन दर्ज नहीं है।</p>"
+  ],
+  [
+    "<h2>Where you can collect</h2>",
+    "<h2>सामान कहाँ से प्राप्त करें</h2>"
+  ],
+  [
+    "<p>You can get food and toilet paper at these shops in Sampletown and Sampleville:</p>",
+    "<p>आप नमूना नगर और आदर्श ग्राम की इन दुकानों से खाद्यान्न और टॉयलेट पेपर ले सकते हैं:</p>"
+  ],
+  [
+    "<p>You can only get insulin at a pharmacy and only with a prescription:</p>",
+    "<p>आप इंसुलिन केवल फार्मेसी से और प्रिस्क्रिप्शन के साथ ले सकते हैं:</p>"
+  ],
+  [
+    "</strong> <span class='typ'>Pharmacy</span>",
+    "</strong> <span class='typ'>फार्मेसी</span>"
+  ],
+  [
+    "<h2>Help and frequently asked questions</h2>",
+    "<h2>सहायता और सामान्य प्रश्न</h2>"
+  ],
+  [
+    "<h3>How do I sign in?</h3>",
+    "<h3>मैं लॉग इन कैसे करूँ?</h3>"
+  ],
+  [
+    "<p>Enter your sign-in number and your PIN. You get the sign-in number from the registration office. ",
+    "<p>अपनी लॉगिन संख्या और पिन दर्ज करें। लॉगिन संख्या आपको स्थानीय पंजीकरण कार्यालय से मिलती है। "
+  ],
+  [
+    "If you do not have an account yet, choose “Register for the first time” on the sign-in screen.</p>",
+    "यदि आपका खाता अभी नहीं बना है, तो लॉगिन स्क्रीन पर “पहली बार पंजीकरण करें” चुनें।</p>"
+  ],
+  [
+    "<h3>Why can I not see a ration card?</h3>",
+    "<h3>मुझे राशन कार्ड क्यों नहीं दिख रहा है?</h3>"
+  ],
+  [
+    "<p>First, the Sampletown registration office checks your identity. ",
+    "<p>सबसे पहले नमूना नगर कार्यालय आपकी पहचान सत्यापित करता है। "
+  ],
+  [
+    "This may take a while. After that, the ration card for your household is issued. Please check again later.</p>",
+    "इसमें थोड़ा समय लग सकता है। इसके बाद आपके परिवार का राशन कार्ड जारी होता है। कृपया बाद में पुनः देखें।</p>"
+  ],
+  [
+    "<h3>My identity was not confirmed. What can I do?</h3>",
+    "<h3>मेरी पहचान सत्यापित नहीं हुई। मैं क्या करूँ?</h3>"
+  ],
+  [
+    "<p>Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345. Bring an identity document.</p>",
+    "<p>पहचान पत्र के साथ नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 जाएँ।</p>"
+  ],
+  [
+    "<h3>Where do I collect food?</h3>",
+    "<h3>मैं खाद्यान्न कहाँ से प्राप्त करूँ?</h3>"
+  ],
+  [
+    "<p>At the shops listed in the app under “Where you can collect”. ",
+    "<p>ऐप में “सामान कहाँ से प्राप्त करें” के अंतर्गत सूचीबद्ध दुकानों से। "
+  ],
+  [
+    "Show your ration card in the app (your ration card number) or your food ration card there. The shop books the collection, not this app.</p>",
+    "वहाँ ऐप में अपना राशन कार्ड (कार्ड संख्या) या कागज़ी खाद्य राशन कार्ड दिखाएँ। वितरण दुकान में दर्ज होता है, इस ऐप में नहीं।</p>"
+  ],
+  [
+    "<h3>How do I get insulin?</h3>",
+    "<h3>मुझे इंसुलिन कैसे मिलेगा?</h3>"
+  ],
+  [
+    "<p>Insulin is only available at a pharmacy and only with a prescription. Only the person the prescription was issued for may redeem it.</p>",
+    "<p>इंसुलिन केवल फार्मेसी से और वैध प्रिस्क्रिप्शन पर ही मिलता है। केवल वही व्यक्ति इसे ले सकता है जिसके नाम प्रिस्क्रिप्शन है।</p>"
+  ],
+  [
+    "<h3>How are the quantities calculated?</h3>",
+    "<h3>मात्राओं की गणना कैसे होती है?</h3>"
+  ],
+  [
+    "<p>The quantities apply to the whole household and for one week, Monday to Sunday. ",
+    "<p>मात्राएँ पूरे परिवार और एक सप्ताह (सोमवार से रविवार) के लिए निर्धारित होती हैं। "
+  ],
+  [
+    "Toilet paper, for example: one roll per person per week. ",
+    "उदाहरण के लिए टॉयलेट पेपर: प्रति व्यक्ति प्रति सप्ताह एक रोल। "
+  ],
+  [
+    "Drinking water is only available during a supply disruption, on an additional drinking water ration card: 2 litres per person per day, so 14 litres per person per week.</p>",
+    "पेयजल केवल आपूर्ति व्यवधान के दौरान अतिरिक्त पेयजल राशन कार्ड पर मिलता है: प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर)।</p>"
+  ],
+  [
+    "<h3>Why is drinking water on the ration card?</h3>",
+    "<h3>राशन कार्ड पर पेयजल क्यों है?</h3>"
+  ],
+  [
+    "<p>Drinking water is only available during a supply disruption, on an additional drinking water ration card. ",
+    "<p>पेयजल केवल आपूर्ति व्यवधान के दौरान अतिरिक्त पेयजल राशन कार्ड पर उपलब्ध होता है। "
+  ],
+  [
+    "The quantity is 2 litres per person per day, so 14 litres per person per week. ",
+    "मात्रा प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर) है। "
+  ],
+  [
+    "If there is no drinking water on a ration card, nothing additional is currently planned.</p>",
+    "यदि कार्ड पर पेयजल नहीं है, तो वर्तमान में कोई अतिरिक्त आवंटन निर्धारित नहीं है।</p>"
+  ],
+  [
+    "<h3>I do not have the app, only a food ration card.</h3>",
+    "<h3>मेरे पास ऐप नहीं है, केवल कागज़ी खाद्य राशन कार्ड है।</h3>"
+  ],
+  [
+    "<p>The quantities are the same as in the app. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+    "<p>मात्राएँ ऐप के समान ही हैं। आप कागज़ी खाद्य राशन कार्ड नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 से प्राप्त कर सकते हैं।</p>"
+  ],
+  [
+    "<h3>The app will not go online.</h3>",
+    "<h3>ऐप ऑनलाइन नहीं हो रहा है।</h3>"
+  ],
+  [
+    "<p>Your most recently saved details remain visible. You can still collect at the shop. ",
+    "<p>आपके अंतिम सहेजे गए विवरण दिखाई देते रहते हैं। आप फिर भी दुकान से सामान ले सकते हैं। "
+  ],
+  [
+    "New checks and new ration cards appear as soon as the connection is back.</p>",
+    "कनेक्शन लौटने पर नए सत्यापन और नए राशन कार्ड दिखाई देंगे।</p>"
+  ],
+  [
+    "<h3>How do I sign in with the online ID card?</h3>",
+    "<h3>ऑनलाइन पहचान पत्र से लॉग इन कैसे करें?</h3>"
+  ],
+  [
+    "<p>If your ID card has the online ID function, you can use the practice route in the app. ",
+    "<p>यदि आपके पहचान पत्र में ऑनलाइन सुविधा है, तो आप ऐप में अभ्यास मार्ग का उपयोग कर सकते हैं। "
+  ],
+  [
+    "This is a local practice run. No real ID card service is called. The registration office still has to confirm your identity afterwards.</p>",
+    "यह एक स्थानीय अभ्यास है। कोई वास्तविक पहचान सेवा उपयोग नहीं होती। स्थानीय कार्यालय को बाद में पहचान सत्यापित करनी होती है।</p>"
+  ],
+  [
+    "<h3>My ID card has no online function.</h3>",
+    "<h3>मेरे पहचान पत्र में ऑनलाइन सुविधा नहीं है।</h3>"
+  ],
+  [
+    "<p>Then register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.</p>",
+    "<p>तब स्थानीय पंजीकरण कार्यालय के माध्यम से पंजीकरण करें। पहचान पत्र के साथ नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 जाएँ।</p>"
+  ],
+  [
+    "<h3>I use a food ration card and no app.</h3>",
+    "<h3>मैं केवल कागज़ी खाद्य राशन कार्ड उपयोग करता हूँ, ऐप नहीं।</h3>"
+  ],
+  [
+    "<p>Then this app is not intended for you. You can get the food ration card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.</p>",
+    "<p>तब यह ऐप आपके लिए नहीं है। आप कागज़ी खाद्य राशन कार्ड नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 से प्राप्त कर सकते हैं।</p>"
+  ],
+  [
+    "You are currently offline. Your most recently saved details remain visible. You can still collect at the shop.",
+    "आप वर्तमान में ऑफ़लाइन हैं। आपके अंतिम सहेजे गए विवरण दिखाई देते रहते हैं। आप दुकान से सामान ले सकते हैं।"
+  ],
+  [
+    "Sign-in failed. Please check your sign-in number and your PIN.",
+    "लॉग इन विफल रहा। कृपया अपनी लॉगिन संख्या और पिन जांचें।"
+  ],
+  [
+    "The PIN is incorrect. Please check what you entered.",
+    "पिन गलत है। कृपया अपनी प्रविष्टि जांचें।"
+  ],
+  [
+    "This app currently applies only to people resident in Sampletown.",
+    "यह ऐप वर्तमान में केवल नमूना नगर के निवासियों के लिए है।"
+  ],
+  [
+    "The data could not be loaded. Please open the app via the local server. Notes are in the guide.",
+    "डेटा लोड नहीं हो सका। कृपया स्थानीय सर्वर से ऐप खोलें।"
+  ],
+  [
+    "The list of shops could not be loaded completely. A saved copy is being used.",
+    "दुकानों की सूची पूरी लोड नहीं हो सकी। सहेजी गई प्रति उपयोग की जा रही है।"
+  ],
+  [
+    "The current state could not be loaded completely. The most recently saved details are shown.",
+    "वर्तमान स्थिति पूरी लोड नहीं हो सकी। अंतिम सहेजे गए विवरण दिखाए जा रहे हैं।"
+  ],
+  [
+    "This is a local practice run. No real ID card service is called. Your details stay on this device.",
+    "यह एक स्थानीय अभ्यास है। कोई वास्तविक पहचान सेवा उपयोग नहीं होती। आपका डेटा इसी डिवाइस पर रहता है।"
+  ],
+  [
+    "The practice run was successful. The registration office still has to confirm your identity. The app itself does not confirm your identity.",
+    "अभ्यास सफल रहा। स्थानीय कार्यालय द्वारा पहचान सत्यापन अभी शेष है। ऐप स्वयं पहचान सत्यापित नहीं करता।"
+  ],
+  [
+    "Your ID card has no online ID function. Please register via the registration office. Go to the Sampletown registration office, 13–15 Market Square, Sampletown 12345, with an identity document.",
+    "आपके पहचान पत्र में ऑनलाइन सुविधा नहीं है। कृपया पहचान पत्र के साथ नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 जाएँ।"
+  ],
+  [
+    "You use a food ration card. This app is not intended for you. You can get the card at the Sampletown registration office, 13–15 Market Square, Sampletown 12345.",
+    "आप कागज़ी खाद्य राशन कार्ड उपयोग करते हैं। यह ऐप आपके लिए नहीं है। आप कार्ड नमूना नगर कार्यालय, 13–15 बाज़ार चौक, नमूना नगर 123456 से प्राप्त कर सकते हैं।"
+  ],
+  [
+    "No one was found for these details. Please check the surname and ID card number or contact the Sampletown registration office.",
+    "इस विवरण के लिए कोई रिकॉर्ड नहीं मिला। कृपया उपनाम और पहचान पत्र संख्या जांचें या नमूना नगर कार्यालय से संपर्क करें।"
+  ],
+  [
+    "Your registration has been saved. An official identifier is not yet in the population register. The app therefore cannot yet assign a ration card.",
+    "आपका पंजीकरण सहेजा गया है। आधिकारिक पहचान अभी जनसंख्या रजिस्टर में दर्ज नहीं है, इसलिए अभी राशन कार्ड जारी नहीं किया जा सकता।"
+  ],
+  [
+    "FoodAllo home page",
+    "FoodAllo मुखपृष्ठ"
+  ],
+  [
+    "First name(s)",
+    "पहला नाम"
+  ],
+  [
+    "First name",
+    "पहला नाम"
+  ],
+  [
+    "Date of birth",
+    "जन्म तिथि"
+  ],
+  [
+    "Postcode",
+    "पिन कोड"
+  ],
+  [
+    "Town / City",
+    "शहर / ग्राम"
+  ],
+  [
+    "Responsible council",
+    "संबंधित स्थानीय प्राधिकरण"
+  ],
+  [
+    "Street and house number",
+    "मार्ग और मकान संख्या"
+  ],
+  [
+    "Choose a PIN (4–8 digits)",
+    "पिन चुनें (4–8 अंक)"
+  ],
+  [
+    "Install app",
+    "ऐप इंस्टॉल करें"
+  ],
+  [
+    "Fuel and heating ration card",
+    "ईंधन राशन कार्ड"
+  ],
+  [
+    "Fuel ration card",
+    "ईंधन राशन कार्ड"
+  ],
+  [
+    "Additional fuel ration card",
+    "अतिरिक्त ईंधन राशन कार्ड"
+  ],
+  [
+    "Petrol or diesel",
+    "पेट्रोल या डीज़ल"
+  ],
+  [
+    "Remaining together",
+    "संयुक्त शेष मात्रा"
+  ],
+  [
+    "No further fuel available this week.",
+    "इस सप्ताह अतिरिक्त ईंधन उपलब्ध नहीं है।"
+  ]
+]

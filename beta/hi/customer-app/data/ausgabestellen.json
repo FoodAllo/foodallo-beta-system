@@ -1,0 +1,456 @@
+{
+  "titel": "FoodAllo – Issuing points नमूना नगर (single source, English display copy)",
+  "stand": "2026-11-17",
+  "ags": "14729140",
+  "lizenz": "Map data © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0",
+  "hinweise": [
+    "English display copy of the shared issuing-point master data. Identifiers, types, roles and order are identical to the German master data; names and street names are shown in English for the fictional town of नमूना नगर.",
+    "Publicly mapped locations; no contractual partnership. All 28 entries are active; role marks the 9 core issuing points: core (6 food shops) and core_insulin (3 pharmacies), the others are supplementary.",
+    "Place names replaced by नमूना नगर and आदर्श ग्राम. काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं।"
+  ],
+  "ausgabestellen": [
+    {
+      "ausgabestelle_id": "FA-R-14729140-0001",
+      "ags": "14729140",
+      "name": "हरित बाज़ार",
+      "anzeigename": "हरित बाज़ार",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "हरित बाज़ार",
+      "adresse": {
+        "strasse": "स्टेशन रोड",
+        "hausnummer": "54",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0002",
+      "ags": "14729140",
+      "name": "घाटी किराना स्टोर",
+      "anzeigename": "घाटी किराना स्टोर",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "घाटी किराना स्टोर",
+      "adresse": {
+        "strasse": "हरित मिल गली",
+        "hausnummer": "1",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0003",
+      "ags": "14729140",
+      "name": "सब्ज़ी और अनाज भंडार",
+      "anzeigename": "सब्ज़ी और अनाज भंडार",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "सब्ज़ी और अनाज भंडार",
+      "adresse": {
+        "strasse": "नदी किनारा मार्ग",
+        "hausnummer": "4",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0004",
+      "ags": "14729140",
+      "name": "उत्तर सुपरमार्केट",
+      "anzeigename": "उत्तर सुपरमार्केट",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "brand": "उत्तर सुपरमार्केट",
+      "adresse": {
+        "strasse": "हरित मिल गली",
+        "hausnummer": "8",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0005",
+      "ags": "14729140",
+      "name": "नमूना नगर किराना केंद्र",
+      "anzeigename": "नमूना नगर किराना केंद्र",
+      "typ": "supermarket",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "Station Approach",
+        "hausnummer": "5",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0006",
+      "ags": "14729140",
+      "name": "मेहता Grocery Store",
+      "anzeigename": "मेहता Grocery Store",
+      "typ": "convenience",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "kern",
+      "adresse": {
+        "strasse": "बाज़ार चौक",
+        "hausnummer": "2",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0007",
+      "ags": "14729140",
+      "name": "बाज़ार चौक फार्मेसी",
+      "anzeigename": "बाज़ार चौक फार्मेसी",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "बाज़ार चौक",
+        "hausnummer": "16",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0008",
+      "ags": "14729140",
+      "name": "सूर्य फार्मेसी",
+      "anzeigename": "सूर्य फार्मेसी",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Friendship Street",
+        "hausnummer": "31",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0009",
+      "ags": "14729140",
+      "name": "नमूना नगर ग्रामीण फार्मेसी",
+      "anzeigename": "नमूना नगर ग्रामीण फार्मेसी",
+      "typ": "pharmacy",
+      "abgabekanal": "apotheke",
+      "aktiv": true,
+      "rolle": "kern_insulin",
+      "adresse": {
+        "strasse": "Upper बाज़ार चौक",
+        "hausnummer": "5",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0010",
+      "ags": "14729140",
+      "name": "Claus Bakery",
+      "anzeigename": "Claus Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Unity Street",
+        "hausnummer": "1",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0011",
+      "ags": "14729140",
+      "name": "Frank Bakery",
+      "anzeigename": "Frank Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "बाज़ार चौक",
+        "hausnummer": "11",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0012",
+      "ags": "14729140",
+      "name": "Kwiezinski Bakery",
+      "anzeigename": "Kwiezinski Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Peace Street",
+        "hausnummer": "26",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0013",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 3 Pond Embankment",
+      "anzeigename": "Reisse Bakery, 3 Pond Embankment",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Pond Embankment",
+        "hausnummer": "3",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0014",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 6 Upper बाज़ार चौक",
+      "anzeigename": "Reisse Bakery, 6 Upper बाज़ार चौक",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Upper बाज़ार चौक",
+        "hausnummer": "6",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0015",
+      "ags": "14729140",
+      "name": "Reisse Bakery, 4 बाज़ार चौक",
+      "anzeigename": "Reisse Bakery, 4 बाज़ार चौक",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "बाज़ार चौक",
+        "hausnummer": "4",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0016",
+      "ags": "14729140",
+      "name": "Emil Reimann, 4 नदी किनारा मार्ग",
+      "anzeigename": "Emil Reimann, 4 नदी किनारा मार्ग",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Emil Reimann",
+      "adresse": {
+        "strasse": "नदी किनारा मार्ग",
+        "hausnummer": "4",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0017",
+      "ags": "14729140",
+      "name": "Emil Reimann, 54 स्टेशन रोड",
+      "anzeigename": "Emil Reimann, 54 स्टेशन रोड",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "Emil Reimann",
+      "adresse": {
+        "strasse": "स्टेशन रोड",
+        "hausnummer": "54",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0018",
+      "ags": "14729140",
+      "name": "Grieser Fine Bakery",
+      "anzeigename": "Grieser Fine Bakery",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Old Mill Street",
+        "hausnummer": "26",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0019",
+      "ags": "14729140",
+      "name": "Vetter",
+      "anzeigename": "Vetter",
+      "typ": "bakery",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "पता अभी ज्ञात नहीं है"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0020",
+      "ags": "14729140",
+      "name": "नमूना नगर खाद्य भंडार",
+      "anzeigename": "नमूना नगर खाद्य भंडार",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "बाज़ार चौक",
+        "hausnummer": "19A",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0021",
+      "ags": "14729140",
+      "name": "Butcher (unnamed)",
+      "anzeigename": "Butcher (unnamed)",
+      "typ": "butcher",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "पता अभी ज्ञात नहीं है"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0022",
+      "ags": "14729140",
+      "name": "Beverage Barn",
+      "anzeigename": "Beverage Barn",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Eastern Road",
+        "hausnummer": "2c",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0023",
+      "ags": "14729140",
+      "name": "Huster",
+      "anzeigename": "Huster",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Falcon Road",
+        "hausnummer": "42",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0024",
+      "ags": "14729140",
+      "name": "पेय पदार्थ केंद्र",
+      "anzeigename": "पेय पदार्थ केंद्र",
+      "typ": "beverages",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "पेय पदार्थ केंद्र",
+      "adresse": {
+        "strasse": "नदी किनारा मार्ग",
+        "hausnummer": "4",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0025",
+      "ags": "14729140",
+      "name": "The Crooked Dyke",
+      "anzeigename": "The Crooked Dyke",
+      "typ": "farm",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "पता अभी ज्ञात नहीं है"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0026",
+      "ags": "14729140",
+      "name": "दैनिक उपयोग भंडार",
+      "anzeigename": "दैनिक उपयोग भंडार",
+      "typ": "chemist",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "brand": "दैनिक उपयोग भंडार",
+      "adresse": {
+        "strasse": "स्टेशन रोड",
+        "hausnummer": "56",
+        "plz": "123456",
+        "ort": "नमूना नगर"
+      }
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0027",
+      "ags": "14729140",
+      "name": "Kiosk (unnamed)",
+      "anzeigename": "Kiosk (unnamed)",
+      "typ": "kiosk",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse_hinweis": "पता अभी ज्ञात नहीं है"
+    },
+    {
+      "ausgabestelle_id": "FA-R-14729140-0028",
+      "ags": "14729140",
+      "name": "InnoMar",
+      "anzeigename": "InnoMar",
+      "typ": "wholesale",
+      "abgabekanal": "einzelhandel",
+      "aktiv": true,
+      "rolle": "ergaenzend_register",
+      "adresse": {
+        "strasse": "Hamlet Road",
+        "hausnummer": "28",
+        "plz": "123456",
+        "ort": "नमूना नगर",
+        "ortsteil": "आदर्श ग्राम"
+      }
+    }
+  ]
+}

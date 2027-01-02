@@ -1,0 +1,1470 @@
+[
+  [
+    "To the start page",
+    "मुखपृष्ठ पर जाएँ"
+  ],
+  [
+    "Settings",
+    "सेटिंग्स"
+  ],
+  [
+    "Send now",
+    "अभी भेजें"
+  ],
+  [
+    "Drinking water supply disruption declared – drinking water may be handed out.",
+    "पेयजल आपूर्ति व्यवधान घोषित किया गया है — पेयजल वितरित किया जा सकता है।"
+  ],
+  [
+    "Demonstration with fictional data, not in use by any authority",
+    "काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं"
+  ],
+  [
+    "Start shift",
+    "शिफ्ट शुरू करें"
+  ],
+  [
+    "Choose distribution point",
+    "वितरण केंद्र चुनें"
+  ],
+  [
+    "Distribution point",
+    "वितरण केंद्र"
+  ],
+  [
+    "Start page",
+    "मुखपृष्ठ"
+  ],
+  [
+    "Redeem ration card",
+    "राशन कार्ड पर वितरण"
+  ],
+  [
+    "Scan the code in the app",
+    "ऐप में कोड स्कैन करें"
+  ],
+  [
+    "Food ration card",
+    "खाद्य राशन कार्ड"
+  ],
+  [
+    "Record a food ration card (paper)",
+    "कागज़ी खाद्य राशन कार्ड दर्ज करें"
+  ],
+  [
+    "Insulin on prescription",
+    "प्रिस्क्रिप्शन पर इंसुलिन"
+  ],
+  [
+    "Scan the prescription record",
+    "प्रिस्क्रिप्शन रिकॉर्ड स्कैन करें"
+  ],
+  [
+    "Incoming goods",
+    "स्टॉक प्राप्ति"
+  ],
+  [
+    "Book a delivery",
+    "डिलीवरी दर्ज करें"
+  ],
+  [
+    "Stock",
+    "स्टॉक"
+  ],
+  [
+    "view and correct",
+    "देखें और सुधारें"
+  ],
+  [
+    "Today’s transactions",
+    "आज के लेन-देन"
+  ],
+  [
+    "view and cancel",
+    "देखें और रद्द करें"
+  ],
+  [
+    "&#8592; Cancel",
+    "&#8592; रद्द करें"
+  ],
+  [
+    "Scan the code in the customer’s app or type in the ration card number.",
+    "ग्राहक के ऐप में कोड स्कैन करें या राशन कार्ड संख्या दर्ज करें।"
+  ],
+  [
+    "Ration card number",
+    "राशन कार्ड संख्या"
+  ],
+  [
+    "&#128247; Scan with camera",
+    "&#128247; कैमरे से स्कैन करें"
+  ],
+  [
+    "Hold the barcode horizontally in the frame, about 15–20 cm away.",
+    "बारकोड को फ्रेम में लगभग 15–20 सेमी दूरी पर सीधा रखें।"
+  ],
+  [
+    "Type in number",
+    "संख्या दर्ज करें"
+  ],
+  [
+    "Switch camera",
+    "कैमरा बदलें"
+  ],
+  [
+    "Close camera",
+    "कैमरा बंद करें"
+  ],
+  [
+    "Continue",
+    "जारी रखें"
+  ],
+  [
+    "&#8592; Other ration card",
+    "&#8592; अन्य राशन कार्ड"
+  ],
+  [
+    "&#8592; Other card",
+    "&#8592; अन्य कार्ड"
+  ],
+  [
+    "Who is collecting?",
+    "सामान कौन प्राप्त कर रहा है?"
+  ],
+  [
+    "Check the ID and tap the person collecting.",
+    "पहचान पत्र जांचें और सामान लेने वाले व्यक्ति पर टैप करें।"
+  ],
+  [
+    "Person is not listed",
+    "व्यक्ति सूची में नहीं है"
+  ],
+  [
+    "&#8592; Other person",
+    "&#8592; अन्य व्यक्ति"
+  ],
+  [
+    "Book distribution",
+    "वितरण दर्ज करें"
+  ],
+  [
+    "Check prescription",
+    "प्रिस्क्रिप्शन जांचें"
+  ],
+  [
+    "ID checked: the person collecting is the prescription holder.",
+    "पहचान पत्र जांचा गया: सामान लेने वाला व्यक्ति ही प्रिस्क्रिप्शन धारक है।"
+  ],
+  [
+    "Quantity to dispense (units)",
+    "वितरित करने की मात्रा (इकाइयाँ)"
+  ],
+  [
+    "less",
+    "कम"
+  ],
+  [
+    "more",
+    "अधिक"
+  ],
+  [
+    "All outstanding",
+    "संपूर्ण शेष मात्रा"
+  ],
+  [
+    "Book dispensing",
+    "दवा वितरण दर्ज करें"
+  ],
+  [
+    "Next customer",
+    "अगला ग्राहक"
+  ],
+  [
+    "Print receipt",
+    "रसीद प्रिंट करें"
+  ],
+  [
+    "&#8592; Start page",
+    "&#8592; मुखपृष्ठ"
+  ],
+  [
+    "Delivery note number",
+    "डिलीवरी चालान संख्या"
+  ],
+  [
+    "Supplier (optional)",
+    "आपूर्तिकर्ता (वैकल्पिक)"
+  ],
+  [
+    "Tap an item",
+    "वस्तु चुनें"
+  ],
+  [
+    "Delivered quantity",
+    "प्राप्त मात्रा"
+  ],
+  [
+    "Add line",
+    "पंक्ति जोड़ें"
+  ],
+  [
+    "Book incoming goods",
+    "स्टॉक प्राप्ति दर्ज करें"
+  ],
+  [
+    "Correct stock",
+    "स्टॉक सुधारें"
+  ],
+  [
+    "Counted quantity",
+    "गिनती की गई मात्रा"
+  ],
+  [
+    "Reason",
+    "कारण"
+  ],
+  [
+    "Note (optional)",
+    "टिप्पणी (वैकल्पिक)"
+  ],
+  [
+    "Book correction",
+    "सुधार दर्ज करें"
+  ],
+  [
+    "Show older transactions",
+    "पुराने लेन-देन दिखाएँ"
+  ],
+  [
+    "&#8592; Transactions",
+    "&#8592; लेन-देन"
+  ],
+  [
+    "Cancel distribution",
+    "वितरण रद्द करें"
+  ],
+  [
+    "Cancel transaction",
+    "लेन-देन रद्द करें"
+  ],
+  [
+    "End shift",
+    "शिफ्ट समाप्त करें"
+  ],
+  [
+    "Data",
+    "डेटा"
+  ],
+  [
+    "Synchronise now",
+    "अभी सिंक करें"
+  ],
+  [
+    "Save transactions as a PDF",
+    "लेन-देन को PDF के रूप में सहेजें"
+  ],
+  [
+    "Saves the transactions on this device as a PDF document. In this beta the PDF is only saved on this device and is not read by any other office.",
+    "इस डिवाइस के लेन-देन को PDF दस्तावेज़ के रूप में सहेजता है। इस बीटा संस्करण में PDF केवल इसी डिवाइस पर सहेजी जाती है।"
+  ],
+  [
+    "Load population register",
+    "जनसंख्या रजिस्टर लोड करें"
+  ],
+  [
+    "Version en-v3",
+    "संस्करण hi-v1"
+  ],
+  [
+    "Beta",
+    "बीटा"
+  ],
+  [
+    "Demonstration with fictional data, not in use by any authority.",
+    "काल्पनिक डेटा के साथ प्रदर्शन, किसी भी प्राधिकरण द्वारा उपयोग में नहीं।"
+  ],
+  [
+    "OpenStreetMap contributors",
+    "OpenStreetMap योगदानकर्ता"
+  ],
+  [
+    ". Place names replaced by Sampletown and Sample Village; names and addresses of distribution points are fictional.",
+    "। स्थान के नाम नमूना नगर और आदर्श ग्राम रखे गए हैं; वितरण केंद्रों के नाम और पते काल्पनिक हैं।"
+  ],
+  [
+    "Demo initial stock food ration card Becker",
+    "डेमो प्रारंभिक स्टॉक खाद्य राशन कार्ड वर्मा"
+  ],
+  [
+    "Demo initial stock food ration cards Meier and Schulze",
+    "डेमो प्रारंभिक स्टॉक खाद्य राशन कार्ड शर्मा और गुप्ता"
+  ],
+  [
+    "Supermarket",
+    "सुपरमार्केट"
+  ],
+  [
+    "Grocery shop",
+    "किराना दुकान"
+  ],
+  [
+    "Pharmacy",
+    "फार्मेसी"
+  ],
+  [
+    "Sun",
+    "रवि"
+  ],
+  [
+    "Mon",
+    "सोम"
+  ],
+  [
+    "Tue",
+    "मंगल"
+  ],
+  [
+    "Wed",
+    "बुध"
+  ],
+  [
+    "Thu",
+    "गुरु"
+  ],
+  [
+    "Fri",
+    "शुक्र"
+  ],
+  [
+    "Sat",
+    "शनि"
+  ],
+  [
+    "Stocktake – recounted",
+    "स्टॉक गणना — पुनः गिनती"
+  ],
+  [
+    "Breakage or spoilage",
+    "टूट-फूट या खराब होना"
+  ],
+  [
+    "Loss or leakage",
+    "नुकसान या रिसाव"
+  ],
+  [
+    "Shrinkage or theft",
+    "कमी या चोरी"
+  ],
+  [
+    "Correct a booking error",
+    "प्रविष्टि त्रुटि सुधारें"
+  ],
+  [
+    "Other",
+    "अन्य"
+  ],
+  [
+    "Wrong quantity booked",
+    "गलत मात्रा दर्ज हुई"
+  ],
+  [
+    "Wrong item booked",
+    "गलत वस्तु दर्ज हुई"
+  ],
+  [
+    "Goods returned",
+    "सामान वापस किया गया"
+  ],
+  [
+    "Wrong ration card or wrong person",
+    "गलत राशन कार्ड या गलत व्यक्ति"
+  ],
+  [
+    "Please scan the code or type in the number.",
+    "कृपया कोड स्कैन करें या संख्या दर्ज करें।"
+  ],
+  [
+    "The code is shown in the customer’s app under “Food ration card for your household” (your ration card number).",
+    "यह कोड ग्राहक के ऐप में “आपके परिवार के लिए खाद्य राशन कार्ड” के नीचे दिखता है।"
+  ],
+  [
+    "Please type in the card number or scan the barcode.",
+    "कृपया कार्ड संख्या दर्ज करें या बारकोड स्कैन करें।"
+  ],
+  [
+    "The number is printed at the bottom of the food ration card.",
+    "यह संख्या खाद्य राशन कार्ड के नीचे छपी होती है।"
+  ],
+  [
+    "Ration card not found.",
+    "राशन कार्ड नहीं मिला।"
+  ],
+  [
+    "Check the number or scan the code again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+    "संख्या जांचें या कोड पुनः स्कैन करें। समस्या बनी रहने पर ग्राहक को स्थानीय नगर पालिका कार्यालय भेजें।"
+  ],
+  [
+    "Food ration card not found.",
+    "खाद्य राशन कार्ड नहीं मिला।"
+  ],
+  [
+    "Check the card number and type it in again. If the problem persists, refer the customer to the registration office of the municipal administration.",
+    "कार्ड संख्या जांचकर पुनः दर्ज करें। समस्या बनी रहने पर ग्राहक को स्थानीय नगर पालिका कार्यालय भेजें।"
+  ],
+  [
+    "This food ration card cannot be matched unambiguously.",
+    "इस खाद्य राशन कार्ड का स्पष्ट मिलान नहीं हो सका।"
+  ],
+  [
+    "Please do not hand out any goods and refer the customer to the registration office of the municipal administration.",
+    "कृपया सामान न दें और ग्राहक को स्थानीय नगर पालिका कार्यालय भेजें।"
+  ],
+  [
+    "The number matches several ration cards.",
+    "यह संख्या एक से अधिक राशन कार्ड से मेल खाती है।"
+  ],
+  [
+    "Please scan the code or type in the full number.",
+    "कृपया कोड स्कैन करें या पूरी संख्या दर्ज करें।"
+  ],
+  [
+    "Ration card already fully redeemed.",
+    "राशन कार्ड की पूरी मात्रा ली जा चुकी है।"
+  ],
+  [
+    "No further distribution is possible this week. The next ration card is valid from Monday.",
+    "इस सप्ताह अतिरिक्त वितरण संभव नहीं है। अगला राशन कार्ड सोमवार से मान्य होगा।"
+  ],
+  [
+    "This ration card has been cancelled and is no longer valid.",
+    "यह राशन कार्ड रद्द कर दिया गया है और अब मान्य नहीं है।"
+  ],
+  [
+    "Please do not hand out any goods. Refer the customer to the registration office of the municipal administration.",
+    "कृपया सामान न दें। ग्राहक को स्थानीय नगर पालिका कार्यालय भेजें।"
+  ],
+  [
+    "This is a prescription record, not a ration card.",
+    "यह प्रिस्क्रिप्शन रिकॉर्ड है, राशन कार्ड नहीं।"
+  ],
+  [
+    "Insulin is only available at the pharmacy. Please refer the customer there.",
+    "इंसुलिन केवल फार्मेसी में उपलब्ध है। कृपया ग्राहक को वहाँ भेजें।"
+  ],
+  [
+    "This person does not belong to the household – please check their ID.",
+    "यह व्यक्ति इस परिवार का सदस्य नहीं है — कृपया पहचान पत्र जांचें।"
+  ],
+  [
+    "Only members of the household may collect. Other people need their own ration card.",
+    "केवल परिवार के सदस्य ही सामान ले सकते हैं। अन्य व्यक्तियों को अपना राशन कार्ड चाहिए।"
+  ],
+  [
+    "This person’s identity has not been confirmed yet.",
+    "इस व्यक्ति की पहचान अभी सत्यापित नहीं हुई है।"
+  ],
+  [
+    "Please do not hand out any goods. The person can have their identity confirmed at the registration office of the municipal administration.",
+    "कृपया सामान न दें। व्यक्ति स्थानीय नगर पालिका कार्यालय में अपनी पहचान सत्यापित करा सकता है।"
+  ],
+  [
+    "Nobody in this household has been confirmed yet.",
+    "इस परिवार में अभी किसी भी सदस्य की पहचान सत्यापित नहीं हुई है।"
+  ],
+  [
+    "Drinking water is only available during a declared supply disruption.",
+    "पेयजल केवल घोषित आपूर्ति व्यवधान के दौरान ही उपलब्ध है।"
+  ],
+  [
+    "No disruption is currently declared. Please do not hand out drinking water on this ration card.",
+    "वर्तमान में कोई व्यवधान घोषित नहीं है। कृपया इस कार्ड पर पेयजल वितरित न करें।"
+  ],
+  [
+    "No quantity selected yet.",
+    "अभी कोई मात्रा नहीं चुनी गई है।"
+  ],
+  [
+    "Use + to enter the quantity per item, then tap “Book distribution”.",
+    "प्रत्येक वस्तु की मात्रा दर्ज करने के लिए + दबाएँ, फिर “वितरण दर्ज करें” पर टैप करें।"
+  ],
+  [
+    "Nothing is left for this household this week.",
+    "इस परिवार के लिए इस सप्ताह कोई मात्रा शेष नहीं है।"
+  ],
+  [
+    "No further distribution possible. The next ration card is valid from Monday.",
+    "अतिरिक्त वितरण संभव नहीं है। अगला राशन कार्ड सोमवार से मान्य होगा।"
+  ],
+  [
+    "None of it is in stock at the moment.",
+    "फिलहाल यह स्टॉक में उपलब्ध नहीं है।"
+  ],
+  [
+    "Please book incoming goods or refer the customer to another distribution point.",
+    "कृपया स्टॉक प्राप्ति दर्ज करें या ग्राहक को किसी अन्य वितरण केंद्र पर भेजें।"
+  ],
+  [
+    "Please scan the prescription record.",
+    "कृपया प्रिस्क्रिप्शन रिकॉर्ड स्कैन करें।"
+  ],
+  [
+    "The code is printed on the prescription record the customer brings along.",
+    "यह कोड ग्राहक द्वारा लाए गए प्रिस्क्रिप्शन रिकॉर्ड पर छपा होता है।"
+  ],
+  [
+    "Prescription record is not valid.",
+    "प्रिस्क्रिप्शन रिकॉर्ड मान्य नहीं है।"
+  ],
+  [
+    "Please scan again. If the problem persists, do not dispense insulin and refer the customer to their doctor’s practice.",
+    "कृपया पुनः स्कैन करें। समस्या बनी रहने पर इंसुलिन न दें और ग्राहक को डॉक्टर के पास भेजें।"
+  ],
+  [
+    "Prescription has already been fully dispensed.",
+    "इस प्रिस्क्रिप्शन की पूरी मात्रा दी जा चुकी है।"
+  ],
+  [
+    "No more insulin on this prescription. A new prescription is needed for more.",
+    "इस प्रिस्क्रिप्शन पर और इंसुलिन शेष नहीं है। अधिक मात्रा के लिए नया प्रिस्क्रिप्शन आवश्यक है।"
+  ],
+  [
+    "Insulin only to the person named on the prescription.",
+    "इंसुलिन केवल प्रिस्क्रिप्शन में नामित व्यक्ति को ही दिया जा सकता है।"
+  ],
+  [
+    "Please check their ID. Collection by other people is not possible.",
+    "कृपया पहचान पत्र जांचें। किसी अन्य व्यक्ति द्वारा संग्रह संभव नहीं है।"
+  ],
+  [
+    "Please check the ID first.",
+    "कृपया पहले पहचान पत्र जांचें।"
+  ],
+  [
+    "Tick the box if the person collecting is the prescription holder.",
+    "यदि सामान लेने वाला व्यक्ति ही प्रिस्क्रिप्शन धारक है, तो बॉक्स पर निशान लगाएँ।"
+  ],
+  [
+    "Insulin is not in stock at the moment.",
+    "फिलहाल इंसुलिन स्टॉक में नहीं है।"
+  ],
+  [
+    "Please book incoming goods or refer the customer to another pharmacy.",
+    "कृपया स्टॉक प्राप्ति दर्ज करें या ग्राहक को किसी अन्य फार्मेसी में भेजें।"
+  ],
+  [
+    "Please enter the delivery note number.",
+    "कृपया डिलीवरी चालान संख्या दर्ज करें।"
+  ],
+  [
+    "It is printed at the top of the delivery note.",
+    "यह डिलीवरी चालान के ऊपर छपी होती है।"
+  ],
+  [
+    "No line recorded yet.",
+    "अभी कोई पंक्ति दर्ज नहीं की गई है।"
+  ],
+  [
+    "Tap an item, enter the delivered quantity and tap “Add line”.",
+    "वस्तु चुनें, प्राप्त मात्रा दर्ज करें और “पंक्ति जोड़ें” पर टैप करें।"
+  ],
+  [
+    "Please enter a quantity greater than 0.",
+    "कृपया 0 से अधिक मात्रा दर्ज करें।"
+  ],
+  [
+    "Use + or the keyboard.",
+    "+ या कीबोर्ड का उपयोग करें।"
+  ],
+  [
+    "Please enter a note.",
+    "कृपया एक टिप्पणी दर्ज करें।"
+  ],
+  [
+    "For “Other”, briefly note why the stock is being corrected.",
+    "“अन्य” के लिए संक्षेप में लिखें कि स्टॉक क्यों सुधारा जा रहा है।"
+  ],
+  [
+    "Please choose a reason.",
+    "कृपया एक कारण चुनें।"
+  ],
+  [
+    "Tap the matching reason, then book again.",
+    "उपयुक्त कारण चुनें और फिर से दर्ज करें।"
+  ],
+  [
+    "Synchronisation not possible at the moment.",
+    "फिलहाल सिंक्रनाइज़ेशन संभव नहीं है।"
+  ],
+  [
+    "The synchronisation data cannot be reached. Transactions stay saved on the device. Synchronise again later.",
+    "सिंक्रनाइज़ेशन सर्वर से संपर्क नहीं हो पा रहा है। लेन-देन डिवाइस पर सहेजे रहते हैं। बाद में पुनः सिंक करें।"
+  ],
+  [
+    "Drinking water is only available with the additional drinking water ration card.",
+    "पेयजल केवल अतिरिक्त पेयजल राशन कार्ड पर ही उपलब्ध है।"
+  ],
+  [
+    "The supply disruption has been declared. Please scan the code in the customer’s app or the paper drinking water ration card. In the customer’s app it is called “Additional drinking water ration card because of a supply disruption”.",
+    "आपूर्ति व्यवधान घोषित है। कृपया ग्राहक के ऐप में या कागज़ी पेयजल राशन कार्ड पर कोड स्कैन करें।"
+  ],
+  [
+    "The additional drinking water ration card has expired.",
+    "अतिरिक्त पेयजल राशन कार्ड की अवधि समाप्त हो गई है।"
+  ],
+  [
+    "The supply disruption has ended, so the remainder has lapsed. Please do not hand out any more drinking water on it.",
+    "आपूर्ति व्यवधान समाप्त हो गया है। कृपया इस पर और पेयजल वितरित न करें।"
+  ],
+  [
+    "Camera not available.",
+    "कैमरा उपलब्ध नहीं है।"
+  ],
+  [
+    "Please type in the number or use the hand-held scanner.",
+    "कृपया संख्या टाइप करें या हैंड-हेल्ड स्कैनर का उपयोग करें।"
+  ],
+  [
+    "Booking not possible.",
+    "प्रविष्टि संभव नहीं है।"
+  ],
+  [
+    "Please try again. If it happens again, inform the store management.",
+    "कृपया पुनः प्रयास करें। समस्या दोहराने पर स्टोर प्रबंधन को सूचित करें।"
+  ],
+  [
+    "No quantity has been released for this item this week yet.",
+    "इस सप्ताह इस वस्तु के लिए अभी कोई मात्रा जारी नहीं की गई है।"
+  ],
+  [
+    "Please try again later.",
+    "कृपया बाद में पुनः प्रयास करें।"
+  ],
+  [
+    "No stock has been recorded for this item yet.",
+    "इस वस्तु का स्टॉक अभी दर्ज नहीं किया गया है।"
+  ],
+  [
+    "Enter the opening stock under “Stock”, then book again.",
+    "“स्टॉक” में प्रारंभिक स्टॉक दर्ज करें, फिर पुनः प्रयास करें।"
+  ],
+  [
+    "Prescription is not valid yet.",
+    "प्रिस्क्रिप्शन अभी मान्य नहीं हुआ है।"
+  ],
+  [
+    "Please ask the customer to come back on the date shown.",
+    "कृपया ग्राहक को दर्शाई गई तिथि पर आने के लिए कहें।"
+  ],
+  [
+    "Prescription has expired.",
+    "प्रिस्क्रिप्शन की अवधि समाप्त हो गई है।"
+  ],
+  [
+    "Do not dispense insulin. The customer needs a new prescription.",
+    "इंसुलिन न दें। ग्राहक को नया प्रिस्क्रिप्शन चाहिए।"
+  ],
+  [
+    "Insulin only against a prescription record.",
+    "इंसुलिन केवल प्रिस्क्रिप्शन रिकॉर्ड पर ही मिलता है।"
+  ],
+  [
+    "This item is only dispensed at the pharmacy.",
+    "यह वस्तु केवल फार्मेसी में वितरित की जाती है।"
+  ],
+  [
+    "Please refer the customer to a pharmacy.",
+    "कृपया ग्राहक को फार्मेसी भेजें।"
+  ],
+  [
+    "This item is not stocked here.",
+    "यह वस्तु यहाँ उपलब्ध नहीं है।"
+  ],
+  [
+    "Please choose another item.",
+    "कृपया कोई अन्य वस्तु चुनें।"
+  ],
+  [
+    "This ration card is not valid for this week.",
+    "यह राशन कार्ड इस सप्ताह के लिए मान्य नहीं है।"
+  ],
+  [
+    "No distribution on this ration card.",
+    "इस राशन कार्ड पर कोई वितरण नहीं हो सकता।"
+  ],
+  [
+    "Not enough in stock.",
+    "स्टॉक में पर्याप्त मात्रा नहीं है।"
+  ],
+  [
+    "Reduce the quantity or book incoming goods.",
+    "मात्रा कम करें या स्टॉक प्राप्ति दर्ज करें।"
+  ],
+  [
+    "This item is not included on the ration card.",
+    "यह वस्तु राशन कार्ड में शामिल नहीं है।"
+  ],
+  [
+    "Only hand out the items shown.",
+    "केवल दर्शाई गई वस्तुएँ ही वितरित करें।"
+  ],
+  [
+    "Wrong unit.",
+    "गलत इकाई।"
+  ],
+  [
+    "Enter the quantity in the unit shown.",
+    "दर्शाई गई इकाई में मात्रा दर्ज करें।"
+  ],
+  [
+    "This transaction has already been cancelled.",
+    "यह लेन-देन पहले ही रद्द किया जा चुका है।"
+  ],
+  [
+    "Nothing more to do.",
+    "और कुछ करने की आवश्यकता नहीं है।"
+  ],
+  [
+    "This transaction belongs to another distribution point.",
+    "यह लेन-देन किसी अन्य वितरण केंद्र का है।"
+  ],
+  [
+    "Cancel only where it was booked.",
+    "केवल उसी केंद्र पर रद्द करें जहाँ दर्ज हुआ था।"
+  ],
+  [
+    "Drinking water ration card",
+    "पेयजल राशन कार्ड"
+  ],
+  [
+    "Additional drinking water ration card",
+    "अतिरिक्त पेयजल राशन कार्ड"
+  ],
+  [
+    "Ration card",
+    "राशन कार्ड"
+  ],
+  [
+    "The demo data on the server has been reset. Local transactions on this device have been discarded.",
+    "सर्वर पर डेमो डेटा रीसेट कर दिया गया है। इस डिवाइस के स्थानीय लेन-देन हटा दिए गए हैं।"
+  ],
+  [
+    "Shared synchronisation (demo server): ",
+    "साझा सिंक्रनाइज़ेशन (डेमो सर्वर): "
+  ],
+  [
+    " Other devices: ",
+    " अन्य डिवाइस: "
+  ],
+  [
+    " redemption(s) taken into account",
+    " वितरण ध्यान में रखे गए"
+  ],
+  [
+    " Attention: ",
+    " ध्यान दें: "
+  ],
+  [
+    " line(s) were over-redeemed on several devices without a connection (flagged for review).",
+    " पंक्तियाँ बिना नेटवर्क कई डिवाइस पर अधिक वितरित हुईं (समीक्षा के लिए चिह्नित)।"
+  ],
+  [
+    "Status as of ",
+    "स्थिति: "
+  ],
+  [
+    " (redemptions on other devices)",
+    " (अन्य डिवाइस पर वितरण)"
+  ],
+  [
+    "Status: not yet synchronised with other devices",
+    "स्थिति: अन्य डिवाइस से अभी सिंक नहीं हुआ"
+  ],
+  [
+    ", week from ",
+    ", सप्ताह प्रारंभ: "
+  ],
+  [
+    "Person ",
+    "व्यक्ति "
+  ],
+  [
+    " (name not on file)",
+    " (नाम दर्ज नहीं)"
+  ],
+  [
+    "Prescription holder (name not on file)",
+    "प्रिस्क्रिप्शन धारक (नाम दर्ज नहीं)"
+  ],
+  [
+    "ID ends in ",
+    "पहचान संख्या अंतिम अंक: "
+  ],
+  [
+    "Household (name not on file)",
+    "परिवार (नाम दर्ज नहीं)"
+  ],
+  [
+    "Household ",
+    "परिवार "
+  ],
+  [
+    "Offline – transactions are saved on the device.",
+    "ऑफ़लाइन — लेन-देन इस डिवाइस पर सहेजे जाते हैं।"
+  ],
+  [
+    " transaction(s) not yet sent to the server.",
+    " लेन-देन अभी सर्वर को नहीं भेजे गए।"
+  ],
+  [
+    "Sending paused (response ",
+    "भेजना रुका हुआ (प्रतिक्रिया "
+  ],
+  [
+    "). Reload the page. Pending: ",
+    ")। कृपया पृष्ठ पुनः लोड करें। लंबित: "
+  ],
+  [
+    "Please choose a distribution point.",
+    "कृपया एक वितरण केंद्र चुनें।"
+  ],
+  [
+    "Tap it, then tap “Start shift”.",
+    "उस पर टैप करें, फिर “शिफ्ट शुरू करें” दबाएँ।"
+  ],
+  [
+    " transactions have not been saved as a PDF yet. They stay saved on the device. End the shift anyway?",
+    " लेन-देन अभी PDF में सहेजे नहीं गए हैं। वे डिवाइस पर सुरक्षित रहेंगे। क्या फिर भी शिफ्ट समाप्त करें?"
+  ],
+  [
+    "Scan the barcode of the food ration card or type in the card number printed at the bottom of the card.",
+    "खाद्य राशन कार्ड का बारकोड स्कैन करें या नीचे छपी कार्ड संख्या दर्ज करें।"
+  ],
+  [
+    "Card number",
+    "कार्ड संख्या"
+  ],
+  [
+    "Synchronising with other devices …",
+    "अन्य डिवाइस के साथ सिंक किया जा रहा है …"
+  ],
+  [
+    "It was valid until ",
+    "यह मान्य था: "
+  ],
+  [
+    "Ration card is only valid from ",
+    "राशन कार्ड इस तिथि से मान्य होगा: "
+  ],
+  [
+    "Please ask the customer to come back from that day.",
+    "कृपया ग्राहक को उस दिन से आने के लिए कहें।"
+  ],
+  [
+    "Food ration card already fully redeemed.",
+    "खाद्य राशन कार्ड की पूरी मात्रा ली जा चुकी है।"
+  ],
+  [
+    "No further distribution is possible this week. The next card is valid from Monday.",
+    "इस सप्ताह अतिरिक्त वितरण संभव नहीं है। अगला कार्ड सोमवार से मान्य होगा।"
+  ],
+  [
+    " · valid until ",
+    " · मान्य अवधि: "
+  ],
+  [
+    " · demonstration card, redemption on this device only",
+    " · प्रदर्शन कार्ड, वितरण केवल इस डिवाइस पर"
+  ],
+  [
+    "Identity confirmed",
+    "पहचान सत्यापित"
+  ],
+  [
+    "Identity not yet confirmed",
+    "पहचान अभी सत्यापित नहीं"
+  ],
+  [
+    "Additional drinking water ration card expired",
+    "अतिरिक्त पेयजल राशन कार्ड समाप्त"
+  ],
+  [
+    "Only with the additional drinking water ration card",
+    "केवल अतिरिक्त पेयजल राशन कार्ड पर"
+  ],
+  [
+    "Only during a declared supply disruption",
+    "केवल घोषित आपूर्ति व्यवधान के दौरान"
+  ],
+  [
+    "Not included this week",
+    "इस सप्ताह शामिल नहीं"
+  ],
+  [
+    "Already collected this week",
+    "इस सप्ताह पहले ही प्राप्त"
+  ],
+  [
+    "Not in stock – no stock recorded",
+    "स्टॉक में नहीं — कोई स्टॉक दर्ज नहीं"
+  ],
+  [
+    "Sold out",
+    "स्टॉक समाप्त"
+  ],
+  [
+    "Not yet released this week",
+    "इस सप्ताह अभी जारी नहीं"
+  ],
+  [
+    " (no more in stock)",
+    " (स्टॉक समाप्त)"
+  ],
+  [
+    "<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='less ",
+    "<div class='p-eingabe'><div class='stepper'><button type='button' data-d='-1' aria-label='कम "
+  ],
+  [
+    "' placeholder='0' aria-label='Quantity ",
+    "' placeholder='0' aria-label='मात्रा "
+  ],
+  [
+    "<button type='button' data-d='1' aria-label='more ",
+    "<button type='button' data-d='1' aria-label='अधिक "
+  ],
+  [
+    "At most ",
+    "अधिकतम "
+  ],
+  [
+    "No more is available for this household this week or in stock.",
+    "इस परिवार के लिए इस सप्ताह या स्टॉक में और मात्रा उपलब्ध नहीं है।"
+  ],
+  [
+    "Book distribution (",
+    "वितरण दर्ज करें ("
+  ],
+  [
+    "Meanwhile, a redemption was made on another device.",
+    "इस बीच किसी अन्य डिवाइस पर वितरण दर्ज हुआ है।"
+  ],
+  [
+    "The quantities have been adjusted to the current remainder. Please check and book again.",
+    "मात्राएँ वर्तमान शेष के अनुसार समायोजित कर दी गई हैं। कृपया जांचकर पुनः दर्ज करें।"
+  ],
+  [
+    "Distribution booked",
+    "वितरण दर्ज हो गया"
+  ],
+  [
+    "Collected by",
+    "प्राप्तकर्ता"
+  ],
+  [
+    "Household",
+    "परिवार"
+  ],
+  [
+    "Receipt",
+    "रसीद"
+  ],
+  [
+    "Still available this week: ",
+    "इस सप्ताह अभी शेष: "
+  ],
+  [
+    "Everything has been collected for this week.",
+    "इस सप्ताह का संपूर्ण सामान प्राप्त कर लिया गया है।"
+  ],
+  [
+    "Demonstration card: the redemption is only saved on this device.",
+    "प्रदर्शन कार्ड: वितरण केवल इस डिवाइस पर सहेजा जाता है।"
+  ],
+  [
+    "Please initial the quantities handed out on the food ration card.",
+    "कृपया कागज़ी खाद्य राशन कार्ड पर दी गई मात्राओं पर हस्ताक्षर करें।"
+  ],
+  [
+    "Prescription has expired (valid until ",
+    "प्रिस्क्रिप्शन समाप्त हो गया है (मान्य अवधि: "
+  ],
+  [
+    "Prescription is only valid from ",
+    "प्रिस्क्रिप्शन इस तिथि से मान्य है: "
+  ],
+  [
+    "The prescription holder’s identity has not been confirmed yet.",
+    "प्रिस्क्रिप्शन धारक की पहचान अभी सत्यापित नहीं हुई है।"
+  ],
+  [
+    "Please do not dispense insulin. The person can have their identity confirmed at the registration office of the municipal administration.",
+    "कृपया इंसुलिन न दें। व्यक्ति स्थानीय नगर पालिका कार्यालय में पहचान सत्यापित करा सकता है।"
+  ],
+  [
+    "<p class='ok-zeile'>&#10003; Prescription valid until ",
+    "<p class='ok-zeile'>&#10003; प्रिस्क्रिप्शन मान्य है: "
+  ],
+  [
+    "<dt>For</dt><dd>",
+    "<dt>किसके लिए</dt><dd>"
+  ],
+  [
+    "<dt>Prescribed</dt><dd>",
+    "<dt>निर्धारित मात्रा</dt><dd>"
+  ],
+  [
+    "<dt>Still outstanding</dt><dd><strong>",
+    "<dt>अभी शेष</dt><dd><strong>"
+  ],
+  [
+    "<dt>In stock</dt><dd>",
+    "<dt>स्टॉक में</dt><dd>"
+  ],
+  [
+    "not recorded",
+    "दर्ज नहीं"
+  ],
+  [
+    "Dispensing booked",
+    "दवा वितरण दर्ज हो गया"
+  ],
+  [
+    "Dispensed to",
+    "प्राप्तकर्ता"
+  ],
+  [
+    "Prescription valid until",
+    "प्रिस्क्रिप्शन मान्य अवधि"
+  ],
+  [
+    "Still outstanding on this prescription: ",
+    "इस प्रिस्क्रिप्शन पर अभी शेष: "
+  ],
+  [
+    "The prescription has now been fully dispensed.",
+    "इस प्रिस्क्रिप्शन की पूरी मात्रा वितरित हो चुकी है।"
+  ],
+  [
+    "Less was dispensed than requested because no more was outstanding or in stock.",
+    "मांग से कम मात्रा दी गई क्योंकि शेष अधिकार या स्टॉक सीमित था।"
+  ],
+  [
+    "Delivered quantity ",
+    "प्राप्त मात्रा "
+  ],
+  [
+    "Book incoming goods (",
+    "स्टॉक प्राप्ति दर्ज करें ("
+  ],
+  [
+    "For ",
+    "वस्तु "
+  ],
+  [
+    ": no stock recorded yet.",
+    ": अभी कोई स्टॉक दर्ज नहीं है।"
+  ],
+  [
+    "First enter the opening stock under “Stock”, then book the delivery.",
+    "पहले “स्टॉक” में प्रारंभिक स्टॉक दर्ज करें, फिर डिलीवरी दर्ज करें।"
+  ],
+  [
+    "Delivery note ",
+    "डिलीवरी चालान "
+  ],
+  [
+    "Incoming goods booked",
+    "स्टॉक प्राप्ति दर्ज हो गई"
+  ],
+  [
+    "Delivery note",
+    "डिलीवरी चालान"
+  ],
+  [
+    "Supplier",
+    "आपूर्तिकर्ता"
+  ],
+  [
+    "Stock now: ",
+    "वर्तमान स्टॉक: "
+  ],
+  [
+    "Record another delivery",
+    "एक और डिलीवरी दर्ज करें"
+  ],
+  [
+    "<small>sold out</small>",
+    "<small>समाप्त</small>"
+  ],
+  [
+    "</div><button type='button' class='zweit klein-knopf'>Correct</button>",
+    "</div><button type='button' class='zweit klein-knopf'>सुधारें</button>"
+  ],
+  [
+    "</strong><span>Not recorded yet</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>Record opening stock</button>",
+    "</strong><span>अभी दर्ज नहीं</span></div><div class='b-menge leise'>–</div><button type='button' class='zweit klein-knopf'>प्रारंभिक स्टॉक दर्ज करें</button>"
+  ],
+  [
+    "Record opening stock",
+    "प्रारंभिक स्टॉक दर्ज करें"
+  ],
+  [
+    " · in the system: ",
+    " · प्रणाली में: "
+  ],
+  [
+    " · not recorded yet",
+    " · अभी दर्ज नहीं"
+  ],
+  [
+    "Quantity on hand",
+    "उपलब्ध मात्रा"
+  ],
+  [
+    "<legend>Reason</legend>",
+    "<legend>कारण</legend>"
+  ],
+  [
+    "Book opening stock",
+    "प्रारंभिक स्टॉक सहेजें"
+  ],
+  [
+    "Please enter the quantity.",
+    "कृपया मात्रा दर्ज करें।"
+  ],
+  [
+    "0 is also possible if nothing is left.",
+    "यदि कुछ भी शेष नहीं है तो 0 भी दर्ज किया जा सकता है।"
+  ],
+  [
+    "Opening stock counted",
+    "प्रारंभिक स्टॉक गिना गया"
+  ],
+  [
+    "Opening stock ",
+    "प्रारंभिक स्टॉक "
+  ],
+  [
+    "From now on this item can be handed out and delivered.",
+    "अब इस वस्तु का वितरण और स्टॉक प्राप्ति दर्ज की जा सकती है।"
+  ],
+  [
+    "Reason: ",
+    "कारण: "
+  ],
+  [
+    "Distribution (ration card)",
+    "वितरण (राशन कार्ड)"
+  ],
+  [
+    "Distribution (food ration card)",
+    "वितरण (खाद्य राशन कार्ड)"
+  ],
+  [
+    "Stock correction",
+    "स्टॉक सुधार"
+  ],
+  [
+    "Opening stock",
+    "प्रारंभिक स्टॉक"
+  ],
+  [
+    "<li class='leise'>No transactions today yet.</li>",
+    "<li class='leise'>आज अभी कोई लेन-देन नहीं हुआ है।</li>"
+  ],
+  [
+    " · Receipt ",
+    " · रसीद "
+  ],
+  [
+    "Cancel",
+    "रद्द करें"
+  ],
+  [
+    "Cancelled: ",
+    "रद्द किया गया: "
+  ],
+  [
+    "The quantity is available again and back in stock. Take the goods back from the customer.",
+    "मात्रा पुनः उपलब्ध है और स्टॉक में वापस जुड़ गई है। कृपया ग्राहक से सामान वापस लें।"
+  ],
+  [
+    " · shift since ",
+    " · शिफ्ट प्रारंभ: "
+  ],
+  [
+    "Last synchronisation: ",
+    "अंतिम सिंक्रनाइज़ेशन: "
+  ],
+  [
+    "Not synchronised yet",
+    "अभी सिंक नहीं हुआ"
+  ],
+  [
+    " not yet saved as a PDF",
+    " अभी PDF के रूप में सहेजे नहीं गए"
+  ],
+  [
+    "all transactions saved as a PDF",
+    "सभी लेन-देन PDF के रूप में सहेजे गए"
+  ],
+  [
+    "Synchronisation complete.",
+    "सिंक्रनाइज़ेशन पूरा हुआ।"
+  ],
+  [
+    "Some data could not be applied. Please inform the store management.",
+    "कुछ डेटा लागू नहीं हो सका। कृपया स्टोर प्रबंधन को सूचित करें।"
+  ],
+  [
+    "All data is up to date.",
+    "सभी डेटा अद्यतन है।"
+  ],
+  [
+    "No new transactions.",
+    "कोई नया लेन-देन नहीं।"
+  ],
+  [
+    "All transactions on this device have already been saved as a PDF.",
+    "इस डिवाइस के सभी लेन-देन पहले ही PDF में सहेजे जा चुके हैं।"
+  ],
+  [
+    "Starting camera …",
+    "कैमरा शुरू हो रहा है …"
+  ],
+  [
+    "Looking for barcode …",
+    "बारकोड खोजा जा रहा है …"
+  ],
+  [
+    "No barcode recognised yet – tap “Show large” in the Customer App, keep 15–25 cm away, try Zoom or Switch camera if needed. Or type in the number above.",
+    "अभी बारकोड नहीं पहचाना गया — Customer App में “बड़ा दिखाएँ” दबाएँ, 15–25 सेमी दूरी रखें, या ऊपर संख्या दर्ज करें।"
+  ],
+  [
+    "Recognition not available – please type in the number.",
+    "स्कैनिंग उपलब्ध नहीं है — कृपया संख्या दर्ज करें।"
+  ],
+  [
+    "Barcode not read reliably yet – hold steady, change the distance slightly or use “Show large”.",
+    "बारकोड स्पष्ट नहीं पढ़ा गया — स्थिर रखें, दूरी थोड़ा बदलें या “बड़ा दिखाएँ” उपयोग करें।"
+  ],
+  [
+    "Recognition: ",
+    "पहचान: "
+  ],
+  [
+    "<section class='screen'><div class='meldung fehler'><strong>The application could not start.</strong><span>Please reload the page. If that does not help, inform the store management.</span></div></section>",
+    "<section class='screen'><div class='meldung fehler'><strong>एप्लिकेशन शुरू नहीं हो सका।</strong><span>कृपया पृष्ठ पुनः लोड करें। समस्या बनी रहने पर स्टोर प्रबंधन को सूचित करें।</span></div></section>"
+  ],
+  [
+    "Transactions on this device",
+    "इस डिवाइस पर लेन-देन"
+  ],
+  [
+    "Created",
+    "निर्मित"
+  ],
+  [
+    "cancelled",
+    "रद्द"
+  ],
+  [
+    "Cancellation",
+    "रद्दीकरण"
+  ],
+  [
+    "to",
+    "से"
+  ],
+  [
+    "Page {n} of {m}",
+    "पृष्ठ {n} / {m}"
+  ],
+  [
+    "FoodAllo Retail App · demonstration with fictional data",
+    "FoodAllo Retail App · काल्पनिक डेटा के साथ प्रदर्शन"
+  ],
+  [
+    "1 transaction",
+    "1 लेन-देन"
+  ],
+  [
+    "transactions",
+    "लेन-देन"
+  ],
+  [
+    "Date and time",
+    "तिथि और समय"
+  ],
+  [
+    "Action",
+    "कार्य"
+  ],
+  [
+    "Item",
+    "वस्तु"
+  ],
+  [
+    "Quantity",
+    "मात्रा"
+  ],
+  [
+    "Note",
+    "टिप्पणी"
+  ],
+  [
+    "transaction",
+    "लेन-देन"
+  ],
+  [
+    "saved as a PDF.",
+    "PDF के रूप में सहेजा गया।"
+  ],
+  [
+    "FoodAllo home page",
+    "FoodAllo मुखपृष्ठ"
+  ],
+  [
+    "Report supply disruption",
+    "आपूर्ति व्यवधान की सूचना दें"
+  ],
+  [
+    "Report upcoming supply disruptions",
+    "आगामी आपूर्ति व्यवधान की सूचना दें"
+  ],
+  [
+    "Report upcoming disruptions to supply, for example missing or delayed deliveries.",
+    "आगामी आपूर्ति व्यवधान की सूचना दें, जैसे देरी से आने वाली या रद्द डिलीवरी।"
+  ],
+  [
+    "Type of disruption ",
+    "व्यवधान का प्रकार "
+  ],
+  [
+    "(required)",
+    "(आवश्यक)"
+  ],
+  [
+    "Food",
+    "खाद्य सामग्री"
+  ],
+  [
+    "Non-food",
+    "गैर-खाद्य सामग्री"
+  ],
+  [
+    "Description ",
+    "विवरण "
+  ],
+  [
+    "Enter here the goods or product groups of relevant staple foods or essential goods. Your report will be grouped accordingly to build an overall picture.",
+    "यहाँ मुख्य खाद्यान्न या आवश्यक वस्तुओं के नाम लिखें (जैसे चावल, आटा, दाल, तेल, दूध, दवा)। आपकी सूचना समग्र स्थिति के लिए स्वतः वर्गीकृत की जाएगी।"
+  ],
+  [
+    "Expected from ",
+    "कब से संभावित "
+  ],
+  [
+    "(optional)",
+    "(वैकल्पिक)"
+  ],
+  [
+    "Branch and region are filled in automatically:",
+    "शाखा और क्षेत्र स्वतः भरे जाते हैं:"
+  ],
+  [
+    "Send report",
+    "सूचना भेजें"
+  ],
+  [
+    "Back to start page",
+    "मुखपृष्ठ पर वापस जाएँ"
+  ],
+  [
+    "Branch: ",
+    "शाखा: "
+  ],
+  [
+    "Region: ",
+    "क्षेत्र: "
+  ],
+  [
+    "Please choose Food or Non-food.",
+    "कृपया खाद्य सामग्री या गैर-खाद्य सामग्री चुनें।"
+  ],
+  [
+    "Please describe the disruption briefly.",
+    "कृपया व्यवधान का संक्षिप्त विवरण लिखें।"
+  ],
+  [
+    "The description is too long (at most ",
+    "विवरण बहुत लंबा है (अधिकतम "
+  ],
+  [
+    " characters).",
+    " अक्षर)।"
+  ],
+  [
+    "Please enter 'Expected from' as a date or leave it empty.",
+    "कृपया 'कब से संभावित' में सही तिथि दर्ज करें या खाली छोड़ दें।"
+  ],
+  [
+    "Report sent.",
+    "सूचना भेज दी गई है।"
+  ],
+  [
+    "Thank you. The report has been sent to the demo server.",
+    "धन्यवाद। सूचना डेमो सर्वर को भेज दी गई है।"
+  ],
+  [
+    "Report not accepted.",
+    "सूचना स्वीकार नहीं की गई।"
+  ],
+  [
+    "The server rejected the report. Please inform the store manager.",
+    "सर्वर ने सूचना अस्वीकार कर दी। कृपया स्टोर प्रबंधक को सूचित करें।"
+  ],
+  [
+    "Report discarded.",
+    "सूचना हटा दी गई।"
+  ],
+  [
+    "The demo data on the server has been reset.",
+    "सर्वर पर डेमो डेटा रीसेट कर दिया गया है।"
+  ],
+  [
+    "Report saved.",
+    "सूचना सहेज ली गई है।"
+  ],
+  [
+    "It will be sent to the demo server as soon as a connection is available.",
+    "कनेक्शन उपलब्ध होते ही यह डेमो सर्वर को भेज दी जाएगी।"
+  ],
+  [
+    "It is saved on this device.",
+    "यह इस डिवाइस पर सहेजी गई है।"
+  ],
+  [
+    "Additional fuel and heating card",
+    "अतिरिक्त ईंधन राशन कार्ड"
+  ],
+  [
+    "Fuel and heating card",
+    "ईंधन राशन कार्ड"
+  ],
+  [
+    "still available together",
+    "संयुक्त रूप से शेष"
+  ],
+  [
+    "Service station",
+    "ईंधन स्टेशन"
+  ],
+  [
+    "Petrol or diesel",
+    "पेट्रोल या डीज़ल"
+  ],
+  [
+    "At most ",
+    "अधिकतम "
+  ]
+]
