@@ -1331,7 +1331,7 @@
     html += "<div class='karte' id='vs-festgestellt'><h2>Festgestellte Versorgungsstörungen (Szenario)</h2><table id='stoerung-tabelle'><thead><tr><th>Art</th><th>Gebiet</th><th>Beginn</th><th>Ende</th><th>Status</th><th class='num'>Einwohner im Gebiet</th><th class='num'>Teilnehmende Haushalte</th><th>Sonderzuteilung</th></tr></thead><tbody>";
     if (!liste.length) html += "<tr><td colspan='8'>Keine Versorgungsstörungen gemeldet.</td></tr>";
     liste.forEach(function (s) {
-      var gebiet = (r.aggregationsebene === "fall" || r.aggregationsebene === "gemeinde") ? gemeindeName(s.p.ags) + ", Musterkreis" : r.aggregationsebene === "kreis" ? "Musterkreis (1 Gemeinde)" : "Musterland (1 Gemeinde)";
+      var gebiet = (r.aggregationsebene === "fall" || r.aggregationsebene === "gemeinde") ? gemeindeName(s.p.ags) + ", Landkreis Leipzig" : r.aggregationsebene === "kreis" ? "Landkreis Leipzig (1 Gemeinde)" : "Freistaat Sachsen (1 Gemeinde)";
       var ew = 0; A.gemeinden_landkreis_leipzig.forEach(function (g) { if (g.ags === s.p.ags) ew = g.ew; });
       var hh = HAUSHALTE.filter(function (h) { return h.ags === s.p.ags; }).length;
       html += "<tr><td>" + esc(STOERUNG_DE[s.p.art] || s.p.art) + " <span class='status grau'>Szenario</span></td><td>" + esc(gebiet) + "</td><td>" + datumZeit(s.p.beginn) + "</td><td>" + (s.ende ? datumZeit(s.ende) : "—") + "</td><td>" +
