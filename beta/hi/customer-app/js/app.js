@@ -767,16 +767,16 @@
      Umschalten auf der obersten Ebene in der Desktopversion; Übertragung über den bestehenden Abgleich (../kartenstufe.js). */
   var KS_STUFE = window.FoodAlloKartenstufe || null;
   function kartenstufe() { try { return KS_STUFE ? KS_STUFE.aktuell([abgleichLeser ? abgleichLeser.zustand.liste : []]) : 1; } catch (e) { return 1; } }
-  function stufenName(basis) { return basis + " – " + (kartenstufe() === 2 ? "supply voucher" : "entitlement certificate"); }
+  function stufenName(basis) { return basis + " – " + (kartenstufe() === 2 ? "supply voucher" : "पात्रता प्रमाणपत्र"); }
   function stufenOpts() {
     if (!KS_STUFE) return {};
     if (kartenstufe() === 2) return {
       titel: "Food ration card – supply voucher", spalteMenge: "Allocated entitlement",
-      stufeHinweis: ["Stage 2: Food ration card – supply voucher.", "You receive the rationed product groups on this card against the supply voucher without payment, up to the allocated entitlement. All goods that are not rationed can still be bought."]
+      stufeHinweis: ["स्तर 2: Food ration card – supply voucher.", "You receive the rationed product groups on this card against the supply voucher without payment, up to the allocated entitlement. All goods that are not rationed can still be bought."]
     };
     return {
-      titel: "Food ration card – entitlement certificate", spalteMenge: "Maximum quantity",
-      stufeHinweis: ["Stage 1: Food ration card – entitlement certificate.", "You may buy and pay for the rationed product groups on this card up to the maximum quantity. All goods that are not rationed can be bought without restriction."]
+      titel: "खाद्य राशन कार्ड — पात्रता प्रमाणपत्र", spalteMenge: "अधिकतम मात्रा",
+      stufeHinweis: ["स्तर 1: खाद्य राशन कार्ड — पात्रता प्रमाणपत्र.", "आप इस कार्ड पर निर्धारित अधिकतम मात्रा तक राशन की वस्तुएँ खरीद सकते हैं। अन्य सभी गैर-राशन वस्तुएँ बिना किसी प्रतिबंध के खरीदी जा सकती हैं।"]
     };
   }
 
@@ -784,8 +784,8 @@
   function zusatzStufenOpts(basis) {
     if (!KS_STUFE) return {};
     var zwei = kartenstufe() === 2, name = stufenName(basis);
-    if (zwei) return { titel: name, spalteMenge: "Allocated entitlement", stufeHinweis: ["Stage 2: {n}.".replace("{n}", name), "You receive the quantity on this supplementary card against the supply voucher without payment, up to the allocated entitlement."] };
-    return { titel: name, spalteMenge: "Maximum quantity", stufeHinweis: ["Stage 1: {n}.".replace("{n}", name), "You may buy and pay for the quantity on this supplementary card up to the maximum quantity."] };
+    if (zwei) return { titel: name, spalteMenge: "Allocated entitlement", stufeHinweis: ["स्तर 2: {n}.".replace("{n}", name), "You receive the quantity on this supplementary card against the supply voucher without payment, up to the allocated entitlement."] };
+    return { titel: name, spalteMenge: "अधिकतम मात्रा", stufeHinweis: ["स्तर 1: {n}.".replace("{n}", name), "You may buy and pay for the quantity on this supplementary card up to the maximum quantity."] };
   }
   function kraftKartenName() { var o = zusatzStufenOpts("Supplementary fuel card"); return o.titel || "Supplementary fuel card"; }
 
@@ -932,7 +932,7 @@
         zugeteilt_max: KRAFT_BECKER.liter, eingeloest: abgeholt }],
       metaZusatz: [{ dt: "Collection and redemption", dd: "only Total Petrol Station नमूना नगर, Sample Street 12, नमूना नगर 123456 – not in grocery shops or pharmacies" }],
       abgeholtHinweis: "“Already collected” shows collections on this supplementary card (petrol and diesel combined).",
-      mengenHinweis: "You receive 50 litres of petrol OR diesel per week, combined for the whole household on this supplementary card. Petrol and diesel count together: at most 50 litres per week in total.",
+      mengenHinweis: "You receive 50 लीटर of petrol OR diesel per week, combined for the whole household on this supplementary card. Petrol and diesel count together: at most 50 लीटर per week in total.",
       nutzungHinweis: "How to use the card: show the card at Total Petrol Station नमूना नगर. The petrol station scans the barcode or types in the card number.",
       schlussHinweis: "यह कार्ड एक काल्पनिक परिवार का है और केवल प्रदर्शन के लिए है।"
     }, zusatzStufenOpts("Supplementary fuel card")));

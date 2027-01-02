@@ -14,7 +14,7 @@
     kg: "kilograms",
     IU: "अंतर्राष्ट्रीय इकाइयाँ",
     IE: "अंतर्राष्ट्रीय इकाइयाँ",
-    rolle: "rolls",
+    रोलe: "rolls",
     Rollen: "rolls"
   };
 
@@ -86,7 +86,7 @@
     return "नमस्ते";
   }
 
-  var EINHEIT_EINZAHL = { litres: "litre", kilograms: "kilogram", rolls: "roll", "अंतर्राष्ट्रीय इकाइयाँ": "अंतर्राष्ट्रीय इकाई" };
+  var EINHEIT_EINZAHL = { लीटर: "litre", kilograms: "kilogram", रोल: "roll", "अंतर्राष्ट्रीय इकाइयाँ": "अंतर्राष्ट्रीय इकाई" };
 
   function einheitLabel(einheit, n) {
     if (!einheit) return "";

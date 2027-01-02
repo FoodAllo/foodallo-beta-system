@@ -145,7 +145,7 @@
   function insulinArtikel() { var ks = Object.keys(zustand.artikel).filter(function (k) { return zustand.artikel[k].rezeptpflicht; }); return ks.length ? zustand.artikel[ks[0]] : null; }
   function istZusatz(g) { return K.gutscheinAnlass(g) === "stoerung"; }
   /* Zusatzkarten mit Stufenbezeichnung (Übertragung des deutschen Stands 19641a5) */
-  function ksEndung() { return kartenstufe() === 2 ? "supply voucher" : "entitlement certificate"; }
+  function ksEndung() { return kartenstufe() === 2 ? "supply voucher" : "पात्रता प्रमाणपत्र"; }
   function stufenName(basis) { return KS_STUFE ? basis + " – " + ksEndung() : basis; }
   function kraftKartenName() { return stufenName(KS ? KS.KARTENWORT : "Supplementary fuel card"); }
   function wasserKartenName() { return stufenName("पेयजल राशन कार्ड"); }
@@ -924,8 +924,8 @@
     var kt = document.querySelector('#s-start [data-geh="karte"] small'), gt = document.querySelector('#s-start [data-geh="gutschein"]');
     ksAnwenden();
     kachelWort(!!(KS && KS.istTankstelle()));
-    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "Record " + kraftKartenName() + ""; }
-    else if (kt) kt.textContent = KS_STUFE ? "Record {n} (paper)".replace("{n}", ksText().name) : "कागज़ी खाद्य राशन कार्ड दर्ज करें";
+    if (KS && KS.istTankstelle()) { if (gt) gt.hidden = true; if (kt) kt.textContent = "दर्ज करें: " + kraftKartenName() + ""; }
+    else if (kt) kt.textContent = KS_STUFE ? "दर्ज करें: {n} (कागज़ी)".replace("{n}", ksText().name) : "कागज़ी खाद्य राशन कार्ड दर्ज करें";
   }
   function kachelWort(tank) {
     var kb = document.querySelector('#s-start [data-geh="karte"]'); if (!kb) return;
@@ -945,8 +945,8 @@
     var s = kartenstufe();
     if (s === 2) return { stufe: 2, name: "Food ration card – supply voucher", scan: "Redeem supply voucher", buchen: "Book supply", korb: "Supply against voucher", beleg: "Supply booked",
       hinweis: "Stage 2: Food ration card – supply voucher. " + "The rationed product groups are booked as a supply against the voucher, without payment and without a price, up to the allocated entitlement. Goods that are not rationed are sold as normal." };
-    return { stufe: 1, name: "Food ration card – entitlement certificate", scan: "Check entitlement certificate", buchen: "Book purchase", korb: "Purchase", beleg: "Purchase booked",
-      hinweis: "Stage 1: Food ration card – entitlement certificate. " + "The rationed product groups are only checked against the maximum quantity and are charged and paid for as a normal purchase. Goods that are not rationed are sold as normal." };
+    return { stufe: 1, name: "खाद्य राशन कार्ड — पात्रता प्रमाणपत्र", scan: "पात्रता प्रमाणपत्र जांचें", buchen: "Book purchase", korb: "Purchase", beleg: "Purchase booked",
+      hinweis: "Stage 1: खाद्य राशन कार्ड — पात्रता प्रमाणपत्र. " + "राशन की वस्तुएँ केवल अधिकतम मात्रा के विरुद्ध जांची जाती हैं और सामान्य खरीदारी की तरह भुगतान की जाती हैं। अन्य वस्तुएँ सामान्य रूप से बेची जाती हैं।" };
   }
   function ksAnwenden() {
     if (!KS_STUFE) return;
@@ -954,9 +954,9 @@
     var kachel = document.querySelector('.kachel[data-geh="gutschein"]');
     if (kachel) { var kl = kachel.querySelector("small"); kachel.innerHTML = '<span class="k-icon" aria-hidden="true">&#9638;</span>' + esc(t.scan) + (kl ? kl.outerHTML : "<small>" + "ऐप में कोड स्कैन करें" + "</small>"); }
     var kk = document.querySelector('.kachel[data-geh="karte"] small');
-    if (kk && !tankJetzt()) kk.textContent = "Record {n} (paper)".replace("{n}", t.name);
+    if (kk && !tankJetzt()) kk.textContent = "दर्ज करें: {n} (कागज़ी)".replace("{n}", t.name);
     var box = $("ks-stufe"); if (box) box.innerHTML = "<strong>" + "Card stage" + " " + t.stufe + ": " + esc(t.name) + "</strong><span>" + esc(t.hinweis.replace(/^[^:]+: [^.]+\. /, "")) + "</span>" +
-      (tankJetzt() ? "<span>" + "Supplementary card here: " + esc(kraftKartenName()) + "</span>" : "<span>" + "Drinking water ration card: " + esc(wasserKartenName()) + "</span>");
+      (tankJetzt() ? "<span>" + "Supplementary card here: " + esc(kraftKartenName()) + "</span>" : "<span>" + "पेयजल राशन कार्ड: " + esc(wasserKartenName()) + "</span>");
     var kb = $("ks-korb"); if (kb) kb.textContent = ksKorbText(t);
     if (vorgang && $("s-scan") && !$("s-scan").hidden) { var karte = vorgang.modus === "karte"; $("scan-titel").textContent = karte ? kartenWortScan() : t.scan; }
     if ($("korb-buchen")) korbKnopfStufe(t);

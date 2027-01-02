@@ -33,8 +33,8 @@
   /* ---------- Dienststellen und Arbeitsplätze ---------- */
   var DIENSTSTELLEN = {
     ROLE_STADT_FROHBURG: {
-      name: "नमूना नगर", amt: "Registration office",
-      arbeitsplaetze: ["Residents' registration casework", "Issuing of food ration cards"],
+      name: "नमूना नगर", amt: "पंजीकरण कार्यालय",
+      arbeitsplaetze: ["नागरिक पंजीकरण एवं सत्यापन कार्य", "Issuing of food राशन कार्डs"],
       ansichten: ["arbeitskorb", "schalter", "haushalte", "karten", "register", "ausgabestellen", "stoerungen", "demoreset"],
       gebiet: "नमूना नगर"
     },
@@ -71,9 +71,9 @@
   };
   var REIHENFOLGE = ["ROLE_STADT_FROHBURG", "ROLE_LRA_LK_LEIPZIG", "ROLE_LDS", "ROLE_SMI", "ROLE_BMLEH", "ROLE_BLE"];
   var ANSICHT_TITEL = {
-    arbeitskorb: "Identity check worklist", schalter: "Counter registration", haushalte: "परिवार", karten: "Food ration cards",
-    register: "जनसंख्या register", ausgabestellen: "वितरण केंद्र", uebersicht: "Stock and distribution overview", stoerungen: "आपूर्ति व्यवधान",
-    bestaende: "स्टॉक", kartenstufe: "Card stage", demoreset: "डेमो डेटा रीसेट करें on server"
+    arbeitskorb: "पहचान सत्यापन सूची", schalter: "काउंटर पंजीकरण", haushalte: "परिवार", karten: "खाद्य राशन कार्ड",
+    register: "जनसंख्या रजिस्टर", ausgabestellen: "वितरण केंद्र", uebersicht: "Stock and distribution overview", stoerungen: "आपूर्ति व्यवधान",
+    bestaende: "स्टॉक", kartenstufe: "Card stage", demoreset: "सर्वर पर डेमो डेटा रीसेट करें"
   };
 
   var state = {
@@ -210,7 +210,7 @@
     "FA-HH-14729140-000123": { weg: "online_ausweis", antrag_zeit: W.zeit("2026-11-16T18:05:00+01:00"), pruef_zeit: W.zeit("2026-11-16T18:07:00+01:00") },
     "FA-HH-14729140-000124": { weg: "schalter_erfassung" }
   };
-  var PRUEFWEG_DE = { schalter: "Register check (without eID)", online_ausweis: "Digital ID (eID)", schalter_erfassung: "Counter registration" };
+  var PRUEFWEG_DE = { schalter: "Register check (without eID)", online_ausweis: "Digital ID (eID)", schalter_erfassung: "काउंटर पंजीकरण" };
   /* Anzeige des Prüfwegs passend zur neuen Registrierung: eID aus dem Antrag (eid_vorhanden) hat Vorrang; interne Schlüssel bleiben unverändert. */
   function pruefwegCode(pid) { var a = antrag(pid); if (a && a.person && a.person.eid_vorhanden === true) return "online_ausweis"; return pruefweg(pid); }
   function pruefwegText(pid) { return PRUEFWEG_DE[pruefwegCode(pid)] || "—"; }
@@ -229,7 +229,7 @@
   function nutzungText(pid, hh) {
     var a = antrag(pid), k = (a && a.person && a.person.kanal) || (hh && hh.kanal) || "app", z = zustellungVon(pid);
     if (k !== "papier") return "FoodAllo ऐप";
-    return "Printed food ration card" + (z === "post" ? " (Postal delivery)" : z === "abholung" ? " (Collection at the council)" : "");
+    return "Printed food राशन कार्ड" + (z === "post" ? " (Postal delivery)" : z === "abholung" ? " (Collection at the council)" : "");
   }
   function pruefweg(pid) { var e = PERS[pid]; var w = e && PRUEFWEG[e.haushalt_id]; return w ? w.weg : (e && e.kanal === "papier" ? "schalter_erfassung" : "schalter"); }
   function logIdentitaet(pid) { return log().some(function (ev) { return ev.typ === "IDENTITY_VERIFIED" && ev.payload && ev.payload.person_id === pid; }); }
@@ -395,7 +395,7 @@
   }
   function jsonl(evs) { return evs.length ? evs.map(function (e) { return JSON.stringify(e); }).join("\n") + "\n" : ""; }
   /* PDF export only (no JSONL in a foreign format): transmission list of the entries not yet transmitted. PDF writer: assets/pdfexport.js (FAPdf). */
-  var PDF_T = {"titel":"Transmission list – Registration office, नमूना नगर","erstellt":"Created","spalten":["Date and time","Action","Person","Household","Result and justification","User ID"],"pruef":"Verification decision","schalter":"Registered at the counter","person":"Person","ok":"Identity सत्यापित","nein":"Application अस्वीकृत","offen":"Verification created","ausweis":"identity card presented","nachweis":"Evidence","seite":"Page {n} of {m}","fuss":"FoodAllo Desktop version · demonstration with fictional data","summe1":"1 entry","summeN":" entries","schluss":"In this beta the list is not read by any other office.","datei":"registration-office-sampletown-","uhr":"","sep":", "};
+  var PDF_T = {"titel":"Transmission list – पंजीकरण कार्यालय, नमूना नगर","erstellt":"Created","spalten":["Date and time","Action","Person","Household","Result and justification","User ID"],"pruef":"Verification decision","schalter":"Registered at the counter","person":"Person","ok":"Identity सत्यापित","nein":"Application अस्वीकृत","offen":"Verification created","ausweis":"identity card presented","nachweis":"Evidence","seite":"Page {n} of {m}","fuss":"FoodAllo Desktop version · demonstration with fictional data","summe1":"1 entry","summeN":" entries","schluss":"In this beta the list is not read by any other office.","datei":"registration-office-sampletown-","uhr":"","sep":", "};
   function pdfBlob() {
     var T = PDF_T, zeilen = [], n = 0;
     function zeitZ(z) { return datum(z) + (String(z).slice(11, 16) ? T.sep + String(z).slice(11, 16) + T.uhr : ""); }
@@ -602,9 +602,9 @@
       gutschein: { gutschein_id: "FA-V-" + mo + "-900002", periode_id: PERIODE_LAUFEND, haushalt_id: BECKER.haushalt_id, kanal: "papier", papierkarte_id: KRAFTSTOFF.pk, anlass: "kraftstoff",
         positionen: [{ artikel_id: "kraftstoff", einheit: "L", zugeteilt_max: KRAFTSTOFF.menge, eingeloest: 0, rest: KRAFTSTOFF.menge }] } };
   }
-  var KARTENART_DE = { regulaer: "Food ration card", stoerung: "पेयजल ration card", kraftstoff: "Supplementary fuel card" };
+  var KARTENART_DE = { regulaer: "Food राशन कार्ड", stoerung: "पेयजल राशन कार्ड", kraftstoff: "अतिरिक्त ईंधन कार्ड" };
   /* Zusatzkarten und reguläre Karte folgen derselben Kartenstufe (Übertragung des deutschen Stands 19641a5) */
-  function ksEndung() { return kartenstufe() === 2 ? "supply voucher" : "entitlement certificate"; }
+  function ksEndung() { return kartenstufe() === 2 ? "supply voucher" : "पात्रता प्रमाणपत्र"; }
   function kartenartName(art) { var b = KARTENART_DE[art] || ""; return b && KST ? b + " – " + ksEndung() : b; }
   /* ---------- Abgleich Retail App (assets/abgleich.js): nur zur Laufzeit, nur auf diesem Gerät ---------- */
   var ABG = window.FOODALLO_ABGLEICH || null, ABG_HINWEIS = "Demo: synchronisation on this device only";
@@ -627,11 +627,11 @@
   function abgAnzeige(st) { /* Kopfzeile: nur diesen Text ändern, nie die Ansicht */
     var el = $("kopf-abgleich"); if (!el) return;
     var z = st.zustand, s = ABG && ABG.server ? ABG.server() : {}, t = st.zuletzt ? " · last " + abgUhr(st.zuletzt) : "", text, klasse;
-    if (z === "verbunden") { text = "Sync: connected" + t; klasse = "ok"; }
-    else if (z === "offline") { text = "Sync: offline, this browser only" + t; klasse = "offline"; }
-    else if (z === "fehler") { text = "Sync: error (" + (s.fehler || "unusable response") + "), retrying" + t; klasse = "fehler"; }
-    else if (z === "start") { text = "Sync: connecting …"; klasse = "offline"; }
-    else { text = "Sync: this browser only"; klasse = "offline"; }
+    if (z === "verbunden") { text = "सिंक: जुड़ा हुआ" + t; klasse = "ok"; }
+    else if (z === "offline") { text = "सिंक: ऑफ़लाइन, this browser only" + t; klasse = "offline"; }
+    else if (z === "fehler") { text = "सिंक: error (" + (s.fehler || "unusable response") + "), retrying" + t; klasse = "fehler"; }
+    else if (z === "start") { text = "सिंक: connecting …"; klasse = "offline"; }
+    else { text = "सिंक: this browser only"; klasse = "offline"; }
     el.textContent = text; el.className = "kopf-abgleich no-print " + klasse; el.setAttribute("data-zustand", z);
     var rz = $("demoreset-zustand"); if (rz) rz.textContent = resetZustand(); /* Registerkarte „Demowerte zurücksetzen“: Verbindungsanzeige mitführen, ohne die Ansicht neu aufzubauen */
     if (z !== abgZustand) { abgZustand = z; if (st.geaendert && z !== "start") abgAenderung(); }
@@ -724,8 +724,8 @@
   function dsVoll() { var d = ds(); return d.name + (d.amt ? ", " + d.amt : ""); }
   function kopf() {
     $("kopf-dienststelle").textContent = dsVoll();
-    $("kopf-nutzer").innerHTML = "Workplace: <strong>" + esc(state.arbeitsplatz) + "</strong>" + (state.kennung ? " · " + esc(state.kennung) : "");
-    $("kopf-stand").textContent = "As of " + datumZeit(jetztBerlin());
+    $("kopf-nutzer").innerHTML = "कार्यस्थल: <strong>" + esc(state.arbeitsplatz) + "</strong>" + (state.kennung ? " · " + esc(state.kennung) : "");
+    $("kopf-stand").textContent = "स्थिति: " + datumZeit(jetztBerlin());
     $("nav-liste").innerHTML = ds().ansichten.map(function (v) {
       var zahl = "";
       if (v === "arbeitskorb" && darfFaelle()) {
@@ -736,7 +736,7 @@
     }).join("");
     var zusatz = "";
     if (["ausgabestellen", "bestaende", "uebersicht"].indexOf(state.ansicht) !== -1) zusatz = "Stock: scenario data · distribution points: fictional names and addresses · no partnership with any business";
-    else if (darfFaelle()) zusatz = "जनसंख्या register: residents list of " + datum(REG.importiert_am) + " · added information is marked";
+    else if (darfFaelle()) zusatz = "जनसंख्या रजिस्टर: residents list of " + datum(REG.importiert_am) + " · added information is marked";
     $("fuss-zusatz").textContent = zusatz;
     document.title = (ANSICHT_TITEL[state.ansicht] || "क्षेत्र") + " · " + ds().name + " · FoodAllo (Beta)";
   }
@@ -807,14 +807,14 @@
   }
   function versandHinweis(pid) {
     if (pruefwegCode(pid) === "online_ausweis") return "After confirmation, digital access is activated immediately.";
-    if (zustellungVon(pid) === "abholung") return "After confirmation, the food ration card/PIN and security code are handed over on collection against photo ID.";
-    return "After confirmation, the food ration card/PIN and security code are sent separately (two letters) or handed over on collection against photo ID.";
+    if (zustellungVon(pid) === "abholung") return "After confirmation, the food राशन कार्ड/PIN and security code are handed over on collection against photo ID.";
+    return "After confirmation, the food राशन कार्ड/PIN and security code are sent separately (two letters) or handed over on collection against photo ID.";
   }
   function renderVorgang(pid) {
     if (!pid) return "<p class='klein'>No case selected.</p>";
     var e = PERS[pid], hh = HH[e.haushalt_id], st = aktuellerStatus(pid), a = antrag(pid);
     var h = "<h2>" + esc(vorgangsnummer(pid)) + " · " + esc(vollerName(e)) + " " + statusPill(st.status) + "</h2>";
-    h += "<div class='spalten'><div><h3>जनसंख्या register</h3><dl class='daten'>" +
+    h += "<div class='spalten'><div><h3>जनसंख्या रजिस्टर</h3><dl class='daten'>" +
       "<dt>Surname</dt><dd>" + esc(e.familienname) + "</dd><dt>First names</dt><dd>" + esc(e.vornamen) + ergaenztTag(e) + "</dd>" +
       "<dt>Date of birth</dt><dd>" + datum(e.geburtsdatum) + "</dd><dt>Address</dt><dd>" + esc(anschrift(e)) + "</dd>" +
       "<dt>Residence status</dt><dd>" + esc(e.wohnungsstatus || "Main residence") + "</dd>" +
@@ -898,7 +898,7 @@
     if (!darfFaelle()) { host.innerHTML = seitenTitel(ANSICHT_TITEL.schalter) + sperre(NUR_MB); return; }
     var papier = HAUSHALTE.filter(function (h) { return h.kanal === "papier" && !h.demo; });
     if (!state.haushalt || !HH[state.haushalt] || HH[state.haushalt].kanal !== "papier" || HH[state.haushalt].demo) state.haushalt = papier.length ? papier[0].haushalt_id : null;
-    var html = seitenTitel("Register person at the counter", "नमूना नगर, registration office · application for people without a smartphone, supply via the food ration card (paper)");
+    var html = seitenTitel("Register person at the counter", "नमूना नगर, registration office · application for people without a smartphone, supply via the food राशन कार्ड (paper)");
     html += exportMeldung();
     html += "<div class='korb'><div class='karte'><h2>परिवार without a smartphone</h2><table id='schalter-tabelle'><thead><tr><th>Household</th><th>Address</th><th>स्थिति</th></tr></thead><tbody>";
     if (!papier.length) html += "<tr><td colspan='3'>No households.</td></tr>";
@@ -918,7 +918,7 @@
       if (erfasst.length < hh.person_ids.length) html += "<div class='erf-angaben'><label for='erf-mail'>Email address (optional)</label><input id='erf-mail' type='email' autocomplete='off' placeholder='name@example.co.uk'>" +
         "<fieldset class='erf-nutzung'><legend>How would you like to use FoodAllo?</legend>" +
         "<label><input type='radio' name='erf-kanal' value='app'> As an app</label>" +
-        "<label><input type='radio' name='erf-kanal' value='papier' checked> As a printed food ration card</label>" +
+        "<label><input type='radio' name='erf-kanal' value='papier' checked> As a printed food राशन कार्ड</label>" +
         "<div id='erf-zustellung' class='erf-zustellung'><label><input type='radio' name='erf-zust' value='abholung' checked> Collection at the council</label>" +
         "<label><input type='radio' name='erf-zust' value='post'> Postal delivery</label></div></fieldset></div>";
       html += "<h3>व्यक्ति in the household</h3><table><thead><tr><th></th><th>Name</th><th>Date of birth</th><th>Position</th><th>स्थिति</th></tr></thead><tbody>";
@@ -970,7 +970,7 @@
   function renderDemoReset(host) {
     var aktiv = !!(ABG && ABG.server && ABG.server().aktiv), zustand = resetZustand();
     var html = seitenTitel(ANSICHT_TITEL.demoreset, "For demonstrations only · fictional data");
-    html += "<div class='karte' id='demoreset'><p>Resets the demo data on the demo server to its initial state. Afterwards, demo food ration cards that have already been redeemed " +
+    html += "<div class='karte' id='demoreset'><p>Resets the demo data on the demo server to its initial state. Afterwards, demo food राशन कार्डs that have already been redeemed " +
       "(today, for example, Meier and वर्मा) are open again and can be demonstrated once more.</p>" +
       "<ul class='reset-liste'><li>Only demo data (fictional data, नमूना नगर) on the demo server of this language version is affected. No real data is touched.</li>" +
       "<li>Before the reset, the server automatically creates a backup (the last 20 are kept).</li>" +
@@ -1019,7 +1019,7 @@
       var ks = kartenHH(hh), gsh = gutscheineHH(hh.haushalt_id), zut;
       var zusatz = gsh.stoerung.map(function (g) { return "Additional drinking water: " + fmtZahl(wasserMenge(g)) + " litres" + (stoerungAktiv(g.stoerung_id) ? "" : " (expired at the end of the disruption)"); });
       if (hh.kanal === "papier") zut = ks.length ? ks.map(function (k) { return esc(kartenartName(k.art)) + ": " + esc(kartenStatus(k)); }).join("<br>") + "<br><span class='klein'>" + ks[0].berechtigt.length + (ks[0].berechtigt.length === 1 ? " entitled person" : " entitled people") + "</span>" : "<span class='klein'>no card yet (no सत्यापित person)</span>";
-      else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Voucher in the FoodAllo ऐप" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Food ration card in the app, can be printed on request</span>" : "") : "<span class='klein'>no allocation yet (no सत्यापित person) · card after the check is completed</span>";
+      else zut = hh.person_ids.some(function (pid) { return aktuellerStatus(pid).status === "bestaetigt"; }) ? "Voucher in the FoodAllo ऐप" + (zusatz.length ? "<br>" + zusatz.join("<br>") : "") + (ks.length ? "<br><span class='klein'>Food राशन कार्ड in the app, can be printed on request</span>" : "") : "<span class='klein'>no allocation yet (no सत्यापित person) · card after the check is completed</span>";
       html += "<tr><td>" + esc(haushaltName(hh)) + "<br><span class='klein'>" + hh.groesse + (hh.groesse === 1 ? " person" : " people") + "</span></td><td>" + esc(anschrift(v)) + "</td><td>" + pers + "</td><td>" + esc(KANAL_DE[hh.kanal] || "") + "</td><td>" + zut + abholungenText(hh.haushalt_id) + "</td></tr>";
     });
     html += "</tbody></table><p class='klein'>" + (ABG && ABG.server && ABG.server().verbunden ? "Collections from the Retail App appear here continuously as soon as they are booked and सूचनाed to the demo server. " : "Collections from the Retail App appear here if they were booked in the same browser. ") + ABG_HINWEIS + ".</p></div>";
@@ -1056,7 +1056,7 @@
   }
   function druckstandSetzen() { document.querySelectorAll("[data-druckstand]").forEach(function (el) { el.textContent = "Printed: " + datumZeit(jetztBerlin()); }); }
   function renderKarten(host) {
-    if (!darfKarten()) { host.innerHTML = seitenTitel(ANSICHT_TITEL.karten) + sperre("Food ration cards are printed only by the registration office of नमूना नगर."); return; }
+    if (!darfKarten()) { host.innerHTML = seitenTitel(ANSICHT_TITEL.karten) + sperre("खाद्य राशन कार्ड are printed only by the registration office of नमूना नगर."); return; }
     var papier = HAUSHALTE.filter(function (h) { return h.kanal === "papier"; }).concat(HAUSHALTE.filter(function (h) { return h.kanal !== "papier"; }));
     var mitKarte = papier.filter(function (h) { return kartenHH(h).length; });
     if (!state.haushalt || !HH[state.haushalt]) state.haushalt = mitKarte.length ? mitKarte[0].haushalt_id : (papier.length ? papier[0].haushalt_id : null);
@@ -1075,7 +1075,7 @@
         html += "<tr class='wahl" + (aktiv ? " aktiv" : "") + "' data-haushalt='" + esc(h.haushalt_id) + "' data-art='" + kk.art + "'><td>" + esc(haushaltName(h)) + "<br><span class='klein'>" + esc(kk.berechtigt.map(personName).join(", ")) + "</span></td><td>" + esc(kartenartName(kk.art)) + "<br><span class='kartenart'>" + (kk.art === "stoerung" ? fmtZahl(wasserMenge(kk.gutschein)) + " litres of drinking water" : kk.art === "kraftstoff" ? fmtZahl(KRAFTSTOFF.menge) + " litres of petrol or diesel, Total पेट्रोल Station नमूना नगर only" : "allocation in the current week") + "</span></td><td><span class='status " + (/^(draft, )?to be printed/.test(stt) ? "offen" : "grau") + "'>" + esc(stt) + "</span></td></tr>";
       });
     });
-    html += "</tbody></table><p class='klein'>One food ration card per household for the allocation period and, during a supply disruption, a separate drinking water ration card. परिवार with the FoodAllo ऐप have the card in the app and can also have it printed here.</p></div><div>";
+    html += "</tbody></table><p class='klein'>One food राशन कार्ड per household for the allocation period and, during a supply disruption, a separate drinking water राशन कार्ड. परिवार with the FoodAllo ऐप have the card in the app and can also have it printed here.</p></div><div>";
     if (k) {
       html += "<div class='werkzeug no-print'><label for='kformat'>Format</label><select id='kformat'><option value='a4'" + (state.format === "a4" ? " selected" : "") + ">A4</option><option value='a6'" + (state.format === "a6" ? " selected" : "") + ">A6</option></select>" +
         "<button type='button' class='primaer' id='btn-druck'>Print</button></div><div class='druckbereich'>" + karteHtml(hh, k) + "</div>";
@@ -1101,7 +1101,7 @@
   /* ---------- Melderegister ---------- */
   function renderRegister(host) {
     if (!darfFaelle()) { host.innerHTML = seitenTitel(ANSICHT_TITEL.register) + sperre(NUR_MB); return; }
-    var html = seitenTitel("जनसंख्या register नमूना नगर", PERSONEN.length + " entries in " + HAUSHALTE.length + " households · residents list of " + datum(REG.importiert_am));
+    var html = seitenTitel("जनसंख्या रजिस्टर नमूना नगर", PERSONEN.length + " entries in " + HAUSHALTE.length + " households · residents list of " + datum(REG.importiert_am));
     html += "<div class='werkzeug'><input id='reg-liste-suche' type='search' placeholder='Name, date of birth, address' value='" + esc(state.suche) + "' style='min-width:320px'></div>";
     html += "<div class='karte'><table id='register-tabelle'><thead><tr><th>Register number</th><th>Surname</th><th>First names</th><th>Date of birth</th><th>Address</th><th>Position in the household</th><th>Identity card</th><th>Case</th></tr></thead><tbody>";
     var q = (state.suche || "").toLowerCase();
@@ -1187,11 +1187,11 @@
     }
     var ew = r.ebene === "kreis" ? 259516 : r.ebene === "land" ? A.land.einwohner : null, k = "";
     if (ew) k += kz(fmtZahl(ew, 0), "जनसंख्या " + d.gebiet + " (31/12/2025)");
-    k += kz(fallzahl(c.haushalte), "Participating households");
+    k += kz(fallzahl(c.haushalte), "शामिल परिवार");
     k += kz(fallzahl(c.personen), "Registered people");
     k += kz(fallzahl(c.bestaetigt), "Identity सत्यापित", "ok");
     k += kz(fallzahl(c.offen + c.ausstehend), "Check open or आवेदन लंबित", (c.offen + c.ausstehend) ? "warn" : "");
-    k += kz(fallzahl(c.karten), "Food ration cards (paper)");
+    k += kz(fallzahl(c.karten), "खाद्य राशन कार्ड (paper)");
     k += kz(String(aktiv.length), "सक्रिय supply disruptions", aktiv.length ? "krit" : "");
     var eng = engpaesse(), engStellen = {}, engKrit = false;
     eng.forEach(function (e) { engStellen[e.st.ausgabestelle_id] = 1; if (e.stufe !== "gering") engKrit = true; });
@@ -1200,7 +1200,7 @@
     html += "<div class='kennzahlen'>" + k + "</div>";
 
     html += "<div class='karte'><h2>" + (r.aggregationsebene === "gemeinde" ? "Municipalities in नमूना जिला" : r.aggregationsebene === "kreis" ? "जिलाs and urban districts in नमूना राज्य" : "States") + "</h2>";
-    html += "<table id='lage-tabelle'><thead><tr><th>Area</th><th class='num'>जनसंख्या</th><th class='num'>परिवार</th><th class='num'>व्यक्ति</th><th class='num'>Identity सत्यापित</th><th class='num'>Check open</th><th class='num'>अस्वीकार करेंed</th><th class='num'>Food ration cards</th><th class='num'>व्यवधान</th></tr></thead><tbody>";
+    html += "<table id='lage-tabelle'><thead><tr><th>Area</th><th class='num'>जनसंख्या</th><th class='num'>परिवार</th><th class='num'>व्यक्ति</th><th class='num'>Identity सत्यापित</th><th class='num'>Check open</th><th class='num'>अस्वीकार करेंed</th><th class='num'>खाद्य राशन कार्ड</th><th class='num'>व्यवधान</th></tr></thead><tbody>";
     function zeile(name, einw, ags) {
       if (!ags) return "<tr class='ohne'><td>" + esc(name) + "</td><td class='num'>" + (einw == null ? "—" : fmtZahl(einw, 0)) + "</td><td class='num' colspan='7'>no data</td></tr>";
       return "<tr><td>" + esc(name) + "</td><td class='num'>" + (einw == null ? "—" : fmtZahl(einw, 0)) + "</td><td class='num'>" + fallzahl(c.haushalte, ags) + "</td><td class='num'>" + fallzahl(c.personen, ags) + "</td><td class='num'>" + fallzahl(c.bestaetigt, ags) + "</td><td class='num'>" + fallzahl(c.offen + c.ausstehend, ags) + "</td><td class='num'>" + fallzahl(c.abgelehnt, ags) + "</td><td class='num'>" + fallzahl(c.karten, ags) + "</td><td class='num'>" + aktiv.length + "</td></tr>";
@@ -1305,14 +1305,14 @@
     });
     html += "</tbody></table><p class='hinweis' id='vs-schwelle'>वर्गीकरण: 'व्यापक' if at least " + VS_SCHWELLE + " different branches in the same municipality सूचना the same product group; otherwise 'local'. Different branches are counted; several सूचनाएँ from the same branch count once. The product groups are determined from the सूचना texts using fixed keyword lists.</p>";
     /* Einzelmeldungen, neueste zuerst */
-    html += "<h3>व्यक्तिगत सूचनाएँ</h3><table id='vs-meldungen'><thead><tr><th>Reported on</th><th>Type</th><th>क्षेत्र</th>" + (namenZeigen ? "<th>शाखा</th>" : "") + "<th>वस्तु समूह</th><th>कब से संभावित</th><th>Report</th></tr></thead><tbody>";
+    html += "<h3>व्यक्तिगत सूचनाएँ</h3><table id='vs-meldungen'><thead><tr><th>सूचना समय</th><th>Type</th><th>क्षेत्र</th>" + (namenZeigen ? "<th>शाखा</th>" : "") + "<th>वस्तु समूह</th><th>कब से संभावित</th><th>सूचना</th></tr></thead><tbody>";
     if (!liste.length) html += "<tr><td colspan='" + (namenZeigen ? 7 : 6) + "'>कोई सूचना नहीं।</td></tr>";
     liste.slice().sort(function (a, b) { return a.zeitpunkt < b.zeitpunkt ? 1 : a.zeitpunkt > b.zeitpunkt ? -1 : 0; }).forEach(function (m) {
-      var kz = m.art === "food" ? "<span class='status bestaetigt'>Food</span>" : m.art === "nonfood" ? "<span class='status offen'>गैर-खाद्य सामग्री</span>" : "—";
+      var kz = m.art === "food" ? "<span class='status bestaetigt'>खाद्य सामग्री</span>" : m.art === "nonfood" ? "<span class='status offen'>गैर-खाद्य सामग्री</span>" : "—";
       var reg = [m.region.kommune, m.region.kreis && m.region.kreis !== m.region.kommune ? m.region.kreis : "", m.region.land].filter(Boolean).join(", ") || "—";
       html += "<tr data-id='" + esc(m.id) + "'><td>" + esc(vsZeit(m.zeitpunkt)) + "</td><td>" + kz + "</td><td>" + esc(reg) + "</td>" + (namenZeigen ? "<td>" + esc(m.filiale.name || m.filiale.id || "—") + "</td>" : "") +
         "<td>" + esc(VS.gruppenVon(m.text).map(VS.gruppenName).join(", ")) + "</td><td>" + esc(m.erwartetAb ? vsDatum(m.erwartetAb) : "not stated") + "</td>" +
-        "<td><details class='vs-text'><summary>Show original text</summary><p>" + esc(m.text || "—") + "</p></details></td></tr>";
+        "<td><details class='vs-text'><summary>मूल पाठ दिखाएँ</summary><p>" + esc(m.text || "—") + "</p></details></td></tr>";
     });
     html += "</tbody></table>" + (namenZeigen ? "" : "<p class='hinweis'>Individual branches are not shown at this level; only numbers are shown.</p>") + "</div>";
     return html;
@@ -1326,15 +1326,15 @@
   function renderStoerungen(host) {
     var r = Z.rolle(state.rolle), d = ds();
     var liste = stoerungen().filter(function (s) { return Z.agsImRaum(r, s.p.ags); });
-    var html = seitenTitel("आपूर्ति व्यवधान", esc(d.name) + " · area of responsibility " + d.gebiet);
+    var html = seitenTitel("आपूर्ति व्यवधान", esc(d.name) + " · कार्यक्षेत्र: " + d.gebiet);
     html += meldungenHandelHtml();
-    html += "<div class='karte' id='vs-festgestellt'><h2>Established supply disruptions (scenario)</h2><table id='stoerung-tabelle'><thead><tr><th>Type</th><th>Area</th><th>Start</th><th>End</th><th>स्थिति</th><th class='num'>जनसंख्या in the area</th><th class='num'>Participating households</th><th>Special allocation</th></tr></thead><tbody>";
+    html += "<div class='karte' id='vs-festgestellt'><h2>घोषित आपूर्ति व्यवधान (परिदृश्य)</h2><table id='stoerung-tabelle'><thead><tr><th>Type</th><th>Area</th><th>प्रारंभ</th><th>समाप्ति</th><th>स्थिति</th><th class='num'>क्षेत्र की जनसंख्या</th><th class='num'>शामिल परिवार</th><th>विशेष आवंटन</th></tr></thead><tbody>";
     if (!liste.length) html += "<tr><td colspan='8'>No supply disruptions सूचनाed.</td></tr>";
     liste.forEach(function (s) {
       var gebiet = (r.aggregationsebene === "fall" || r.aggregationsebene === "gemeinde") ? gemeindeName(s.p.ags) + ", नमूना जिला" : r.aggregationsebene === "kreis" ? "नमूना जिला (1 municipality)" : "नमूना राज्य (1 municipality)";
       var ew = 0; A.gemeinden_landkreis_leipzig.forEach(function (g) { if (g.ags === s.p.ags) ew = g.ew; });
       var hh = HAUSHALTE.filter(function (h) { return h.ags === s.p.ags; }).length;
-      html += "<tr><td>" + esc(STOERUNG_DE[s.p.art] || s.p.art) + " <span class='status grau'>scenario</span></td><td>" + esc(gebiet) + "</td><td>" + datumZeit(s.p.beginn) + "</td><td>" + (s.ende ? datumZeit(s.ende) : "—") + "</td><td>" +
+      html += "<tr><td>" + esc(STOERUNG_DE[s.p.art] || s.p.art) + " <span class='status grau'>परिदृश्य</span></td><td>" + esc(gebiet) + "</td><td>" + datumZeit(s.p.beginn) + "</td><td>" + (s.ende ? datumZeit(s.ende) : "—") + "</td><td>" +
         (s.ende ? "<span class='status grau'>ended</span>" : "<span class='status abgelehnt'>जारी</span>") + "</td><td class='num'>" + fmtZahl(ew, 0) + "</td><td class='num'>" + fallzahl(hh, s.p.ags) + "</td><td>" + (s.p.art === "trinkwasser" ? "पेयजल: अतिरिक्त पेयजल राशन कार्ड, प्रति व्यक्ति 14 लीटर" : "—") + "</td></tr>";
     });
     html += "</tbody></table><p class='hinweis'>इससे कम संख्या वाले मामले प्रदर्शित नहीं होते: " + Z.KLEINZAHL_STANDARD + "।</p></div>";
@@ -1507,14 +1507,14 @@
   var KST = window.FoodAlloKartenstufe || null;
   var ksMeldung = null;
   function kartenstufe() { try { return KST ? KST.aktuell() : 1; } catch (e) { return 1; } }
-  function ksName(s) { return s === 2 ? "Food ration card – supply voucher" : "Food ration card – entitlement certificate"; }
+  function ksName(s) { return s === 2 ? "Food राशन कार्ड – supply voucher" : "Food राशन कार्ड – पात्रता प्रमाणपत्र"; }
   function ksZusatzName(basis) { return basis + " – " + ksEndung(); }
   function ksBand() {
     var b = $("ks-band"); if (!b || !KST) return;
     var s = kartenstufe();
     b.hidden = false;
     b.innerHTML = "<strong>" + "Card stage" + " " + s + ": " + esc(ksName(s)) + "</strong> · " + (s === 2 ? "The rationed product groups are issued against the supply voucher without payment, up to the allocated entitlement." : "The rationed product groups may be bought and paid for up to the maximum quantity.") + " Goods that are not rationed remain purchasable without restriction." +
-      " Supplementary cards: " + esc(ksZusatzName("पेयजल ration card")) + ", " + esc(ksZusatzName("Supplementary fuel card")) + ".";
+      " अतिरिक्त कार्ड: " + esc(ksZusatzName("पेयजल राशन कार्ड")) + ", " + esc(ksZusatzName("अतिरिक्त ईंधन कार्ड")) + ".";
   }
   function ksBund() { var r = Z.rolle(state.rolle); return !!r && r.ebene === "bund"; }
   function renderKartenstufe(host) {
@@ -1522,8 +1522,8 @@
     var s = kartenstufe();
     var html = seitenTitel("Card stage", "राष्ट्रीय स्तर level · applies to the Customer App, the Retail App and all offices");
     html += "<div class='karte' id='ks-karte'><p>" + "Once the supply crisis has been established, one of two card stages applies:" + "</p>" +
-      "<ol><li><strong>" + "Food ration card – entitlement certificate" + ":</strong> " + "Citizens may buy maximum quantities of certain product groups. The rationed goods are bought and paid for. Everything that is not rationed can be bought without restriction." + "</li>" +
-      "<li><strong>" + "Food ration card – supply voucher" + ":</strong> " + "when rationing has to be so strict because the state no longer functions due to war or crisis, or hunger is used as a weapon. The rationed goods are issued without payment, voucher against goods, up to the allocated entitlement. Other goods that are not rationed can still be bought." + "</li></ol>" +
+      "<ol><li><strong>" + "Food राशन कार्ड – पात्रता प्रमाणपत्र" + ":</strong> " + "Citizens may buy maximum quantities of certain product groups. The rationed goods are bought and paid for. Everything that is not rationed can be bought without restriction." + "</li>" +
+      "<li><strong>" + "Food राशन कार्ड – supply voucher" + ":</strong> " + "when rationing has to be so strict because the state no longer functions due to war or crisis, or hunger is used as a weapon. The rationed goods are issued without payment, voucher against goods, up to the allocated entitlement. Other goods that are not rationed can still be bought." + "</li></ol>" +
       "<p>" + "The supply crisis has been established. The starting point is stage 1." + "</p>" +
       "<p id='ks-aktuell'><strong>" + "Current card stage: " + " " + s + ". " + esc(ksName(s)) + "</strong></p>" +
       "<div class='ks-wahl'><button type='button' id='ks-1' class='" + (s === 1 ? "aktiv" : "") + "'" + (s === 1 ? " aria-pressed='true'" : " aria-pressed='false'") + ">" + "1. Entitlement certificate" + "</button>" +

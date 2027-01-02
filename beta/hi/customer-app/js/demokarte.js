@@ -344,10 +344,10 @@
       html += '<p class="hint">' + esc(opts.abgeholtHinweis || "“पहले ही लिया गया” इस ब्राउज़र के Retail App में दर्ज वितरण दर्शाता है।") + "</p>";
     }
     if (opts.stufeHinweis) html += '<p class="lk-stufe" role="note"><strong>' + esc(opts.stufeHinweis[0]) + '</strong> ' + esc(opts.stufeHinweis[1]) + '</p>';
-    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">Item</th><th scope="col" class="num">' + esc(opts.spalteMenge || "You may collect") + '</th>' +
+    html += '<table class="lk-tabelle' + (irgendwas ? " mit-abgeholt" : "") + '"><thead><tr><th scope="col">वस्तु</th><th scope="col" class="num">' + esc(opts.spalteMenge || "You may collect") + '</th>' +
       '<th scope="col" class="num">पहले ही लिया गया</th><th scope="col" class="num">शेष</th></tr></thead><tbody>';
     pos.forEach(function (p) {
-      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " per person</span>") + "</th>" +
+      html += "<tr><th scope=\"row\">" + esc(p.bezeichnung) + (p.jeHinweis != null ? (p.jeHinweis ? "<span class=\"lk-je\">" + esc(p.jeHinweis) + "</span>" : "") : "<span class=\"lk-je\">" + esc(fk(p.je_person, p.einheit)) + " प्रति व्यक्ति</span>") + "</th>" +
         '<td class="num">' + esc(fk(p.zugeteilt_max, p.einheit)) + "</td>" +
         '<td class="num">' + esc(fk(p.eingeloest, p.einheit)) + "</td>" +
         '<td class="num"><strong>' + esc(fk(p.rest, p.einheit)) + "</strong></td></tr>";
@@ -356,7 +356,7 @@
     html += (opts.mengenHinweis != null ? '<p class="hint">' + esc(opts.mengenHinweis) + "</p>" :
       '<p class="hint">ये मात्राएँ पूरे परिवार और एक सप्ताह के लिए हैं, उदाहरण के लिए प्रति व्यक्ति एक रोल टॉयलेट पेपर। ' +
       esc(opts.trinkwasserHinweis || "पेयजल केवल जल आपूर्ति व्यवधान के दौरान उपलब्ध होता है: प्रति व्यक्ति प्रति दिन 2 लीटर (प्रति सप्ताह 14 लीटर), अलग पेयजल राशन कार्ड पर।") + "</p>");
-    html += "<p>" + esc(opts.nutzungHinweis || "How to use the card: show the card in the shop. The shop scans the barcode or types in the card number.") + "</p>";
+    html += "<p>" + esc(opts.nutzungHinweis || "कार्ड का उपयोग: दुकान में कार्ड दिखाएँ। दुकानदार बारकोड स्कैन करेगा या कार्ड संख्या दर्ज करेगा।") + "</p>";
     html += '<p class="hint">' + esc(opts.schlussHinweis || "यह कार्ड एक काल्पनिक परिवार का है और केवल प्रदर्शन के लिए है।") + "</p>";
     html += "</section>";
     return html;
